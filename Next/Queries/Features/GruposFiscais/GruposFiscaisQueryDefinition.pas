@@ -15,10 +15,16 @@ type
     Descricao: string;
   end;
 
+  // Opcao da tela consultada a cada pesquisa: a marcacao do checkbox pertence a view e pode mudar enquanto a janela
+  // permanece aberta.
+  TLixeiraSearch = function: Boolean of object;
+
   TGruposFiscaisQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TGrupoSelecionado>)
+  private
+    FLixeiraSearch: TLixeiraSearch;
   public
     constructor Create(AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
-      ALayoutPreferences: IColumnLayoutPreferences);
+      ALayoutPreferences: IColumnLayoutPreferences; const ALixeiraSearch: TLixeiraSearch);
     function TryGetSelected(out ASelected: TGrupoSelecionado): Boolean;
   protected
     function CreateQueryDefinition(const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition; override;
@@ -61,9 +67,14 @@ end;
 
 constructor TGruposFiscaisQueryDefinition.Create(
   AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
-  ALayoutPreferences: IColumnLayoutPreferences);
+  ALayoutPreferences: IColumnLayoutPreferences; const ALixeiraSearch: TLixeiraSearch);
 begin
   inherited Create(AReaderFactory, AOperation, ALayoutPreferences);
+
+  if not Assigned(ALixeiraSearch) then
+    raise Exception.Create('A opção da consulta de Grupos Fiscais não foi informada.');
+
+  FLixeiraSearch := ALixeiraSearch;
 end;
 
 procedure TGruposFiscaisQueryDefinition.Configure();
@@ -91,10 +102,17 @@ function TGruposFiscaisQueryDefinition.CreateQueryDefinition(const ACriteria: TF
 var
   Builder: IParametersBuilder;
   BaseSql: string;
+  StatusPesquisa: StatusRegistroEnum;
 begin
-  // O catalogo e global: o unico predicado fixo restringe aos registros ativos.
+  // A opcao da tela e lida a cada pesquisa: desmarcada consulta os ativos e marcada consulta a lixeira. A atualizacao
+  // do resultado reusa o SQL e os parametros desta busca e nao passa por aqui.
+  if FLixeiraSearch() then
+    StatusPesquisa := saLixeira
+  else
+    StatusPesquisa := saAtivo;
+
   Builder := ParametersBuilder.Create(1);
-  Builder.ByName(ActiveParameterName, Ord(saAtivo));
+  Builder.ByName(ActiveParameterName, Ord(StatusPesquisa));
 
   BaseSql := 'select ID, DESCRICAO, ' + TipoTributoDisplaySql +
     ' as TIPO_TRIBUTO_DESCRICAO, ' + SistemaDisplaySql + ' as GERIDO_SISTEMA_DESCRICAO' + sLineBreak +

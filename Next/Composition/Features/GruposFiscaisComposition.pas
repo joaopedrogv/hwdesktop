@@ -21,6 +21,7 @@ uses
   GrupoFiscalCadastroFrame, EmpresaOption, NextSetup, EmpresaOptionsBuilder,
   AuthorizationService, RemoverGrupoFiscalUseCaseUnit,
   SalvarGrupoFiscalUseCaseUnit, ObterGruposFiscaisUseCaseUnit,
+  IDataSetReaderUnit, DatasetResultOperations, ColumnLayoutPreferences,
   ListarEmpresasUseCaseUnit;
 
 class function TGruposFiscaisComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
@@ -34,9 +35,13 @@ begin
 
   View := TfrmGruposFiscais.CreateParented(AParent);
   try
-    Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TGrupoSelecionado>>;
+    // A definicao pertence a tela; o estado do checkbox e lido a cada pesquisa, nao na abertura.
+    Definition := TGruposFiscaisQueryDefinition.Create(NextSetupInstance.Resolve<ISqlDataSetReaderFactory>,
+      NextSetupInstance.Resolve<IDataSetResultOperations>, NextSetupInstance.Resolve<IColumnLayoutPreferences>,
+      View.IsLixeiraSearch);
 
     Presenter := TGruposFiscaisPresenter.Create(View, Definition, NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<ObterGrupoFiscalPorIdUseCase>,
       NextSetupInstance.Resolve<IRemoverGrupoFiscalUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
@@ -69,7 +74,7 @@ begin
     Frame.fraEmpresas.ConfigurarCarregamento(CarregarEmpresas);
 
     Presenter := TGruposFiscaisCadastroPresenter.Create(Frame, NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ObterGrupoFiscalPorIdUseCase>, NextSetupInstance.Resolve<ISalvarGrupoFiscalUseCase>);
+      NextSetupInstance.Resolve<ISalvarGrupoFiscalUseCase>);
     Frame.ConfigurarPresenter(Presenter);
     Result := Frame;
   except

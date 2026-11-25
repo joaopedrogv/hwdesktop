@@ -24,7 +24,6 @@ uses
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
-  NextDatasetDefinition, GruposFiscaisQueryDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
   IConfiguracoesRepositoryUnit, ConfiguracoesRepositoryUnit,
@@ -76,7 +75,6 @@ begin
 
   // Sem interface, a instancia nao e contada por referencia: o container a possui e o apresentador nao a libera.
   AContainer.RegisterType<ObterGrupoFiscalPorIdUseCase>.AsSingleton;
-  AContainer.RegisterType<INextDatasetDefinition<TGrupoSelecionado>, TGruposFiscaisQueryDefinition>().AsTransient;
 
   // Repositorios e casos de uso de leitura nao guardam estado e leem a conexao do Setup.
   AContainer.RegisterType<IOperacoesFiscaisIbsCbsRepository, OperacoesFiscaisIbsCbsRepository>.AsSingleton;
