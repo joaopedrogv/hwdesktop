@@ -46,7 +46,9 @@ begin
       View.IsLixeiraSearch);
 
     Presenter := TOperacoesFiscaisIbsCbsPresenter.Create(View, Definition,
-      NextSetupInstance.Resolve<IAuthorizationService>, NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>);
+      NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
+      NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
       View.ConfigurarTela(Definition, Presenter, Preferences, TOperacoesFiscaisIbsCbsComposition.CriarEditor);
@@ -90,7 +92,6 @@ begin
 
     Presenter := TOperacoesFiscaisIbsCbsCadastroPresenter.Create(Frame,
       NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
       NextSetupInstance.Resolve<SalvarOperacaoFiscalIbsCbsUseCase>,
       NextSetupInstance.Resolve<ResolverRegraFiscalIbsCbsUseCase>);
     Frame.ConfigurarPresenter(Presenter);

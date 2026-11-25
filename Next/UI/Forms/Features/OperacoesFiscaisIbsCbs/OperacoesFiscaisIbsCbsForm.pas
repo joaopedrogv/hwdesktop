@@ -6,7 +6,8 @@ uses
   System.SysUtils, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm,
   PresenterConsultaBase, NextDatasetDefinition, LocalPreferences,
   OperacoesFiscaisIbsCbsView, OperacoesFiscaisIbsCbsPresenter,
-  OperacoesFiscaisIbsCbsQueryDefinition, EditorCadastro, Vcl.Menus, System.ImageList, Vcl.ImgList, Data.DB,
+  OperacoesFiscaisIbsCbsQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, EditorCadastro, Vcl.Menus,
+  System.ImageList, Vcl.ImgList, Data.DB,
   DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
 
 type
@@ -16,10 +17,10 @@ type
     procedure btnAlterarClick(Sender: TObject);
     procedure btnExcluirClick(Sender: TObject);
   private
-    function TituloAlteracao(const ASelecao: TOperacaoFiscalSelecionada): string;
+    function TituloAlteracao(const AOperacao: OperacaoFiscalIbsCbsEtd): string;
   protected
   public
-    function AbrirEdicao(const ASelecao: TOperacaoFiscalSelecionada): Boolean;
+    function AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
     function AbrirInclusao: Boolean;
     // Opcao lida pela definicao em cada pesquisa: vale para a proxima busca e nao altera o resultado ja apresentado.
     function IsLixeiraSearch: Boolean;
@@ -59,7 +60,7 @@ begin
   btnExcluir.OnClick := btnExcluirClick;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.TituloAlteracao(const ASelecao: TOperacaoFiscalSelecionada): string;
+function TfrmOperacoesFiscaisIbsCbs.TituloAlteracao(const AOperacao: OperacaoFiscalIbsCbsEtd): string;
 var
   Descricao: string;
 
@@ -75,63 +76,71 @@ var
 
 begin
   Descricao := '';
-  Adicionar(ASelecao.OperacaoInternaDescricao);
-  Adicionar(ASelecao.RegraFiscalDescricao);
-  Adicionar(ASelecao.GrupoFiscalDescricao);
+  Adicionar(AOperacao.OperacaoInternaDescricao);
+  Adicionar(AOperacao.RegraFiscalDescricao);
+  Adicionar(AOperacao.GrupoFiscalDescricao);
 
   // Sem descricao o identificador ainda permite reconhecer a aba aberta.
   if Descricao = '' then
-    Descricao := ASelecao.Id;
+    Descricao := AOperacao.Id;
 
   Result := 'Alterar - ' + Descricao;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.AbrirEdicao(const ASelecao: TOperacaoFiscalSelecionada): Boolean;
+function TfrmOperacoesFiscaisIbsCbs.AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
 var
   Id: string;
-  PreparacaoFalhou: Boolean;
+  FalhaCarga: string;
 begin
   Result := False;
-  Id := Trim(ASelecao.Id);
+  Id := Trim(AOperacao.Id);
   if Id = '' then
     Exit;
 
-  PreparacaoFalhou := False;
-  Result := AbrirAba(Id, TituloAlteracao(ASelecao),
-    procedure(AEditor: TWinControl)
+  FalhaCarga := '';
+  Result := AbrirAbaPreparada(Id, TituloAlteracao(AOperacao),
+    function(AEditor: TWinControl): Boolean
     begin
-      if TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararAbaAlteracao(Id) then
-        Exit;
-      PreparacaoFalhou := True;
-      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
-      Abort;
+      Result := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararAlteracao(AOperacao);
+      if not Result then
+        FalhaCarga := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).FalhaCarga;
     end);
 
-  if Result or PreparacaoFalhou then
+  if Result then
     Exit;
 
-  ShowError('Não foi possível iniciar a alteração da operação fiscal.');
+  if FalhaCarga = '' then
+  begin
+    ShowError('Não foi possível iniciar a alteração da operação fiscal.');
+    Exit;
+  end;
+
+  ShowWarning('Não foi possível carregar os seletores e as empresas para a alteração: ' + FalhaCarga + '.');
 end;
 
 function TfrmOperacoesFiscaisIbsCbs.AbrirInclusao: Boolean;
 var
-  PreparacaoFalhou: Boolean;
+  FalhaCarga: string;
 begin
-  PreparacaoFalhou := False;
-  Result := AbrirAba(ChaveAbaInclusao, 'Inclusão',
-    procedure(AEditor: TWinControl)
+  FalhaCarga := '';
+  Result := AbrirAbaPreparada(ChaveAbaInclusao, 'Inclusão',
+    function(AEditor: TWinControl): Boolean
     begin
-      if TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararAbaInclusao then
-        Exit;
-      PreparacaoFalhou := True;
-      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
-      Abort;
+      Result := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararInclusao;
+      if not Result then
+        FalhaCarga := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).FalhaCarga;
     end);
 
-  if Result or PreparacaoFalhou then
+  if Result then
     Exit;
 
-  ShowError('Não foi possível iniciar a inclusão da operação fiscal.');
+  if FalhaCarga = '' then
+  begin
+    ShowError('Não foi possível iniciar a inclusão da operação fiscal.');
+    Exit;
+  end;
+
+  ShowWarning('Não foi possível carregar os seletores e as empresas para a inclusão: ' + FalhaCarga + '.');
 end;
 
 function TfrmOperacoesFiscaisIbsCbs.IsLixeiraSearch: Boolean;
