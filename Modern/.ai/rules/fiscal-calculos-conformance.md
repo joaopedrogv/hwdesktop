@@ -40,6 +40,11 @@ oficial da calculadora. As tabelas de decisão, exemplos e justificativas estão
    Jackson e DML de tabela espelho são `not-applicable` no ERP, salvo decisão explícita.
 10. **Divergência estrutural aceita é registrada** com dono e gatilho de retomada; a
     limitação fica visível no plano, no desenho e no arquivo de decisões.
+11. **Expressões vêm do dado.** A tabela do avaliador é um espelho fechado de
+    `TRATAMENTO_TRIBUTARIO` (`TRTR_EXPRESSAO_*`), não um parser genérico. Expressão nova exige
+    export atual da tabela ou evidência nas migrações (estado final); nunca se inventa
+    expressão nem se altera a do banco. Expressão sintética de teste fica fora da tabela de
+    produção.
 
 ## Comentários de correspondência
 

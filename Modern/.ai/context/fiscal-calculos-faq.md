@@ -54,3 +54,10 @@ Não. Dados de espelho vêm da sincronização; migração ERP trata schema e da
 **12. Onde registro uma divergência estrutural aceita?**
 No arquivo de decisões (`fiscal-calculos-decisions.md`) com dono e gatilho de retomada, e
 no plano/desenho do incremento correspondente.
+
+**13. Apareceu `Expressão desconhecida`. O que faço?**
+Não invente a expressão nem altere a do banco. Peça ao desenvolvedor o export atual de
+`TRATAMENTO_TRIBUTARIO` ou extraia das migrações RTC, preferindo o estado final, e compare as
+colunas `TRTR_EXPRESSAO_*` com a tabela do avaliador. Adicione só a expressão real ausente, com
+`DecimalCalculo` e teste. Expressão sintética de teste (ex.: `0.50`) fica em decorator, não na
+tabela de produção. Ver `fiscal-calculos-java-mapping.md` §9.
