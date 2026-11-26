@@ -6,27 +6,35 @@ uses
   AuthorizationService, EventosDFeView, RemoverEventoDFeUseCaseUnit,
   TransmitirEventoDFeUseCaseUnit, ConsultarSituacaoEventoDFeUseCaseUnit,
   EventoDFeTransmissaoTypesUnit, NextDatasetDefinition,
-  EventosDFeQueryDefinition, PresenterConsultaBase;
+  EventosDFeQueryDefinition, PresenterConsultaBase,
+  ObterEventoDFe112150PorIdUseCaseUnit, ObterEventoDFe211130PorIdUseCaseUnit;
 
 type
-  // A preparação, o carregamento e a gravação do registro pertencem ao apresentador do cadastro.
+  // O carregamento e a restauração pertencem a este apresentador; a gravação, ao apresentador do cadastro.
   TEventosDFePresenter = class(TPresenterConsultaBase)
   private
     // A view pertence à tela e as demais dependências ao container de composição: o apresentador apenas as utiliza e
     // nunca as libera.
     FView: IEventosDFeView;
     FQueryDefinition: INextDatasetDefinition<TEventoDFeSelecionado>;
+    FObterEvento112150: ObterEventoDFe112150PorIdUseCase;
+    FObterEvento211130: ObterEventoDFe211130PorIdUseCase;
     FRemoverEvento: IRemoverEventoDFeUseCase;
     FTransmitirEvento: TransmitirEventoDFeUseCase;
     FConsultarSituacaoEvento: ConsultarSituacaoEventoDFeUseCase;
     FOperacaoEmAndamento: Boolean;
+    function CarregarEAbrir112150(const AId: string): Boolean;
+    function CarregarEAbrir211130(const AId: string): Boolean;
     procedure ApresentarResultadoTransmissao(const AResultado: TEventoDFeResultadoTransmissao);
     procedure ApresentarResultadoConsultaSituacao(
       const AResultado: TEventoDFeResultadoConsultarSituacao);
   public
     constructor Create(const AView: IEventosDFeView;
       AQueryDefinition: INextDatasetDefinition<TEventoDFeSelecionado>;
-      AAuthorization: IAuthorizationService; ARemoverEvento: IRemoverEventoDFeUseCase;
+      AAuthorization: IAuthorizationService;
+      AObterEvento112150: ObterEventoDFe112150PorIdUseCase;
+      AObterEvento211130: ObterEventoDFe211130PorIdUseCase;
+      ARemoverEvento: IRemoverEventoDFeUseCase;
       ATransmitirEvento: TransmitirEventoDFeUseCase;
       AConsultarSituacaoEvento: ConsultarSituacaoEventoDFeUseCase);
     function PodeTransmitir: Boolean;
@@ -42,7 +50,8 @@ implementation
 
 uses
   System.SysUtils, EValidacaoNegocioUnit, StatusRegistroEnumUnit, TipoEventoDFeUnit,
-  EventoDFeStatusUnit, EventoDFeConsultaDecisaoUnit;
+  EventoDFeStatusUnit, EventoDFeConsultaDecisaoUnit, EventoDFe112150EtdUnit,
+  EventoDFe211130EtdUnit;
 
 const
   // Códigos do cadastro legado usados por esta funcionalidade. O host recebe o processo, a ação, a tabela e a chave e
@@ -52,6 +61,7 @@ const
   ProcessoAlteracao = 'EVT003';
   ProcessoExclusao112150 = 'EVT006';
   ProcessoExclusao211130 = 'EVT007';
+  ProcessoRestauracao = 'EVT008';
   ProcessoTransmissao = 'EVT009';
   ProcessoConsultaSituacao = 'EVT010';
   TabelaEventosDFe = 'EVENTOS_DFE';
@@ -72,7 +82,10 @@ end;
 
 constructor TEventosDFePresenter.Create(const AView: IEventosDFeView;
   AQueryDefinition: INextDatasetDefinition<TEventoDFeSelecionado>;
-  AAuthorization: IAuthorizationService; ARemoverEvento: IRemoverEventoDFeUseCase;
+  AAuthorization: IAuthorizationService;
+  AObterEvento112150: ObterEventoDFe112150PorIdUseCase;
+  AObterEvento211130: ObterEventoDFe211130PorIdUseCase;
+  ARemoverEvento: IRemoverEventoDFeUseCase;
   ATransmitirEvento: TransmitirEventoDFeUseCase;
   AConsultarSituacaoEvento: ConsultarSituacaoEventoDFeUseCase);
 begin
@@ -82,6 +95,10 @@ begin
     raise Exception.Create('A view de Eventos DF-e não foi informada.');
   if AQueryDefinition = nil then
     raise Exception.Create('A consulta de Eventos DF-e não foi informada.');
+  if AObterEvento112150 = nil then
+    raise Exception.Create('O caso de uso de carregamento do evento 112150 não foi informado.');
+  if AObterEvento211130 = nil then
+    raise Exception.Create('O caso de uso de carregamento do evento 211130 não foi informado.');
   if ARemoverEvento = nil then
     raise Exception.Create('O caso de uso de remoção de Eventos DF-e não foi informado.');
   if ATransmitirEvento = nil then
@@ -91,6 +108,8 @@ begin
 
   FView := AView;
   FQueryDefinition := AQueryDefinition;
+  FObterEvento112150 := AObterEvento112150;
+  FObterEvento211130 := AObterEvento211130;
   FRemoverEvento := ARemoverEvento;
   FTransmitirEvento := ATransmitirEvento;
   FConsultarSituacaoEvento := AConsultarSituacaoEvento;
@@ -375,9 +394,12 @@ begin
 
   Chave := IntToStr(TipoEventoDFeCodigo(Tipo));
   if FView.AtivarInclusao(Chave) then
-    Result := True
-  else
-    Result := FView.AbrirInclusao(Chave, 'Inclusão - ' + TipoEventoDFeDisplay(Tipo));
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  Result := FView.AbrirInclusao(Chave, 'Inclusão - ' + TipoEventoDFeDisplay(Tipo), Tipo);
 end;
 
 function TEventosDFePresenter.SolicitarEdicao: Boolean;
@@ -404,7 +426,112 @@ begin
   if not Autorizar(ProcessoAlteracao, aaAlterar, TabelaEventosDFe, IntToStr(Selecao.SeqId)) then
     Exit;
 
-  Result := FView.AbrirEdicao(Selecao);
+  case Selecao.TipoEvento of
+    teAtualizacaoPrevisaoEntrega:
+      Result := CarregarEAbrir112150(Selecao.Id);
+    teImobilizacaoItem:
+      Result := CarregarEAbrir211130(Selecao.Id);
+  else
+    Result := False;
+  end;
+end;
+
+function TEventosDFePresenter.CarregarEAbrir112150(
+  const AId: string): Boolean;
+var
+  Evento: EventoDFe112150Etd;
+begin
+  Result := False;
+  Evento := nil;
+  try
+    try
+      Evento := FObterEvento112150.Executar(AId);
+      if Evento = nil then
+      begin
+        FView.ShowError('O evento selecionado não foi encontrado.');
+        Exit;
+      end;
+
+      if Evento.Ativo <> saAtivo then
+      begin
+        if not FView.ShowQuestion(Format(
+          'O evento de código %d está na lixeira. Deseja restaurar o registro?',
+          [Evento.SeqId])) then
+          Exit;
+
+        if not Autorizar(ProcessoRestauracao, aaAlterar, TabelaEventosDFe,
+          IntToStr(Evento.SeqId)) then
+          Exit;
+
+        // A restauração é persistida somente pela gravação.
+        Evento.Ativo := saAtivo;
+      end;
+    except
+      on E: EValidacaoNegocio do
+      begin
+        FView.ShowError(E.Message);
+        Exit;
+      end;
+      on E: Exception do
+      begin
+        FView.ShowError('Não foi possível carregar o evento para edição.');
+        Exit;
+      end;
+    end;
+
+    Result := FView.AbrirEdicao112150(Evento);
+  finally
+    Evento.Free;
+  end;
+end;
+
+function TEventosDFePresenter.CarregarEAbrir211130(
+  const AId: string): Boolean;
+var
+  Evento: EventoDFe211130Etd;
+begin
+  Result := False;
+  Evento := nil;
+  try
+    try
+      Evento := FObterEvento211130.Executar(AId);
+      if Evento = nil then
+      begin
+        FView.ShowError('O evento selecionado não foi encontrado.');
+        Exit;
+      end;
+
+      if Evento.Ativo <> saAtivo then
+      begin
+        if not FView.ShowQuestion(Format(
+          'O evento de código %d está na lixeira. Deseja restaurar o registro?',
+          [Evento.SeqId])) then
+          Exit;
+
+        if not Autorizar(ProcessoRestauracao, aaAlterar, TabelaEventosDFe,
+          IntToStr(Evento.SeqId)) then
+          Exit;
+
+        // A restauração é persistida somente pela gravação.
+        Evento.Ativo := saAtivo;
+      end;
+    except
+      on E: EValidacaoNegocio do
+      begin
+        FView.ShowError(E.Message);
+        Exit;
+      end;
+      on E: Exception do
+      begin
+        FView.ShowError('Não foi possível carregar o evento para edição.');
+        Exit;
+      end;
+    end;
+
+    Result := FView.AbrirEdicao211130(Evento);
+  finally
+    Evento.Free;
+  end;
 end;
 
 end.

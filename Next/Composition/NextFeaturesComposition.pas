@@ -24,7 +24,7 @@ uses
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
-  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, NextDatasetDefinition,
+  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, EventosDFeQueryDefinition, NextDatasetDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
   IConfiguracoesRepositoryUnit, ConfiguracoesRepositoryUnit,
@@ -119,6 +119,10 @@ begin
   AContainer.RegisterType<IEventoDFeEnvelopeResolver, EventoDFeEnvelopeResolver>.AsSingleton;
   AContainer.RegisterType<TransmitirEventoDFeUseCase>.AsSingleton;
   AContainer.RegisterType<ConsultarSituacaoEventoDFeUseCase>.AsSingleton;
+
+  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
+  AContainer.RegisterType<INextDatasetDefinition<TEventoDFeSelecionado>,
+    TEventosDFeQueryDefinition>.AsTransient;
 
   TEventosDFeComposition.Registrar(AContainer);
 

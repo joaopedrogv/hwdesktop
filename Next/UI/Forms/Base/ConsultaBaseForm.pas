@@ -11,9 +11,6 @@ uses
   EditorCadastro, ConsultaBaseView, System.ImageList, Vcl.Menus;
 
 type
-  // Configura o editor recem-criado antes de a aba ser ativada: e o ponto em que o rascunho da funcionalidade nasce.
-  TConfigurarAbaCadastro = reference to procedure(AEditor: TWinControl);
-
   // Prepara o editor recém-criado; False descarta a aba antes de ela ser apresentada.
   TPrepararAbaCadastro = reference to function(AEditor: TWinControl): Boolean;
 
@@ -109,8 +106,7 @@ type
     function AbaDoControle(AControle: TControl): TTabSheet;
     function AbaCadastroDoControle(AOrigem: TObject): TAbaCadastro;
     function MontarAba(const AChave, ATitulo: string;
-      const APreparar: TPrepararAbaCadastro;
-      AOcultarAtePreparar: Boolean): Boolean;
+      const APreparar: TPrepararAbaCadastro): Boolean;
     //
     procedure EditorSalvo(const AEditor: TWinControl);
     procedure EditorCancelado(const AEditor: TWinControl);
@@ -146,7 +142,6 @@ type
     // Devolve False na negativa de autorizacao e na falha, sem limpar a grade.
     function RefreshResult: Boolean;
     procedure DoInitializeView; override;
-    function AbrirAba(const AChave, ATitulo: string; AConfigurar: TConfigurarAbaCadastro): Boolean;
     // Monta a aba, prepara o editor e só a apresenta quando a preparação retorna True.
     function AbrirAbaPreparada(const AChave, ATitulo: string;
       const APreparar: TPrepararAbaCadastro): Boolean;
@@ -795,25 +790,14 @@ begin
   Result := FAbasCadastro[AIndice].Editor;
 end;
 
-function TfrmConsultaBase.AbrirAba(const AChave, ATitulo: string; AConfigurar: TConfigurarAbaCadastro): Boolean;
-begin
-  Result := MontarAba(AChave, ATitulo,
-    function(AEditor: TWinControl): Boolean
-    begin
-      if Assigned(AConfigurar) then
-        AConfigurar(AEditor);
-      Result := True;
-    end, False);
-end;
-
 function TfrmConsultaBase.AbrirAbaPreparada(const AChave, ATitulo: string;
   const APreparar: TPrepararAbaCadastro): Boolean;
 begin
-  Result := MontarAba(AChave, ATitulo, APreparar, True);
+  Result := MontarAba(AChave, ATitulo, APreparar);
 end;
 
 function TfrmConsultaBase.MontarAba(const AChave, ATitulo: string;
-  const APreparar: TPrepararAbaCadastro; AOcultarAtePreparar: Boolean): Boolean;
+  const APreparar: TPrepararAbaCadastro): Boolean;
 var
   Chave: string;
   Descritor: TAbaCadastro;
@@ -848,12 +832,9 @@ begin
     Descritor.Aba := Tela;
 
     // A aba nova só é apresentada depois da preparação: oculta, a montagem mantém a página anterior ativa.
-    if AOcultarAtePreparar then
-    begin
-      Tela.TabVisible := False;
-      if AbaRecuperada <> nil then
-        pcAbas.ActivePage := AbaRecuperada;
-    end;
+    Tela.TabVisible := False;
+    if AbaRecuperada <> nil then
+      pcAbas.ActivePage := AbaRecuperada;
 
     // A area ocupa o restante da aba e e a dona do editor: libera-la encerra o editor junto.
     Area := TScrollBox.Create(Tela);
@@ -883,8 +864,7 @@ begin
         Exit;
       end;
 
-    if AOcultarAtePreparar then
-      Tela.TabVisible := True;
+    Tela.TabVisible := True;
 
     Inc(FTokenAbaCadastro);
     Descritor.Token := FTokenAbaCadastro;
