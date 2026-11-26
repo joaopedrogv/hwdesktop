@@ -165,6 +165,7 @@
         <DCCReference Include="UnitTests\Service\Teste_BaseCalculoUnificadaService.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoCbsIbsService_CompraGovernamental.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoCbsIbsService_CadeiaDecimal.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_CalculoCbsIbsService_Diferimento.pas"/>
     <DCCReference Include="UnitTests\Service\Teste_CasosFixosArredondamento.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas"/>

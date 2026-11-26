@@ -94,6 +94,7 @@ type
     function SetBaseCalculo(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function SetTributoCalculado(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function SetPercentualDiferimento(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
+    function SetPBio(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function Build: VariaveisAvaliador;
   end;
 
@@ -137,6 +138,7 @@ type
     function SetBaseCalculo(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function SetTributoCalculado(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function SetPercentualDiferimento(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
+    function SetPBio(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
     function Build: VariaveisAvaliador;
   end;
 
@@ -296,6 +298,12 @@ end;
 function VariaveisBuilder.SetPercentualDiferimento(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
 begin
   FData.FPercentualDiferimento := Value;
+  Result := Self;
+end;
+
+function VariaveisBuilder.SetPBio(const Value: DecimalCalculo): IVariaveisAvaliadorBuilder;
+begin
+  FData.FPBio := Value;
   Result := Self;
 end;
 

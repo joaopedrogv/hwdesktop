@@ -39,10 +39,9 @@ const
   ARQ_GRUPO_IBSCBS = 'GrupoIBSCBSModelUnit.pas';
   ARQ_RESULTADO_CBS_IBS = 'ResultadoCbsIbsUnit.pas';
 
-// Sitios ainda nao migrados e seus donos: I03 (CBS/IBS), I09 (diferimento/
-// monofasia), I10 (compra governamental) e I15 (servico de IS). Os residuos dos
-// arquivos abaixo ficam explicitos nesta allowlist; qualquer ocorrencia nova
-// fora dela reprova o teste.
+// Sitios ainda nao migrados e seus donos: fronteiras de tipo, I10 (compra
+// governamental) e I15 (servico de IS). Os residuos dos arquivos abaixo ficam
+// explicitos nesta allowlist; qualquer ocorrencia nova fora dela reprova o teste.
 function Permissao(const AArquivo, ATrecho, ADono: string): TPermissaoSitio;
 begin
   Result.Arquivo := AArquivo;
@@ -243,23 +242,10 @@ begin
     VerificarRegra(Raiz, ARQ_CBS_IBS,
       ['ArredondarInterno', 'RoundHalfUpTo2', 'RoundHalfUpTo4', 'DeDouble', 'ParaDouble',
        'marHalfUp'],
-      [Permissao(ARQ_CBS_IBS,
-        'NumberService.RoundHalfUpTo4( NumberService.MovePointRightCurr(PercentualDiferimento.Value, 2))', 'I09'),
+      [Permissao(ARQ_CBS_IBS, 'Result := aliquotaDecimal.ParaDouble;',
+        'I16 (entrada de aliquota)'),
        Permissao(ARQ_CBS_IBS,
-        'NumberService.RoundHalfUpTo2(ValorDiferimento.Value)', 'I09'),
-       Permissao(ARQ_CBS_IBS,
-        'NumberService.RoundHalfUpTo2(ValorImpostoSeletivoCalculado)', 'I09'),
-       Permissao(ARQ_CBS_IBS, 'Result := fator.ParaDouble;', 'I09'),
-       Permissao(ARQ_CBS_IBS, 'Result := aliquotaDecimal.ParaDouble;',
-        'fronteira de tipo (setter legado Double)'),
-       Permissao(ARQ_CBS_IBS,
-        'valorPercentualReducao.SetValue( fatorPercentual.ParaDouble )', 'I03'),
-       Permissao(ARQ_CBS_IBS, 'pBio.SetValue( fatorPercentual.ParaDouble )', 'I09'),
-       Permissao(ARQ_CBS_IBS, 'pDif.SetValue( fatorPercentual.ParaDouble )', 'I09'),
-       Permissao(ARQ_CBS_IBS,
-        'resultadoPercentualDiferimento.SetValue( resultadoPercentualDiferimentoDecimal.ParaDouble)', 'I09'),
-       Permissao(ARQ_CBS_IBS,
-        'resultadoValorDiferimento.SetValue( resultadoValorDiferimentoDecimal.ParaDouble)', 'I09')],
+        'valorPercentualReducao.SetValue( fatorPercentual.ParaDouble )', 'I15 (fronteira DoubleNullable)')],
       Falhas);
 
     VerificarRegra(Raiz, ARQ_COMPRA_GOV,

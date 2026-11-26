@@ -63,6 +63,7 @@ uses
   Teste_BaseCalculoUnificadaService in 'UnitTests\Service\Teste_BaseCalculoUnificadaService.pas',
   Teste_CalculoCbsIbsService_CompraGovernamental in 'UnitTests\Service\Teste_CalculoCbsIbsService_CompraGovernamental.pas',
   Teste_CalculoCbsIbsService_CadeiaDecimal in 'UnitTests\Service\Teste_CalculoCbsIbsService_CadeiaDecimal.pas',
+  Teste_CalculoCbsIbsService_Diferimento in 'UnitTests\Service\Teste_CalculoCbsIbsService_Diferimento.pas',
   Teste_CasosFixosArredondamento in 'UnitTests\Service\Teste_CasosFixosArredondamento.pas',
   Teste_CalculoImpostoSeletivo_Precisao in 'UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas',
   Teste_CodigoTextoValidacaoRtc in 'UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas',

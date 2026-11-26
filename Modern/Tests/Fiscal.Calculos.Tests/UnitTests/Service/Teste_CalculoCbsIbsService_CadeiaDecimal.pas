@@ -109,9 +109,11 @@ type
     procedure CriarService(AliquotaPadrao: Currency;
       const ExpressaoAliquotaEfetiva: string; PossuiPercentualReducao: Boolean);
     function CriarTratamentoMonofasico(
-      const ExpressaoTributoCalculado: string): TratamentoTributarioEtd;
+      const ExpressaoTributoCalculado, ExpressaoTributoDevido: string): TratamentoTributarioEtd;
     function CriarItemComQuantidade(const Quantidade: CurrencyNullable): ItemCalculoInput;
-    procedure CriarServiceMonofasico(const ExpressaoTributoCalculado: string);
+    procedure CriarServiceMonofasico(
+      const ExpressaoTributoCalculado, ExpressaoTributoDevido: string;
+      InGrupoMonofasiaReten, InGrupoMonofasiaRet, InGrupoMonofasiaDiferimento: Boolean);
   public
     [Setup]
     procedure Setup;
@@ -132,6 +134,15 @@ type
 
     [Test]
     procedure teste_QuantidadeAusente_UsaEfetiva1;
+
+    [Test]
+    procedure teste_MonofasiaPadraoRet_QuantidadeQuatroCasas;
+
+    [Test]
+    procedure teste_MonofasiaDiferimento_PercentualQuatroCasas;
+
+    [Test]
+    procedure teste_MonofasiaRetencao_QuantidadeFatorBio;
   end;
 
 implementation
@@ -283,7 +294,7 @@ begin
 end;
 
 function TTest_CalculoCbsIbsService_CadeiaDecimal.CriarTratamentoMonofasico(
-  const ExpressaoTributoCalculado: string): TratamentoTributarioEtd;
+  const ExpressaoTributoCalculado, ExpressaoTributoDevido: string): TratamentoTributarioEtd;
 var
   sn: StringNullable;
   dn: DateNullable;
@@ -298,7 +309,7 @@ begin
     StringNullable.Create('aliquotaAdRemSecundaria'),
     'quantidade',
     ExpressaoTributoCalculado,
-    'quantidade*aliquota',
+    ExpressaoTributoDevido,
     sn, sn,
     False, False, False, False, False, True,
     0, dn
@@ -319,14 +330,15 @@ begin
 end;
 
 procedure TTest_CalculoCbsIbsService_CadeiaDecimal.CriarServiceMonofasico(
-  const ExpressaoTributoCalculado: string);
+  const ExpressaoTributoCalculado, ExpressaoTributoDevido: string;
+  InGrupoMonofasiaReten, InGrupoMonofasiaRet, InGrupoMonofasiaDiferimento: Boolean);
 begin
   FTratamentosTribRepo := TFakeCadeiaTratamentos.Create(
-    CriarTratamentoMonofasico(ExpressaoTributoCalculado));
+    CriarTratamentoMonofasico(ExpressaoTributoCalculado, ExpressaoTributoDevido));
   FClassificacoesTribRepo := TFakeCadeiaClassificacao.Create(
     ClassificacaoTributariaCalculoModel.Create(
       1, '000001', 'Uniforme setorial',
-      True, False, False, False, // monofasia padrao
+      True, InGrupoMonofasiaReten, InGrupoMonofasiaRet, InGrupoMonofasiaDiferimento, // monofasia padrao/reten/ret/diferimento
       False));
   FAliquotaPadraoRepo := TFakeCadeiaAliquotaPadrao.Create(0);
   FPercentualReducaoRepo := TFakeCadeiaPercentualReducao.Create(CurrencyNullable.Create(10));
@@ -445,7 +457,8 @@ begin
   // (v0073, VARIACAO_EAC), pBio = 0,30 e aliquotaAdRemSecundaria = 0,1922.
   // A expressao resulta 0,0050843764... e o I03 publica 0,01.
   CriarServiceMonofasico(
-    '(variacaoPontoPercentual/100)*quantidade*(pBio/(1-pBio))*aliquotaAdRemSecundaria');
+    '(variacaoPontoPercentual/100)*quantidade*(pBio/(1-pBio))*aliquotaAdRemSecundaria',
+    'quantidade*aliquota', False, False, False);
   item := CriarItemComQuantidade(CurrencyNullable.Create(1.2345));
 
   resultado := FService.Calcular(
@@ -474,6 +487,101 @@ begin
 
   Assert.AreEqual(1.0, resultado.Quantidade, 0.0001,
     'quantidade ausente deve assumir 1 no calculo');
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.teste_MonofasiaPadraoRet_QuantidadeQuatroCasas;
+var
+  item: ItemCalculoInput;
+  resultado: ResultadoCbsIbs;
+begin
+  // Monofasia padrao com retencao (v0073, obterGrupoMonofasia): quantidade 1,2345
+  // pela variacao de 5 pontos gera 1,2345 * 5 / 100 = 0,061725, publicado a 4
+  // casas como 0,0617. O grupo retido mantem a quantidade integral; a aliquota
+  // ad rem vem de resultadoAliquota: (1-pBio)*0,7925+pBio*0,1922 = 0,61241,
+  // publicada a 4 casas como 0,6124.
+  CriarServiceMonofasico(
+    '(variacaoPontoPercentual/100)*quantidade*(pBio/(1-pBio))*aliquotaAdRemSecundaria',
+    'quantidade*aliquota', False, True, False);
+  item := CriarItemComQuantidade(CurrencyNullable.Create(1.2345));
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, TratamentoClassificacaoModel.Create(1, 1, False, False),
+    0, TratamentoClassificacaoModel.NullInstance(), False,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  Assert.IsFalse(resultado.GrupoMonofasia.IsNull(), 'grupo de monofasia presente');
+  Assert.AreEqual(0.01, resultado.TributoCalculado, 0.000000000001);
+  Assert.AreEqual(0.0617, resultado.GrupoMonofasia.TributoMonofasico.Quantidade, 0.0000001,
+    'quantidade monofasica publicada com 4 casas');
+  Assert.AreEqual(0.1922, resultado.GrupoMonofasia.TributoMonofasico.AliquotaAdRem, 0.0000001,
+    'aliquota ad rem secundaria publicada com 4 casas');
+  Assert.AreEqual(0.01, resultado.GrupoMonofasia.TributoMonofasico.Valor, 0.0000001,
+    'valor monofasico igual ao tributo calculado publicado');
+  Assert.IsTrue(resultado.GrupoMonofasia.TributoSujeitoRetencao.IsNull(),
+    'sem retencao o grupo sujeito a retencao permanece nulo');
+  Assert.AreEqual(1.2345, resultado.GrupoMonofasia.TributoRetido.Quantidade, 0.0000001,
+    'quantidade retida preserva as 4 casas da entrada');
+  Assert.AreEqual(0.6124, resultado.GrupoMonofasia.TributoRetido.AliquotaAdRem, 0.0000001,
+    'aliquota ad rem igual a resultadoAliquota publicada');
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.teste_MonofasiaDiferimento_PercentualQuatroCasas;
+var
+  item: ItemCalculoInput;
+  resultado: ResultadoCbsIbs;
+begin
+  // Diferimento monofasico (v0073, obterGrupoMonofasia): 3 * 0,7925 = 2,3775
+  // publica TC 2,38 e o tributo devido 0,1922 publica 0,19. pDif =
+  // (2,38 - 0,19) / 2,38 = 92,01680672...%, publicado a 4 casas como 92,0168;
+  // valorDiferimento = TC - TD = 2,19.
+  CriarServiceMonofasico(
+    'quantidade*aliquotaAdRemPrincipal', 'aliquotaAdRemSecundaria', False, False, True);
+  item := CriarItemComQuantidade(CurrencyNullable.Create(3));
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, TratamentoClassificacaoModel.Create(1, 1, False, False),
+    0, TratamentoClassificacaoModel.NullInstance(), False,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  Assert.AreEqual(2.38, resultado.TributoCalculado, 0.0000001, 'tributo calculado publicado');
+  Assert.AreEqual(0.19, resultado.TributoDevido, 0.0000001, 'tributo devido publicado');
+  Assert.IsFalse(resultado.GrupoMonofasia.TributoDiferido.IsNull(), 'grupo diferido presente');
+  Assert.AreEqual(2.19, resultado.GrupoMonofasia.TributoDiferido.ValorDiferimento, 0.0000001,
+    'valor diferido igual a TC - TD');
+  Assert.AreEqual(92.0168, resultado.GrupoMonofasia.TributoDiferido.PercentualDiferimento, 0.0000001,
+    'percentual de diferimento publicado com 4 casas');
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.teste_MonofasiaRetencao_QuantidadeFatorBio;
+var
+  item: ItemCalculoInput;
+  resultado: ResultadoCbsIbs;
+begin
+  // Retencao monofasica (v0073, obterGrupoMonofasia): 1,2345 * 30/70 =
+  // 0,52907142..., publicada a 4 casas como 0,5291; a aliquota ad rem e a
+  // efetiva publicada (0,1922) e o valor retido e o tributo devido.
+  CriarServiceMonofasico(
+    '(variacaoPontoPercentual/100)*quantidade*(pBio/(1-pBio))*aliquotaAdRemSecundaria',
+    'quantidade*aliquotaAdRemPrincipal', True, False, False);
+  item := CriarItemComQuantidade(CurrencyNullable.Create(1.2345));
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, TratamentoClassificacaoModel.Create(1, 1, False, False),
+    0, TratamentoClassificacaoModel.NullInstance(), False,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  Assert.AreEqual(0.98, resultado.TributoDevido, 0.0000001, 'tributo devido publicado');
+  Assert.IsFalse(resultado.GrupoMonofasia.TributoSujeitoRetencao.IsNull(),
+    'grupo sujeito a retencao presente');
+  Assert.AreEqual(0.5291, resultado.GrupoMonofasia.TributoSujeitoRetencao.Quantidade, 0.0000001,
+    'quantidade sujeita a retencao pelo fator 30/70, publicada com 4 casas');
+  Assert.AreEqual(0.1922, resultado.GrupoMonofasia.TributoSujeitoRetencao.AliquotaAdRem, 0.0000001,
+    'aliquota ad rem efetiva publicada');
+  Assert.AreEqual(0.98, resultado.GrupoMonofasia.TributoSujeitoRetencao.Valor, 0.0000001,
+    'valor sujeito a retencao igual ao tributo devido');
 end;
 
 { TFakeCadeiaSituacaoTributaria }
