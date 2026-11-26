@@ -24,6 +24,7 @@ uses
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
+  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, NextDatasetDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
   IConfiguracoesRepositoryUnit, ConfiguracoesRepositoryUnit,
@@ -67,6 +68,10 @@ begin
   AContainer.RegisterType<IGruposFiscaisRepository, GruposFiscaisRepository>.AsSingleton;
   AContainer.RegisterType<IRemoverGrupoFiscalUseCase, RemoverGrupoFiscalUseCase>.AsTransient;
 
+  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
+  AContainer.RegisterType<INextDatasetDefinition<TGrupoSelecionado>,
+    TGruposFiscaisQueryDefinition>.AsTransient;
+
   // Repositorio e casos de uso sem estado usam a conexao e a sessao do Setup; a instancia unica pode ser reutilizada
   // por qualquer tela.
   AContainer.RegisterType<IEmpresasRepository, EmpresasRepository>.AsSingleton;
@@ -88,6 +93,10 @@ begin
   // A gravacao usa apenas variaveis locais; o container possui a instancia unica e o apresentador nao a libera.
   AContainer.RegisterType<SalvarOperacaoFiscalIbsCbsUseCase>.AsSingleton;
   AContainer.RegisterType<RemoverOperacaoFiscalIbsCbsUseCase>.AsSingleton;
+
+  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
+  AContainer.RegisterType<INextDatasetDefinition<TOperacaoFiscalSelecionada>,
+    TOperacoesFiscaisIbsCbsQueryDefinition>.AsTransient;
 
   // A analise consulta os dois repositorios ja registrados; sem estado, o caso de uso fica como instancia unica.
   AContainer.RegisterType<IResolverRegraFiscalIbsCbsService, ResolverRegraFiscalIbsCbsService>.AsTransient;

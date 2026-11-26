@@ -5,8 +5,8 @@ interface
 uses
   System.SysUtils,
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm, PresenterConsultaBase,
-  GruposFiscaisPresenter, GruposFiscaisView, NextDatasetDefinition,
-  LocalPreferences,
+  GruposFiscaisPresenter, GruposFiscaisView, GruposFiscaisQueryDefinition,
+  NextDatasetDefinition, FilterCriterion, LocalPreferences,
   GrupoFiscalCadastroFrame, GrupoFiscalEtdUnit, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
   DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
 
@@ -19,8 +19,6 @@ type
   public
     function AbrirEdicao(const AGrupo: GrupoFiscalEtd): Boolean;
     function AbrirInclusao: Boolean;
-    // Opcao lida pela definicao em cada pesquisa: vale para a proxima busca e nao altera o resultado ja apresentado.
-    function IsLixeiraSearch: Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinitionBase;
       const APresenter: TGruposFiscaisPresenter; const APreferences: ILocalPreferences;
       const ACriarEditor: TCriarEditorCadastroComandos);
@@ -41,6 +39,11 @@ begin
 
   // As validacoes precisam acontecer antes da posse. a sequencia preserva o resultado esperado
   Attach(ADefinition, 'Grupos Fiscais');
+  AssociarCriteriosAdicionais(
+    function: TFilterCriteria
+    begin
+      Result := TGruposFiscaisQueryDefinition.CriterioAdicional(chkLixeira.Checked);
+    end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
   AssociarPresenter(APresenter);
@@ -120,11 +123,6 @@ begin
     ShowWarning('Não foi possível carregar as empresas para a inclusão.')
   else
     ShowError('Não foi possível iniciar a inclusão do grupo fiscal.');
-end;
-
-function TfrmGruposFiscais.IsLixeiraSearch: Boolean;
-begin
-  Result := chkLixeira.Checked;
 end;
 
 end.

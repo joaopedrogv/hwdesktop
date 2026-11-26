@@ -20,6 +20,9 @@ type
   // Intencao registrada no clique: somente a gravacao confirmada reconsulta a grade depois de liberar a aba.
   TIntencaoFechamentoAba = (ifaNenhuma, ifaSalvar, ifaCancelar);
 
+  // Criterios proprios do filho, lidos a cada nova pesquisa e acrescentados aos criterios do frame.
+  TCriteriosAdicionais = reference to function: TFilterCriteria;
+
 const
   // Chave da unica aba de inclusao da janela.
   ChaveAbaInclusao = '@inclusao';
@@ -72,6 +75,7 @@ type
     procedure btnSairClick(Sender: TObject);
   private
     FFiltersConfigured: Boolean;
+    FCriteriosAdicionais: TCriteriosAdicionais;
     FFilterDefinition: TFilterDefinition;
     FDefinition: INextDatasetDefinitionBase;
     FOperations: IDataSetResultOperations;
@@ -129,6 +133,7 @@ type
     procedure ConfigureFilters(
       const ADefinition: TFilterDefinition; const APreferences: ILocalPreferences; const AIdentity: string
     );
+    procedure AssociarCriteriosAdicionais(const ACriterios: TCriteriosAdicionais);
     procedure AssociarPresenter(APresenter: TPresenterConsultaBase);
     function CanPesquisar: Boolean; virtual;
     procedure RegistrarAcao(AControl: TComponent; AExigeSelecao: Boolean = False);
@@ -282,6 +287,10 @@ begin
     if not CanPesquisar then
       Exit;
 
+    // Os criterios do filho entram em toda pesquisa, inclusive quando o frame nao tem filtros (Todos).
+    if Assigned(FCriteriosAdicionais) then
+      Criteria := CloneFilterCriteria(Criteria) + CloneFilterCriteria(FCriteriosAdicionais());
+
     ClearResult;
     try
       // A definicao administra o proprio leitor.
@@ -380,6 +389,11 @@ begin
   tsConsulta.TabVisible := False;
   lbConsulta.Visible := not tsConsulta.TabVisible;
   pcAbas.ActivePage := tsConsulta;
+end;
+
+procedure TfrmConsultaBase.AssociarCriteriosAdicionais(const ACriterios: TCriteriosAdicionais);
+begin
+  FCriteriosAdicionais := ACriterios;
 end;
 
 procedure TfrmConsultaBase.DoInitializeView;

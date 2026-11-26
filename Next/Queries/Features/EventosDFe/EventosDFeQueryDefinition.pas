@@ -166,7 +166,7 @@ begin
 
   // Os critérios da tela viram condições parametrizadas; campo, operador ou quantidade de valores fora do contrato
   // interrompem a montagem.
-  Result := TQueryFilterSqlBuilder.Build(EventosDFeSql, FilterMarker, Builder.Build, FFiltersDef, ACriteria);
+  Result := TQueryFilterSqlBuilder.Build(EventosDFeSql, FilterMarker, FFiltersDef, ACriteria, Builder.Build);
   Result.Sql := Result.Sql + OrderSql;
 end;
 

@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm,
-  PresenterConsultaBase, NextDatasetDefinition, LocalPreferences,
+  PresenterConsultaBase, NextDatasetDefinition, FilterCriterion, LocalPreferences,
   OperacoesFiscaisIbsCbsView, OperacoesFiscaisIbsCbsPresenter,
   OperacoesFiscaisIbsCbsQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, EditorCadastro, Vcl.Menus,
   System.ImageList, Vcl.ImgList, Data.DB,
@@ -22,8 +22,6 @@ type
   public
     function AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
     function AbrirInclusao: Boolean;
-    // Opcao lida pela definicao em cada pesquisa: vale para a proxima busca e nao altera o resultado ja apresentado.
-    function IsLixeiraSearch: Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
       const APresenter: TOperacoesFiscaisIbsCbsPresenter; const APreferences: ILocalPreferences;
       const ACriarEditor: TCriarEditorCadastroComandos);
@@ -47,6 +45,11 @@ begin
 
   // As validacoes precisam acontecer antes da posse. a sequencia preserva o resultado esperado
   Attach(ADefinition, 'Operações Fiscais IBS/CBS');
+  AssociarCriteriosAdicionais(
+    function: TFilterCriteria
+    begin
+      Result := TOperacoesFiscaisIbsCbsQueryDefinition.CriterioAdicional(chkLixeira.Checked);
+    end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
   AssociarPresenter(APresenter);
@@ -141,11 +144,6 @@ begin
   end;
 
   ShowWarning('Não foi possível carregar os seletores e as empresas para a inclusão: ' + FalhaCarga + '.');
-end;
-
-function TfrmOperacoesFiscaisIbsCbs.IsLixeiraSearch: Boolean;
-begin
-  Result := chkLixeira.Checked;
 end;
 
 procedure TfrmOperacoesFiscaisIbsCbs.btnNovoAcoesClick(Sender: TObject);

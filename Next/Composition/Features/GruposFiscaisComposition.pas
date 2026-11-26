@@ -21,7 +21,6 @@ uses
   GrupoFiscalCadastroFrame, EmpresaOption, NextSetup, EmpresaOptionsBuilder,
   AuthorizationService, RemoverGrupoFiscalUseCaseUnit,
   SalvarGrupoFiscalUseCaseUnit, ObterGruposFiscaisUseCaseUnit,
-  IDataSetReaderUnit, DatasetResultOperations, ColumnLayoutPreferences,
   ListarEmpresasUseCaseUnit;
 
 class function TGruposFiscaisComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
@@ -35,10 +34,8 @@ begin
 
   View := TfrmGruposFiscais.CreateParented(AParent);
   try
-    // A definicao pertence a tela; o estado do checkbox e lido a cada pesquisa, nao na abertura.
-    Definition := TGruposFiscaisQueryDefinition.Create(NextSetupInstance.Resolve<ISqlDataSetReaderFactory>,
-      NextSetupInstance.Resolve<IDataSetResultOperations>, NextSetupInstance.Resolve<IColumnLayoutPreferences>,
-      View.IsLixeiraSearch);
+    // A definicao e transiente: cada tela resolve a propria instancia e a compartilha com o apresentador.
+    Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TGrupoSelecionado>>;
 
     Presenter := TGruposFiscaisPresenter.Create(View, Definition, NextSetupInstance.Resolve<IAuthorizationService>,
       NextSetupInstance.Resolve<ObterGrupoFiscalPorIdUseCase>,

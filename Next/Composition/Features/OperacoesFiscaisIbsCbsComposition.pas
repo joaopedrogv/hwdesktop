@@ -21,7 +21,6 @@ uses
   OperacoesFiscaisIbsCbsPresenter, OperacoesFiscaisSelecoesBuilder,
   OperacaoFiscalIbsCbsCadastroFrame, OperacoesFiscaisIbsCbsCadastroPresenter,
   SelecaoEntidadeOption, RegraFiscalSelecaoOption, EmpresaOption,
-  IDataSetReaderUnit, DatasetResultOperations, ColumnLayoutPreferences,
   AuthorizationService, NextSetup, EmpresaOptionsBuilder,
   ListarOperacoesInternasUseCaseUnit, ListarGruposFiscaisUseCaseUnit,
   ListarRegrasFiscaisUseCaseUnit, ListarEmpresasUseCaseUnit,
@@ -40,10 +39,8 @@ begin
 
   View := TfrmOperacoesFiscaisIbsCbs.CreateParented(AParent);
   try
-    // A definicao pertence a tela; o estado do checkbox e lido a cada pesquisa, nao na abertura.
-    Definition := TOperacoesFiscaisIbsCbsQueryDefinition.Create(NextSetupInstance.Resolve<ISqlDataSetReaderFactory>,
-      NextSetupInstance.Resolve<IDataSetResultOperations>, NextSetupInstance.Resolve<IColumnLayoutPreferences>,
-      View.IsLixeiraSearch);
+    // A definicao e transiente: cada tela resolve a propria instancia e a compartilha com o apresentador.
+    Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TOperacaoFiscalSelecionada>>;
 
     Presenter := TOperacoesFiscaisIbsCbsPresenter.Create(View, Definition,
       NextSetupInstance.Resolve<IAuthorizationService>,

@@ -7,10 +7,6 @@ uses
   NextQueryDefinition, DatasetColumnDefinition, ColumnLayoutPreferences;
 
 type
-  // Opcao da tela consultada a cada pesquisa: a marcacao do checkbox pertence a view e pode mudar enquanto a janela
-  // permanece aberta.
-  TLixeiraSearch = function: Boolean of object;
-
   // Identificacao da operacao escolhida na grade, com as descricoes ja apresentadas; o record e copiado por valor e
   // nenhum objeto precisa ser liberado.
   TOperacaoFiscalSelecionada = record
@@ -24,14 +20,14 @@ type
   // do registro, informado pela tela em cada pesquisa.
   TOperacoesFiscaisIbsCbsQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TOperacaoFiscalSelecionada>)
   private
-    FLixeiraSearch: TLixeiraSearch;
     function BuildColumns: TDatasetColumnDefinitions;
   protected
     procedure Configure(); override;
     function CreateQueryDefinition(const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition; override;
   public
     constructor Create(AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
-      ALayoutPreferences: IColumnLayoutPreferences; const ALixeiraSearch: TLixeiraSearch);
+      ALayoutPreferences: IColumnLayoutPreferences);
+    class function CriterioAdicional(ALixeira: Boolean): TFilterCriteria; static;
     function TryGetSelected(out ASelected: TOperacaoFiscalSelecionada): Boolean;
   end;
 
@@ -45,7 +41,7 @@ uses
 const
   LayoutDatasetId = 'operacoes.fiscais.ibscbs';
   FilterMarker = '/*FILTROS*/';
-  ActiveParameterName = 'ATIVO';
+  ActiveField = 'ATIVO';
   // Percentuais do diferimento com quatro casas, como no cadastro Modern. Sem a formatacao o proprio campo decidiria as
   // casas apresentadas na grade.
   PercentDisplayFormat = '#,###,##0.0000';
@@ -94,21 +90,15 @@ begin
     '  inner join regras_fiscais_ibscbs r on r.id = o.regra_fiscal_id' + sLineBreak +
     '  left join grupos_fiscais g on g.id = o.grupo_fiscal_id' + sLineBreak +
     ') q' + sLineBreak +
-    'where ATIVO = :' + ActiveParameterName + sLineBreak +
+    'where 1 = 1 ' + sLineBreak +
     FilterMarker;
 end;
 
 constructor TOperacoesFiscaisIbsCbsQueryDefinition.Create(
   AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
-  ALayoutPreferences: IColumnLayoutPreferences;
-  const ALixeiraSearch: TLixeiraSearch);
+  ALayoutPreferences: IColumnLayoutPreferences);
 begin
   inherited Create(AReaderFactory, AOperation, ALayoutPreferences);
-
-  if not Assigned(ALixeiraSearch) then
-    raise Exception.Create('A opção da consulta de Operações Fiscais IBS/CBS não foi informada.');
-
-  FLixeiraSearch := ALixeiraSearch;
 end;
 
 function TOperacoesFiscaisIbsCbsQueryDefinition.BuildColumns:
@@ -150,25 +140,28 @@ begin
   FFiltersDef := BuildFilterDefinition(Columns, True);
 end;
 
+class function TOperacoesFiscaisIbsCbsQueryDefinition.CriterioAdicional(ALixeira: Boolean): TFilterCriteria;
+var
+  Status: StatusRegistroEnum;
+begin
+  if ALixeira then
+    Status := saLixeira
+  else
+    Status := saAtivo;
+
+  Result := [CreateCriterion(ActiveField, foEquals, TFilterValue.FromInteger(Ord(Status)))];
+end;
+
 function TOperacoesFiscaisIbsCbsQueryDefinition.CreateQueryDefinition(
   const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
 var
-  Builder: IParametersBuilder;
-  StatusPesquisa: StatusRegistroEnum;
+  Filters: TFilterDefinition;
 begin
-  // A opcao da tela e lida a cada pesquisa: desmarcada consulta os ativos e marcada consulta a lixeira. A atualizacao
-  // do resultado reusa o SQL e os parametros desta busca e nao passa por aqui.
-  if FLixeiraSearch() then
-    StatusPesquisa := saLixeira
-  else
-    StatusPesquisa := saAtivo;
-
-  Builder := ParametersBuilder.Create(1);
-  Builder.ByName(ActiveParameterName, Ord(StatusPesquisa));
+  Filters.Fields := FFiltersDef.Fields + [FilterField(ActiveField, '', fftInteger, [foEquals])];
 
   // Os criterios da tela viram condicoes parametrizadas; campo, operador ou quantidade de valores fora do contrato
   // interrompem a montagem.
-  Result := TQueryFilterSqlBuilder.Build(OperacoesFiscaisSql, FilterMarker, Builder.Build, FFiltersDef, ACriteria);
+  Result := TQueryFilterSqlBuilder.Build(OperacoesFiscaisSql, FilterMarker, Filters, ACriteria);
   Result.Sql := Result.Sql + OrderSql;
 end;
 
