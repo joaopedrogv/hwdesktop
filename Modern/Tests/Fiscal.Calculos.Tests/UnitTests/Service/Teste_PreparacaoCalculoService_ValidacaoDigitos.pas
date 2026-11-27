@@ -108,11 +108,13 @@ type
   TFakeNcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
   public
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
   end;
 
   TFakeNbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
   public
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
   [TestFixture]
@@ -574,7 +576,19 @@ begin
     'quantidade do IS dentro dos limites nao deve gerar erro de digitos');
 end;
 
+function TFakeNcmAplicavelService.CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
+function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TTest_PreparacaoCalculoService_ValidacaoDigitos);
+
+
 
 end.

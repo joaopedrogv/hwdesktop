@@ -12,22 +12,25 @@ type
   INcmAplicavelService = interface
     ['{3763FAAB-F361-4D80-B144-9417881A4C8A}']
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
   end;
 
   NcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
   private
      FNcmAplicavelRepo: INcmAplicavelRepository;
+     function Criticar(const Ncm: string; ClassificacaoId: Integer; Data: TDate;
+       const Tributos: string; TemClassificacaoTributaria: Boolean): ValidacaoOutput;
   public
     constructor Create(NcmAplicavelRepo: INcmAplicavelRepository);
 
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
   end;
 
 implementation
 
 uses
-  SysUtils, NcmAplicavelEtdUnit, ValidacaoItemOutputUnit, CodigosErroValidacao,
-  Classes, Contnrs;
+  SysUtils, ValidacaoItemOutputUnit, CodigosErroValidacao;
 
 { NcmAplicavelService }
 
@@ -43,63 +46,50 @@ function NcmAplicavelService.Validar(
   Tributos: string
 ): ValidacaoOutput;
 var
-  possuiNcmCompleto, existe, existeExcecao, existeSemExcecao: Boolean;
-  ncmsAplicaveis: NcmsAplicaveisEtd;
-  ncmAplicavel: NcmAplicavelEtd;
-  existeNcmClass: Boolean;
-  I: Integer;
+  possuiNcmCompleto, temClassificacaoTributaria: Boolean;
 begin
-
   possuiNcmCompleto := Length(Trim(Ncm)) = 8;
+  temClassificacaoTributaria := FNcmAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId, Data);
 
-  existeNcmClass := FNcmAplicavelRepo.ExistePorClassificacaoId( ClassificacaoId, Data );
-
-  if existeNcmClass and not possuiNcmCompleto then
+  if temClassificacaoTributaria and not possuiNcmCompleto then
     Result.Add(ValidacaoItemOutput.Create(ECOD_NCM_COMPLETO_NECESSARIO))
-
   else if possuiNcmCompleto then
-  begin
-    ncmsAplicaveis := FNcmAplicavelRepo.ObterPorNcmeClassificacaoId( Ncm, ClassificacaoId, Data );
-    try
-      existe := ncmsAplicaveis.Count > 0;
+    Result := Criticar(Ncm, ClassificacaoId, Data, Tributos, temClassificacaoTributaria);
+end;
 
-      existeExcecao := False;
-      for I := 0 to ncmsAplicaveis.Count - 1 do
-      begin
-        ncmAplicavel := NcmAplicavelEtd(ncmsAplicaveis.Items[I]);
+function NcmAplicavelService.CriticarNcmContraAnexo(
+  const Ncm: string;
+  ClassificacaoId: Integer;
+  Data: TDate;
+  Tributos: string
+): ValidacaoOutput;
+begin
+  Result := Criticar(Ncm, ClassificacaoId, Data, Tributos,
+    FNcmAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId, Data));
+end;
 
-        if ncmAplicavel.PossuiExcecao(Ncm, Data) then
-        begin
-          existeExcecao := True;
-          Break;
-        end;
-      end;
+// Tabela-verdade do anexo: rejeitar quando nao ha vinculo (A) ou quando a excecao (E)
+// nao tem vinculo livre de excecao (S).
+function NcmAplicavelService.Criticar(
+  const Ncm: string;
+  ClassificacaoId: Integer;
+  Data: TDate;
+  const Tributos: string;
+  TemClassificacaoTributaria: Boolean
+): ValidacaoOutput;
+begin
+  if not TemClassificacaoTributaria then
+    Exit;
 
-      existeSemExcecao := ncmsAplicaveis.Count > 0;
-      for I := 0 to ncmsAplicaveis.Count - 1 do
-      begin
-        ncmAplicavel := NcmAplicavelEtd(ncmsAplicaveis.Items[I]);
-
-        if ncmAplicavel.NaoPossuiExcecao(Data) then
-        begin
-          existeSemExcecao := False;
-          Break;
-        end;
-      end;
-
-      if existe and existeExcecao and not existeSemExcecao then
-        Result.Add(ValidacaoItemOutput.CreateFmt(
-          ECOD_NCM_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Ncm, ClassificacaoId, Tributos]
-        ));
-
-      if existeNcmClass and not existe and not existeExcecao and not existeSemExcecao then
-        Result.Add(ValidacaoItemOutput.CreateFmt(
-          ECOD_NCM_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Ncm, ClassificacaoId, Tributos]
-      ));
-    finally
-      ncmsAplicaveis.Free();
-    end;
-  end;
+  if not FNcmAplicavelRepo.TemNcmAplicavel(Ncm, ClassificacaoId, Data) then
+    Result.Add(ValidacaoItemOutput.CreateFmt(
+      ECOD_NCM_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Ncm, ClassificacaoId, Tributos]
+    ))
+  else if FNcmAplicavelRepo.TemExcecaoNcmAplicavel(Ncm, ClassificacaoId, Data) and
+    not FNcmAplicavelRepo.TemNcmAplicavelSemExcecao(Ncm, ClassificacaoId, Data) then
+    Result.Add(ValidacaoItemOutput.CreateFmt(
+      ECOD_NCM_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Ncm, ClassificacaoId, Tributos]
+    ));
 end;
 
 end.

@@ -67,6 +67,8 @@ uses
   Teste_CalculoCbsIbsService_Diferimento in 'UnitTests\Service\Teste_CalculoCbsIbsService_Diferimento.pas',
   Teste_CasosFixosArredondamento in 'UnitTests\Service\Teste_CasosFixosArredondamento.pas',
   Teste_CalculadoraNcmZero in 'UnitTests\Service\Teste_CalculadoraNcmZero.pas',
+  Teste_NcmNbsAplicavelService in 'UnitTests\Service\Teste_NcmNbsAplicavelService.pas',
+  Teste_NomenclaturaService in 'UnitTests\Service\Teste_NomenclaturaService.pas',
   Teste_CalculoImpostoSeletivo_Precisao in 'UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas',
   Teste_CodigoTextoValidacaoRtc in 'UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas',
   Teste_MemoriaCalculoService in 'UnitTests\Service\Teste_MemoriaCalculoService.pas',

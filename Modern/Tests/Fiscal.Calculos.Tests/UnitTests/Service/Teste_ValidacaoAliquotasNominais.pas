@@ -116,11 +116,13 @@ type
   TFakeNcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
   public
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
   end;
 
   TFakeNbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
   public
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
   [TestFixture]
@@ -572,6 +574,16 @@ begin
   codigo := Executar(AliquotasNominaisInput.NullInstance(), EncodeDate(2027, 1, 1), True, True);
 
   Assert.AreEqual('', codigo, 'CST inexistente em 2027 nao deve gerar REG-037');
+end;
+
+function TFakeNcmAplicavelService.CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
+function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
 end;
 
 initialization

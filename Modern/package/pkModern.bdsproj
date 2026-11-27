@@ -316,6 +316,7 @@
     ..\Fiscal.Calculos\Core\Domain\Services\MemoriaCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NbsAplicavelServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NcmAplicavelServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\NomenclaturaServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\SimpleStringDictionaryUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\TemplateTokenizerServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas;
@@ -363,6 +364,7 @@
     ..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoNaturezaEnumUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoOperacaoEnumUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\NomenclaturaResultEnumUnit.pas;
     ..\Core\Domain\Types\Shared\StatusRegistroEnumUnit.pas;
     ..\Core\Domain\Types\Shared\TipoTributoFiscalEnumUnit.pas;
     ..\Core\Application\OutputPorts\Shared\ValidationEntityOutputUnit.pas;

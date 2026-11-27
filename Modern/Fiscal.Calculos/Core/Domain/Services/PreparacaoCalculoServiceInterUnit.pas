@@ -661,20 +661,6 @@ begin
       //throw new ImpostoSeletivoInformadoIndevidamenteException(ncm, data);
     end;
 
-    if not aliqImpostoSel.IsNull() and not classificacaoIS.IsNull then // Adicionei o teste "not classificacaoIS.IsNull", pois ta vindo aliquota e nao tem IS ainda
-    begin
-      if (ncm = '') and (nbs = '') then
-      begin
-        FNcmAplicavelService.Validar(ncm, classificacaoIS.Id, data, 'Imposto Seletivo');
-        FNbsAplicavelService.Validar(nbs, classificacaoIS.Id, data, 'Imposto Seletivo');
-      end;
-
-      if Trim(ncm) <> '' then
-        FNcmAplicavelService.Validar(ncm, classificacaoIS.Id, data, 'Imposto Seletivo');
-
-      if Trim(nbs) <> '' then
-        FNbsAplicavelService.Validar(nbs, classificacaoIS.Id, data, 'Imposto Seletivo');
-    end;
   end;
 
   Result := TratamentoOperacaoModel.Create(

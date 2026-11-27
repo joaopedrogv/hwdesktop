@@ -105,13 +105,25 @@ type
   end;
 
   TFakeNcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
+  private
+    FChamadasImpostoSeletivo: Integer;
+    FChamadasCbsIbs: Integer;
   public
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    property ChamadasImpostoSeletivo: Integer read FChamadasImpostoSeletivo;
+    property ChamadasCbsIbs: Integer read FChamadasCbsIbs;
   end;
 
   TFakeNbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
+  private
+    FChamadasImpostoSeletivo: Integer;
+    FChamadasCbsIbs: Integer;
   public
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    property ChamadasImpostoSeletivo: Integer read FChamadasImpostoSeletivo;
+    property ChamadasCbsIbs: Integer read FChamadasCbsIbs;
   end;
 
   [TestFixture]
@@ -126,6 +138,8 @@ type
     FAliqAdValoremProdRepo: TFakeAliquotaAdValoremProdutoRepository;
     FAliqAdValoremServRepo: TFakeAliquotaAdValoremServicoRepository;
     FAliqAdRemProdRepo: TFakeAliquotaAdRemProdutoRepository;
+    FNcmAplService: TFakeNcmAplicavelService;
+    FNbsAplService: TFakeNbsAplicavelService;
 
     function PossuiMensagem(const V: ValidacaoOutput; const Trecho: string): Boolean;
     function CriarDocumento: CalcularTributoInput;
@@ -150,6 +164,9 @@ type
 
     [Test]
     procedure teste_QuantidadeGlobal_Ausente_NaoRejeita;
+
+    [Test]
+    procedure teste_IS_NaoCriticaNcmNbs;
   end;
 
 implementation
@@ -298,6 +315,10 @@ end;
 
 function TFakeNcmAplicavelService.Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
 begin
+  if Tributos = 'Imposto Seletivo' then
+    Inc(FChamadasImpostoSeletivo)
+  else
+    Inc(FChamadasCbsIbs);
   Result := ValidacaoOutput.Create();
 end;
 
@@ -305,6 +326,10 @@ end;
 
 function TFakeNbsAplicavelService.Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
 begin
+  if Tributos = 'Imposto Seletivo' then
+    Inc(FChamadasImpostoSeletivo)
+  else
+    Inc(FChamadasCbsIbs);
   Result := ValidacaoOutput.Create();
 end;
 
@@ -313,6 +338,8 @@ end;
 procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.TearDown;
 begin
   FService := nil;
+  FNcmAplService := nil;
+  FNbsAplService := nil;
   FAliqAdRemProdRepo.Free;
   FAliqAdValoremServRepo.Free;
   FAliqAdValoremProdRepo.Free;
@@ -339,8 +366,10 @@ begin
   FAliqAdRemProdRepo := TFakeAliquotaAdRemProdutoRepository.Create(AdRem);
 
   classTribService := TFakeClassificacaoTributariaService.Create();
-  ncmAplService := TFakeNcmAplicavelService.Create();
-  nbsAplService := TFakeNbsAplicavelService.Create();
+  FNcmAplService := TFakeNcmAplicavelService.Create();
+  FNbsAplService := TFakeNbsAplicavelService.Create();
+  ncmAplService := FNcmAplService;
+  nbsAplService := FNbsAplService;
 
   FService := PreparacaoCalculoServiceInter.Create(
     FMunicipiosRepo,
@@ -509,7 +538,42 @@ begin
     'quantidade ausente assume 1 e nao deve rejeitar');
 end;
 
+procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.teste_IS_NaoCriticaNcmNbs;
+var
+  documento: CalcularTributoInput;
+  item: ItemCalculoInput;
+  resultado: PreparacaoResultado;
+begin
+  // C17-06: o grupo do IS nao critica NCM/NBS contra o anexo do IS; a critica
+  // de CBS/IBS continua acontecendo.
+  CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.NullInstance());
+
+  documento := CriarDocumento;
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(1), 'UN', 0),
+    CurrencyNullable.Create(1), 'UN');
+  resultado := FService.Preparar(documento, item);
+
+  Assert.AreEqual(0, FNcmAplService.ChamadasImpostoSeletivo,
+    'NCM nao deve ser criticado contra o anexo do Imposto Seletivo');
+  Assert.AreEqual(0, FNbsAplService.ChamadasImpostoSeletivo,
+    'NBS nao deve ser criticado contra o anexo do Imposto Seletivo');
+  Assert.IsTrue(FNcmAplService.ChamadasCbsIbs > 0,
+    'a critica de CBS/IBS deve continuar sendo executada');
+end;
+
+function TFakeNcmAplicavelService.CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
+function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade);
+
+
 
 end.
