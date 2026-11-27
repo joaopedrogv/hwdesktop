@@ -39,6 +39,7 @@ type
     FFimVigencia: DateNullable;
     FSituacaoTributaria: SituacaoTributariaEtd;
     FDataAtualizacao: DateNullable;
+    FTpRbSn: Integer;
   public
 
     constructor Create(
@@ -64,7 +65,8 @@ type
       const AAnexo: StringNullable;
       InicioVigencia: TDate;
       const FimVigencia: DateNullable;
-      const DataAtualizacao: DateNullable
+      const DataAtualizacao: DateNullable;
+      ATpRbSn: Integer = 0
     ); overload;
 
     constructor Create(
@@ -91,7 +93,8 @@ type
       InicioVigencia: TDate;
       const FimVigencia: DateNullable;
       const DataAtualizacao: DateNullable;
-      const SituacaoTributaria: SituacaoTributariaEtd
+      const SituacaoTributaria: SituacaoTributariaEtd;
+      ATpRbSn: Integer = 0
     ); overload;
 
     function Clone(): EntityBase; override;
@@ -120,6 +123,7 @@ type
     property FimVigencia: DateNullable read FFimVigencia;
     property SituacaoTributaria: SituacaoTributariaEtd read FSituacaoTributaria;
     property DataAtualizacao: DateNullable read FDataAtualizacao;
+    property TpRbSn: Integer read FTpRbSn;
   end;
 
   ClassificacoesTributariasEtd = class(TObjectList);
@@ -139,7 +143,7 @@ begin
       FSituacaoTributariaId, FTomadorEspecificoId, FTipoAliquota, FCreditoOperacaoAntecedente, FNomenclatura,
       FInGrupoCredPresOper, FInGrupoMonofasiaPadrao, FInGrupoMonofasiaReten, FInGrupoMonofasiaRet,
       FInGrupoMonofasiaDiferimento, FInGrupoEstornoCredito, FAnexo,
-      FInicioVigencia, FFimVigencia, FDataAtualizacao, FSituacaoTributaria.Clone()
+      FInicioVigencia, FFimVigencia, FDataAtualizacao, FSituacaoTributaria.Clone(), FTpRbSn
     );
 end;
 
@@ -167,7 +171,8 @@ constructor ClassificacaoTributariaEtd.Create(
   InicioVigencia: TDate;
   const FimVigencia: DateNullable;
   const DataAtualizacao: DateNullable;
-  const SituacaoTributaria: SituacaoTributariaEtd
+  const SituacaoTributaria: SituacaoTributariaEtd;
+  ATpRbSn: Integer
 );
 begin
   Create(
@@ -175,7 +180,7 @@ begin
     InApropriacaoCreditosAdquirentesIBS, InCreditoPresumidoFornecedor, InCreditoPresumidoAdquirente,
     SituacaoTributariaId, TomadorEspecificoId, TipoAliquota, CreditoOperacaoAntecedente, Nomenclatura,
     AInGrupoCredPresOper, AInGrupoMonofasiaPadrao, AInGrupoMonofasiaReten, AInGrupoMonofasiaRet,
-    AInGrupoMonofasiaDiferimento, AInGrupoEstornoCredito, AAnexo, InicioVigencia, FimVigencia, DataAtualizacao
+    AInGrupoMonofasiaDiferimento, AInGrupoEstornoCredito, AAnexo, InicioVigencia, FimVigencia, DataAtualizacao, ATpRbSn
   );
   FSituacaoTributaria := SituacaoTributaria;
 end;
@@ -203,7 +208,8 @@ constructor ClassificacaoTributariaEtd.Create(
   const AAnexo: StringNullable;
   InicioVigencia: TDate;
   const FimVigencia: DateNullable;
-  const DataAtualizacao: DateNullable
+  const DataAtualizacao: DateNullable;
+  ATpRbSn: Integer
 );
 begin
   FId := Id;
@@ -229,6 +235,7 @@ begin
   FInicioVigencia := InicioVigencia;
   FFimVigencia := FimVigencia;
   FDataAtualizacao := DataAtualizacao;
+  FTpRbSn := ATpRbSn;
 end;
 
 end.

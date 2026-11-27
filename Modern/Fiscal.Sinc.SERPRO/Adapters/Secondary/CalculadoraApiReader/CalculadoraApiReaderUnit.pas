@@ -723,7 +723,8 @@ begin
           Qr.FieldAsStringNullable('CLTR_ANEXO'),
           StrISOToDate(Qr.FieldAsString('CLTR_INICIO_VIGENCIA')).Value,
           StrISOToDate(Qr.FieldAsString('CLTR_FIM_VIGENCIA')),
-          StrISOToDate(Qr.FieldAsString('CLTR_DATA_ATUALIZACAO'))
+          StrISOToDate(Qr.FieldAsString('CLTR_DATA_ATUALIZACAO')),
+          Qr.FieldAsInteger('CLTR_TPRBSN')
         ));
       end
     );
