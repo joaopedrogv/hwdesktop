@@ -89,6 +89,11 @@ type
     ): ResultadoGrupoMonofasia;
 
     function ObterFatorBioCombustivel(): DecimalCalculo;
+
+    function ObterAliquotaNominal(TipoTributo: TipoTributoEnum; const Item: ItemCalculoInput): CurrencyNullable;
+    class function ExpressaoUsaAliquota(const Expressao: string): Boolean; static;
+    class function PercentualNominalParaFracaoDecimal(const Percentual: Currency): DecimalCalculo; static;
+    class function PercentualNominalParaFracao(const Percentual: Currency): Double; static;
   public
     constructor Create(
       PercentualReducaoRepo: IPercentualReducaoRepository;
@@ -491,6 +496,8 @@ var
   //grupoDiferimento: DiferimentoModel;
   cst, cClassTrib: string;
   possuiAjuste, possuiPercentualReducao, aliquotaDivididaPorCem: Boolean;
+  aliquotaInformadaAplicada: Boolean;
+  aliquotaInformada: CurrencyNullable;
   tipoAliquota: TipoAliquotaEnum;
   //TemTributacaoRegular: Boolean;
 
@@ -599,17 +606,35 @@ begin
      'Aliquotas Combinadas (Ad Valorem e Ad Rem)']
   ));
 
+  // Ajuste para 510001: o Java forca o tipo "Padrao" (CalculoCbsIbsService.java:209-215).
+  if classificacaoTrib.Codigo = '510001' then
+    tipoAliquota := taPadrao;
+
+  aliquotaInformada := ObterAliquotaNominal(TipoTributo, Item);
+  aliquotaInformadaAplicada := False;
   aliquotaDivididaPorCem := False;
   case tipoAliquota of
     taPadrao:
       begin
-        valorAliquota.SetValue( BuscarAliquotaPadrao( TipoTributo, CodigoUF, CodigoMun, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaPadrao( TipoTributo, CodigoUF, CodigoMun, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
     taUniformeNacional:
       begin
-        valorAliquota.SetValue( BuscarAliquotaReferencia( TipoTributo, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaReferencia( TipoTributo, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
@@ -626,20 +651,41 @@ begin
         end
         else
         begin
-          valorAliquota.SetValue( BuscarAliquotaUniformeSetorial( Item.NBS, TipoTributo, classificacaoTrib.Id, Data ));
+          if not aliquotaInformada.IsNull then
+          begin
+            valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+            aliquotaInformadaAplicada := True;
+          end
+          else
+            valorAliquota.SetValue( BuscarAliquotaUniformeSetorial( Item.NBS, TipoTributo, classificacaoTrib.Id, Data ));
           aliquotaDivididaPorCem := True;
         end;
       end;
 
     taFixa:
       begin
-        valorAliquota.SetValue( BuscarAliquotaFixa( TipoTributo, classificacaoTrib.Id, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaFixa( TipoTributo, classificacaoTrib.Id, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
     taSemAliquota:
-      // fixar o valor 0 no tratamento tributário, por enquanto
-      valorAliquota.SetValue( ZeroValue );
+      begin
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+          aliquotaDivididaPorCem := True;
+        end
+        else
+          // fixar o valor 0 no tratamento tributário, por enquanto
+          valorAliquota.SetValue( ZeroValue );
+      end;
 
     taAliquotaCombinada:
       // para fazer
@@ -672,7 +718,18 @@ begin
   // As aliquotas e o pDif publicados internamente ficam em percentual (Currency); os
   // grupos convertem para fracao apenas as aliquotas ao replicar as formulas do Java.
   {$REGION 'Aliquota'}
-  if not expressaoAliquota.IsNullOrWhiteSpace() then
+  if aliquotaInformadaAplicada and not ExpressaoUsaAliquota(expressaoAliquota.Value) then
+  begin
+    // A aliquota nominal informada prevalece sobre uma expressao fixa persistida,
+    // como "0" ou "2.08/100".
+    resultadoAliquotaDecimal := PercentualNominalParaFracaoDecimal(aliquotaInformada.Value);
+    if aliquotaDivididaPorCem then
+      resultadoAliquotaDecimal := PublicarAliquota(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.FracaoParaPercentual(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.AliquotaPublicada(aliquotaPublicadaDecimal);
+    resultadoAliquota.SetValue(aliquotaPublicadaDecimal.ParaCurrency);
+  end
+  else if not expressaoAliquota.IsNullOrWhiteSpace() then
   begin
     variaveis := variaveisBuilder.Build();
     resultadoAliquotaDecimal := FAvaliador.Evaluate( expressaoAliquota.Value, variaveis );
@@ -892,6 +949,64 @@ begin
     ),
     ''
   );
+end;
+
+function CalculoCbsIbsService.ObterAliquotaNominal(TipoTributo: TipoTributoEnum;
+  const Item: ItemCalculoInput): CurrencyNullable;
+begin
+  Result := CurrencyNullable.NullInstance();
+
+  if Item.AliquotasNominais.IsNull then
+    Exit;
+
+  case TipoTributo of
+    tbtCBS: Result := Item.AliquotasNominais.Cbs;
+    tbtIBSUF: Result := Item.AliquotasNominais.IbsEstadual;
+    tbtIBSMun: Result := Item.AliquotasNominais.IbsMunicipal;
+    else
+      Result := CurrencyNullable.NullInstance();
+  end;
+end;
+
+class function CalculoCbsIbsService.PercentualNominalParaFracaoDecimal(const Percentual: Currency): DecimalCalculo;
+begin
+  // Percentual (4 casas) -> fracao exata; nao passa por Currency depois da divisao,
+  // para preservar nominais com 3-4 casas percentuais (ex.: 3.285 -> 0.03285).
+  Result := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(Percentual));
+end;
+
+class function CalculoCbsIbsService.PercentualNominalParaFracao(const Percentual: Currency): Double;
+var
+  fracao: DecimalCalculo;
+begin
+  fracao := PercentualNominalParaFracaoDecimal(Percentual);
+  Result := fracao.ParaDouble;
+end;
+
+class function CalculoCbsIbsService.ExpressaoUsaAliquota(const Expressao: string): Boolean;
+var
+  texto: string;
+  i: Integer;
+  c: Char;
+begin
+  Result := False;
+
+  if Trim(Expressao) = '' then
+    Exit;
+
+  // \baliquota\b: troca todo caractere que nao forma palavra por espaco e
+  // procura o token isolado, sem casar com aliquotaEfetiva ou aliquotaAdRem.
+  // Case-sensitive, como o matches do Java.
+  texto := Expressao;
+  for i := 1 to Length(texto) do
+  begin
+    c := texto[i];
+    if not (((c >= 'a') and (c <= 'z')) or ((c >= 'A') and (c <= 'Z'))
+      or ((c >= '0') and (c <= '9')) or (c = '_')) then
+      texto[i] := ' ';
+  end;
+
+  Result := Pos(' aliquota ', ' ' + texto + ' ') > 0;
 end;
 
 function CalculoCbsIbsService.ObterGrupoCompraGov(

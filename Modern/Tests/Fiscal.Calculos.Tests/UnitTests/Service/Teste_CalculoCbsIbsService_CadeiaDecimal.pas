@@ -30,7 +30,9 @@ uses
   IntegerNullableUnit,
   DateAndTimeNullableUnit,
   ISituacaoTributariaServiceUnit,
-  SituacaoTributariaEtdUnit;
+  SituacaoTributariaEtdUnit,
+  AliquotasNominaisInputUnit,
+  AliquotasNominaisImpostoSeletivoUnit;
 
 type
   TFakeCadeiaTratamentos = class(ITratamentosTributariosRepository)
@@ -105,9 +107,13 @@ type
 
     function CriarTratamento(const ExpressaoAliquotaEfetiva: string;
       PossuiPercentualReducao: Boolean): TratamentoTributarioEtd;
+    function CriarTratamentoComExpressaoAliquota(const ExpressaoAliquota,
+      ExpressaoAliquotaEfetiva: string; PossuiPercentualReducao: Boolean): TratamentoTributarioEtd;
     function CriarItem: ItemCalculoInput;
+    function CriarItemComNominalCbs(const Valor: Currency): ItemCalculoInput;
     procedure CriarService(AliquotaPadrao: Currency;
       const ExpressaoAliquotaEfetiva: string; PossuiPercentualReducao: Boolean);
+    procedure CriarServiceComExpressaoAliquota(const ExpressaoAliquota: string);
     function CriarTratamentoMonofasico(
       const ExpressaoTributoCalculado, ExpressaoTributoDevido: string): TratamentoTributarioEtd;
     function CriarItemComQuantidade(const Quantidade: CurrencyNullable): ItemCalculoInput;
@@ -143,6 +149,12 @@ type
 
     [Test]
     procedure teste_MonofasiaRetencao_QuantidadeFatorBio;
+
+    [Test]
+    procedure teste_NominalPrevaleceSobreExpressaoFixa;
+
+    [Test]
+    procedure teste_NominalPreservaCasasPercentuais;
   end;
 
 implementation
@@ -261,6 +273,15 @@ end;
 function TTest_CalculoCbsIbsService_CadeiaDecimal.CriarTratamento(
   const ExpressaoAliquotaEfetiva: string; PossuiPercentualReducao: Boolean
 ): TratamentoTributarioEtd;
+begin
+  Result := CriarTratamentoComExpressaoAliquota(
+    'aliquota', ExpressaoAliquotaEfetiva, PossuiPercentualReducao);
+end;
+
+function TTest_CalculoCbsIbsService_CadeiaDecimal.CriarTratamentoComExpressaoAliquota(
+  const ExpressaoAliquota, ExpressaoAliquotaEfetiva: string;
+  PossuiPercentualReducao: Boolean
+): TratamentoTributarioEtd;
 var
   sn: StringNullable;
   dn: DateNullable;
@@ -270,7 +291,7 @@ begin
   Result := TratamentoTributarioEtd.Create(
     1,
     'Tratamento da cadeia decimal de CBS/IBS',
-    StringNullable.Create('aliquota'),
+    StringNullable.Create(ExpressaoAliquota),
     StringNullable.Create(ExpressaoAliquotaEfetiva),
     'baseCalculoInformada',
     'baseCalculo*aliquotaEfetiva',
@@ -291,6 +312,17 @@ begin
     CurrencyNullable.Create(1),
     'UN'
   );
+end;
+
+function TTest_CalculoCbsIbsService_CadeiaDecimal.CriarItemComNominalCbs(
+  const Valor: Currency): ItemCalculoInput;
+begin
+  Result := CriarItem;
+  Result.AliquotasNominais := AliquotasNominaisInput.Create(
+    CurrencyNullable.Create(Valor),
+    CurrencyNullable.NullInstance(),
+    CurrencyNullable.NullInstance(),
+    AliquotasNominaisImpostoSeletivo.NullInstance());
 end;
 
 function TTest_CalculoCbsIbsService_CadeiaDecimal.CriarTratamentoMonofasico(
@@ -376,6 +408,32 @@ begin
     FAliquotaPadraoRepo,
     nil, // aliquota ad rem produto: nao usada sem monofasia
     nil, // aliquota ad valorem servico: nao usada em taPadrao
+    FTratamentosTribRepo,
+    FClassificacoesTribRepo,
+    FAvaliador,
+    FSitTribService
+  );
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.CriarServiceComExpressaoAliquota(
+  const ExpressaoAliquota: string);
+begin
+  FTratamentosTribRepo := TFakeCadeiaTratamentos.Create(
+    CriarTratamentoComExpressaoAliquota(ExpressaoAliquota, 'aliquota', False));
+  FClassificacoesTribRepo := TFakeCadeiaClassificacao.Create(
+    ClassificacaoTributariaCalculoModel.Create(
+      1, '000001', 'Padrao',
+      False, False, False, False,
+      False));
+  FAliquotaPadraoRepo := TFakeCadeiaAliquotaPadrao.Create(8.4);
+  FPercentualReducaoRepo := TFakeCadeiaPercentualReducao.Create(CurrencyNullable.Create(10));
+
+  FService := CalculoCbsIbsService.Create(
+    FPercentualReducaoRepo,
+    nil,
+    FAliquotaPadraoRepo,
+    nil,
+    nil,
     FTratamentosTribRepo,
     FClassificacoesTribRepo,
     FAvaliador,
@@ -582,6 +640,46 @@ begin
     'aliquota ad rem efetiva publicada');
   Assert.AreEqual(0.98, resultado.GrupoMonofasia.TributoSujeitoRetencao.Valor, 0.0000001,
     'valor sujeito a retencao igual ao tributo devido');
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.teste_NominalPrevaleceSobreExpressaoFixa;
+var
+  item: ItemCalculoInput;
+  resultado: ResultadoCbsIbs;
+begin
+  // I16: a nominal do item (8,40%) prevalece sobre a expressao fixa "0" do
+  // tratamento, como no Java (aliquotaInformadaAplicada).
+  CriarServiceComExpressaoAliquota('0');
+  item := CriarItemComNominalCbs(8.4);
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, TratamentoClassificacaoModel.Create(1, 1, False, False),
+    0, TratamentoClassificacaoModel.NullInstance(), False,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  Assert.AreEqual(8.4, resultado.Aliquota, 0.0001, 'nominal deve prevalecer sobre "0"');
+  Assert.AreEqual(20.77, resultado.TributoCalculado, 0.0000001);
+end;
+
+procedure TTest_CalculoCbsIbsService_CadeiaDecimal.teste_NominalPreservaCasasPercentuais;
+var
+  item: ItemCalculoInput;
+  resultado: ResultadoCbsIbs;
+begin
+  // I16: nominal com 3 casas percentuais (3,285%) nao pode passar por Currency
+  // como fracao (0,0329); a fracao exata e 0,03285.
+  CriarServiceComExpressaoAliquota('0');
+  item := CriarItemComNominalCbs(3.285);
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, TratamentoClassificacaoModel.Create(1, 1, False, False),
+    0, TratamentoClassificacaoModel.NullInstance(), False,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  Assert.AreEqual(3.285, resultado.Aliquota, 0.000001,
+    'aliquota nominal deve manter as casas percentuais');
 end;
 
 { TFakeCadeiaSituacaoTributaria }

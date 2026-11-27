@@ -243,7 +243,9 @@ begin
       ['ArredondarInterno', 'RoundHalfUpTo2', 'RoundHalfUpTo4', 'DeDouble', 'ParaDouble',
        'marHalfUp'],
       [Permissao(ARQ_CBS_IBS, 'Result := aliquotaDecimal.ParaDouble;',
-        'I16 (entrada de aliquota)'),
+        'I01 (entrada de aliquota)'),
+       Permissao(ARQ_CBS_IBS, 'Result := fracao.ParaDouble;',
+        'I16 (entrada de aliquota nominal)'),
        Permissao(ARQ_CBS_IBS,
         'valorPercentualReducao.SetValue( fatorPercentual.ParaDouble )', 'I15 (fronteira DoubleNullable)')],
       Falhas);

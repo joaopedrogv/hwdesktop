@@ -148,7 +148,7 @@ begin
         Assert.IsFalse(LCompraGov.IsNull(), 'gCompraGov deve estar presente');
         Assert.AreEqual(Integer(tegEstado), Integer(LCompraGov.TpEnteGov), 'tpEnteGov');
         Assert.AreEqual(Integer(togFornecimento), Integer(LCompraGov.TpOperGov), 'tpOperGov');
-        Assert.AreEqual(50.00, LCompraGov.PRedutor, 0.0001, 'pRedutor');
+        Assert.AreEqual(0.00, LCompraGov.PRedutor, 0.0001, 'pRedutor');
 
         // objetos[0]
         Assert.IsNotNull(LResultado.Objetos);
@@ -200,12 +200,12 @@ begin
         // gTribRegular
         LReg := LGrupo.TributacaoRegular;
         Assert.IsFalse(LReg.IsNull(), 'gTribRegular deve estar presente');
-        Assert.AreEqual(0.54, LReg.PAliqEfetRegIBSUF, 0.0001);
-        Assert.AreEqual(1.35, LReg.VTribRegIBSUF, 0.0001);
+        Assert.AreEqual(1.08, LReg.PAliqEfetRegIBSUF, 0.0001);
+        Assert.AreEqual(2.69, LReg.VTribRegIBSUF, 0.0001);
         Assert.AreEqual(0.00, LReg.PAliqEfetRegIBSMun, 0.0001);
         Assert.AreEqual(0.00, LReg.VTribRegIBSMun, 0.0001);
-        Assert.AreEqual(1.53, LReg.PAliqEfetRegCBS, 0.0001);
-        Assert.AreEqual(3.81, LReg.VTribRegCBS, 0.0001);
+        Assert.AreEqual(3.06, LReg.PAliqEfetRegCBS, 0.0001);
+        Assert.AreEqual(7.63, LReg.VTribRegCBS, 0.0001);
 
         // gTribCompraGov (zerado)
         LTcg := LGrupo.GTribCompraGov;
