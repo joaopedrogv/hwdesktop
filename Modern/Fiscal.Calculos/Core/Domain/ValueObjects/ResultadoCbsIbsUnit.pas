@@ -34,7 +34,6 @@ type
     FCompraGovernamental: TributacaoCompraGovernamentalModel;
     FGrupoDiferimento: DiferimentoModel;
     FGrupoMonofasia: ResultadoGrupoMonofasia;
-    FMemoriaCalculo: string;
   public
     class function NullInstance(): ResultadoCbsIbs; static;
     class function Create(
@@ -47,11 +46,9 @@ type
       const TributacaoRegular: ResultadoTributacaoRegular;
       const CompraGovernamental: TributacaoCompraGovernamentalModel;
       const GrupoDiferimento: DiferimentoModel;
-      const GrupoMonofasia: ResultadoGrupoMonofasia;
-      const MemoriaCalculo: string
+      const GrupoMonofasia: ResultadoGrupoMonofasia
     ): ResultadoCbsIbs; static;
 
-    procedure SetMemoriaCalculo(const Value: string);
     procedure SetGrupoDiferimento(const Value: DiferimentoModel);
     procedure SetGrupoReducao(const Value: ReducaoAliquotaModel);
     procedure SetTributoDevido(const Value: Currency);
@@ -70,7 +67,6 @@ type
     property CompraGovernamental: TributacaoCompraGovernamentalModel read FCompraGovernamental;
     property GrupoDiferimento: DiferimentoModel read FGrupoDiferimento;
     property GrupoMonofasia: ResultadoGrupoMonofasia read FGrupoMonofasia;
-    property MemoriaCalculo: string read FMemoriaCalculo;
   end;
 
 implementation
@@ -87,8 +83,7 @@ class function ResultadoCbsIbs.Create(
   const TributacaoRegular: ResultadoTributacaoRegular;
   const CompraGovernamental: TributacaoCompraGovernamentalModel;
   const GrupoDiferimento: DiferimentoModel;
-  const GrupoMonofasia: ResultadoGrupoMonofasia;
-  const MemoriaCalculo: string
+  const GrupoMonofasia: ResultadoGrupoMonofasia
 ): ResultadoCbsIbs;
 begin
   Result.FAliquota := Aliquota;
@@ -101,7 +96,6 @@ begin
   Result.FCompraGovernamental := CompraGovernamental;
   Result.FGrupoDiferimento := GrupoDiferimento;
   Result.FGrupoMonofasia := GrupoMonofasia;
-  Result.FMemoriaCalculo := MemoriaCalculo;
   Result.FInstance := riNotNull;
 end;
 
@@ -119,11 +113,6 @@ class function ResultadoCbsIbs.NullInstance: ResultadoCbsIbs;
 begin
   Result.FInstance := riNull;
   Result.FCompraGovernamental := TributacaoCompraGovernamentalModel.NullInstance();
-end;
-
-procedure ResultadoCbsIbs.SetMemoriaCalculo(const Value: string);
-begin
-  FMemoriaCalculo := Value;
 end;
 
 procedure ResultadoCbsIbs.SetGrupoDiferimento(const Value: DiferimentoModel);

@@ -156,8 +156,7 @@ begin
     ResultadoTributacaoRegular.NullInstance(),
     TributacaoCompraGovernamentalModel.NullInstance(),
     DiferimentoModel.NullInstance(),
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''                               // MemoriaCalculo
+    ResultadoGrupoMonofasia.NullInstance()
   );
 end;
 
@@ -170,14 +169,15 @@ begin
   memoria := FService.GerarMemoriaCalculoCbsIbs(
     TratamentoClassificacaoModel.Create(1, 1, False, False),
     CriarTributoNulo(),
+    CurrencyNullable.NullInstance(),
     0,
     'UN',
     EncodeDate(2026, 1, 1)
   );
 
-  // C09-04: placeholders de desoneracao e montante desonerado devem resultar em '0'
-  // (nao mais string vazia), conforme MemoriaCalculoService.java v0039.
-  Assert.AreEqual('0|0', memoria, 'Desoneracao e montante desonerado devem ser "0"');
+  // C07-03: desoneracao e montante desonerado saem como moeda e percentual pt-BR
+  // zerados; C09-04 (nao mais string vazia) permanece coberto.
+  Assert.AreEqual('0,00|0,00', memoria, 'Desoneracao e montante desonerado devem ser "0,00"');
 end;
 
 procedure TTeste_MemoriaCalculoService.teste_CamposNulosOuZerados_ProduzemZeroSemExcecao;
@@ -192,6 +192,7 @@ begin
   memoria := FService.GerarMemoriaCalculoCbsIbs(
     TratamentoClassificacaoModel.Create(1, 1, False, False),
     CriarTributoNulo(),
+    CurrencyNullable.NullInstance(),
     0,
     'UN',
     EncodeDate(2026, 1, 1)

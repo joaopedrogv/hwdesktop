@@ -346,6 +346,7 @@
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\IBSMunModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\IBSUFModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\ImpostoSeletivoModelUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\ValueObjects\MemoriaCalculoModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\MonofasiaDiferimentoModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\MonofasiaModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\MonofasiaPadraoModelUnit.pas;

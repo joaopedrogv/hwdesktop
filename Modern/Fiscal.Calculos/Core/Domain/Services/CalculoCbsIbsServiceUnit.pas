@@ -946,8 +946,7 @@ begin
       resultadoTributoCalculado.Value,
       resultadoTributoDevido.Value,
       variacaoPontoPercentual
-    ),
-    ''
+    )
   );
 end;
 

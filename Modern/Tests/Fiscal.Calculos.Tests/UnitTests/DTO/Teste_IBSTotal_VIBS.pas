@@ -53,9 +53,9 @@ begin
   grupo := GrupoIBSCBSModel.Create(
     CurrencyNullable.NullInstance(),
     IBSUFModel.Create(0, DiferimentoModel.NullInstance(),
-      DevolucaoTributosModel.NullInstance(), ReducaoAliquotaModel.NullInstance(), VIBSUF, ''),
+      DevolucaoTributosModel.NullInstance(), ReducaoAliquotaModel.NullInstance(), VIBSUF),
     IBSMunModel.Create(0, DiferimentoModel.NullInstance(),
-      DevolucaoTributosModel.NullInstance(), ReducaoAliquotaModel.NullInstance(), VIBSMun, ''),
+      DevolucaoTributosModel.NullInstance(), ReducaoAliquotaModel.NullInstance(), VIBSMun),
     VIBS,
     nil,
     TributacaoRegularModel.NullInstance(),

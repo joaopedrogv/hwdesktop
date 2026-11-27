@@ -176,6 +176,7 @@
         <DCCReference Include="UnitTests\Service\Teste_ValidacaoNomenclaturaService.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_MemoriaCalculo.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_MemoriaCalculoService.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_NbsAplicavelService.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_NfseUseCases_ConsultarIndicadorOperacao.pas"/>

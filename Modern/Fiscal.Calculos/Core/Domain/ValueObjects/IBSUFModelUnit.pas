@@ -16,15 +16,13 @@ type
     FGDevTrib: DevolucaoTributosModel;
     FGRed: ReducaoAliquotaModel;
     FVIBSUF: Currency;
-    FMemoriaCalculo: string;
   public
     constructor Create(
       PIBSUF: Currency;
       const GDif: DiferimentoModel;
       const GDevTrib: DevolucaoTributosModel;
       const GRed: ReducaoAliquotaModel;
-      VIBSUF: Currency;
-      const MemoriaCalculo: string
+      VIBSUF: Currency
     );
 
     property PIBSUF: Currency read FPIBSUF;
@@ -32,7 +30,6 @@ type
     property GDevTrib: DevolucaoTributosModel read FGDevTrib;
     property GRed: ReducaoAliquotaModel read FGRed;
     property VIBSUF: Currency read FVIBSUF;
-    property MemoriaCalculo: string read FMemoriaCalculo;
   end;
 
 implementation
@@ -48,8 +45,7 @@ constructor IBSUFModel.Create(
   const GDif: DiferimentoModel;
   const GDevTrib: DevolucaoTributosModel;
   const GRed: ReducaoAliquotaModel;
-  VIBSUF: Currency;
-  const MemoriaCalculo: string
+  VIBSUF: Currency
 );
 var
   valor: DecimalCalculo;
@@ -63,7 +59,6 @@ begin
   valor := DecimalCalculo.DeCurrency(VIBSUF);
   valor := ArredondamentoCalculo.ValorFiscal(valor);
   FVIBSUF := valor.ParaCurrency;
-  FMemoriaCalculo := MemoriaCalculo;
 end;
 
 end.

@@ -136,6 +136,8 @@ type
     procedure teste_CompraGovComDiferimento_RecompoeVDifEDevido;
     [Test]
     procedure teste_CompraGovComDiferimentoAcimaDoBruto_DevidoPisoZero;
+    [Test]
+    procedure teste_MemoriaCalculo_NoGrupoIBSCBSComTresTributos;
   end;
 
 implementation
@@ -158,6 +160,7 @@ uses
   ResultadoGrupoMonofasiaUnit,
   ImpostoSeletivoModelUnit,
   AliquotaImpostoSeletivoModelUnit,
+  MemoriaCalculoModelUnit,
   ReducaoAliquotaModelUnit;
 
 type
@@ -186,14 +189,15 @@ type
     function GerarMemoriaCalculoCbsIbs(
       TratamentoClassificacao: TratamentoClassificacaoModel;
       Tributo: ResultadoCbsIbs;
-      Quantidade: Double;
+      BaseCalculoInformada: CurrencyNullable;
+      Quantidade: Currency;
       Unidade: string;
       Data: TDate
     ): string;
     function GerarMemoriaCalculoImpostoSeletivo(
       TratamentoClassificacao: TratamentoClassificacaoModel;
       Tributo: ImpostoSeletivoModel;
-      Quantidade: Double;
+      Quantidade: Currency;
       Unidade: string;
       Data: TDate
     ): string;
@@ -597,18 +601,19 @@ end;
 function TFakeMemoriaCalculoCompraGov.GerarMemoriaCalculoCbsIbs(
   TratamentoClassificacao: TratamentoClassificacaoModel;
   Tributo: ResultadoCbsIbs;
-  Quantidade: Double;
+  BaseCalculoInformada: CurrencyNullable;
+  Quantidade: Currency;
   Unidade: string;
   Data: TDate
 ): string;
 begin
-  Result := '';
+  Result := 'memoria';
 end;
 
 function TFakeMemoriaCalculoCompraGov.GerarMemoriaCalculoImpostoSeletivo(
   TratamentoClassificacao: TratamentoClassificacaoModel;
   Tributo: ImpostoSeletivoModel;
-  Quantidade: Double;
+  Quantidade: Currency;
   Unidade: string;
   Data: TDate
 ): string;
@@ -639,8 +644,7 @@ begin
       PAliqIBSUF, VTribIBSUF, PAliqIBSMun, VTribIBSMun, PAliqCBS, VTribCBS
     ),
     Diferimento,
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''
+    ResultadoGrupoMonofasia.NullInstance()
   );
 end;
 
@@ -728,6 +732,28 @@ begin
     Assert.AreEqual(0.01, compraGov.VTribIBSUF, 0.0001, 'gTribCompraGov/vTribIBSUF');
     Assert.AreEqual(0.05, compraGov.PAliqIBSMun, 0.0001, 'gTribCompraGov/pAliqIBSMun');
     Assert.AreEqual(0.01, compraGov.VTribIBSMun, 0.0001, 'gTribCompraGov/vTribIBSMun');
+  finally
+    tributos.Free;
+  end;
+end;
+
+procedure TTest_CalculoTributoService_CompraGovDiferimento.teste_MemoriaCalculo_NoGrupoIBSCBSComTresTributos;
+var
+  cbs, ibsUf, ibsMun: ResultadoCbsIbs;
+  tributos: TributosModel;
+  memoria: MemoriaCalculoModel;
+begin
+  cbs := ResultadoCompraGov(8.80, 12, 1.06, 0, 0, 0, 0, 8.80, 1.06, DiferimentoModel.NullInstance());
+  ibsUf := ResultadoCompraGov(0.05, 12, 0.01, 0.05, 0.01, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+  ibsMun := ResultadoCompraGov(0.05, 12, 0.01, 0, 0, 0.05, 0.01, 0, 0, DiferimentoModel.NullInstance());
+
+  tributos := ExecutarCompraGov(cbs, ibsUf, ibsMun);
+  try
+    memoria := tributos.IBSCBS.MemoriaCalculo;
+    Assert.IsFalse(memoria.IsNull(), 'memoriaCalculo pertence ao IBSCBS');
+    Assert.AreEqual('memoria', memoria.Cbs.Value, 'memoria da CBS');
+    Assert.AreEqual('memoria', memoria.IbsUF.Value, 'memoria do IBS estadual');
+    Assert.AreEqual('memoria', memoria.IbsMun.Value, 'memoria do IBS municipal');
   finally
     tributos.Free;
   end;

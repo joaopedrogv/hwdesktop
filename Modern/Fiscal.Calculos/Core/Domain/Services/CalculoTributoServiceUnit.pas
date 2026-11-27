@@ -16,8 +16,8 @@ uses
   TributacaoRegularModelUnit, TributacaoCompraGovernamentalModelUnit,
   TransferenciaCreditoModelUnit, CreditoPresumidoIBSZFMModelUnit, MonofasiaPadraoModelUnit,
   AjusteCompetenciaModelUnit, EstornoCreditoModelUnit, CreditoPresumidoOperacaoModelUnit,
-  TipoEnteGovernamentalEnumUnit, CurrencyNullableUnit,
-  TransferenciaCBSServiceUnit;
+  TipoEnteGovernamentalEnumUnit, CurrencyNullableUnit, StringNullableUnit,
+  MemoriaCalculoModelUnit, TransferenciaCBSServiceUnit;
 
 type
   // Essa classe faz
@@ -231,8 +231,7 @@ begin
     Cbs.GrupoDiferimento,
     GetDevolucaoTributos(Cbs),
     Cbs.GrupoReducao,
-    Cbs.TributoDevido,
-    Cbs.MemoriaCalculo
+    Cbs.TributoDevido
   );
 end;
 
@@ -547,8 +546,7 @@ begin
     IbsMunicipal.GrupoDiferimento,
     GetDevolucaoTributos(IbsMunicipal),
     IbsMunicipal.GrupoReducao,
-    IbsMunicipal.TributoDevido,
-    IbsMunicipal.MemoriaCalculo
+    IbsMunicipal.TributoDevido
   );
 end;
 
@@ -565,8 +563,7 @@ begin
     IbsEstadual.GrupoDiferimento,
     GetDevolucaoTributos(IbsEstadual),
     IbsEstadual.GrupoReducao,
-    IbsEstadual.TributoDevido,
-    IbsEstadual.MemoriaCalculo
+    IbsEstadual.TributoDevido
   );
 end;
 
@@ -738,8 +735,11 @@ var
   aliqImpostoSeletivo: AliquotaImpostoSeletivoModel;
   impostoSelCalculado: Currency;
   cbs, ibsEstadual, ibsMunicipal: ResultadoCbsIbs;
+  ibsCbs: IBSCBSModel;
+  calculaIbs: Boolean;
+  memoriaCalculo: MemoriaCalculoModel;
+  memoriaIbsUF, memoriaIbsMun: StringNullable;
   memoriaCalculoImpostoSeletivo: string;
-  memoriaCalculoCbs, memoriaCalculoIbsEstadual, memoriaCalculoIbsMunicipal: string;
 begin
 
   item := Operacao.Item;
@@ -776,6 +776,7 @@ begin
   cbs := ResultadoCbsIbs.NullInstance();
   ibsEstadual := ResultadoCbsIbs.NullInstance();
   ibsMunicipal := ResultadoCbsIbs.NullInstance();
+  memoriaCalculo := MemoriaCalculoModel.NullInstance();
   if not tratamentoCbsIbs.IsNull() then
   begin
     impostoSelCalculado := IfThen( not impostoSeletivo.IsNull(), impostoSeletivo.GetValorImpostoSeletivo() );
@@ -784,40 +785,34 @@ begin
       tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
       Operacao.TpEnteGov, Operacao.PRedutor );
 
-    if not cbs.IsNull() then
-    begin
-      memoriaCalculoCbs := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-        tratamentoClassificacao, cbs, item.QuantidadeEfetiva, item.Unidade, data);
-
-      cbs.SetMemoriaCalculo( memoriaCalculoCbs );
-    end;
-
-    if FCalculoIbsHabilitado or (Trim(nbs) <> '')  then
+    calculaIbs := FCalculoIbsHabilitado or (Trim(nbs) <> '');
+    if calculaIbs then
     begin
       ibsEstadual := FCalculoCbsIbs.Calcular( tbtIBSUF, Operacao.CodigoUF, Operacao.CodigoMunicipio, item,
         tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
         Operacao.TpEnteGov, Operacao.PRedutor );
 
-      if not ibsEstadual.IsNull() then
-      begin
-        memoriaCalculoIbsEstadual := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-          tratamentoClassificacao, ibsEstadual, item.QuantidadeEfetiva, item.Unidade, data);
-
-        ibsEstadual.SetMemoriaCalculo( memoriaCalculoIbsEstadual );
-      end;
-
       ibsMunicipal := FCalculoCbsIbs.Calcular( tbtIBSMun, Operacao.CodigoUF, Operacao.CodigoMunicipio, item,
         tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
         Operacao.TpEnteGov, Operacao.PRedutor );
-
-      if not ibsMunicipal.IsNull() then
-      begin
-        memoriaCalculoIbsMunicipal := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-          tratamentoClassificacao, ibsMunicipal, item.QuantidadeEfetiva, item.Unidade, data);
-
-        ibsMunicipal.SetMemoriaCalculo( memoriaCalculoIbsMunicipal );
-      end;
     end;
+
+    memoriaIbsUF := StringNullable.NullInstance();
+    memoriaIbsMun := StringNullable.NullInstance();
+    if calculaIbs then
+    begin
+      memoriaIbsUF := StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, ibsEstadual, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) );
+      memoriaIbsMun := StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, ibsMunicipal, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) );
+    end;
+
+    memoriaCalculo := MemoriaCalculoModel.Create(
+      StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, cbs, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) ),
+      memoriaIbsUF,
+      memoriaIbsMun
+    );
   end;
 
   // Regra: Suspensão de CBS e IBS não suspende o Imposto Seletivo automaticamente.
@@ -836,9 +831,12 @@ begin
     impostoSeletivo.SetMemoriaCalculo( memoriaCalculoImpostoSeletivo );
   end;
 
+  ibsCbs := GetIBSCBS( item, cbs, ibsEstadual, ibsMunicipal, Operacao.TpEnteGov, data );
+  ibsCbs.SetMemoriaCalculo( memoriaCalculo );
+
   Result := TributosModel.Create(
     impostoSeletivo,
-    GetIBSCBS( item, cbs, ibsEstadual, ibsMunicipal, Operacao.TpEnteGov, data )
+    ibsCbs
   );
 end;
 

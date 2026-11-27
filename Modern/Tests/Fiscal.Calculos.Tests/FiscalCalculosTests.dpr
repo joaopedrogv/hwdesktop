@@ -74,6 +74,7 @@ uses
   Teste_ValidacaoNomenclaturaService in 'UnitTests\Service\Teste_ValidacaoNomenclaturaService.pas',
   Teste_CalculoImpostoSeletivo_Precisao in 'UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas',
   Teste_CodigoTextoValidacaoRtc in 'UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas',
+  Teste_MemoriaCalculo in 'UnitTests\Service\Teste_MemoriaCalculo.pas',
   Teste_MemoriaCalculoService in 'UnitTests\Service\Teste_MemoriaCalculoService.pas',
   Teste_NbsAplicavelService in 'UnitTests\Service\Teste_NbsAplicavelService.pas',
   Teste_NfseUseCases_ConsultarIndicadorOperacao in 'UnitTests\Service\Teste_NfseUseCases_ConsultarIndicadorOperacao.pas',

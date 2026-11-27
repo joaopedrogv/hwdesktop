@@ -55,8 +55,7 @@ begin
     ResultadoTributacaoRegular.NullInstance(),
     CompraGov,
     DiferimentoModel.NullInstance(),
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''
+    ResultadoGrupoMonofasia.NullInstance()
   );
 end;
 
@@ -111,8 +110,7 @@ begin
     ResultadoTributacaoRegular.NullInstance(),
     TributacaoCompraGovernamentalModel.NullInstance(),
     DiferimentoModel.NullInstance(),
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''
+    ResultadoGrupoMonofasia.NullInstance()
   );
 
   baseZero := ResultadoCbsIbs.Create(
@@ -123,8 +121,7 @@ begin
     ResultadoTributacaoRegular.NullInstance(),
     TributacaoCompraGovernamentalModel.NullInstance(),
     DiferimentoModel.NullInstance(),
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''
+    ResultadoGrupoMonofasia.NullInstance()
   );
 
   Assert.IsTrue(semBase.BaseCalculo.IsNull, 'base ausente permanece nula');
@@ -145,8 +142,7 @@ begin
     ResultadoTributacaoRegular.NullInstance(),
     TributacaoCompraGovernamentalModel.NullInstance(),
     DiferimentoModel.NullInstance(),
-    ResultadoGrupoMonofasia.NullInstance(),
-    ''
+    ResultadoGrupoMonofasia.NullInstance()
   );
 
   Assert.AreEqual(0.0352, r.Aliquota, 0.0000001, 'aliquota publicada em Currency (4 casas)');
