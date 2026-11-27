@@ -230,6 +230,8 @@
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\CalcularTributoInputUnit.pas;
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\CompraGovernamentalInputUnit.pas;
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisImpostoSeletivoUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisInputUnit.pas;
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ImpostoSeletivoInputUnit.pas;
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ItemCalculoInputUnit.pas;
     ..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\TributacaoRegularInputUnit.pas;

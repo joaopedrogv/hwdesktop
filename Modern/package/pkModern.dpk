@@ -94,6 +94,8 @@ contains
   CalcularTributoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\CalcularTributoInputUnit.pas',
   CompraGovernamentalInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\CompraGovernamentalInputUnit.pas',
   ComponentesBaseCalculoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas',
+  AliquotasNominaisImpostoSeletivoUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisImpostoSeletivoUnit.pas',
+  AliquotasNominaisInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisInputUnit.pas',
   ImpostoSeletivoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ImpostoSeletivoInputUnit.pas',
   ItemCalculoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ItemCalculoInputUnit.pas',
   TributacaoRegularInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\TributacaoRegularInputUnit.pas',

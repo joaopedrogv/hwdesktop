@@ -8,7 +8,9 @@ uses
   ItemCalculoInputUnit,
   ImpostoSeletivoInputUnit,
   TributacaoRegularInputUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit,
+  AliquotasNominaisInputUnit,
+  AliquotasNominaisImpostoSeletivoUnit;
 
 type
   TributacaoRegularTestInput = class
@@ -42,6 +44,39 @@ type
     property ValorImpostoSeletivoInformado: Double read FImpostoInformado write FImpostoInformado;
   end;
 
+  AliquotasNominaisImpostoSeletivoTestInput = class
+  private
+    FAdValorem: Double;
+    FAdRem: Double;
+    FSemAdValorem: Boolean;
+    FSemAdRem: Boolean;
+  public
+    property AdValorem: Double read FAdValorem write FAdValorem;
+    property AdRem: Double read FAdRem write FAdRem;
+    property SemAdValorem: Boolean read FSemAdValorem write FSemAdValorem;
+    property SemAdRem: Boolean read FSemAdRem write FSemAdRem;
+  end;
+
+  AliquotasNominaisTestInput = class
+  private
+    FCbs: Double;
+    FIbsEstadual: Double;
+    FIbsMunicipal: Double;
+    FImpostoSeletivo: AliquotasNominaisImpostoSeletivoTestInput;
+    FSemCbs: Boolean;
+    FSemIbsEstadual: Boolean;
+    FSemIbsMunicipal: Boolean;
+  public
+    destructor Destroy; override;
+    property Cbs: Double read FCbs write FCbs;
+    property IbsEstadual: Double read FIbsEstadual write FIbsEstadual;
+    property IbsMunicipal: Double read FIbsMunicipal write FIbsMunicipal;
+    property ImpostoSeletivo: AliquotasNominaisImpostoSeletivoTestInput read FImpostoSeletivo write FImpostoSeletivo;
+    property SemCbs: Boolean read FSemCbs write FSemCbs;
+    property SemIbsEstadual: Boolean read FSemIbsEstadual write FSemIbsEstadual;
+    property SemIbsMunicipal: Boolean read FSemIbsMunicipal write FSemIbsMunicipal;
+  end;
+
   ItemCalculoTestInput = class
   private
     FCSTInt: SmallInt;
@@ -56,6 +91,7 @@ type
     FBaseCalculo: Single;
     FCST: string;
     FSemBaseCalculo: Boolean;
+    FAliquotasNominais: AliquotasNominaisTestInput;
   public
     destructor Destroy; override;
     property Numero: Integer read FNumero write FNumero;
@@ -70,6 +106,7 @@ type
     property ImpostoSeletivo: ImpostoSeletivoTestInput read FImpostoSeletivo write FImpostoSeletivo;
     property TributacaoRegular: TributacaoRegularTestInput read FTributacaoRegular write FTributacaoRegular;
     property CSTInt: SmallInt read FCSTInt write FCSTInt;
+    property AliquotasNominais: AliquotasNominaisTestInput read FAliquotasNominais write FAliquotasNominais;
   end;
 
   (*
@@ -124,6 +161,17 @@ begin
     FTributacaoRegular.Free;
   if Assigned(FImpostoSeletivo) then
     FImpostoSeletivo.Free;
+  if Assigned(FAliquotasNominais) then
+    FAliquotasNominais.Free;
+  inherited;
+end;
+
+{ AliquotasNominaisTestInput }
+
+destructor AliquotasNominaisTestInput.Destroy;
+begin
+  if Assigned(FImpostoSeletivo) then
+    FImpostoSeletivo.Free;
   inherited;
 end;
 
@@ -150,6 +198,9 @@ var
   reg: TributacaoRegularInput;
   sel: ImpostoSeletivoInput;
   baseCalculo, baseCalculoIS, impostoInformadoIS: CurrencyNullable;
+  cbs, ibsEstadual, ibsMunicipal, adValorem, adRem: CurrencyNullable;
+  aliquotasNominaisIS: AliquotasNominaisImpostoSeletivo;
+  aliquotasNominais: AliquotasNominaisInput;
   CompraGov: CompraGovernamentalInput;
   TpEnteGov: TipoEnteGovernamental;
   TpOperGov: TipoOperacaoGovernamental;
@@ -210,6 +261,47 @@ begin
       CurrencyNullable.Create(AInput.Itens[i].Quantidade),
       AInput.Itens[i].Unidade
     );
+
+    if Assigned(AInput.Itens[i].AliquotasNominais) then
+    begin
+      if AInput.Itens[i].AliquotasNominais.SemCbs then
+        cbs := CurrencyNullable.NullInstance()
+      else
+        cbs := CurrencyNullable.Create(AInput.Itens[i].AliquotasNominais.Cbs);
+
+      if AInput.Itens[i].AliquotasNominais.SemIbsEstadual then
+        ibsEstadual := CurrencyNullable.NullInstance()
+      else
+        ibsEstadual := CurrencyNullable.Create(AInput.Itens[i].AliquotasNominais.IbsEstadual);
+
+      if AInput.Itens[i].AliquotasNominais.SemIbsMunicipal then
+        ibsMunicipal := CurrencyNullable.NullInstance()
+      else
+        ibsMunicipal := CurrencyNullable.Create(AInput.Itens[i].AliquotasNominais.IbsMunicipal);
+
+      if Assigned(AInput.Itens[i].AliquotasNominais.ImpostoSeletivo) then
+      begin
+        if AInput.Itens[i].AliquotasNominais.ImpostoSeletivo.SemAdValorem then
+          adValorem := CurrencyNullable.NullInstance()
+        else
+          adValorem := CurrencyNullable.Create(AInput.Itens[i].AliquotasNominais.ImpostoSeletivo.AdValorem);
+
+        if AInput.Itens[i].AliquotasNominais.ImpostoSeletivo.SemAdRem then
+          adRem := CurrencyNullable.NullInstance()
+        else
+          adRem := CurrencyNullable.Create(AInput.Itens[i].AliquotasNominais.ImpostoSeletivo.AdRem);
+
+        aliquotasNominaisIS := AliquotasNominaisImpostoSeletivo.Create(adValorem, adRem);
+      end
+      else
+        aliquotasNominaisIS := AliquotasNominaisImpostoSeletivo.NullInstance();
+
+      aliquotasNominais := AliquotasNominaisInput.Create(cbs, ibsEstadual, ibsMunicipal, aliquotasNominaisIS);
+    end
+    else
+      aliquotasNominais := AliquotasNominaisInput.NullInstance();
+
+    itens[i].AliquotasNominais := aliquotasNominais;
   end;
 
   if Assigned(AInput.GCompraGov) then

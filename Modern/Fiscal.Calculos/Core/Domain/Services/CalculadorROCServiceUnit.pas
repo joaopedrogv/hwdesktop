@@ -130,7 +130,8 @@ begin
     begin
       item := ROCItemDomain.Create(
         Documento.Itens[I].Numero,
-        Self.GetImpostoItemProcessamento(Documento, Documento.Itens[I], TipoDfe)
+        Self.GetImpostoItemProcessamento(Documento, Documento.Itens[I], TipoDfe),
+        not Documento.Itens[I].AliquotasNominais.IsNull()
       );
       Result[I] := item;
       Inc(Count);

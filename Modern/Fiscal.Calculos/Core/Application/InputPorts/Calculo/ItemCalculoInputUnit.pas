@@ -4,7 +4,7 @@ interface
 
 uses
   TributacaoRegularInputUnit, ImpostoSeletivoInputUnit, ComponentesBaseCalculoInputUnit,
-  CurrencyNullableUnit, TipoDfeEtdUnit;
+  CurrencyNullableUnit, TipoDfeEtdUnit, AliquotasNominaisInputUnit;
 
 type
   ItemCalculoInput =  record
@@ -21,6 +21,7 @@ type
     FBaseCalculo: CurrencyNullable;
     FCST: string;
     FGComponentesBC: ComponentesBaseCalculoInput;
+    FAliquotasNominais: AliquotasNominaisInput;
     function GetHasGComponentesBC: Boolean;
     class function CriarItem(
       Numero: Integer;
@@ -126,6 +127,8 @@ type
     // Anula o NCM "00"/"00000000" quando o tipo de documento permite NCM zero.
     procedure AjustarNcm(const TipoDfe: TipoDfeEtd);
 
+    function HasAliquotasNominais: Boolean;
+
     /// <summary>
     ///   Numero sequencial do item
     /// </summary>
@@ -139,6 +142,7 @@ type
     property Unidade: string read FUnidade;
     property GComponentesBC: ComponentesBaseCalculoInput read FGComponentesBC;
     property HasGComponentesBC: Boolean read GetHasGComponentesBC;
+    property AliquotasNominais: AliquotasNominaisInput read FAliquotasNominais write FAliquotasNominais;
 
     /// <summary>
     ///   Usado para validacao no Imposto Seletivo
@@ -314,6 +318,7 @@ begin
   Result.FQuantidade := Quantidade;
   Result.FUnidade := Trim(Unidade);
   Result.FGComponentesBC := GComponentesBC;
+  Result.FAliquotasNominais := AliquotasNominaisInput.NullInstance();
 end;
 
 class function ItemCalculoInput.Create(
@@ -360,6 +365,11 @@ end;
 function ItemCalculoInput.GetHasGComponentesBC: Boolean;
 begin
   Result := not FGComponentesBC.IsNull();
+end;
+
+function ItemCalculoInput.HasAliquotasNominais: Boolean;
+begin
+  Result := not FAliquotasNominais.IsNull();
 end;
 
 // Quantidade ausente assume 1 no RTC (ProcessamentoItemService:96).

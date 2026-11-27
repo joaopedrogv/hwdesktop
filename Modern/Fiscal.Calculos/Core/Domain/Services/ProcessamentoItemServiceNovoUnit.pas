@@ -35,6 +35,7 @@ type
   private
     procedure ValidarNcmNbs(const Item: ItemCalculoInput; const NCM, NBS: string; Data: TDate);
     procedure ValidarCST(const Item: ItemCalculoInput; TributoId: TipoTributoEnum; Data: TDate);
+    procedure ValidarAliquotasNominais(const Item: ItemCalculoInput; Data: TDate);
     procedure ValidarQuantidadeEUnidade(const Item: ItemCalculoInput; Aliquota: AliquotaImpostoSeletivoModel);
     procedure ValidarDigitos(const Item: ItemCalculoInput);
     class function DentroLimitesDigitos(const Valor: Double; const MaxInt, MaxFrac: Integer): Boolean; static;
@@ -81,7 +82,7 @@ uses
   SysUtils, StrUtils, DateUtils,
   CodigosErroValidacao, MunicipioEtdUnit, TributoSituacaoTributariaEtdUnit, OperacaoTributacaoModelUnit,
   DoubleNullableUnit, NcmEtdUnit, NbsEtdUnit, CurrencyNullableUnit, AliquotaAdRemModelUnit, EValidacaoRTCUnit,
-  EstadosServiceUnit, ValidacaoBaseCalculoComponentesUnit;
+  AliquotasNominaisImpostoSeletivoUnit, EstadosServiceUnit, ValidacaoBaseCalculoComponentesUnit;
 
 { ProcessamentoItemService }
 
@@ -92,6 +93,7 @@ var
   ncm, nbs, unidadeMedida: string;
   aliqAdValorem: CurrencyNullable;
   aliqAdRem: CurrencyNullable;
+  aliquotasIS: AliquotasNominaisImpostoSeletivo;
   aliquota: AliquotaAdRemModel;
 begin
   ncm := Trim(Item.NCM);
@@ -99,31 +101,57 @@ begin
   aliqAdRem.SetNull();
   unidadeMedida := '';
 
+  // O grupo impostoSeletivo do item condiciona o uso das nominais do IS
+  // (ProcessamentoItemService.obterAliquotasNominaisImpostoSeletivo).
+  if Item.ImpostoSeletivo.IsNull then
+    aliquotasIS := AliquotasNominaisImpostoSeletivo.NullInstance()
+  else
+    aliquotasIS := Item.AliquotasNominais.ImpostoSeletivo;
+
+  if aliquotasIS.IsNull then
+    aliqAdValorem := CurrencyNullable.NullInstance()
+  else
+  begin
+    aliqAdValorem := aliquotasIS.AdValorem;
+    if not aliquotasIS.AdRem.IsNull then
+    begin
+      aliqAdRem := aliquotasIS.AdRem;
+      unidadeMedida := Item.ImpostoSeletivo.Unidade;
+    end;
+  end;
+
   if Length(ncm) = 8 then
   begin
-    aliqAdValorem := FAliqAdValoremProdRepo.ObterAliquota(ncm, tbtIS, Data);
-    aliquota := FAliqAdRemProdRepo.ObterAliquotaAdRem(ncm, tbtIS, Data);
+    if aliqAdValorem.IsNull then
+      aliqAdValorem := FAliqAdValoremProdRepo.ObterAliquota(ncm, tbtIS, Data);
 
-    if not aliquota.IsNull() then
+    if aliqAdRem.IsNull then
     begin
-      aliqAdRem.SetValue( aliquota.Valor );
-      unidadeMedida := aliquota.UnidadeMedida;
+      aliquota := FAliqAdRemProdRepo.ObterAliquotaAdRem(ncm, tbtIS, Data);
+
+      if not aliquota.IsNull() then
+      begin
+        aliqAdRem.SetValue( aliquota.Valor );
+        unidadeMedida := aliquota.UnidadeMedida;
+      end;
     end;
 
-    if not aliqAdValorem.IsNull then
-      Result := AliquotaImpostoSeletivoModel.Create(aliqAdValorem, aliqAdRem, unidadeMedida);
+    // Qualquer componente, do request ou do banco, habilita o calculo.
+    if not aliqAdValorem.IsNull or not aliqAdRem.IsNull then
+      Result := AliquotaImpostoSeletivoModel.Create(aliqAdValorem, aliqAdRem, unidadeMedida)
+    else
+      Result := AliquotaImpostoSeletivoModel.NullInstance();
   end
 
   else if Length(nbs) = 9 then
   begin
-    aliqAdValorem := FAliqAdValoremServRepo.ObterAliquotaAdValorem(nbs, tbtIS, {null} 0, Data);
-    if not aliqAdValorem.IsNull then
-    begin
-      Result := AliquotaImpostoSeletivoModel.Create(
-        aliqAdValorem, aliqAdRem, ''
-      );
-      Exit;
-    end;
+    if aliqAdValorem.IsNull then
+      aliqAdValorem := FAliqAdValoremServRepo.ObterAliquotaAdValorem(nbs, tbtIS, {null} 0, Data);
+
+    if not aliqAdValorem.IsNull or not aliqAdRem.IsNull then
+      Result := AliquotaImpostoSeletivoModel.Create(aliqAdValorem, aliqAdRem, unidadeMedida)
+    else
+      Result := AliquotaImpostoSeletivoModel.NullInstance();
   end
 
   else
@@ -282,6 +310,37 @@ begin
   end;
 end;
 
+procedure ProcessamentoItemService.ValidarAliquotasNominais(const Item: ItemCalculoInput; Data: TDate);
+var
+  sitTrib: TributoSituacaoTributariaEtd;
+  cstExigeGrupo: Boolean;
+begin
+  if YearOf(Data) < 2027 then
+  begin
+    if Item.AliquotasNominais.HasAnyValue then
+      raise EValidacaoRTC.Create(CODIGO_ALIQUOTAS_NOMINAIS_INDEVIDAS,
+        'As alíquotas nominais não podem ser informadas para operações com fato gerador anterior a ' +
+        '01/01/2027, pois a calculadora resolve as alíquotas vigentes');
+    Exit;
+  end;
+
+  sitTrib := FTributoSituacaoTributariaRepo.Obter(Item.CST, tbtCBS, Data);
+  try
+    cstExigeGrupo := (sitTrib <> nil) and not sitTrib.SituacaoTributaria.IsNull()
+      and (sitTrib.SituacaoTributaria.Codigo <> '') and sitTrib.SituacaoTributaria.InGrupoIbsCbs;
+  finally
+    sitTrib.Free();
+  end;
+
+  if not cstExigeGrupo then
+    Exit;
+
+  if Item.AliquotasNominais.Cbs.IsNull or Item.AliquotasNominais.IbsEstadual.IsNull
+    or Item.AliquotasNominais.IbsMunicipal.IsNull then
+    raise EValidacaoRTC.Create(CODIGO_ALIQUOTAS_NOMINAIS_NAO_INFORMADAS,
+      'As alíquotas nominais (os três campos cbs, ibsEstadual e ibsMunicipal) devem ser informadas ' +
+      'para operações com fato gerador a partir de 01/01/2027');
+end;
 
 procedure ProcessamentoItemService.ValidarNcmNbs(const Item: ItemCalculoInput;
   const NCM, NBS: string; Data: TDate);
@@ -655,6 +714,8 @@ begin
   ValidarNcmNbs( itemAjustado, itemAjustado.NCM, itemAjustado.NBS, Documento.GetFatoGeradorAplicavel() );
 
   ValidarCST( itemAjustado, tbtCBS, Documento.GetFatoGeradorAplicavel() );
+
+  ValidarAliquotasNominais( itemAjustado, Documento.GetFatoGeradorAplicavel() );
 
   tratamentoOp := ObterTratamentoOperacao(itemAjustado, Documento.GetFatoGeradorAplicavel());
 
