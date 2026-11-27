@@ -498,7 +498,7 @@ begin
   for I := 0 to Dados.Count - 1 do
   begin
     Dado := ClassificacaoTributariaEtd(Dados[I]);
-    ParamsList[I] := ParametersBuilder.Create(23)
+    ParamsList[I] := ParametersBuilder.Create(24)
       .Add(Dado.Id)
       .Add(Dado.Codigo)
       .Add(Dado.Descricao)
@@ -522,6 +522,7 @@ begin
       .AddDate(Dado.InicioVigencia)
       .Add(Dado.FimVigencia)
       .Add(Dado.DataAtualizacao)
+      .Add(Dado.TpRbSn)
       .Build();
   end;
 
@@ -532,10 +533,10 @@ begin
     ' CLTR_SITR_ID, CLTR_TMES_ID, CLTR_TIPO_ALIQUOTA, CLTR_CRED_OPERACAO_ANTECEDENTE, CLTR_NOMENCLATURA,' +
     ' CLTR_IND_GCREDPRESOPER, CLTR_IND_GMONOPADRAO, CLTR_IND_GMONORETEN, CLTR_IND_GMONORET, ' +
     ' CLTR_IND_GMONODIF, CLTR_IND_GESTORNOCRED, CLTR_ANEXO, ' +
-    ' CLTR_INICIO_VIGENCIA, CLTR_FIM_VIGENCIA, CLTR_DATA_ATUALIZACAO)' +
+    ' CLTR_INICIO_VIGENCIA, CLTR_FIM_VIGENCIA, CLTR_DATA_ATUALIZACAO, CLTR_TPRBSN)' +
     ' VALUES' +
     ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7, :P_8, :P_9, :P_10, :P_11, :P_12, :P_13, :P_14, ' +
-    '  :P_15, :P_16, :P_17, :P_18, :P_19, :P_20, :P_21, :P_22)',
+    '  :P_15, :P_16, :P_17, :P_18, :P_19, :P_20, :P_21, :P_22, :P_23)',
     ParamsList
   );
 end;
