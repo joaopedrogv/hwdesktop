@@ -906,6 +906,9 @@
     ..\UI\Forms\RedBenefPC\AjustesRedBenefPcView.pas;
     ..\UI\Infrastructure\Components\ModernCadastroFormUnit.pas;
     ..\UI\Infrastructure\Components\ModernCadastroFormUnit.dfm;
+    ..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas;
+    ..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas;
     ..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas;
     pkModern.bdsproj;
     pkModern.dpk;

@@ -723,6 +723,9 @@ contains
   AjustesRedBenefPcPresenter in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcPresenter.pas',
   AjustesRedBenefPcView in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcView.pas',
   ModernCadastroFormUnit in '..\UI\Infrastructure\Components\ModernCadastroFormUnit.pas' {ModernCadastroForm},
+  TipoDfeServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas',
+  ITipoDfeRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas',
+  TipoDfeRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas',
   IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas';
 
 end.

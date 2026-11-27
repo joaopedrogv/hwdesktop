@@ -23,7 +23,9 @@ uses
   ROCDomainUnit,
   ROCItemDomainUnit,
   ValidacaoOutputUnit,
-  EValidacaoRTCUnit;
+  EValidacaoRTCUnit,
+  TipoDfeServiceUnit,
+  TipoDfeEtdUnit;
 
 const
   MSG_REG_034 =
@@ -47,6 +49,9 @@ type
     function ProcessarItem(const Documento: CalcularTributoInput;
       const Item: ItemCalculoInput; Data: TDate;
       const TipoDocumento: IntegerNullable): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput;
+      const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): ProcessamentoItemResult; overload;
   end;
 
   TFakeProcessamentoItemComValidacao = class(TInterfacedObject, IProcessamentoItemService)
@@ -59,8 +64,15 @@ type
     function ProcessarItem(const Documento: CalcularTributoInput;
       const Item: ItemCalculoInput; Data: TDate;
       const TipoDocumento: IntegerNullable): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput;
+      const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): ProcessamentoItemResult; overload;
   end;
 
+  TFakeTipoDfeService = class(TInterfacedObject, ITipoDfeService)
+  public
+    function BuscarPorTipo(const Tipo: IntegerNullable; Data: TDate): TipoDfeEtd;
+  end;
   [TestFixture]
   TTeste_ValidacaoItemOutput_CodigoTexto = class
   public
@@ -166,6 +178,12 @@ function TFakeProcessamentoItemComErro.ProcessarItem(const Documento: CalcularTr
 begin
   raise EValidacaoRTC.Create(CODIGO_BASE_CALCULO_COMPONENTES_INCONSISTENTE, FMensagem);
 end;
+function TFakeProcessamentoItemComErro.ProcessarItem(const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput; Data: TDate;
+  const TipoDfe: TipoDfeEtd): ProcessamentoItemResult;
+begin
+  raise EValidacaoRTC.Create(CODIGO_BASE_CALCULO_COMPONENTES_INCONSISTENTE, FMensagem);
+end;
 
 { TFakeProcessamentoItemComValidacao }
 
@@ -187,7 +205,19 @@ function TFakeProcessamentoItemComValidacao.ProcessarItem(const Documento: Calcu
 begin
   Result := ProcessamentoItemResult.Create(nil, FValidacoes);
 end;
+function TFakeProcessamentoItemComValidacao.ProcessarItem(const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput; Data: TDate;
+  const TipoDfe: TipoDfeEtd): ProcessamentoItemResult;
+begin
+  Result := ProcessamentoItemResult.Create(nil, FValidacoes);
+end;
 
+{ TFakeTipoDfeService }
+
+function TFakeTipoDfeService.BuscarPorTipo(const Tipo: IntegerNullable; Data: TDate): TipoDfeEtd;
+begin
+  Result := TipoDfeEtd.NullInstance();
+end;
 { TTeste_ValidacaoItemOutput_CodigoTexto }
 
 procedure TTeste_ValidacaoItemOutput_CodigoTexto.teste_CriarComCodigoTexto_NaoPreencheCodigoNumerico;
@@ -333,7 +363,8 @@ begin
     TFakeProcessamentoItemComErro.Create(mensagem),
     nil,
     nil,
-    TradutorErrosRtc.Create());
+    TradutorErrosRtc.Create(),
+    TFakeTipoDfeService.Create());
   try
     SetLength(itens, 1);
     itens[0] := ItemCalculoInput.Create(1, '', '', '',
@@ -383,7 +414,8 @@ begin
     TFakeProcessamentoItemComValidacao.Create(recebidas),
     nil,
     nil,
-    TradutorErrosRtc.Create());
+    TradutorErrosRtc.Create(),
+    TFakeTipoDfeService.Create());
   try
     SetLength(itens, 1);
     itens[0] := ItemCalculoInput.Create(1, '', '', '',

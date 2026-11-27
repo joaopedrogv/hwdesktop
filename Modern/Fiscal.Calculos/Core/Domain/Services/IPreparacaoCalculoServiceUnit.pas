@@ -6,7 +6,8 @@ uses
   ItemCalculoInputUnit,
   TipoComunsUnit,
   PreparacaoResultadoUnit,
-  IntegerNullableUnit;
+  IntegerNullableUnit,
+  TipoDfeEtdUnit;
 
 type
   IPreparacaoCalculoServiceInter = interface
@@ -14,6 +15,8 @@ type
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput): PreparacaoResultado; overload;
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
       const TipoDocumento: IntegerNullable): PreparacaoResultado; overload;
+    function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
+      const TipoDfe: TipoDfeEtd): PreparacaoResultado; overload;
   end;
 
   IProcessamentoItemService = interface
@@ -21,6 +24,8 @@ type
     function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate): ProcessamentoItemResult; overload;
     function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
       const TipoDocumento: IntegerNullable): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): ProcessamentoItemResult; overload;
   end;
 
 implementation

@@ -11,15 +11,17 @@ uses
 type
   TipoDfeEtd = record
   private
-    //FInstance: RecordInstance;
+    FInstance: RecordInstance;
     FId: Integer;
     FTipo: IntegerNullable;
     FSigla: string;
     FDescricao: string;
     FInicioVigencia: TDate;
     FFimVigencia: DateNullable;
+    FPermiteNcmZero: Boolean;
+    FPossuiTratamento: Boolean;
   public
-    //class function NullInstance(): TipoDfeEtd; static;
+    class function NullInstance(): TipoDfeEtd; static;
 
     class function CreateEtd(
       AId: Integer;
@@ -27,8 +29,12 @@ type
       const ASigla: string;
       const ADescricao: string;
       AInicioVigencia: TDate;
-      const AFimVigencia: DateNullable
+      const AFimVigencia: DateNullable;
+      APermiteNcmZero: Boolean = False;
+      APossuiTratamento: Boolean = False
     ): TipoDfeEtd; static;
+
+    function IsNull(): Boolean;
 
     property Id: Integer read FId;
     property Tipo: IntegerNullable read FTipo;
@@ -36,6 +42,8 @@ type
     property Descricao: string read FDescricao;
     property InicioVigencia: TDate read FInicioVigencia;
     property FimVigencia: DateNullable read FFimVigencia;
+    property PermiteNcmZero: Boolean read FPermiteNcmZero;
+    property PossuiTratamento: Boolean read FPossuiTratamento;
   end;
 
   TiposDfeEtd = array of TipoDfeEtd;
@@ -50,16 +58,30 @@ class function TipoDfeEtd.CreateEtd(
   const ASigla: string;
   const ADescricao: string;
   AInicioVigencia: TDate;
-  const AFimVigencia: DateNullable
+  const AFimVigencia: DateNullable;
+  APermiteNcmZero: Boolean;
+  APossuiTratamento: Boolean
 ): TipoDfeEtd;
 begin
-  //FInstance := riNotNull;
+  Result.FInstance := riNotNull;
   Result.FId := AId;
   Result.FTipo := ATipo;
   Result.FSigla := ASigla;
   Result.FDescricao := ADescricao;
   Result.FInicioVigencia := AInicioVigencia;
   Result.FFimVigencia := AFimVigencia;
+  Result.FPermiteNcmZero := APermiteNcmZero;
+  Result.FPossuiTratamento := APossuiTratamento;
+end;
+
+function TipoDfeEtd.IsNull: Boolean;
+begin
+  Result := FInstance <> riNotNull;
+end;
+
+class function TipoDfeEtd.NullInstance: TipoDfeEtd;
+begin
+  Result.FInstance := riNull;
 end;
 
 end.

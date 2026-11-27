@@ -27,7 +27,7 @@ uses
   NcmAplicavelServiceUnit,
   NbsAplicavelServiceUnit, IClassificacaoTributariaServiceUnit, ClassificacaoTributariaModelUnit,
   TratamentoClassificacaoModelUnit, IRedutorCompraGovernamentalRepositoryUnit,
-  IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit;
+  IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit, TipoDfeEtdUnit;
 
 type
   PreparacaoCalculoServiceInter = class(TInterfacedObject, IPreparacaoCalculoServiceInter)
@@ -84,6 +84,8 @@ type
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput): PreparacaoResultado; overload;
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
       const TipoDocumento: IntegerNullable): PreparacaoResultado; overload;
+    function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
+      const TipoDfe: TipoDfeEtd): PreparacaoResultado; overload;
   end;
 
 implementation
@@ -625,6 +627,15 @@ end;
 function PreparacaoCalculoServiceInter.Preparar(
   const Documento: CalcularTributoInput;
   const Item: ItemCalculoInput
+): PreparacaoResultado;
+begin
+  Result := Preparar(Documento, Item, Documento.TpDoc);
+end;
+
+function PreparacaoCalculoServiceInter.Preparar(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  const TipoDfe: TipoDfeEtd
 ): PreparacaoResultado;
 begin
   Result := Preparar(Documento, Item, Documento.TpDoc);

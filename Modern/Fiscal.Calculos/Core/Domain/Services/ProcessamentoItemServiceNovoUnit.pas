@@ -11,7 +11,7 @@ uses
   IAliquotaAdValoremServicoRepositoryUnit, IAliquotaAdRemProdutoRepositoryUnit, AliquotaImpostoSeletivoModelUnit,
   ICalculoTributoServiceUnit, NcmAplicavelServiceUnit, NbsAplicavelServiceUnit, IClassificacaoTributariaServiceUnit,
   ClassificacaoTributariaModelUnit, TratamentoClassificacaoModelUnit, RedutorCompraGovernamentalServiceUnit,
-  TipoEnteGovernamentalEnumUnit, IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit;
+  TipoEnteGovernamentalEnumUnit, IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit, TipoDfeEtdUnit;
 
 type
   ProcessamentoItemService = class(TInterfacedObject, IProcessamentoItemService)
@@ -67,6 +67,8 @@ type
     function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate): ProcessamentoItemResult; overload;
     function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
       const TipoDocumento: IntegerNullable): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): ProcessamentoItemResult; overload;
     function ValidarBaseCalculoComComponentes(const Documento: CalcularTributoInput;
       const Item: ItemCalculoInput; const TipoDocumento: IntegerNullable): ItemCalculoInput;
   end;
@@ -588,6 +590,16 @@ function ProcessamentoItemService.ProcessarItem(
   const Documento: CalcularTributoInput;
   const Item: ItemCalculoInput;
   Data: TDate
+): ProcessamentoItemResult;
+begin
+  Result := ProcessarItem(Documento, Item, Data, Documento.TpDoc);
+end;
+
+function ProcessamentoItemService.ProcessarItem(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd
 ): ProcessamentoItemResult;
 begin
   Result := ProcessarItem(Documento, Item, Data, Documento.TpDoc);

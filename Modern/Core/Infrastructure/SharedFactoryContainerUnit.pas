@@ -33,7 +33,7 @@ uses
   TradutorErrosRtcUnit, IAvaliadorExpressaoAritmeticaServiceUnit, AvaliadorExpressaoAritmeticaServiceUnit,
   TransferenciaCBSServiceUnit, ProcessamentoItemServiceNovoUnit, RedutorCompraGovernamentalServiceUnit,
   ISituacaoTributariaServiceUnit, SituacaoTributariaServiceUnit,
-  IBaseCalculoUnificadaServiceUnit, FiscalCalculosFactoryUnit;
+  IBaseCalculoUnificadaServiceUnit, FiscalCalculosFactoryUnit, TipoDfeServiceUnit;
 
 { SharedFactory }
 
@@ -67,6 +67,7 @@ var
   processamentoItem: IProcessamentoItemService;
   redutorCompraGovernamental: IRedutorCompraGovernamentalService;
   baseCalculoUnificada: IBaseCalculoUnificadaService;
+  tipoDfeSvc: ITipoDfeService;
 begin
   ncmAplService := NcmAplicavelService.Create( FiscalRepoContainer.GetInstance().NcmAplicavelRepo );
   nbsAplService := NbsAplicavelService.Create( FiscalRepoContainer.GetInstance().NbsAplicavelRepo );
@@ -75,6 +76,7 @@ begin
   );
   avaliadorExprss := AvaliadorExpressaoAritmeticaService.Create();
   baseCalculoUnificada := FiscalCalculosFactory.CreateBaseCalculoUnificadaService();
+  tipoDfeSvc := TipoDfeService.Create(FiscalRepoContainer.GetInstance().TipoDfeRepo);
 
   preparacao := PreparacaoCalculoServiceInter.Create(
     FiscalRepoContainer.GetInstance().MunicipioRepo,
@@ -157,7 +159,8 @@ begin
     processamentoItem,
     preparacao,
     calcTributosService,
-    tradutorErros
+    tradutorErros,
+    tipoDfeSvc
   );
 end;
 

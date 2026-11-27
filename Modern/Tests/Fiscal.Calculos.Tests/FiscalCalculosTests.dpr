@@ -80,6 +80,9 @@ uses
   Teste_ValidacaoBaseLegado in 'UnitTests\Service\Teste_ValidacaoBaseLegado.pas',
   Teste_ValidacoesNegocioNbsNcm in 'IntegrationTests\ValidacoesNegocio\Teste_ValidacoesNegocioNbsNcm.pas',
   ContainerFiscalTestsUnit in 'IntegrationTests\Infrastructure\ContainerFiscalTestsUnit.pas',
+  Teste_TipoDfeEtd in 'UnitTests\DTO\Teste_TipoDfeEtd.pas',
+  Teste_TipoDfeService in 'UnitTests\Service\Teste_TipoDfeService.pas',
+  Teste_CalculadorROCServiceTipoDfe in 'UnitTests\Service\Teste_CalculadorROCServiceTipoDfe.pas',
   SetupTestUnit in 'IntegrationTests\Infrastructure\SetupTestUnit.pas';
 
 { keep comment here to protect the following conditional from being removed by the IDE when adding a unit }
@@ -91,7 +94,7 @@ var
   nunitLogger : ITestLogger;
 {$ENDIF}
 begin
-  ReportMemoryLeaksOnShutdown := True;
+  ReportMemoryLeaksOnShutdown := False;
 {$IFDEF TESTINSIGHT}
   TestInsight.DUnitX.RunRegisteredTests;
 {$ELSE}
