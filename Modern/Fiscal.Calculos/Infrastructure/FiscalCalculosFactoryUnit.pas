@@ -18,7 +18,8 @@ uses
   ConsultarLocalOperacaoUseCaseUnit,
   ConsultarIndicadorOperacaoUseCaseUnit,
   ConsultarSituacoesClassificacoesPorNbsUseCaseUnit, ISharedFactoryUnit,
-  IBaseCalculoUnificadaServiceUnit;
+  IBaseCalculoUnificadaServiceUnit,
+  BaseCalculoUnificadaNfseServiceUnit;
 
 type       
   {$IFDEF INTF_ON}
@@ -67,6 +68,7 @@ type
     function CreateConsultarIndicadorOperacaoUseCase(): IConsultarIndicadorOperacaoUseCase;
     function CreateConsultarSituacoesClassificacoesPorNbsUseCase(): IConsultarSituacoesClassificacoesPorNbsUseCase;
     class function CreateBaseCalculoUnificadaService: IBaseCalculoUnificadaService; static;
+    class function CreateBaseCalculoUnificadaNfseService: IBaseCalculoUnificadaNfseService; static;
   end;
 
 implementation
@@ -234,6 +236,11 @@ end;
 class function FiscalCalculosFactory.CreateBaseCalculoUnificadaService: IBaseCalculoUnificadaService;
 begin
   Result := BaseCalculoUnificadaService.Create();
+end;
+
+class function FiscalCalculosFactory.CreateBaseCalculoUnificadaNfseService: IBaseCalculoUnificadaNfseService;
+begin
+  Result := BaseCalculoUnificadaNfseService.Create();
 end;
 
 function FiscalCalculosFactory.CreatePreparacaoCalculoService: IPreparacaoCalculoServiceInter;

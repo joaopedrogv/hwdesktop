@@ -921,6 +921,15 @@
     ..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas;
     ..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas;
     ..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\OpcaoSimplesNacionalEnumUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\RegimeApuracaoIbsCbsSNEnumUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\SituacaoOperacaoNfseEnumUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\TipoAjusteNfseEnumUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\DocumentoAjusteNfseInputUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\LocacaoNfseInputUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseInputUnit.pas;
+    ..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseOutputUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaNfseServiceUnit.pas;
     pkModern.bdsproj;
     pkModern.dpk;
     pkModern.res

@@ -737,6 +737,15 @@ contains
   TipoDfeServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas',
   ITipoDfeRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas',
   TipoDfeRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas',
-  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas';
+  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas',
+  OpcaoSimplesNacionalEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\OpcaoSimplesNacionalEnumUnit.pas',
+  RegimeApuracaoIbsCbsSNEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\RegimeApuracaoIbsCbsSNEnumUnit.pas',
+  SituacaoOperacaoNfseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\SituacaoOperacaoNfseEnumUnit.pas',
+  TipoAjusteNfseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\TipoAjusteNfseEnumUnit.pas',
+  DocumentoAjusteNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\DocumentoAjusteNfseInputUnit.pas',
+  LocacaoNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\LocacaoNfseInputUnit.pas',
+  BaseCalculoUnificadaNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseInputUnit.pas',
+  BaseCalculoUnificadaNfseOutputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseOutputUnit.pas',
+  BaseCalculoUnificadaNfseServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaNfseServiceUnit.pas';
 
 end.
