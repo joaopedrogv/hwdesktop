@@ -42,7 +42,17 @@ uses
   NbsAplicavelServiceUnit,
   ValidacaoOutputUnit,
   IBaseCalculoUnificadaServiceUnit,
-  BaseCalculoUnificadaServiceUnit;
+  BaseCalculoUnificadaServiceUnit,
+  INcmAplicavelRepositoryUnit,
+  INbsAplicavelRepositoryUnit,
+  NcmAplicavelEtdUnit,
+  NbsAplicavelEtdUnit,
+  ITipoDfeClassificacaoRepositoryUnit,
+  TipoDfeClassificacaoEtdUnit,
+  NomenclaturaServiceUnit,
+  TipoDfeClassificacaoServiceUnit,
+  ValidacaoNomenclaturaServiceUnit,
+  ModoValidacaoNomenclaturaEnumUnit;
 
 type
   TFakeCalculoTributoService = class(TInterfacedObject, ICalculoTributoService)
@@ -122,6 +132,26 @@ type
     function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
+  TFakeNcmAplicavelRepo = class(INcmAplicavelRepository)
+  public
+    constructor Create; reintroduce;
+    function ObterPorNcmeClassificacaoId(NCM: string; ClassificacaoId: Integer; Data: TDate): NcmsAplicaveisEtd; override;
+    function ExistePorClassificacaoId(ClassificacaoId: Integer; Data: TDate): Boolean; override;
+  end;
+
+  TFakeNbsAplicavelRepo = class(INbsAplicavelRepository)
+  public
+    constructor Create; reintroduce;
+    function ObterPorNbseClassificacaoId(NCM: string; ClassificacaoId: Integer; Data: TDate): NbssAplicaveisEtd; override;
+    function ExistePorClassificacaoId(ClassificacaoId: Integer; Data: TDate): Boolean; override;
+  end;
+
+  TFakeTipoDfeClassificacaoRepo = class(ITipoDfeClassificacaoRepository)
+  public
+    constructor Create; reintroduce;
+    function Buscar(ClassificacaoId: Integer; Data: TDate): TipoDfeClassificacaoEtdList; override;
+  end;
+
   [TestFixture]
   TTeste_CalculadoraNcmZero = class
   private
@@ -134,6 +164,11 @@ type
     FAliqAdValoremProdRepo: TFakeAliquotaAdValoremProdutoRepository;
     FAliqAdValoremServRepo: TFakeAliquotaAdValoremServicoRepository;
     FAliqAdRemProdRepo: TFakeAliquotaAdRemProdutoRepository;
+    FNcmAplicavelRepo: TFakeNcmAplicavelRepo;
+    FNbsAplicavelRepo: TFakeNbsAplicavelRepo;
+    FTipoDfeClassificacaoRepo: TFakeTipoDfeClassificacaoRepo;
+    FTipoDfeClassificacaoService: TipoDfeClassificacaoService;
+    FValidacaoNomenclaturaService: ValidacaoNomenclaturaService;
 
     function CriarDocumento: CalcularTributoInput;
     function CriarItem(const ANCM, ANBS: string): ItemCalculoInput;
@@ -361,6 +396,10 @@ begin
   FService := nil;
   FCalculo := nil;
 
+  FNcmAplicavelRepo.Free();
+  FNbsAplicavelRepo.Free();
+  FTipoDfeClassificacaoRepo.Free();
+
   FAliqAdRemProdRepo.Free();
   FAliqAdValoremServRepo.Free();
   FAliqAdValoremProdRepo.Free();
@@ -391,6 +430,15 @@ begin
   ncmAplicavelService := TFakeNcmAplicavelService.Create();
   nbsAplicavelService := TFakeNbsAplicavelService.Create();
 
+  FNcmAplicavelRepo := TFakeNcmAplicavelRepo.Create();
+  FNbsAplicavelRepo := TFakeNbsAplicavelRepo.Create();
+  FTipoDfeClassificacaoRepo := TFakeTipoDfeClassificacaoRepo.Create();
+  FTipoDfeClassificacaoService := TipoDfeClassificacaoService.Create(FTipoDfeClassificacaoRepo);
+  FValidacaoNomenclaturaService := ValidacaoNomenclaturaService.Create(
+    NomenclaturaService.Create(classificacaoService, FNcmAplicavelRepo, FNbsAplicavelRepo,
+      FTipoDfeClassificacaoRepo),
+    ncmAplicavelService, nbsAplicavelService);
+
   FService := ProcessamentoItemService.Create(
     FCalculo,
     FNcmsRepo,
@@ -405,7 +453,9 @@ begin
     FAliqAdRemProdRepo,
     redutorService,
     classificacaoService,
-    BaseCalculoUnificadaService.Create()
+    BaseCalculoUnificadaService.Create(),
+    FTipoDfeClassificacaoService,
+    FValidacaoNomenclaturaService
   );
 end;
 
@@ -437,9 +487,9 @@ function TTeste_CalculadoraNcmZero.CriarTipoDfe(APermiteNcmZero: Boolean): TipoD
 begin
   Result := TipoDfeEtd.CreateEtd(
     1,
-    IntegerNullable.Create(55),
-    'NFE',
-    'Nota Fiscal Eletronica',
+    IntegerNullable.Create(57),
+    'NFSE',
+    'Nota Fiscal de Servico Eletronica',
     EncodeDate(2020, 1, 1),
     DateNullable.NullInstance(),
     APermiteNcmZero,
@@ -564,6 +614,59 @@ end;
 function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
 begin
   Result := ValidacaoOutput.Create();
+end;
+
+constructor TFakeNcmAplicavelRepo.Create;
+begin
+  inherited Create(nil);
+end;
+
+function TFakeNcmAplicavelRepo.ObterPorNcmeClassificacaoId(NCM: string;
+  ClassificacaoId: Integer; Data: TDate): NcmsAplicaveisEtd;
+begin
+  Result := nil;
+end;
+
+function TFakeNcmAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId: Integer;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+constructor TFakeNbsAplicavelRepo.Create;
+begin
+  inherited Create(nil);
+end;
+
+function TFakeNbsAplicavelRepo.ObterPorNbseClassificacaoId(NCM: string;
+  ClassificacaoId: Integer; Data: TDate): NbssAplicaveisEtd;
+begin
+  Result := nil;
+end;
+
+function TFakeNbsAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId: Integer;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+constructor TFakeTipoDfeClassificacaoRepo.Create;
+begin
+  inherited Create(nil);
+end;
+
+function TFakeTipoDfeClassificacaoRepo.Buscar(ClassificacaoId: Integer;
+  Data: TDate): TipoDfeClassificacaoEtdList;
+var
+  TipoDfe: TipoDfeEtd;
+begin
+  TipoDfe := TipoDfeEtd.CreateEtd(
+    1, IntegerNullable.Create(57), 'NFSE', '', EncodeDate(2020, 1, 1),
+    DateNullable.NullInstance(), True, True);
+  Result := TipoDfeClassificacaoEtdList.Create(True);
+  Result.Add(TipoDfeClassificacaoEtd.CreateEtd(
+    1, ClassificacaoId, 1, EncodeDate(2020, 1, 1),
+    DateNullable.NullInstance(), TipoDfe));
 end;
 
 initialization

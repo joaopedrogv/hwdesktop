@@ -8,7 +8,8 @@ uses
   IDatabaseConnectionUnit,
   ICalculadorROCServiceUnit,
   ICalculadorBaseCalculoServiceUnit, ISessionContextUnit, IClassificacaoTributariaServiceUnit,
-  ClassificacaoTributariaServiceUnit;
+  ClassificacaoTributariaServiceUnit,
+  NcmAplicavelServiceUnit, NbsAplicavelServiceUnit, ValidacaoNomenclaturaServiceUnit;
 
 type
 
@@ -16,6 +17,11 @@ type
   private
     FDatabaseConnection: IDatabaseConnection;
     FSession: ISessionContext;
+    function CreateValidacaoNomenclatura(
+      const ClassificacaoTributariaService: IClassificacaoTributariaService;
+      NcmAplicavelService: INcmAplicavelService;
+      NbsAplicavelService: INbsAplicavelService
+    ): ValidacaoNomenclaturaService;
   public
     constructor Create(DatabaseConnection: IDatabaseConnection; Session: ISessionContext);
 
@@ -27,13 +33,14 @@ implementation
 
 uses
   SharedRepoContainerUnit, FiscalRepoContainerUnit, CalculadorROCServiceUnit,
-  IPreparacaoCalculoServiceUnit, NbsAplicavelServiceUnit, NcmAplicavelServiceUnit, CalculoCbsIbsServiceUnit,
+  IPreparacaoCalculoServiceUnit, CalculoCbsIbsServiceUnit,
   CalculoImpostoSeletivoServiceUnit, MemoriaCalculoServiceUnit, ICalculoTributoServiceUnit,
   PreparacaoCalculoServiceInterUnit, CalculoTributoServiceUnit, CalculoBaseCalculoServiceUnit, ITradutorErrosRtcUnit,
   TradutorErrosRtcUnit, IAvaliadorExpressaoAritmeticaServiceUnit, AvaliadorExpressaoAritmeticaServiceUnit,
   TransferenciaCBSServiceUnit, ProcessamentoItemServiceNovoUnit, RedutorCompraGovernamentalServiceUnit,
   ISituacaoTributariaServiceUnit, SituacaoTributariaServiceUnit,
-  IBaseCalculoUnificadaServiceUnit, FiscalCalculosFactoryUnit, TipoDfeServiceUnit;
+  IBaseCalculoUnificadaServiceUnit, FiscalCalculosFactoryUnit, TipoDfeServiceUnit,
+  TipoDfeClassificacaoServiceUnit, NomenclaturaServiceUnit;
 
 { SharedFactory }
 
@@ -43,6 +50,24 @@ begin
   FSession := Session;
 
   SharedRepoContainer.GetInstance().Setup( FDatabaseConnection );
+end;
+
+function SharedFactory.CreateValidacaoNomenclatura(
+  const ClassificacaoTributariaService: IClassificacaoTributariaService;
+  NcmAplicavelService: INcmAplicavelService;
+  NbsAplicavelService: INbsAplicavelService
+): ValidacaoNomenclaturaService;
+begin
+  Result := ValidacaoNomenclaturaService.Create(
+    NomenclaturaService.Create(
+      ClassificacaoTributariaService,
+      FiscalRepoContainer.GetInstance().NcmAplicavelRepo,
+      FiscalRepoContainer.GetInstance().NbsAplicavelRepo,
+      FiscalRepoContainer.GetInstance().TipoDfeClassificacaoRepo
+    ),
+    NcmAplicavelService,
+    NbsAplicavelService
+  );
 end;
 
 function SharedFactory.CreateCalculadorBaseCalculoService: ICalculadorBaseCalculoService;
@@ -92,7 +117,9 @@ begin
     FiscalRepoContainer.GetInstance().AliquotaAdRemProdutoRepo,
     FiscalRepoContainer.GetInstance().RedutorCompraGovernamentalRepo,
     classTribService,
-    baseCalculoUnificada
+    baseCalculoUnificada,
+    TipoDfeClassificacaoService.Create(FiscalRepoContainer.GetInstance().TipoDfeClassificacaoRepo),
+    CreateValidacaoNomenclatura(classTribService, ncmAplService, nbsAplService)
   );
 
   situacaoTribService := SituacaoTributariaService.Create(
@@ -150,7 +177,9 @@ begin
     FiscalRepoContainer.GetInstance().AliquotaAdRemProdutoRepo,
     redutorCompraGovernamental,
     classTribService,
-    baseCalculoUnificada
+    baseCalculoUnificada,
+    TipoDfeClassificacaoService.Create(FiscalRepoContainer.GetInstance().TipoDfeClassificacaoRepo),
+    CreateValidacaoNomenclatura(classTribService, ncmAplService, nbsAplService)
   );
 
   Result := CalculadorROCService.Create(

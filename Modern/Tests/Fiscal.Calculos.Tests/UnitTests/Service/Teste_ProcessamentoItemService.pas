@@ -126,9 +126,9 @@ var
 begin
   baseCalculo := BaseCalculoUnificadaService.Create();
   FService := ProcessamentoItemService.Create(
-    nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, baseCalculo);
+    nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, baseCalculo, nil, nil);
   FPreparacao := PreparacaoCalculoServiceInter.Create(
-    nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, baseCalculo);
+    nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, baseCalculo, nil, nil);
 end;
 
 procedure TTeste_ProcessamentoItemService.TearDown;

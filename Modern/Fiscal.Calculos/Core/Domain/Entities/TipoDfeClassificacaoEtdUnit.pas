@@ -25,7 +25,16 @@ type
       ATipoDfeId: Integer;
       AInicioVigencia: TDate;
       const AFimVigencia: DateNullable
-    );
+    ); overload;
+
+    constructor CreateEtd(
+      AId: Integer;
+      AClassificacaoTributariaId: Integer;
+      ATipoDfeId: Integer;
+      AInicioVigencia: TDate;
+      const AFimVigencia: DateNullable;
+      const ATipoDfe: TipoDfeEtd
+    ); overload;
 
     property Id: Integer read FId;
     property ClassificacaoTributariaId: Integer read FClassificacaoTributariaId;
@@ -49,11 +58,25 @@ constructor TipoDfeClassificacaoEtd.CreateEtd(
   const AFimVigencia: DateNullable
 );
 begin
+  CreateEtd(AId, AClassificacaoTributariaId, ATipoDfeId, AInicioVigencia,
+    AFimVigencia, TipoDfeEtd.NullInstance());
+end;
+
+constructor TipoDfeClassificacaoEtd.CreateEtd(
+  AId: Integer;
+  AClassificacaoTributariaId: Integer;
+  ATipoDfeId: Integer;
+  AInicioVigencia: TDate;
+  const AFimVigencia: DateNullable;
+  const ATipoDfe: TipoDfeEtd
+);
+begin
   FId := AId;
   FClassificacaoTributariaId := AClassificacaoTributariaId;
   FTipoDfeId := ATipoDfeId;
   FInicioVigencia := AInicioVigencia;
   FFimVigencia := AFimVigencia;
+  FTipoDfe := ATipoDfe;
 end;
 
 end.

@@ -84,7 +84,8 @@ uses
   ITradutorErrosRtcUnit, TradutorErrosRtcUnit, IClassificacaoTributariaServiceUnit,
   IAvaliadorExpressaoAritmeticaServiceUnit, AvaliadorExpressaoAritmeticaServiceUnit, ClassificacaoTributariaServiceUnit,
   PreparacaoCalculoServiceInterUnit, ProcessamentoItemServiceNovoUnit, ICalculadorROCServiceUnit,
-  BaseCalculoUnificadaServiceUnit;
+  BaseCalculoUnificadaServiceUnit,
+  TipoDfeClassificacaoServiceUnit, ValidacaoNomenclaturaServiceUnit, NomenclaturaServiceUnit;
 
 { FiscalCalculosFactory }
 
@@ -263,7 +264,18 @@ begin
     FiscalRepoContainer.GetInstance().AliquotaAdRemProdutoRepo,
     FiscalRepoContainer.GetInstance().RedutorCompraGovernamentalRepo,
     classTribService,
-    baseCalculoUnificada
+    baseCalculoUnificada,
+    TipoDfeClassificacaoService.Create(FiscalRepoContainer.GetInstance().TipoDfeClassificacaoRepo),
+    ValidacaoNomenclaturaService.Create(
+      NomenclaturaService.Create(
+        classTribService,
+        FiscalRepoContainer.GetInstance().NcmAplicavelRepo,
+        FiscalRepoContainer.GetInstance().NbsAplicavelRepo,
+        FiscalRepoContainer.GetInstance().TipoDfeClassificacaoRepo
+      ),
+      ncmAplService,
+      nbsAplService
+    )
   );
 end;
 

@@ -412,7 +412,8 @@ begin
     FAliqAdRemProdRepo,
     nil,
     classTribService,
-    BaseCalculoUnificadaService.Create()
+    BaseCalculoUnificadaService.Create(),
+    nil, nil
   );
 end;
 

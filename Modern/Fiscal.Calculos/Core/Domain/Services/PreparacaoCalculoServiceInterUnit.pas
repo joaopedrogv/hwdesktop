@@ -27,7 +27,8 @@ uses
   NcmAplicavelServiceUnit,
   NbsAplicavelServiceUnit, IClassificacaoTributariaServiceUnit, ClassificacaoTributariaModelUnit,
   TratamentoClassificacaoModelUnit, IRedutorCompraGovernamentalRepositoryUnit,
-  IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit, TipoDfeEtdUnit;
+  IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit, TipoDfeEtdUnit,
+  TipoDfeClassificacaoServiceUnit, ValidacaoNomenclaturaServiceUnit, ModoValidacaoNomenclaturaEnumUnit;
 
 type
   PreparacaoCalculoServiceInter = class(TInterfacedObject, IPreparacaoCalculoServiceInter)
@@ -46,6 +47,8 @@ type
     FRedutorCompraGovernamentalRepo: IRedutorCompraGovernamentalRepository;
     FClassificacaoTributariaService: IClassificacaoTributariaService;
     FBaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+    FTipoDfeClassificacaoService: TipoDfeClassificacaoService;
+    FValidacaoNomenclaturaService: ValidacaoNomenclaturaService;
     FValidacao: ValidacaoOutput;
     //FClassificacaoRepo: IClassificacaoTributariaRepository;
   private
@@ -62,8 +65,13 @@ type
       const TratamentoClass: TratamentoClassificacaoModel; ClassTribId: Integer; Data: TDate
     ): Boolean;
     procedure ValidarClassificacaoTributariaIS(const ClassificacaTrib: ClassificacaoTributariaModel; const cst: string);
+    procedure ValidarVinculoTipoDfe(const TipoDfe: TipoDfeEtd; const Classificacao: ClassificacaoTributariaModel;
+      Data: TDate);
+    procedure ValidarNomenclaturaCbsIbs(const TipoDfe: TipoDfeEtd; const Classificacao: ClassificacaoTributariaModel;
+      const Ncm, Nbs: string; Data: TDate);
   private
-    function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate): TratamentoOperacaoModel;
+    function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): TratamentoOperacaoModel;
     function AnalisarAliquotaImpostoSeletivo(const Item: ItemCalculoInput; Data: TDate): AliquotaImpostoSeletivoModel;
     function PrepararInterno(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
       const TipoDfe: TipoDfeEtd; const TipoDocumento: IntegerNullable): PreparacaoResultado;
@@ -82,8 +90,11 @@ type
       AliqAdRemProdRepo: IAliquotaAdRemProdutoRepository;
       RedutorCompraGovernamentalRepo: IRedutorCompraGovernamentalRepository;
       ClassificacaoTributariaService: IClassificacaoTributariaService;
-      BaseCalculoUnificadaService: IBaseCalculoUnificadaService
+      BaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+      TipoDfeClassificacaoService: TipoDfeClassificacaoService;
+      ValidacaoNomenclaturaService: ValidacaoNomenclaturaService
     );
+    destructor Destroy; override;
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput): PreparacaoResultado; overload;
     function Preparar(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
       const TipoDocumento: IntegerNullable): PreparacaoResultado; overload;
@@ -187,7 +198,9 @@ constructor PreparacaoCalculoServiceInter.Create(
   AliqAdRemProdRepo: IAliquotaAdRemProdutoRepository;
   RedutorCompraGovernamentalRepo: IRedutorCompraGovernamentalRepository;
   ClassificacaoTributariaService: IClassificacaoTributariaService;
-  BaseCalculoUnificadaService: IBaseCalculoUnificadaService
+  BaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+  TipoDfeClassificacaoService: TipoDfeClassificacaoService;
+  ValidacaoNomenclaturaService: ValidacaoNomenclaturaService
 );
 begin
   FMunicipioRepo := MunicipioRepo;
@@ -204,12 +217,20 @@ begin
   FRedutorCompraGovernamentalRepo := RedutorCompraGovernamentalRepo;
   FClassificacaoTributariaService := ClassificacaoTributariaService;
   FBaseCalculoUnificadaService := BaseCalculoUnificadaService;
+  FTipoDfeClassificacaoService := TipoDfeClassificacaoService;
+  FValidacaoNomenclaturaService := ValidacaoNomenclaturaService;
+end;
+
+destructor PreparacaoCalculoServiceInter.Destroy;
+begin
+  FValidacaoNomenclaturaService.Free();
+  FTipoDfeClassificacaoService.Free();
+
+  inherited;
 end;
 
 function PreparacaoCalculoServiceInter.ValidarClassificacaoTributariaCbsIbs(
   const ClassificacaTrib: ClassificacaoTributariaModel; const cst, ncm, nbs, cClassTrib: string): Boolean;
-var
-  nomeclatura: string;
 begin
   Result := True;
 
@@ -223,58 +244,6 @@ begin
     ));
     Result := False; // Sem cClassTrib nao tem como continuar
     Exit;
-  end;
-
-  nomeclatura := Trim(ClassificacaTrib.Nomeclatura);
-  //cClassTrib := Trim(ClassificacaTrib.Codigo);
-
-  if cClassTrib <> Trim(ClassificacaTrib.Codigo) then
-    FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-      ECOD_CLASSTRIB_INCORRETA, '[cClassTrib %s] incorreta com encontrada [%s]', [ cClassTrib, ClassificacaTrib.Codigo ]
-    ));
-
-  if 'NBS' = nomeclatura then
-  begin
-    if Trim(ncm) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NBS (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'NCM' = nomeclatura then
-  begin
-    if Trim(nbs) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NCM (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'CIB' = nomeclatura then
-  begin
-    if (Trim(ncm) <> '') or (Trim(nbs) <> '') then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de CIB (CBS e IBS)', [cClassTrib]
-      ));
-  end
-  else if 'Nao possui' = nomeclatura then
-  begin
-    if (Trim(ncm) <> '') or (Trim(nbs) <> '') then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s não se aplica a NCM, NBS ou CIB (CBS e IBS)', [cClassTrib]
-      ));
-  end
-  else if 'CIB ou NCM' = nomeclatura then
-  begin
-    if Trim(nbs) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NCM ou CIB (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'NBS ou NCM' = nomeclatura then
-  else if '' = nomeclatura then
-  else
-  begin
   end;
 
   if ClassificacaTrib.CST <> cst then
@@ -532,9 +501,51 @@ begin
     CodigoUF := CODIGOS[Indice];
 end;
 
+procedure PreparacaoCalculoServiceInter.ValidarVinculoTipoDfe(
+  const TipoDfe: TipoDfeEtd;
+  const Classificacao: ClassificacaoTributariaModel;
+  Data: TDate
+);
+begin
+  if TipoDfe.IsNull then
+    Exit;
+
+  FTipoDfeClassificacaoService.ValidarVinculo(
+    TipoDfe, Classificacao.Id, Classificacao.Codigo, 'CBS e IBS', Data);
+end;
+
+procedure PreparacaoCalculoServiceInter.ValidarNomenclaturaCbsIbs(
+  const TipoDfe: TipoDfeEtd;
+  const Classificacao: ClassificacaoTributariaModel;
+  const Ncm, Nbs: string;
+  Data: TDate
+);
+begin
+  if TipoDfe.IsNull then
+  begin
+    if (Ncm = '') and (Nbs = '') then
+    begin
+      FNcmAplicavelService.Validar(Ncm, Classificacao.Id, Data, 'CBS e IBS');
+      FNbsAplicavelService.Validar(Nbs, Classificacao.Id, Data, 'CBS e IBS');
+    end;
+
+    if Trim(Ncm) <> '' then
+      FNcmAplicavelService.Validar(Ncm, Classificacao.Id, Data, 'CBS e IBS');
+
+    if Trim(Nbs) <> '' then
+      FNbsAplicavelService.Validar(Nbs, Classificacao.Id, Data, 'CBS e IBS');
+
+    Exit;
+  end;
+
+  FValidacaoNomenclaturaService.Validar(
+    TipoDfe.Sigla, Classificacao.Id, Classificacao.Codigo, Ncm, Nbs, 'CBS e IBS', Data, PERMISSIVO);
+end;
+
 function PreparacaoCalculoServiceInter.ObterTratamentoOperacao(
   const Item: ItemCalculoInput;
-  Data: TDate
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd
 ): TratamentoOperacaoModel;
 var
   {
@@ -545,6 +556,7 @@ var
   tratamentoDeson: TratamentoClassificacaoEtd;
   }
   classificacalCbsIbs: ClassificacaoTributariaModel;
+  classificacaoRegular: ClassificacaoTributariaModel;
   classificacaoIS: ClassificacaoTributariaModel;
   tratamentoCbsIbs: TratamentoClassificacaoModel;
   tratamentoIS: TratamentoClassificacaoModel;
@@ -569,6 +581,8 @@ begin
   classificacalCbsIbs := FClassificacaoTributariaService.ObterClassificacaoTributariaCbsIbs(Item.cClassTrib, Data);
   if not ValidarClassificacaoTributariaCbsIbs(classificacalCbsIbs, cst, ncm, nbs, cClassTrib) then
     Exit;
+
+  ValidarVinculoTipoDfe(TipoDfe, classificacalCbsIbs, Data);
 
   tratamentoCbsIbs := FTratamentoClassRepo.ObterTratamentoClassificacaomodel(classificacalCbsIbs.Id, Data);
   if not ValidarTratamentoClassificacao(tratamentoCbsIbs, classificacalCbsIbs.Id, Data) then
@@ -595,6 +609,8 @@ begin
       if not ValidarClassificacaoTributariaCbsIbs(classificacalCbsIbs, cst, ncm, nbs, cClassTrib) then
         Exit;
 
+      ValidarVinculoTipoDfe(TipoDfe, classificacalCbsIbs, Data);
+
       tratamentoCbsIbs := FTratamentoClassRepo.ObterTratamentoClassificacaomodel(classificacalCbsIbs.Id, Data);
       if not ValidarTratamentoClassificacao(tratamentoCbsIbs, classificacalCbsIbs.Id, Data) then
         Exit;
@@ -613,19 +629,17 @@ begin
   begin
     //if (item.getTributacaoRegular() != null)
         //throw new DesoneracaoInformadaIndevidamenteException(cClassTrib, cst);
+    // O grupo regular nao participa do calculo; seu vinculo e validado quando o tpDoc e informado.
+    if (Item.TributacaoRegular.cClassTrib <> '') and not TipoDfe.IsNull then
+    begin
+      classificacaoRegular := FClassificacaoTributariaService.ObterClassificacaoTributariaCbsIbs(
+        Item.TributacaoRegular.cClassTrib, Data);
+      if not classificacaoRegular.IsNull then
+        ValidarVinculoTipoDfe(TipoDfe, classificacaoRegular, Data);
+    end;
   end;
 
-  if (ncm = '') and (nbs = '') then
-  begin
-    FNcmAplicavelService.Validar(ncm, classificacalCbsIbs.Id, data, 'CBS e IBS');
-    FNbsAplicavelService.Validar(nbs, classificacalCbsIbs.Id, data, 'CBS e IBS');
-  end;
-
-  if Trim(ncm) <> '' then
-    FNcmAplicavelService.Validar(ncm, classificacalCbsIbs.Id, data, 'CBS e IBS');
-
-  if Trim(nbs) <> '' then
-    FNbsAplicavelService.Validar(nbs, classificacalCbsIbs.Id, data, 'CBS e IBS');
+  ValidarNomenclaturaCbsIbs(TipoDfe, classificacalCbsIbs, ncm, nbs, Data);
 
   aliqImpostoSel := AnalisarAliquotaImpostoSeletivo( Item, Data );
 
@@ -745,7 +759,7 @@ begin
 
   ValidarAliquotasNominais( itemAjustado, Documento.GetFatoGeradorAplicavel() );
 
-  tratamentoOp := ObterTratamentoOperacao(itemAjustado, Documento.GetFatoGeradorAplicavel());
+  tratamentoOp := ObterTratamentoOperacao(itemAjustado, Documento.GetFatoGeradorAplicavel(), TipoDfe);
 
   // Sem compra governamental, pRedutor e ZERO e o repositorio nao e consultado
   // (espelho do guard nulo em RedutorCompraGovernamentalService.buscarValorRedutor).

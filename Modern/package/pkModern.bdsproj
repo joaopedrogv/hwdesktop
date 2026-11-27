@@ -317,6 +317,10 @@
     ..\Fiscal.Calculos\Core\Domain\Services\NbsAplicavelServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NcmAplicavelServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NomenclaturaServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\TipoDfeClassificacaoServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\ValidacaoNomenclaturaServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Ports\ITipoDfeClassificacaoRepositoryUnit.pas;
+    ..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeClassificacaoRepositoryUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\SimpleStringDictionaryUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\TemplateTokenizerServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas;
@@ -365,6 +369,7 @@
     ..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoOperacaoEnumUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Types\NomenclaturaResultEnumUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Types\ModoValidacaoNomenclaturaEnumUnit.pas;
     ..\Core\Domain\Types\Shared\StatusRegistroEnumUnit.pas;
     ..\Core\Domain\Types\Shared\TipoTributoFiscalEnumUnit.pas;
     ..\Core\Application\OutputPorts\Shared\ValidationEntityOutputUnit.pas;

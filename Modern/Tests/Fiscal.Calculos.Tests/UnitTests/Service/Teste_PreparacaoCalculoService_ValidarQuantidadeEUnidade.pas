@@ -385,7 +385,8 @@ begin
     FAliqAdRemProdRepo,
     nil, // IRedutorCompraGovernamentalRepository so e consultado com GCompraGov
     classTribService,
-    BaseCalculoUnificadaService.Create()
+    BaseCalculoUnificadaService.Create(),
+    nil, nil
   );
 end;
 

@@ -7,7 +7,8 @@ uses
   NomenclaturaResultEnumUnit,
   IClassificacaoTributariaServiceUnit,
   INcmAplicavelRepositoryUnit,
-  INbsAplicavelRepositoryUnit;
+  INbsAplicavelRepositoryUnit,
+  ITipoDfeClassificacaoRepositoryUnit;
 
 type
   /// <summary>
@@ -18,21 +19,26 @@ type
     FClassificacaoTributariaService: IClassificacaoTributariaService;
     FNcmAplicavelRepo: INcmAplicavelRepository;
     FNbsAplicavelRepo: INbsAplicavelRepository;
+    FTipoDfeClassificacaoRepo: ITipoDfeClassificacaoRepository;
     function SiglaDfeCompativel(const Sigla: string; ClassificacaoId: Integer; Data: TDate): Boolean;
   public
     constructor Create(
       ClassificacaoTributariaService: IClassificacaoTributariaService;
       NcmAplicavelRepository: INcmAplicavelRepository;
-      NbsAplicavelRepository: INbsAplicavelRepository
+      NbsAplicavelRepository: INbsAplicavelRepository;
+      TipoDfeClassificacaoRepository: ITipoDfeClassificacaoRepository
     );
 
     function DeterminarNomenclatura(const Sigla: string; const CClassTrib: string; Data: TDate): NomenclaturaResultEnum;
   end;
 
+function NormalizarSigla(const Sigla: string): string;
+
 implementation
 
 uses
-  ClassificacaoTributariaModelUnit;
+  ClassificacaoTributariaModelUnit,
+  TipoDfeClassificacaoEtdUnit;
 
 const
   CLASSIFICACOES_EXCECAO: array[0..1] of string = ('200038', '515001');
@@ -122,12 +128,14 @@ end;
 constructor NomenclaturaService.Create(
   ClassificacaoTributariaService: IClassificacaoTributariaService;
   NcmAplicavelRepository: INcmAplicavelRepository;
-  NbsAplicavelRepository: INbsAplicavelRepository
+  NbsAplicavelRepository: INbsAplicavelRepository;
+  TipoDfeClassificacaoRepository: ITipoDfeClassificacaoRepository
 );
 begin
   FClassificacaoTributariaService := ClassificacaoTributariaService;
   FNcmAplicavelRepo := NcmAplicavelRepository;
   FNbsAplicavelRepo := NbsAplicavelRepository;
+  FTipoDfeClassificacaoRepo := TipoDfeClassificacaoRepository;
 end;
 
 function NomenclaturaService.DeterminarNomenclatura(
@@ -166,9 +174,25 @@ function NomenclaturaService.SiglaDfeCompativel(
   ClassificacaoId: Integer;
   Data: TDate
 ): Boolean;
+var
+  Vinculos: TipoDfeClassificacaoEtdList;
+  SiglaNormalizada: string;
+  I: Integer;
 begin
-  // I13: siglaDfeCompativel - validar o vinculo vigente cClassTrib x TipoDfe.
-  Result := True;
+  Result := False;
+  SiglaNormalizada := NormalizarSigla(Sigla);
+
+  Vinculos := FTipoDfeClassificacaoRepo.Buscar(ClassificacaoId, Data);
+  try
+    for I := 0 to Vinculos.Count - 1 do
+      if NormalizarSigla(TipoDfeClassificacaoEtd(Vinculos.Items[I]).TipoDfe.Sigla) = SiglaNormalizada then
+      begin
+        Result := True;
+        Exit;
+      end;
+  finally
+    Vinculos.Free();
+  end;
 end;
 
 end.
