@@ -61,3 +61,8 @@ Não invente a expressão nem altere a do banco. Peça ao desenvolvedor o export
 colunas `TRTR_EXPRESSAO_*` com a tabela do avaliador. Adicione só a expressão real ausente, com
 `DecimalCalculo` e teste. Expressão sintética de teste (ex.: `0.50`) fica em decorator, não na
 tabela de produção. Ver `fiscal-calculos-java-mapping.md` §9.
+
+**14. A suíte de integração falha com “Alíquota de referência ou padrão não encontrada” em 2027. O banco está errado?**
+Não necessariamente. O `V0053` remove as alíquotas de CBS/IBS de 2027 da produção, e o banco
+oficial de teste (`calculadora-pro.db`) também não as tem. Os testes oficiais de 2027 usam
+`aliquotasNominais` no item (I14/I16). Ver `fiscal-calculos-test-data.md`.
