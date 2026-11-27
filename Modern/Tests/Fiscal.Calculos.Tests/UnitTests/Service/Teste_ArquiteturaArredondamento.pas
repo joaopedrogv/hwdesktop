@@ -236,7 +236,9 @@ begin
     VerificarRegra(Raiz, ARQ_IMPOSTO_SELETIVO,
       ['ArredondarInterno', 'RoundHalfUpTo2', 'RoundHalfUpTo4', 'DeDouble', 'ParaDouble'],
       [Permissao(ARQ_IMPOSTO_SELETIVO,
-        'percentualAdValorem.ParaDouble', 'I15')],
+        'percentualAdValorem.ParaDouble', 'I15'),
+       Permissao(ARQ_IMPOSTO_SELETIVO,
+        'aliquotaAdRemPublicada.ParaDouble', 'I15 (entrada de aliquota ad rem)')],
       Falhas);
 
     VerificarRegra(Raiz, ARQ_CBS_IBS,

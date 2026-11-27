@@ -391,7 +391,7 @@ begin
       Input.CClassTribIS,
       DoubleNullable.Create( Input.VBCIS ),
       DoubleNullable.Create( Input.PIS ),
-      DoubleNullable.Create( Input.PISEspec ),
+      DoubleNullable.Create( Input.PISEspec.Value, Input.PISEspec.IsNull ),
       Input.UTrib,
       DoubleNullable.Create( Input.QTrib ),
       DoubleNullable.Create( Input.VIS )

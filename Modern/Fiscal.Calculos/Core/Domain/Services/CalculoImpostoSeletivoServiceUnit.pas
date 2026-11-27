@@ -83,8 +83,8 @@ var
   valorAjuste, valorRedutor, baseCalculoInformada, quantidade, impostoSeletivoInformado, impostoSeletivoCalculado,
   valorAliquotaPadraoOuReferencia, valorAliquotaReferencia, valorAliquotaAdRem: CurrencyNullable;
   percentualAdValorem, baseCalculoPublicada, tributoCalculadoPublicado, tributoDevidoPublicado,
-  aliquotaPublicada: DecimalCalculo;
-  aliquotaFinal: Currency;
+  aliquotaAdValoremPublicada, aliquotaAdRemPublicada: DecimalCalculo;
+  pisEspec, adRemIS: CurrencyNullable;
 begin
   tratamentoTrib := FTratamentosTribRepo.ObterTratamentoTributario( Tratamento.IdTratamentoTributario );
 
@@ -119,16 +119,28 @@ begin
   valorAliquotaAdValorem.SetNull();
   valorAliquotaAdRem.SetNull();
   valorAliquota.SetNull();
+  aliquotaAdValoremPublicada := DecimalCalculo.Zero;
+  aliquotaAdRemPublicada := DecimalCalculo.Zero;
+  pisEspec.SetNull();
+  adRemIS.SetNull();
   /////////////////////////////////
 
-  valorAliquotaAdValorem := DoubleNullable.Create( Aliquota.AliquotaAdValorem.Value, Aliquota.AliquotaAdValorem.IsNull );
-  if not valorAliquotaAdValorem.IsNull then
+  // As aliquotas publicadas (4 casas) sao as que entram na conta.
+  if Aliquota.AliquotaAdValorem.HasValue then
   begin
-    percentualAdValorem := ArredondamentoCalculo.PercentualParaFracao(
+    aliquotaAdValoremPublicada := ArredondamentoCalculo.AliquotaPublicada(
       DecimalCalculo.DeCurrency(Aliquota.AliquotaAdValorem.Value));
+    percentualAdValorem := ArredondamentoCalculo.PercentualParaFracao(aliquotaAdValoremPublicada);
     valorAliquotaAdValorem.SetValue(percentualAdValorem.ParaDouble);
   end;
-  valorAliquotaAdRem := CurrencyNullable.Create( Aliquota.AliquotaAdRem.Value, Aliquota.AliquotaAdRem.IsNull );
+  if Aliquota.AliquotaAdRem.HasValue then
+  begin
+    aliquotaAdRemPublicada := ArredondamentoCalculo.AliquotaPublicada(
+      DecimalCalculo.DeCurrency(Aliquota.AliquotaAdRem.Value));
+    valorAliquotaAdRem.SetValue(aliquotaAdRemPublicada.ParaDouble);
+    adRemIS.SetValue(aliquotaAdRemPublicada.ParaCurrency);
+    pisEspec.SetValue(aliquotaAdRemPublicada.ParaCurrency);
+  end;
 
   /////////////////////////////
   resultadoAliquotaDecimal := DecimalCalculo.Zero;
@@ -203,13 +215,12 @@ begin
   baseCalculoPublicada := ArredondamentoCalculo.ValorFiscal(resultadoBaseCalculoDecimal);
   if baseCalculoPublicada.MenorQue(DecimalCalculo.Zero) then
   begin
-    resultadoBaseCalculoDecimal := DecimalCalculo.Zero;
     baseCalculoPublicada := DecimalCalculo.Zero;
             // aqui deveria ser lançada uma exceção
             // flexibilidade para a plataforma
   end;
 
-  variaveisBuilder.SetBaseCalculo(resultadoBaseCalculoDecimal);
+  variaveisBuilder.SetBaseCalculo(baseCalculoPublicada);
   {$ENDREGION}
 
   {$REGION 'TributoCalculado'}
@@ -220,9 +231,9 @@ begin
   tributoCalculadoPublicado := ArredondamentoCalculo.ValorFiscal(
     resultadoTributoCalculadoDecimal);
   if tributoCalculadoPublicado.MenorQue(DecimalCalculo.Zero) then
-    resultadoTributoCalculadoDecimal := DecimalCalculo.Zero;
+    tributoCalculadoPublicado := DecimalCalculo.Zero;
 
-  variaveisBuilder.SetTributoCalculado(resultadoTributoCalculadoDecimal);
+  variaveisBuilder.SetTributoCalculado(tributoCalculadoPublicado);
   {$ENDREGION}
 
   {$REGION 'TributoDevido'}
@@ -233,27 +244,15 @@ begin
   end;
   {$ENDREGION}
 
-  // pIS e a aliquota ad valorem em percentual (nao dividida por 100), conforme
-  // CalculoImpostoSeletivoService.java (movePointRight(2) de dividirPorCem(rate)).
-  // Usar o valor original evita o round-trip Double->Currency que colapsaria
-  // aliquotas com 3-4 casas decimais.
-  if Aliquota.AliquotaAdValorem.HasValue then
-  begin
-    aliquotaPublicada := ArredondamentoCalculo.AliquotaPublicada(
-      DecimalCalculo.DeCurrency(Aliquota.AliquotaAdValorem.Value));
-    aliquotaFinal := aliquotaPublicada.ParaCurrency;
-  end
-  else
-    aliquotaFinal := 0;
-
   tributoDevidoPublicado := ArredondamentoCalculo.ValorFiscal(resultadoTributoDevidoDecimal);
 
   Result := ImpostoSeletivoModel.Create(
     Item.CSTInt,
     item.cClassTrib,
     baseCalculoPublicada.ParaCurrency,
-    aliquotaFinal,
-    valorAliquotaAdRem.Value,
+    aliquotaAdValoremPublicada.ParaCurrency,
+    pisEspec,
+    adRemIS,
     unidade,
     quantidade.Value,
     tributoDevidoPublicado.ParaCurrency,

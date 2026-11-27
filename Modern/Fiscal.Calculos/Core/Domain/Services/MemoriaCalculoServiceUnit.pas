@@ -172,7 +172,7 @@ begin
     tratamento := tratamentoTrib.Descricao;
     baseCalculo := CurrencyService.Parse( Tributo.VBCIS );
     aliquotaAdValorem := NumberService.Parse( Tributo.PIS );
-    aliquotaAdRem := NumberService.Parse( Tributo.PISEspec );
+    aliquotaAdRem := NumberService.Parse( Tributo.AdRemIS.Value );
 
     valores.Add('norma', norma);
     valores.Add('tratamento', tratamento);

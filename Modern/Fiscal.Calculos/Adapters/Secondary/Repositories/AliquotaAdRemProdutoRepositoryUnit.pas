@@ -13,13 +13,14 @@ type
   AliquotaAdRemProdutoRepository = class(IAliquotaAdRemProdutoRepository)
   public
     function ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel; override;
+    function ExisteAliquotaAdRem(const Ncm: string; Data: TDate): Boolean; override;
   end;
 
 implementation
 
 uses
   SysUtils,
-  ParameterValueUnit, DateTimeServiceUnit, QueryResultUnit, UnidadeMedidaEtdUnit;
+  ParameterValueUnit, DateTimeServiceUnit, QueryResultUnit, UnidadeMedidaEtdUnit, CurrencyNullableUnit;
 
 type
   TWrapper = class(RecordWrapper)
@@ -33,6 +34,7 @@ function AliquotaAdRemProdutoRepository.ObterAliquotaAdRem(const Ncm: string; Ti
 var
   CacheKey: string;
   W: TWrapper;
+  valor: CurrencyNullable;
 begin
   CacheKey := Format('%s_%d_%s', [Ncm, Ord(TipoTributo), DateToStr(Data) ]);
 
@@ -85,10 +87,17 @@ begin
       Result := AliquotaAdRemModel.NullInstance()
 
     else
-      Result := AliquotaAdRemModel.Create(
-        FieldAsCurrency('AARE_VALOR'),
-        FieldAsString('UNMD_SIGLA')
-      );
+    begin
+      valor := FieldAsCurrencyNullable('AARE_VALOR');
+
+      if valor.IsNull then
+        Result := AliquotaAdRemModel.NullInstance()
+      else
+        Result := AliquotaAdRemModel.Create(
+          valor.Value,
+          FieldAsString('UNMD_SIGLA')
+        );
+    end;
 
     W := TWrapper.Create();
     W.Data := Result;
@@ -98,6 +107,61 @@ begin
   finally
     FreeQueryResult();
   end;
+end;
+
+function AliquotaAdRemProdutoRepository.ExisteAliquotaAdRem(const Ncm: string; Data: TDate): Boolean;
+var
+  CacheKey: string;
+  CachePtr: Pointer;
+  RecordPtr: ^Boolean;
+begin
+  CacheKey := Format('EXISTE_%s_%s', [Ncm, DateToStr(Data)]);
+
+  if FCacheRecords.TryGetValue(CacheKey, CachePtr) then
+  begin
+    RecordPtr := CachePtr;
+    Result := RecordPtr^;
+    Exit;
+  end;
+
+  with FConnection.ExecuteScalar(
+    'SELECT COUNT(*) ' +
+    'FROM RTC_ALIQUOTA_AD_REM_PRODUTO A ' +
+    '  INNER JOIN RTC_ALIQUOTA_AD_REM AL ON AL.AARE_ID = A.AARP_AARE_ID ' +
+    'WHERE EXISTS ( ' +
+    '    SELECT 1 ' +
+    '    FROM NCM N ' +
+    '    WHERE N.CODIGO = :NCM ' +
+    ') ' +
+    'AND AL.AARE_TBTO_ID = :IDTRIBUTO ' +
+    'AND A.AARP_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(A.AARP_NCM_CD)) ' +
+    'AND :DATA BETWEEN A.AARP_INICIO_VIGENCIA AND COALESCE(A.AARP_FIM_VIGENCIA, :DATA) ' +
+    'AND NOT EXISTS ( ' +
+    '    SELECT 1 ' +
+    '    FROM RTC_EXCECAO_AD_REM_PRODUTO E ' +
+    '    WHERE E.EARP_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(E.EARP_NCM_CD)) ' +
+    '    AND E.EARP_AARP_ID = A.AARP_ID ' +
+    '    AND :DATA BETWEEN E.EARP_INICIO_VIGENCIA AND COALESCE(E.EARP_FIM_VIGENCIA, :DATA) ' +
+    ') ' +
+    'AND NOT EXISTS ( ' +
+    '    SELECT 1 ' +
+    '    FROM RTC_EXCECAO_AD_REM_PRODUTO E ' +
+    '    WHERE E.EARP_NCM_CD = SUBSTRING(A.AARP_NCM_CD FROM 1 FOR CHAR_LENGTH(E.EARP_NCM_CD)) ' +
+    '    AND E.EARP_AARP_ID = A.AARP_ID ' +
+    '    AND :DATA BETWEEN E.EARP_INICIO_VIGENCIA AND COALESCE(E.EARP_FIM_VIGENCIA, :DATA) ' +
+    ')',
+    ParametersBuilder.Create(3)
+      .ByName('NCM', Ncm)
+      .ByName('IDTRIBUTO', Ord(tbtIS))
+      .ByName('DATA', Data)
+      .Build()
+  ) do
+    Result := AsInteger > 0;
+
+  CachePtr := FCacheRecords.NewRecord(SizeOf(Boolean));
+  RecordPtr := CachePtr;
+  RecordPtr^ := Result;
+  FCacheRecords.Add(CacheKey, CachePtr);
 end;
 
 end.

@@ -184,6 +184,9 @@
         <DCCReference Include="UnitTests\Service\Teste_PreparacaoCalculoService_ValidacaoDigitos.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_PreparacaoCalculoService_ValidarQuantidadeEUnidade.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_ValidacaoAliquotasNominais.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_AliquotaImpostoSeletivoAnalise.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_ImpostoSeletivoAdRem.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_ValidacaoImpostoSeletivo.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_ProcessamentoItemService.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_TributacaoCompraGovernamentalModel.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_ValidacaoBaseLegado.pas"/>

@@ -190,7 +190,7 @@ begin
 
   Assert.AreEqual(200.0, resultado.VBCIS, 0.0001);
   Assert.AreEqual(25.0, resultado.PIS, 0.0001);
-  Assert.AreEqual(0.5, resultado.PISEspec, 0.0001);
+  Assert.AreEqual(0.5, resultado.AdRemIS.Value, 0.0001);
   Assert.AreEqual(50.5, resultado.VIS, 0.0001);
   Assert.AreEqual(1.0, resultado.QTrib, 0.0001);
 end;
@@ -214,6 +214,7 @@ begin
   resultado := FService.Calcular(item, tratamento, aliquota, 0);
 
   Assert.AreEqual(0.0, resultado.PIS, 0.0001);
+  Assert.IsTrue(resultado.AdRemIS.IsNull);
   Assert.AreEqual(100.0, resultado.VBCIS, 0.0001);
 end;
 
@@ -243,7 +244,8 @@ begin
 
   Assert.AreEqual(200.0, resultado.VBCIS, 0.0001);
   Assert.AreEqual(13.0, resultado.PIS, 0.0001);
-  Assert.AreEqual(21.30, resultado.PISEspec, 0.0001);
+  Assert.AreEqual(21.30, resultado.PISEspec.Value, 0.0001);
+  Assert.AreEqual(21.30, resultado.AdRemIS.Value, 0.0001);
   Assert.AreEqual(47.30, resultado.VIS, 0.0001);
 end;
 

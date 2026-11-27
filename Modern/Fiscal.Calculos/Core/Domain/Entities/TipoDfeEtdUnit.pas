@@ -20,6 +20,7 @@ type
     FFimVigencia: DateNullable;
     FPermiteNcmZero: Boolean;
     FPossuiTratamento: Boolean;
+    function GetAceitaImpostoSeletivo: Boolean;
   public
     class function NullInstance(): TipoDfeEtd; static;
 
@@ -44,6 +45,7 @@ type
     property FimVigencia: DateNullable read FFimVigencia;
     property PermiteNcmZero: Boolean read FPermiteNcmZero;
     property PossuiTratamento: Boolean read FPossuiTratamento;
+    property AceitaImpostoSeletivo: Boolean read GetAceitaImpostoSeletivo;
   end;
 
   TiposDfeEtd = array of TipoDfeEtd;
@@ -72,6 +74,23 @@ begin
   Result.FFimVigencia := AFimVigencia;
   Result.FPermiteNcmZero := APermiteNcmZero;
   Result.FPossuiTratamento := APossuiTratamento;
+end;
+
+function TipoDfeEtd.GetAceitaImpostoSeletivo: Boolean;
+var
+  SiglaNormalizada: string;
+  I: Integer;
+begin
+  // A sigla persistida pode vir como 'NF-e'; a comparacao usa a forma normalizada.
+  SiglaNormalizada := '';
+  for I := 1 to Length(FSigla) do
+    case FSigla[I] of
+      ' ', '-', '_', #9, #10, #13: ;
+    else
+      SiglaNormalizada := SiglaNormalizada + UpCase(FSigla[I]);
+    end;
+
+  Result := (SiglaNormalizada = 'NFE') or (SiglaNormalizada = 'NFCE');
 end;
 
 function TipoDfeEtd.IsNull: Boolean;

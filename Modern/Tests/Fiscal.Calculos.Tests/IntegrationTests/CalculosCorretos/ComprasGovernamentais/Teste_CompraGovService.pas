@@ -162,7 +162,7 @@ begin
         Assert.IsFalse(LIs.IsNull(), 'IS deve estar presente');
         Assert.AreEqual(200.00, LIs.VBCIS, 0.0001);
         Assert.AreEqual(14.00, LIs.PIS, 0.0001);
-        Assert.AreEqual(21.30, LIs.PISEspec, 0.0001);
+        Assert.AreEqual(21.30, LIs.AdRemIS.Value, 0.0001);
         Assert.AreEqual(1.0, LIs.QTrib, 0.0001);
         Assert.AreEqual(49.30, LIs.VIS, 0.0001);
 

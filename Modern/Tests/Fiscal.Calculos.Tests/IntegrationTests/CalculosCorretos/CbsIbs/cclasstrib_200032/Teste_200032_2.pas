@@ -118,7 +118,7 @@ begin
   Assert.IsFalse(AImpostoSeletivo.IsNull);
   Assert.AreEqual(200.00, AImpostoSeletivo.VBCIS, 0.0001);
   Assert.AreEqual(13.00, AImpostoSeletivo.PIS, 0.0001);
-  Assert.AreEqual(21.30, AImpostoSeletivo.PISEspec, 0.0001);
+  Assert.AreEqual(21.30, AImpostoSeletivo.AdRemIS.Value, 0.0001);
   Assert.AreEqual(47.30, AImpostoSeletivo.VIS, 0.0001);
 end;
 

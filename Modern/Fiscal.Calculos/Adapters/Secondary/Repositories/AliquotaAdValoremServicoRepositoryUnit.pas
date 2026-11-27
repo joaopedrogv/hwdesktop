@@ -6,7 +6,8 @@ uses
   IAliquotaAdValoremServicoRepositoryUnit,
   TipoTributoEnumUnit,
   TipoComunsUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit,
+  AliquotaAdValoremDTOUnit;
 
 type
   AliquotaAdValoremServicoRepository = class(IAliquotaAdValoremServicoRepository)
@@ -17,6 +18,8 @@ type
     function ObterAliquotaAdValoremPorClassificacaoTributaria(
       TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate
     ): CurrencyNullable; override;
+    function ExisteNbsAdValorem(const Nbs: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Nbs: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
 implementation
@@ -137,6 +140,71 @@ begin
 
     FCacheObjs.Add(CacheKey, W);
   end;
+end;
+
+function AliquotaAdValoremServicoRepository.ExisteNbsAdValorem(const Nbs: string; Data: TDate): Boolean;
+var
+  CacheKey: string;
+  CachePtr: Pointer;
+  RecordPtr: ^Boolean;
+begin
+  CacheKey := Format('EXISTE_%s_%s', [Nbs, DateToStr(Data)]);
+
+  if FCacheRecords.TryGetValue(CacheKey, CachePtr) then
+  begin
+    RecordPtr := CachePtr;
+    Result := RecordPtr^;
+    Exit;
+  end;
+
+  with FConnection.ExecuteScalar(
+      'SELECT COUNT(*) ' +
+      'FROM RTC_ALIQUOTA_AD_VALOREM_SERVICO A ' +
+      'INNER JOIN RTC_ALIQUOTA_AD_VALOREM AL ON AL.AADV_ID = A.AAVS_AADV_ID ' +
+      'WHERE EXISTS ( ' +
+      '  SELECT 1 ' +
+      '  FROM NBS N ' +
+      '  WHERE N.COD_NBS = :NBS ' +
+      ') ' +
+      'AND A.AAVS_NBS_CD = SUBSTRING(:NBS FROM 1 FOR CHAR_LENGTH(A.AAVS_NBS_CD)) ' +
+      'AND AL.TIPO_TRIBUTO = :IDTRIBUTO ' +
+      'AND :DATA BETWEEN A.AAVS_INICIO_VIGENCIA AND COALESCE(A.AAVS_FIM_VIGENCIA, :DATA) ' +
+      'AND NOT EXISTS ( ' +
+      '  SELECT 1 ' +
+      '  FROM RTC_EXCECAO_AD_VALOREM_SERVICO E ' +
+      '  WHERE E.EAVS_NBS_CD = SUBSTRING(:NBS FROM 1 FOR CHAR_LENGTH(E.EAVS_NBS_CD)) ' +
+      '  AND E.EAVS_AAVS_ID = A.AAVS_ID ' +
+      '  AND :DATA BETWEEN E.EAVS_INICIO_VIGENCIA AND COALESCE(E.EAVS_FIM_VIGENCIA, :DATA) ' +
+      ') ' +
+      'AND NOT EXISTS ( ' +
+      '  SELECT 1 ' +
+      '  FROM RTC_EXCECAO_AD_VALOREM_SERVICO E ' +
+      '  WHERE E.EAVS_NBS_CD = SUBSTRING(A.AAVS_NBS_CD FROM 1 FOR CHAR_LENGTH(E.EAVS_NBS_CD)) ' +
+      '  AND E.EAVS_AAVS_ID = A.AAVS_ID ' +
+      '  AND :DATA BETWEEN E.EAVS_INICIO_VIGENCIA AND COALESCE(E.EAVS_FIM_VIGENCIA, :DATA) ' +
+      ')',
+    ParametersBuilder.Create(3)
+      .ByName('NBS', Nbs)
+      .ByName('IDTRIBUTO', Ord(tbtIS))
+      .ByName('DATA', Data)
+      .Build()
+  ) do
+    Result := AsInteger > 0;
+
+  CachePtr := FCacheRecords.NewRecord(SizeOf(Boolean));
+  RecordPtr := CachePtr;
+  RecordPtr^ := Result;
+  FCacheRecords.Add(CacheKey, CachePtr);
+end;
+
+function AliquotaAdValoremServicoRepository.BuscarAliquotaAdValorem(
+  const Nbs: string; Data: TDate
+): AliquotaAdValoremDTO;
+begin
+  if not ExisteNbsAdValorem(Nbs, Data) then
+    Result := AliquotaAdValoremDTO.NullInstance()
+  else
+    Result := AliquotaAdValoremDTO.Create(ObterAliquotaAdValorem(Nbs, tbtIS, 0, Data));
 end;
 
 end.

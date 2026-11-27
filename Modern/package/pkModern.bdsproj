@@ -313,6 +313,7 @@
     ..\Fiscal.Calculos\Core\Domain\Services\CalculoCbsIbsServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\CalculoImpostoSeletivoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\CalculoTributoServiceUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\Services\AliquotaImpostoSeletivoAnaliseUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\MemoriaCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NbsAplicavelServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\NcmAplicavelServiceUnit.pas;
@@ -326,6 +327,7 @@
     ..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\TokenizerServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\AjusteCompetenciaModelUnit.pas;
+    ..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaAdValoremDTOUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaImpostoSeletivoModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\ArredondamentoCalculoUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\BaseCalculoUnificadaOutputUnit.pas;

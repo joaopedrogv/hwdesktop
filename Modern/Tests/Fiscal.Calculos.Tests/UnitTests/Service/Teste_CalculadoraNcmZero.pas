@@ -29,6 +29,7 @@ uses
   ITratamentoClassificacaoRepositoryUnit,
   TratamentoClassificacaoEtdUnit,
   TratamentoClassificacaoModelUnit,
+  AliquotaAdValoremDTOUnit,
   IAliquotaAdValoremProdutoRepositoryUnit,
   IAliquotaAdValoremServicoRepositoryUnit,
   IAliquotaAdRemProdutoRepositoryUnit,
@@ -93,6 +94,8 @@ type
   public
     constructor Create; reintroduce;
     function ObterAliquota(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): CurrencyNullable; override;
+    function ExisteNcmAdValorem(const Ncm: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Ncm: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdValoremServicoRepository = class(IAliquotaAdValoremServicoRepository)
@@ -100,12 +103,15 @@ type
     constructor Create; reintroduce;
     function ObterAliquotaAdValorem(const Nbs: string; TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
     function ObterAliquotaAdValoremPorClassificacaoTributaria(TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
+    function ExisteNbsAdValorem(const Nbs: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Nbs: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdRemProdutoRepository = class(IAliquotaAdRemProdutoRepository)
   public
     constructor Create; reintroduce;
     function ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel; override;
+    function ExisteAliquotaAdRem(const Ncm: string; Data: TDate): Boolean; override;
   end;
 
   TFakeRedutorCompraGovernamentalService = class(TInterfacedObject, IRedutorCompraGovernamentalService)
@@ -297,6 +303,18 @@ begin
   Result := CurrencyNullable.NullInstance();
 end;
 
+function TFakeAliquotaAdValoremProdutoRepository.ExisteNcmAdValorem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremProdutoRepository.BuscarAliquotaAdValorem(const Ncm: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdValoremServicoRepository }
 
 constructor TFakeAliquotaAdValoremServicoRepository.Create;
@@ -318,6 +336,18 @@ begin
   Result := CurrencyNullable.NullInstance();
 end;
 
+function TFakeAliquotaAdValoremServicoRepository.ExisteNbsAdValorem(const Nbs: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremServicoRepository.BuscarAliquotaAdValorem(const Nbs: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdRemProdutoRepository }
 
 constructor TFakeAliquotaAdRemProdutoRepository.Create;
@@ -330,6 +360,12 @@ function TFakeAliquotaAdRemProdutoRepository.ObterAliquotaAdRem(
 ): AliquotaAdRemModel;
 begin
   Result := AliquotaAdRemModel.NullInstance();
+end;
+
+function TFakeAliquotaAdRemProdutoRepository.ExisteAliquotaAdRem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
 end;
 
 { TFakeRedutorCompraGovernamentalService }
