@@ -6,7 +6,7 @@ const
   RTC_APP_NAME = 'HW-DESKTOP';
 
   // Integer; a API retorna rtc_version como Integer NOT NULL.
-  VERSAO_DOMINIO_RTC = 2;
+  VERSAO_DOMINIO_RTC = 3;
 
   RTC_SYNC_LEASE_MINUTES = 10;
 

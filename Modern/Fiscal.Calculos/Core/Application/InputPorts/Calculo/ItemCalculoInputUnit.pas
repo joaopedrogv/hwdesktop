@@ -4,7 +4,7 @@ interface
 
 uses
   TributacaoRegularInputUnit, ImpostoSeletivoInputUnit, ComponentesBaseCalculoInputUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit, TipoDfeEtdUnit;
 
 type
   ItemCalculoInput =  record
@@ -22,6 +22,15 @@ type
     FCST: string;
     FGComponentesBC: ComponentesBaseCalculoInput;
     function GetHasGComponentesBC: Boolean;
+    class function CriarItem(
+      Numero: Integer;
+      const NCM, NBS, cClassTrib, CST: string;
+      const ImpostoSeletivo: ImpostoSeletivoInput;
+      const TributacaoRegular: TributacaoRegularInput;
+      const BaseCalculo, Quantidade: CurrencyNullable;
+      const Unidade: string;
+      const GComponentesBC: ComponentesBaseCalculoInput
+    ): ItemCalculoInput; static;
   public
     class function Create(
       Numero: Integer;
@@ -90,14 +99,39 @@ type
       const Unidade: string = ''
     ): ItemCalculoInput; overload; static;
 
+    // NCM e NBS explicitos: sem parser por tamanho, os dois podem vir informados.
+    class function Create(
+      Numero: Integer;
+      const NCM, NBS, cClassTrib, CST: string;
+      const ImpostoSeletivo: ImpostoSeletivoInput;
+      const TributacaoRegular: TributacaoRegularInput;
+      const BaseCalculo: CurrencyNullable;
+      const Quantidade: CurrencyNullable;
+      const Unidade: string;
+      const GComponentesBC: ComponentesBaseCalculoInput
+    ): ItemCalculoInput; overload; static;
+
+    class function Create(
+      Numero: Integer;
+      const NCM, NBS, cClassTrib, CST: string;
+      const ImpostoSeletivo: ImpostoSeletivoInput;
+      const TributacaoRegular: TributacaoRegularInput;
+      const BaseCalculo: Currency;
+      Quantidade: Currency = 0;
+      const Unidade: string = ''
+    ): ItemCalculoInput; overload; static;
+
     function QuantidadeEfetiva: Currency;
+
+    // Anula o NCM "00"/"00000000" quando o tipo de documento permite NCM zero.
+    procedure AjustarNcm(const TipoDfe: TipoDfeEtd);
 
     /// <summary>
     ///   Numero sequencial do item
     /// </summary>
     property Numero: Integer read FNumero;
-    property NCM: string read FNCM;
-    property NBS: string read FNBS;
+    property NCM: string read FNCM write FNCM;
+    property NBS: string read FNBS write FNBS;
     property CST: string read FCST;
     property cClassTrib: string read FcClassTrib;
     property BaseCalculo: CurrencyNullable read FBaseCalculo write FBaseCalculo;
@@ -219,24 +253,20 @@ class function ItemCalculoInput.Create(
   const Unidade: string;
   const GComponentesBC: ComponentesBaseCalculoInput
   ): ItemCalculoInput;
+var
+  ncm, nbs: string;
 begin
-  Result.FNumero := Numero;
+  ncm := '';
+  nbs := '';
 
   if Length(Trim(NCMouNBS)) = 8 then
-    Result.FNCM := Trim(NCMouNBS)
-
+    ncm := NCMouNBS
   else if Length(Trim(NCMouNBS)) = 9 then
-    Result.FNBS := Trim(NCMouNBS);
+    nbs := NCMouNBS;
 
-  Result.FcClassTrib := Trim(cClassTrib);
-  Result.FCST := Trim(CST);
-  Result.FCSTInt := StrToIntDef( Trim(Result.FCST), -1 );
-  Result.FImpostoSeletivo := ImpostoSeletivo;
-  Result.FTributacaoRegular := TributacaoRegular;
-  Result.FBaseCalculo := BaseCalculo;
-  Result.FQuantidade := Quantidade;
-  Result.FUnidade := Trim(Unidade);
-  Result.FGComponentesBC := GComponentesBC;
+  Result := ItemCalculoInput.CriarItem(
+    Numero, ncm, nbs, cClassTrib, CST, ImpostoSeletivo, TributacaoRegular,
+    BaseCalculo, Quantidade, Unidade, GComponentesBC);
 end;
 
 class function ItemCalculoInput.Create(
@@ -260,6 +290,71 @@ begin
     CurrencyNullable.Create(Quantidade),
     Unidade
   );
+end;
+
+class function ItemCalculoInput.CriarItem(
+  Numero: Integer;
+  const NCM, NBS, cClassTrib, CST: string;
+  const ImpostoSeletivo: ImpostoSeletivoInput;
+  const TributacaoRegular: TributacaoRegularInput;
+  const BaseCalculo, Quantidade: CurrencyNullable;
+  const Unidade: string;
+  const GComponentesBC: ComponentesBaseCalculoInput
+  ): ItemCalculoInput;
+begin
+  Result.FNumero := Numero;
+  Result.FNCM := Trim(NCM);
+  Result.FNBS := Trim(NBS);
+  Result.FcClassTrib := Trim(cClassTrib);
+  Result.FCST := Trim(CST);
+  Result.FCSTInt := StrToIntDef( Trim(Result.FCST), -1 );
+  Result.FImpostoSeletivo := ImpostoSeletivo;
+  Result.FTributacaoRegular := TributacaoRegular;
+  Result.FBaseCalculo := BaseCalculo;
+  Result.FQuantidade := Quantidade;
+  Result.FUnidade := Trim(Unidade);
+  Result.FGComponentesBC := GComponentesBC;
+end;
+
+class function ItemCalculoInput.Create(
+  Numero: Integer;
+  const NCM, NBS, cClassTrib, CST: string;
+  const ImpostoSeletivo: ImpostoSeletivoInput;
+  const TributacaoRegular: TributacaoRegularInput;
+  const BaseCalculo: CurrencyNullable;
+  const Quantidade: CurrencyNullable;
+  const Unidade: string;
+  const GComponentesBC: ComponentesBaseCalculoInput
+  ): ItemCalculoInput;
+begin
+  Result := ItemCalculoInput.CriarItem(
+    Numero, NCM, NBS, cClassTrib, CST, ImpostoSeletivo, TributacaoRegular,
+    BaseCalculo, Quantidade, Unidade, GComponentesBC);
+end;
+
+class function ItemCalculoInput.Create(
+  Numero: Integer;
+  const NCM, NBS, cClassTrib, CST: string;
+  const ImpostoSeletivo: ImpostoSeletivoInput;
+  const TributacaoRegular: TributacaoRegularInput;
+  const BaseCalculo: Currency;
+  Quantidade: Currency;
+  const Unidade: string
+  ): ItemCalculoInput;
+begin
+  Result := ItemCalculoInput.Create(
+    Numero, NCM, NBS, cClassTrib, CST, ImpostoSeletivo, TributacaoRegular,
+    CurrencyNullable.Create(BaseCalculo), CurrencyNullable.Create(Quantidade), Unidade,
+    ComponentesBaseCalculoInput.NullInstance());
+end;
+
+procedure ItemCalculoInput.AjustarNcm(const TipoDfe: TipoDfeEtd);
+begin
+  if TipoDfe.IsNull or not TipoDfe.PermiteNcmZero then
+    Exit;
+
+  if (FNCM = '00') or (FNCM = '00000000') then
+    FNCM := '';
 end;
 
 function ItemCalculoInput.GetHasGComponentesBC: Boolean;

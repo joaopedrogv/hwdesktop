@@ -1298,21 +1298,23 @@ begin
 
   for I := 0 to High(Dados) do
   begin
-    ParamsList[I] := ParametersBuilder.Create(6)
+    ParamsList[I] := ParametersBuilder.Create(8)
       .Add(Dados[I].Id)
       .Add(Dados[I].Tipo)
       .Add(Dados[I].Sigla)
       .Add(Dados[I].Descricao)
       .AddDate(Dados[I].InicioVigencia)
       .Add(Dados[I].FimVigencia)
+      .Add(Ord(Dados[I].PermiteNcmZero))
+      .Add(Ord(Dados[I].PossuiTratamento))
       .Build();
   end;
 
   FConnection.ExecuteBatch(
     'INSERT INTO RTC_TIPO_DFE' +
-    ' (TPDF_ID, TPDF_TIPO, TPDF_SIGLA, TPDF_DESCRICAO, TPDF_INICIO_VIGENCIA, TPDF_FIM_VIGENCIA)' +
+    ' (TPDF_ID, TPDF_TIPO, TPDF_SIGLA, TPDF_DESCRICAO, TPDF_INICIO_VIGENCIA, TPDF_FIM_VIGENCIA, TPDF_B_PERMITE_NCM_ZERO, TPDF_B_POSSUI_TRATAMENTO_CALC)' +
     ' VALUES' +
-    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5)',
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7)',
     ParamsList
   );
 end;

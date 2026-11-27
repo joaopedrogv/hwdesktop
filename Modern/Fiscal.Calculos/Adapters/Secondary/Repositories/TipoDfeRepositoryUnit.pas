@@ -38,7 +38,7 @@ begin
         FieldAsDate('TPDF_INICIO_VIGENCIA'),
         FieldAsDateNullable('TPDF_FIM_VIGENCIA'),
         FieldAsInteger('TPDF_B_PERMITE_NCM_ZERO') <> 0,
-        FieldAsInteger('TPDF_B_POSSUI_TRATAMENTO_CALCULADORA') <> 0
+        FieldAsInteger('TPDF_B_POSSUI_TRATAMENTO_CALC') <> 0
       );
 
   finally
@@ -50,7 +50,7 @@ function TipoDfeRepository.BuscarPorTipo(Tipo: Integer; Data: TDate): TipoDfeEtd
 begin
   Result := ObterPorSQL(
     'SELECT TPDF_ID, TPDF_TIPO, TPDF_SIGLA, TPDF_DESCRICAO, TPDF_INICIO_VIGENCIA, ' +
-    '       TPDF_FIM_VIGENCIA, TPDF_B_PERMITE_NCM_ZERO, TPDF_B_POSSUI_TRATAMENTO_CALCULADORA ' +
+    '       TPDF_FIM_VIGENCIA, TPDF_B_PERMITE_NCM_ZERO, TPDF_B_POSSUI_TRATAMENTO_CALC ' +
     'FROM RTC_TIPO_DFE ' +
     'WHERE TPDF_TIPO = :TIPO ' +
     'AND TPDF_INICIO_VIGENCIA <= :DATA ' +
@@ -66,7 +66,7 @@ function TipoDfeRepository.BuscarPorId(Id: Integer): TipoDfeEtd;
 begin
   Result := ObterPorSQL(
     'SELECT TPDF_ID, TPDF_TIPO, TPDF_SIGLA, TPDF_DESCRICAO, TPDF_INICIO_VIGENCIA, ' +
-    '       TPDF_FIM_VIGENCIA, TPDF_B_PERMITE_NCM_ZERO, TPDF_B_POSSUI_TRATAMENTO_CALCULADORA ' +
+    '       TPDF_FIM_VIGENCIA, TPDF_B_PERMITE_NCM_ZERO, TPDF_B_POSSUI_TRATAMENTO_CALC ' +
     'FROM RTC_TIPO_DFE ' +
     'WHERE TPDF_ID = :ID ',
     ParametersBuilder.Create(1)

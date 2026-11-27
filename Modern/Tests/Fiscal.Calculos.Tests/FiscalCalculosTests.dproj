@@ -167,6 +167,7 @@
         <DCCReference Include="UnitTests\Service\Teste_CalculoCbsIbsService_CadeiaDecimal.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoCbsIbsService_Diferimento.pas"/>
     <DCCReference Include="UnitTests\Service\Teste_CasosFixosArredondamento.pas"/>
+        <DCCReference Include="UnitTests\Service\Teste_CalculadoraNcmZero.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CalculoImpostoSeletivo_Precisao.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_CodigoTextoValidacaoRtc.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_MemoriaCalculoService.pas"/>
@@ -181,6 +182,7 @@
         <DCCReference Include="UnitTests\Service\Teste_TributacaoCompraGovernamentalModel.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_ValidacaoBaseLegado.pas"/>
         <DCCReference Include="IntegrationTests\ValidacoesNegocio\Teste_ValidacoesNegocioNbsNcm.pas"/>
+      <DCCReference Include="IntegrationTests\ValidacoesNegocio\Teste_TipoDfeIntegracao.pas"/>
         <DCCReference Include="IntegrationTests\Infrastructure\ContainerFiscalTestsUnit.pas"/>
         <DCCReference Include="UnitTests\DTO\Teste_TipoDfeEtd.pas"/>
         <DCCReference Include="UnitTests\Service\Teste_TipoDfeService.pas"/>

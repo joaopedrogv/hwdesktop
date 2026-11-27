@@ -621,6 +621,20 @@ uses
   TokenCacheServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas',
   TokenizerServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TokenizerServiceUnit.pas',
   TradutorErrosRtcUnit in '..\Fiscal.Calculos\Core\Domain\Services\TradutorErrosRtcUnit.pas',
+  TipoDfeServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas',
+  DecimalCalculoUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\DecimalCalculoUnit.pas',
+  ArredondamentoCalculoUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\ArredondamentoCalculoUnit.pas',
+  ComponentesBaseCalculoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas',
+  ElementoBaseCalculoUnit in '..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas',
+  BaseCalculoBaseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoBaseEnumUnit.pas',
+  BaseCalculoNaturezaEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoNaturezaEnumUnit.pas',
+  BaseCalculoOperacaoEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoOperacaoEnumUnit.pas',
+  BaseCalculoUnificadaOutputUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\BaseCalculoUnificadaOutputUnit.pas',
+  IBaseCalculoUnificadaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\IBaseCalculoUnificadaServiceUnit.pas',
+  BaseCalculoUnificadaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaServiceUnit.pas',
+  ValidacaoBaseCalculoComponentesUnit in '..\Fiscal.Calculos\Core\Domain\Services\ValidacaoBaseCalculoComponentesUnit.pas',
+  ITipoDfeRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas',
+  TipoDfeRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas',
   AjusteCompetenciaModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AjusteCompetenciaModelUnit.pas',
   AliquotaAdRemModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaAdRemModelUnit.pas',
   AliquotaImpostoSeletivoModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaImpostoSeletivoModelUnit.pas',
@@ -730,7 +744,9 @@ uses
   ConsultarLocaisFornecimentoUseCaseUnit in '..\Fiscal.Calculos\Core\Application\UseCases\Nfse\ConsultarLocaisFornecimentoUseCaseUnit.pas',
   ConsultarLocaisIncidenciaUseCaseUnit in '..\Fiscal.Calculos\Core\Application\UseCases\Nfse\ConsultarLocaisIncidenciaUseCaseUnit.pas',
   FireDACTransactionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACTransactionUnit.pas',
-  FireDACDatabaseConnectionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACDatabaseConnectionUnit.pas';
+  FireDACDatabaseConnectionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACDatabaseConnectionUnit.pas',
+  OperacaoFiscalIbsCbsMetadataUnit in '..\ERP.Features\Core\Domain\Metadata\OperacaoFiscalIbsCbsMetadataUnit.pas',
+  IDataSetReaderUnit in '..\Core\Infrastructure\Interfaces\IDataSetReaderUnit.pas';
 
 var
   observer: IProgressObserver;
@@ -782,18 +798,37 @@ begin
   end;
 end;
 
+procedure ExecutarSincronizacao();
+const
+  TEstadoStr: array[TEstadoAtualizacaoCalculadora] of string =
+    ('Falha',  'Nova Disponivel', 'Compativel', 'Ataulizacao ERP Requerida');
+var
+  VerAtualizacao: AtualizacaoCalculadoraModel;
+begin
+  VerAtualizacao := ContainerDFe.GetInstance().DFeFeaturesFactory.CreateObterAtualizacaoCalculadoraUseCase(observer)
+    .Executar();
+
+  observer.OnMessage(TEstadoStr[VerAtualizacao.Estado]);
+
+  if VerAtualizacao.Estado = enNovaVersaoDisponivel then
+    ContainerDFe.GetInstance().DFeFeaturesFactory.CreateSincronizarCalculadoraUseCase(observer)
+      .Executar(VerAtualizacao);
+end;
+
 begin
   try
     ModernInitialize();
     try
-      EmpresaId := 2;
-      ModernSetupDatabase('note-jp:D:\Hw\bases\clientes\Hwauto.CDN.fdb');
+      EmpresaId := 1;
+      //ModernSetupDatabase('note-jp:D:\Hw\bases\clientes\Hwauto.CDN.fdb');
+      ModernSetupDatabase('note-jp:D:\Hw\bases\producao\HwautoTestModern.fdb');
       ModernSetupEmpresa(EmpresaId);
 
       observer := ConsoleObserverFactory.Create('Simples observer', False);
 
+      ExecutarSincronizacao();
       //TesteSubstituicaoNFSe();
-      TesteNFSe();
+      //TesteNFSe();
       Sleep(5000);
       //AtualizacaoConsultasSQL();
 

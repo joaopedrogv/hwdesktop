@@ -47,6 +47,8 @@ type
     function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate): TratamentoOperacaoModel;
     function AnalisarAliquotaImpostoSeletivo(const Item: ItemCalculoInput; Data: TDate): AliquotaImpostoSeletivoModel;
     function BuscarValorRedutorFromService(TpEnteGov: TipoEnteGovernamental; const Data: TDate): Currency;
+    function ProcessarItemInterno(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
+      Data: TDate; const TipoDfe: TipoDfeEtd; const TipoDocumento: IntegerNullable): ProcessamentoItemResult;
   public
     constructor Create(
       ACalculoTributoService: ICalculoTributoService;
@@ -279,6 +281,7 @@ begin
     sitTrib.Free();
   end;
 end;
+
 
 procedure ProcessamentoItemService.ValidarNcmNbs(const Item: ItemCalculoInput;
   const NCM, NBS: string; Data: TDate);
@@ -601,14 +604,31 @@ function ProcessamentoItemService.ProcessarItem(
   Data: TDate;
   const TipoDfe: TipoDfeEtd
 ): ProcessamentoItemResult;
+var
+  tipoDocumento: IntegerNullable;
 begin
-  Result := ProcessarItem(Documento, Item, Data, Documento.TpDoc);
+  tipoDocumento := Documento.TpDoc;
+  if not TipoDfe.IsNull then
+    tipoDocumento := TipoDfe.Tipo;
+
+  Result := ProcessarItemInterno(Documento, Item, Data, TipoDfe, tipoDocumento);
 end;
 
 function ProcessamentoItemService.ProcessarItem(
   const Documento: CalcularTributoInput;
   const Item: ItemCalculoInput;
   Data: TDate;
+  const TipoDocumento: IntegerNullable
+): ProcessamentoItemResult;
+begin
+  Result := ProcessarItemInterno(Documento, Item, Data, TipoDfeEtd.NullInstance(), TipoDocumento);
+end;
+
+function ProcessamentoItemService.ProcessarItemInterno(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd;
   const TipoDocumento: IntegerNullable
 ): ProcessamentoItemResult;
 var
@@ -622,6 +642,8 @@ begin
   ValidarDigitos( Item );
 
   itemAjustado := Item;
+  itemAjustado.AjustarNcm(TipoDfe);
+
   if itemAjustado.Quantidade.IsNull then
     itemAjustado.Quantidade := CurrencyNullable.Create(1);
 

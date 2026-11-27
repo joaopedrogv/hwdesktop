@@ -712,6 +712,20 @@
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\TokenizerServiceUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\TradutorErrosRtcUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\DecimalCalculoUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\ArredondamentoCalculoUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoBaseEnumUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoNaturezaEnumUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoOperacaoEnumUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\BaseCalculoUnificadaOutputUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\IBaseCalculoUnificadaServiceUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaServiceUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\ValidacaoBaseCalculoComponentesUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\AjusteCompetenciaModelUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaAdRemModelUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaImpostoSeletivoModelUnit.pas"/>
@@ -822,6 +836,8 @@
         <DCCReference Include="..\Fiscal.Calculos\Core\Application\UseCases\Nfse\ConsultarLocaisIncidenciaUseCaseUnit.pas"/>
         <DCCReference Include="..\Adapters\Secondary\Database\FireDAC\FireDACTransactionUnit.pas"/>
         <DCCReference Include="..\Adapters\Secondary\Database\FireDAC\FireDACDatabaseConnectionUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Metadata\OperacaoFiscalIbsCbsMetadataUnit.pas"/>
+        <DCCReference Include="..\Core\Infrastructure\Interfaces\IDataSetReaderUnit.pas"/>
         <BuildConfiguration Include="Release">
             <Key>Cfg_2</Key>
             <CfgParent>Base</CfgParent>

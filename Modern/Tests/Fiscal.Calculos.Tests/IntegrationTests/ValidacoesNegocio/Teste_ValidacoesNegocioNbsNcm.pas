@@ -33,11 +33,12 @@ unit Teste_ValidacoesNegocioNbsNcm;
 //     o codigo so e observavel no proprio servico (limitacao registrada).
 //
 // Limitacoes registradas (sem alterar producao):
-//   - L-01: ItemCalculoInput.Create escolhe NCM (8 caracteres) ou NBS
-//     (9 caracteres) a partir de um unico campo e TCalculoInputConverter
-//     prioriza NCM. O contrato de entrada Modern nao representa NCM e NBS
-//     simultaneamente, tornando o ramo de ECOD_NCM_E_NBS_SIMULTANEOS
-//     inalcancavel a partir dos payloads aprovados (ver teste 6).
+//   - L-01: a sobrecarga legada de ItemCalculoInput.Create escolhe NCM (8
+//     caracteres) ou NBS (9 caracteres) a partir de um unico campo e
+//     TCalculoInputConverter prioriza NCM, portanto os payloads aprovados
+//     nao representam NCM e NBS simultaneamente (ver teste 6). A sobrecarga
+//     Create(NCM, NBS) representa os dois e cobre ECOD_NCM_E_NBS_SIMULTANEOS
+//     (ver teste 6b).
 //   - L-02: os tres cenarios HTTP 400 da suite Java (validacao de request) nao
 //     possuem controller/validacao equivalente no Modern, fora deste ownership.
 // ============================================================================
@@ -276,6 +277,9 @@ type
 
     [Test]
     procedure teste_6_NcmNbsSimultaneas_contratoDeEntradaNaoRepresentaAmbos;
+
+    [Test]
+    procedure teste_6b_NcmNbsSimultaneas_entradaExplicita;
 
     [Test]
     procedure teste_7_ClassificacaoTributariaNaoEncontrada;
@@ -912,13 +916,13 @@ begin
   // O payload informa NCM e NBS simultaneamente e o Java produz
   // ECOD_NCM_E_NBS_SIMULTANEOS (012) em NcmNbsService.validar.
   //
-  // L-01: o contrato de entrada Modern (ItemCalculoInput.Create) classifica o
-  // unico campo NCMouNBS por comprimento (8=NCM, 9=NBS) e
+  // L-01: a sobrecarga legada de ItemCalculoInput.Create classifica o unico
+  // campo NCMouNBS por comprimento (8=NCM, 9=NBS) e
   // TCalculoInputConverter.ToInput prioriza NCM, portanto NCM e NBS nunca ficam
-  // preenchidos ao mesmo tempo. O ramo de producao que gera 012 permanece, mas e
-  // inalcancavel a partir dos payloads aprovados. Este teste caracteriza a
-  // limitacao de forma explicita, sem alterar producao e sem inventar entrada.
-  // A cobertura plena do cenario 6 exige decisao de contrato sobre o input.
+  // preenchidos ao mesmo tempo por este caminho. O ramo de producao que gera 012
+  // permanece inalcancavel a partir dos payloads aprovados. Este teste
+  // caracteriza a limitacao do caminho convertido, sem inventar entrada.
+  // A entrada explicita com os dois campos e coberta pelo teste 6b.
   inputJson := CarregarInputJson(FIXTURE_VALIDACAO_6);
   try
     Assert.AreEqual('24021000', inputJson.Itens[0].NCM,
@@ -937,12 +941,49 @@ begin
       resultado := service.Preparar(input, input.Itens[0]);
 
       Assert.AreEqual(0, ContarCodigo(resultado.Validacoes, ECOD_NCM_E_NBS_SIMULTANEOS),
-        'Cenario 6 (L-01): ECOD_NCM_E_NBS_SIMULTANEOS e inalcancavel enquanto NCM e NBS nao coexistem no input');
+        'Cenario 6 (L-01): ECOD_NCM_E_NBS_SIMULTANEOS nao ocorre por este caminho convertido');
     finally
       service := nil;
     end;
   finally
     inputJson.Free();
+  end;
+end;
+
+procedure TTeste_ValidacoesNegocioNbsNcm.teste_6b_NcmNbsSimultaneas_entradaExplicita;
+var
+  documento: CalcularTributoInput;
+  item: ItemCalculoInput;
+  service: IPreparacaoCalculoServiceInter;
+  resultado: PreparacaoResultado;
+begin
+  // Teste_validacao_6_NcmNbsSimultaneasException pela sobrecarga explicita
+  // Create(NCM, NBS): o contrato de entrada representa os dois campos e a
+  // rejeicao estrutural de ValidarNcmNbs (ECOD_NCM_E_NBS_SIMULTANEOS) fica
+  // alcancavel.
+  documento := CalcularTributoInput.Create(
+    EncodeDate(2026, 1, 1), 4314902, 'RS', nil,
+    CompraGovernamentalInput.NullInstance(), 0);
+  item := ItemCalculoInput.Create(
+    1,
+    '24021000',
+    '114052200',
+    '000001',
+    '000',
+    ImpostoSeletivoInput.NullInstance(),
+    TributacaoRegularInput.NullInstance(),
+    200,
+    1,
+    'UN');
+
+  service := CriarPreparacao(True, ModeloClassificacao('000001', '000'));
+  try
+    resultado := service.Preparar(documento, item);
+
+    Assert.AreEqual(1, ContarCodigo(resultado.Validacoes, ECOD_NCM_E_NBS_SIMULTANEOS),
+      'Cenario 6b: NCM e NBS simultaneos devem gerar ECOD_NCM_E_NBS_SIMULTANEOS');
+  finally
+    service := nil;
   end;
 end;
 

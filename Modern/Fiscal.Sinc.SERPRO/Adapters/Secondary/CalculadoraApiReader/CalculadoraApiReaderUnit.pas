@@ -489,7 +489,9 @@ begin
         Qr.FieldAsString('TPDF_SIGLA'),
         Qr.FieldAsString('TPDF_DESCRICAO'),
         StrISOToDate(Qr.FieldAsString('TPDF_INICIO_VIGENCIA')).Value,
-        StrISOToDate(Qr.FieldAsString('TPDF_FIM_VIGENCIA'))
+        StrISOToDate(Qr.FieldAsString('TPDF_FIM_VIGENCIA')),
+        Qr.FieldAsInteger('TPDF_B_PERMITE_NCM_ZERO') <> 0,
+        Qr.FieldAsInteger('TPDF_B_POSSUI_TRATAMENTO_CALCULADORA') <> 0
       );
 
       Inc(Count);

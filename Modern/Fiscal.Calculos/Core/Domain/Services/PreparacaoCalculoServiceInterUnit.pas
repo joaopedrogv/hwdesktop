@@ -64,6 +64,8 @@ type
   private
     function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate): TratamentoOperacaoModel;
     function AnalisarAliquotaImpostoSeletivo(const Item: ItemCalculoInput; Data: TDate): AliquotaImpostoSeletivoModel;
+    function PrepararInterno(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
+      const TipoDfe: TipoDfeEtd; const TipoDocumento: IntegerNullable): PreparacaoResultado;
   public
     constructor Create(
       MunicipioRepo: IMunicipiosRepository;
@@ -299,6 +301,7 @@ begin
     municipio.Free();
   end;
 end;
+
 
 procedure PreparacaoCalculoServiceInter.ValidarNcmNbs(const Item: ItemCalculoInput;
   const NCM, NBS: string; Data: TDate);
@@ -637,13 +640,29 @@ function PreparacaoCalculoServiceInter.Preparar(
   const Item: ItemCalculoInput;
   const TipoDfe: TipoDfeEtd
 ): PreparacaoResultado;
+var
+  tipoDocumento: IntegerNullable;
 begin
-  Result := Preparar(Documento, Item, Documento.TpDoc);
+  tipoDocumento := Documento.TpDoc;
+  if not TipoDfe.IsNull then
+    tipoDocumento := TipoDfe.Tipo;
+
+  Result := PrepararInterno(Documento, Item, TipoDfe, tipoDocumento);
 end;
 
 function PreparacaoCalculoServiceInter.Preparar(
   const Documento: CalcularTributoInput;
   const Item: ItemCalculoInput;
+  const TipoDocumento: IntegerNullable
+): PreparacaoResultado;
+begin
+  Result := PrepararInterno(Documento, Item, TipoDfeEtd.NullInstance(), TipoDocumento);
+end;
+
+function PreparacaoCalculoServiceInter.PrepararInterno(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  const TipoDfe: TipoDfeEtd;
   const TipoDocumento: IntegerNullable
 ): PreparacaoResultado;
 var
@@ -660,6 +679,8 @@ begin
   ValidarDigitos( Item );
 
   itemAjustado := Item;
+  itemAjustado.AjustarNcm(TipoDfe);
+
   if itemAjustado.Quantidade.IsNull then
     itemAjustado.Quantidade := CurrencyNullable.Create(1);
 

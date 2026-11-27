@@ -58,6 +58,12 @@ type
     procedure teste_ItemInput_SobrecargaCurrency_ConverteParaPresente;
 
     [Test]
+    procedure teste_ItemInput_SobrecargaNcmNbs_PreservaAmbos;
+
+    [Test]
+    procedure teste_ItemInput_ParserPorTamanhoEPropriedadesNcmNbs;
+
+    [Test]
     procedure teste_ImpostoSeletivoInput_SobrecargaDouble_ConverteParaPresente;
 
     [Test]
@@ -466,6 +472,68 @@ begin
   Assert.IsTrue(item.BaseCalculo.Value = 100, 'base Currency preservada');
   Assert.IsTrue(item.Quantidade.HasValue, 'quantidade Currency deve ficar informada');
   Assert.IsTrue(item.Quantidade.Value = 2, 'quantidade Currency preservada');
+end;
+
+procedure TTeste_ComponentesBaseCalculo.teste_ItemInput_SobrecargaNcmNbs_PreservaAmbos;
+var
+  item: ItemCalculoInput;
+begin
+  item := ItemCalculoInput.Create(
+    9,
+    '24021000',
+    '109052100',
+    '000001',
+    '000',
+    ImpostoSeletivoInput.NullInstance(),
+    TributacaoRegularInput.NullInstance(),
+    CurrencyNullable.Create(100),
+    CurrencyNullable.Create(1),
+    'UN',
+    ComponentesBaseCalculoInput.Create());
+
+  Assert.AreEqual('24021000', item.NCM, 'sobrecarga explicita deve preservar o NCM');
+  Assert.AreEqual('109052100', item.NBS, 'sobrecarga explicita deve preservar o NBS');
+
+  item := ItemCalculoInput.Create(
+    10,
+    '24021000',
+    '109052100',
+    '000001',
+    '000',
+    ImpostoSeletivoInput.NullInstance(),
+    TributacaoRegularInput.NullInstance(),
+    100,
+    1,
+    'UN');
+
+  Assert.AreEqual('24021000', item.NCM, 'sobrecarga legada explicita deve preservar o NCM');
+  Assert.AreEqual('109052100', item.NBS, 'sobrecarga legada explicita deve preservar o NBS');
+  Assert.IsTrue(item.BaseCalculo.Value = 100, 'base Currency deve ficar informada');
+end;
+
+procedure TTeste_ComponentesBaseCalculo.teste_ItemInput_ParserPorTamanhoEPropriedadesNcmNbs;
+var
+  item: ItemCalculoInput;
+begin
+  item := ItemCalculoInput.Create(21, '12345678', '000001', '000',
+    ImpostoSeletivoInput.NullInstance(), TributacaoRegularInput.NullInstance());
+  Assert.AreEqual('12345678', item.NCM, '8 caracteres continuam virando NCM');
+  Assert.AreEqual('', item.NBS, '8 caracteres nao podem virar NBS');
+
+  item := ItemCalculoInput.Create(22, '123456789', '000001', '000',
+    ImpostoSeletivoInput.NullInstance(), TributacaoRegularInput.NullInstance());
+  Assert.AreEqual('', item.NCM, '9 caracteres nao podem virar NCM');
+  Assert.AreEqual('123456789', item.NBS, '9 caracteres continuam virando NBS');
+
+  item := ItemCalculoInput.Create(23, '00', '000001', '000',
+    ImpostoSeletivoInput.NullInstance(), TributacaoRegularInput.NullInstance());
+  Assert.AreEqual('', item.NCM, '2 caracteres nao viram NCM pela sobrecarga legada');
+  Assert.AreEqual('', item.NBS, '2 caracteres nao viram NBS pela sobrecarga legada');
+
+  item.NCM := '00';
+  item.NBS := '109052100';
+  Assert.AreEqual('00', item.NCM, 'a propriedade NCM deve aceitar escrita');
+  Assert.AreEqual('109052100', item.NBS, 'a propriedade NBS deve aceitar escrita');
 end;
 
 procedure TTeste_ComponentesBaseCalculo.teste_ImpostoSeletivoInput_SobrecargaDouble_ConverteParaPresente;
