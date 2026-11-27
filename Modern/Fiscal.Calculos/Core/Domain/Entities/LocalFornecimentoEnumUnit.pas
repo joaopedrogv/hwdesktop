@@ -1,4 +1,4 @@
-ï»¿unit LocalFornecimentoEnumUnit;
+unit LocalFornecimentoEnumUnit;
 
 // Java: source/src/main/java/br/gov/serpro/rtc/domain/model/enumeration/LocalFornecimento.java
 
@@ -7,7 +7,7 @@ interface
 type
   /// <summary>
   ///   Codigos legais de local de fornecimento usados nas regras de incidencia
-  ///   do IBS/CBS. Espelha LocalFornecimento.java v0042: LOCAL_1..LOCAL_28
+  ///   do IBS/CBS. Espelha LocalFornecimento.java v0073: LOCAL_1..LOCAL_29
   ///   associam cada codigo numerico a respectiva descricao normativa, e
   ///   getCodigo() e o @JsonValue serializado.
   ///   lfUnassigned (0) representa codigo ausente (SQL NULL / null do Java),
@@ -45,11 +45,12 @@ type
     lfLocal25 = 25,
     lfLocal26 = 26,
     lfLocal27 = 27,
-    lfLocal28 = 28
+    lfLocal28 = 28,
+    lfLocal29 = 29
   );
 
   /// <summary>
-  ///   Converte o codigo numerico (1..28) no enum correspondente. Espelha
+  ///   Converte o codigo numerico (1..29) no enum correspondente. Espelha
   ///   LocalFornecimento.fromCodigo e lanca excecao fora do dominio, equivalente
   ///   ao IllegalArgumentException("Codigo invalido: n") do Java. lfUnassigned
   ///   nao e aceito como entrada, da mesma forma que o Java nao possui codigo 0.
@@ -65,14 +66,14 @@ type
   /// <summary>
   ///   Retorna o codigo numerico do enum (espelho de getCodigo, isto e, o
   ///   @JsonValue serializado). Ord e suficiente porque os valores foram
-  ///   atribuidos explicitamente de 1 a 28, sem lacunas.
+  ///   atribuidos explicitamente de 1 a 29, sem lacunas.
   /// </summary>
   function LocalFornecimentoCodigo(Tipo: LocalFornecimento): Integer;
 
   /// <summary>
   ///   Descricao a partir do codigo numerico, equivalendo a
   ///   fromCodigo(codigo).getDescricao() do Java: lanca excecao quando o codigo
-  ///   nao pertence a 1..28.
+  ///   nao pertence a 1..29.
   /// </summary>
   function LocalFornecimentoDescricaoPorCodigo(Codigo: Integer): string;
 
@@ -114,43 +115,45 @@ begin
     26: Result := lfLocal26;
     27: Result := lfLocal27;
     28: Result := lfLocal28;
+    29: Result := lfLocal29;
   else
-    raise Exception.CreateFmt('CÃ³digo invÃ¡lido: %d', [Codigo]);
+    raise Exception.CreateFmt('Código inválido: %d', [Codigo]);
   end;
 end;
 
 function LocalFornecimentoDescricao(Tipo: LocalFornecimento): string;
 begin
   case Tipo of
-    lfLocal1: Result := 'EndereÃ§o diverso do fornecedor, adquirente ou destinatÃ¡rio';
-    lfLocal2: Result := 'Local da prestaÃ§Ã£o do serviÃ§o diverso do estabelecimento do fornecedor';
-    lfLocal3: Result := 'EndereÃ§o do destinatÃ¡rio';
-    lfLocal4: Result := 'EndereÃ§o fornecido para entrega do bem';
-    lfLocal5: Result := 'Estabelecimento do fornecedor como local da prestaÃ§Ã£o';
-    lfLocal6: Result := 'Local do porto como local da prestaÃ§Ã£o';
-    lfLocal7: Result := 'Local da prestaÃ§Ã£o correspondente Ã  extensÃ£o da via explorada, proporcionalmente ao territÃ³rio dos entes tributantes';
+    lfLocal1: Result := 'Endereço diverso do fornecedor, adquirente ou destinatário';
+    lfLocal2: Result := 'Local da prestação do serviço diverso do estabelecimento do fornecedor';
+    lfLocal3: Result := 'Endereço do destinatário';
+    lfLocal4: Result := 'Endereço fornecido para entrega do bem';
+    lfLocal5: Result := 'Estabelecimento do fornecedor como local da prestação';
+    lfLocal6: Result := 'Local do porto como local da prestação';
+    lfLocal7: Result := 'Local da prestação correspondente à extensão da via explorada, proporcionalmente ao território dos entes tributantes';
     lfLocal8: Result := 'Local da retirada do bem';
-    lfLocal9: Result := 'Local de inÃ­cio do transporte';
-    lfLocal10: Result := 'Local do domicÃ­lio principal do destinatÃ¡rio residente ou domiciliado no PaÃ­s, caso o adquirente nÃ£o seja residente ou domiciliado no PaÃ­s';
-    lfLocal11: Result := 'Local do domicÃ­lio principal do adquirente residente ou domiciliado no PaÃ­s. Nas aquisiÃ§Ãµes indicadas no art. 11, Â§4Âº, II, considera-se domicÃ­lio principal do adquirente o estabelecimentro matriz';
-    lfLocal12: Result := 'local do domicÃ­lio principal do destinatÃ¡rio residente ou domiciliado no PaÃ­s';
-    lfLocal13: Result := 'Local do evento a que se refere o serviÃ§o';
-    lfLocal14: Result := 'Localidade do imÃ³vel';
-    lfLocal15: Result := 'Estabelecimento do fornecedor como o local da entrega ou disponibilizaÃ§Ã£o do bem ao destinatÃ¡rio';
-    lfLocal16: Result := 'Local da realizaÃ§Ã£o da operaÃ§Ã£o e sua retirada';
-    lfLocal17: Result := 'EndereÃ§o do destinatÃ¡rio fornecido para entrega ou disponibilizaÃ§Ã£o (assim considerado o o destino final indicado pelo adquirente)';
-    lfLocal18: Result := 'Local onde se encontra o bem mÃ³vel material';
-    lfLocal19: Result := 'Local onde se encontra o bem mÃ³vel material (Local da retirada)';
-    lfLocal20: Result := 'Local do domicÃ­lio principal do adquirente (estabelecimento matriz)';
-    lfLocal21: Result := 'DomicÃ­lio principal do destinatÃ¡rio';
-    lfLocal22: Result := 'Local de instalaÃ§Ã£o do terminal';
-    lfLocal23: Result := 'Local do domicÃ­lio principal do adquirente (assim considerada a matriz), nas aquisiÃ§Ãµes realizadas de forma centralizada por contribuinte sujeito ao regime regular do IBS e da CBS que possui mais de um estabelecimento e que nÃ£o estejam sujeitas a ' +
-                         'vedaÃ§Ã£o Ã  apropriaÃ§Ã£o de crÃ©ditos';
-    lfLocal24: Result := 'Local da entrega ou disponibilizaÃ§Ã£o';
-    lfLocal25: Result := 'Local do estabelecimento principal do adquirente (assim considerada a matriz), conforme Â§4Âº do art. 11';
-    lfLocal26: Result := 'Local do estabelecimento do agente ou de seus representados que figurem na posiÃ§Ã£o devedora da liquidaÃ§Ã£o financeira apurada pela CÃ¢mara de ComercializaÃ§Ã£o de Energia ElÃ©trica';
+    lfLocal9: Result := 'Local de início do transporte';
+    lfLocal10: Result := 'Local do domicílio principal do destinatário residente ou domiciliado no País, caso o adquirente não seja residente ou domiciliado no País';
+    lfLocal11: Result := 'Local do domicílio principal do adquirente residente ou domiciliado no País. Nas aquisições indicadas no art. 11, §4º, II, considera-se domicílio principal do adquirente o estabelecimento matriz';
+    lfLocal12: Result := 'local do domicílio principal do destinatário residente ou domiciliado no País';
+    lfLocal13: Result := 'Local do evento a que se refere o serviço';
+    lfLocal14: Result := 'Localidade do imóvel';
+    lfLocal15: Result := 'Estabelecimento do fornecedor como o local da entrega ou disponibilização do bem ao destinatário';
+    lfLocal16: Result := 'Local da realização da operação e sua retirada';
+    lfLocal17: Result := 'Endereço do destinatário fornecido para entrega ou disponibilização (assim considerado o destino final indicado pelo adquirente)';
+    lfLocal18: Result := 'Local onde se encontra o bem móvel material';
+    lfLocal19: Result := 'Local onde se encontra o bem móvel material (Local da retirada)';
+    lfLocal20: Result := 'Local do domicílio principal do adquirente (estabelecimento matriz)';
+    lfLocal21: Result := 'Domicílio principal do destinatário';
+    lfLocal22: Result := 'Local de instalação do terminal';
+    lfLocal23: Result := 'Local do domicílio principal do adquirente (assim considerada a matriz), nas aquisições realizadas de forma centralizada por contribuinte sujeito ao regime regular do IBS e da CBS que possui mais de um estabelecimento e que não estejam sujeitas a ' +
+                         'vedação à apropriação de créditos';
+    lfLocal24: Result := 'Local da entrega ou disponibilização';
+    lfLocal25: Result := 'Local do estabelecimento principal do adquirente (assim considerada a matriz), conforme §4º do art. 11';
+    lfLocal26: Result := 'Local do estabelecimento do agente ou de seus representados que figurem na posição devedora da liquidação financeira apurada pela Câmara de Comercialização de Energia Elétrica';
     lfLocal27: Result := 'Local do estabelecimento principal do fornecedor';
     lfLocal28: Result := 'Local do estabelecimento principal do adquirente';
+    lfLocal29: Result := 'Localidade do Imóvel (BICE)';
   else
     Result := '';
   end;
