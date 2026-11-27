@@ -127,7 +127,82 @@ type
     procedure teste_InGrupoReducao_SemPercentualReducao_GrupoReducaoNulo;
   end;
 
+  [TestFixture]
+  TTest_CalculoTributoService_CompraGovDiferimento = class
+  public
+    [Test]
+    procedure teste_t5CompraDaUniao_PrincipalETribCompraGov;
+    [Test]
+    procedure teste_CompraGovComDiferimento_RecompoeVDifEDevido;
+    [Test]
+    procedure teste_CompraGovComDiferimentoAcimaDoBruto_DevidoPisoZero;
+  end;
+
 implementation
+
+uses
+  CalculoTributoServiceUnit,
+  MemoriaCalculoServiceUnit,
+  TransferenciaCBSServiceUnit,
+  TratamentoOperacaoModelUnit,
+  OperacaoTributacaoModelUnit,
+  TributosModelUnit,
+  IBSCBSModelUnit,
+  GrupoIBSCBSModelUnit,
+  CBSModelUnit,
+  IBSUFModelUnit,
+  IBSMunModelUnit,
+  DiferimentoModelUnit,
+  TributacaoCompraGovernamentalModelUnit,
+  ResultadoTributacaoRegularUnit,
+  ResultadoGrupoMonofasiaUnit,
+  ImpostoSeletivoModelUnit,
+  AliquotaImpostoSeletivoModelUnit,
+  ReducaoAliquotaModelUnit;
+
+type
+  TFakeCalculoCbsIbsCompraGov = class(TInterfacedObject, ICalculoCbsIbsService)
+  private
+    FCbs, FIbsUf, FIbsMun: ResultadoCbsIbs;
+  public
+    constructor Create(const ACbs, AIbsUf, AIbsMun: ResultadoCbsIbs);
+    function Calcular(
+      TipoTributo: TipoTributoEnum;
+      CodigoUF: Integer;
+      CodigoMun: Integer;
+      const Item: ItemCalculoInput;
+      const Tratamento: TratamentoClassificacaoModel;
+      const ValorImpostoSeletivoCalculado: Currency;
+      const TratamentoTribRegular: TratamentoClassificacaoModel;
+      TemTributacaoRegular: Boolean;
+      Data: TDate;
+      TpEnteGov: TipoEnteGovernamental;
+      PRedutorCompraGov: Currency
+    ): ResultadoCbsIbs;
+  end;
+
+  TFakeMemoriaCalculoCompraGov = class(TInterfacedObject, IMemoriaCalculoService)
+  public
+    function GerarMemoriaCalculoCbsIbs(
+      TratamentoClassificacao: TratamentoClassificacaoModel;
+      Tributo: ResultadoCbsIbs;
+      Quantidade: Double;
+      Unidade: string;
+      Data: TDate
+    ): string;
+    function GerarMemoriaCalculoImpostoSeletivo(
+      TratamentoClassificacao: TratamentoClassificacaoModel;
+      Tributo: ImpostoSeletivoModel;
+      Quantidade: Double;
+      Unidade: string;
+      Data: TDate
+    ): string;
+  end;
+
+  TFakeTransferenciaCBSCompraGov = class(TInterfacedObject, ITransferenciaCBSService)
+  public
+    function GetPercentualTransferencia(Data: TDate): Currency;
+  end;
 
 { TFakeTratamentosTributariosRepository }
 
@@ -486,6 +561,233 @@ begin
   );
 end;
 
+{ Implementacoes do teste de CalculoTributoService }
+
+constructor TFakeCalculoCbsIbsCompraGov.Create(const ACbs, AIbsUf, AIbsMun: ResultadoCbsIbs);
+begin
+  inherited Create;
+  FCbs := ACbs;
+  FIbsUf := AIbsUf;
+  FIbsMun := AIbsMun;
+end;
+
+function TFakeCalculoCbsIbsCompraGov.Calcular(
+  TipoTributo: TipoTributoEnum;
+  CodigoUF: Integer;
+  CodigoMun: Integer;
+  const Item: ItemCalculoInput;
+  const Tratamento: TratamentoClassificacaoModel;
+  const ValorImpostoSeletivoCalculado: Currency;
+  const TratamentoTribRegular: TratamentoClassificacaoModel;
+  TemTributacaoRegular: Boolean;
+  Data: TDate;
+  TpEnteGov: TipoEnteGovernamental;
+  PRedutorCompraGov: Currency
+): ResultadoCbsIbs;
+begin
+  case TipoTributo of
+    tbtCBS: Result := FCbs;
+    tbtIBSUF: Result := FIbsUf;
+    tbtIBSMun: Result := FIbsMun;
+  else
+    Result := ResultadoCbsIbs.NullInstance();
+  end;
+end;
+
+function TFakeMemoriaCalculoCompraGov.GerarMemoriaCalculoCbsIbs(
+  TratamentoClassificacao: TratamentoClassificacaoModel;
+  Tributo: ResultadoCbsIbs;
+  Quantidade: Double;
+  Unidade: string;
+  Data: TDate
+): string;
+begin
+  Result := '';
+end;
+
+function TFakeMemoriaCalculoCompraGov.GerarMemoriaCalculoImpostoSeletivo(
+  TratamentoClassificacao: TratamentoClassificacaoModel;
+  Tributo: ImpostoSeletivoModel;
+  Quantidade: Double;
+  Unidade: string;
+  Data: TDate
+): string;
+begin
+  Result := '';
+end;
+
+function TFakeTransferenciaCBSCompraGov.GetPercentualTransferencia(Data: TDate): Currency;
+begin
+  Result := 0;
+end;
+
+function ResultadoCompraGov(
+  Aliquota, BaseCalculo, TributoCalculado,
+  PAliqIBSUF, VTribIBSUF, PAliqIBSMun, VTribIBSMun, PAliqCBS, VTribCBS: Currency;
+  const Diferimento: DiferimentoModel
+): ResultadoCbsIbs;
+begin
+  Result := ResultadoCbsIbs.Create(
+    Aliquota,
+    CurrencyNullable.Create(BaseCalculo),
+    1,
+    TributoCalculado,
+    TributoCalculado,
+    ReducaoAliquotaModel.NullInstance(),
+    ResultadoTributacaoRegular.NullInstance(),
+    TributacaoCompraGovernamentalModel.Create(
+      PAliqIBSUF, VTribIBSUF, PAliqIBSMun, VTribIBSMun, PAliqCBS, VTribCBS
+    ),
+    Diferimento,
+    ResultadoGrupoMonofasia.NullInstance(),
+    ''
+  );
+end;
+
+function ExecutarCompraGov(
+  const ACbs, AIbsUf, AIbsMun: ResultadoCbsIbs
+): TributosModel;
+var
+  calculoCbsIbs: ICalculoCbsIbsService;
+  memoriaCalculo: IMemoriaCalculoService;
+  transferencia: ITransferenciaCBSService;
+  service: CalculoTributoService;
+  item: ItemCalculoInput;
+  tratamento: TratamentoClassificacaoModel;
+  operacao: OperacaoTributacaoModel;
+begin
+  calculoCbsIbs := TFakeCalculoCbsIbsCompraGov.Create(ACbs, AIbsUf, AIbsMun);
+  memoriaCalculo := TFakeMemoriaCalculoCompraGov.Create();
+  transferencia := TFakeTransferenciaCBSCompraGov.Create();
+  service := CalculoTributoService.Create(calculoCbsIbs, nil, memoriaCalculo, transferencia);
+  try
+    item := ItemCalculoInput.Create(
+      1, '00000000', '000001', '000',
+      ImpostoSeletivoInput.NullInstance(),
+      TributacaoRegularInput.NullInstance(),
+      CurrencyNullable.Create(12),
+      CurrencyNullable.Create(1),
+      'UN'
+    );
+    tratamento := TratamentoClassificacaoModel.Create(1, 1, False, False);
+    operacao := OperacaoTributacaoModel.Create(
+      EncodeDate(2027, 1, 1),
+      0, 0,
+      '00000000', '',
+      item,
+      TratamentoOperacaoModel.Create(
+        tratamento,
+        TratamentoClassificacaoModel.NullInstance(),
+        TratamentoClassificacaoModel.NullInstance(),
+        AliquotaImpostoSeletivoModel.NullInstance(),
+        False
+      ),
+      tegUniao,
+      0
+    );
+    Result := service.Calcular(operacao);
+  finally
+    service.Free;
+  end;
+end;
+
+procedure TTest_CalculoTributoService_CompraGovDiferimento.teste_t5CompraDaUniao_PrincipalETribCompraGov;
+var
+  cbs, ibsUf, ibsMun: ResultadoCbsIbs;
+  tributos: TributosModel;
+  grupo: GrupoIBSCBSModel;
+  compraGov: TributacaoCompraGovernamentalModel;
+begin
+  // T5 oficial (Teste_CasosFixosArredondamento.java#t5CompraDaUniao): base 12,00,
+  // detalhe CBS 8,80/1,06 + IBS UF 0,05/0,01 + IBS Mun 0,05/0,01.
+  cbs := ResultadoCompraGov(8.80, 12, 1.06, 0, 0, 0, 0, 8.80, 1.06, DiferimentoModel.NullInstance());
+  ibsUf := ResultadoCompraGov(0.05, 12, 0.01, 0.05, 0.01, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+  ibsMun := ResultadoCompraGov(0.05, 12, 0.01, 0, 0, 0.05, 0.01, 0, 0, DiferimentoModel.NullInstance());
+
+  tributos := ExecutarCompraGov(cbs, ibsUf, ibsMun);
+  try
+    grupo := tributos.IBSCBS.GIBSCBS;
+    Assert.IsNotNull(grupo);
+    Assert.AreEqual(12.00, grupo.ValorBaseCalculoIBSCBS, 0.0001, 'vBC');
+    Assert.AreEqual(8.80, grupo.GCBS.PCBS, 0.0001, 'gCBS/pCBS');
+    Assert.AreEqual(8.90, grupo.GCBS.GRed.PAliqEfet, 0.0001, 'gCBS/gRed/pAliqEfet');
+    Assert.AreEqual(1.07, grupo.GCBS.VCBS, 0.0001, 'gCBS/vCBS');
+    Assert.AreEqual(0.05, grupo.GIBSUF.PIBSUF, 0.0001, 'gIBSUF/pIBSUF');
+    Assert.AreEqual(0.00, grupo.GIBSUF.GRed.PAliqEfet, 0.0001, 'gIBSUF/gRed/pAliqEfet');
+    Assert.AreEqual(0.00, grupo.GIBSUF.VIBSUF, 0.0001, 'gIBSUF/vIBSUF');
+    Assert.AreEqual(0.05, grupo.GIBSMun.PIBSMun, 0.0001, 'gIBSMun/pIBSMun');
+    Assert.AreEqual(0.00, grupo.GIBSMun.GRed.PAliqEfet, 0.0001, 'gIBSMun/gRed/pAliqEfet');
+    Assert.AreEqual(0.00, grupo.GIBSMun.VIBSMun, 0.0001, 'gIBSMun/vIBSMun');
+    Assert.AreEqual(0.00, grupo.VIBS, 0.0001, 'vIBS');
+
+    compraGov := grupo.GTribCompraGov;
+    Assert.IsFalse(compraGov.IsNull(), 'gTribCompraGov deve estar presente');
+    Assert.AreEqual(8.80, compraGov.PAliqCBS, 0.0001, 'gTribCompraGov/pAliqCBS');
+    Assert.AreEqual(1.06, compraGov.VTribCBS, 0.0001, 'gTribCompraGov/vTribCBS');
+    Assert.AreEqual(0.05, compraGov.PAliqIBSUF, 0.0001, 'gTribCompraGov/pAliqIBSUF');
+    Assert.AreEqual(0.01, compraGov.VTribIBSUF, 0.0001, 'gTribCompraGov/vTribIBSUF');
+    Assert.AreEqual(0.05, compraGov.PAliqIBSMun, 0.0001, 'gTribCompraGov/pAliqIBSMun');
+    Assert.AreEqual(0.01, compraGov.VTribIBSMun, 0.0001, 'gTribCompraGov/vTribIBSMun');
+  finally
+    tributos.Free;
+  end;
+end;
+
+procedure TTest_CalculoTributoService_CompraGovDiferimento.teste_CompraGovComDiferimento_RecompoeVDifEDevido;
+var
+  cbs, ibsUf, ibsMun: ResultadoCbsIbs;
+  tributos: TributosModel;
+  grupo: GrupoIBSCBSModel;
+begin
+  // Base 249,30 e aliquota redistribuida 1,08% (Uniao); pDif 33,33%.
+  // Java: bruto = arred2(249,30 * 0,0108) = 2,69;
+  //       vDif  = arred2(249,30 * 0,0108 * 0,3333) = arred2(0,897391...) = 0,90;
+  //       devido = 2,69 - 0,90 = 1,79.
+  cbs := ResultadoCompraGov(
+    1.08, 249.30, 2.69, 0, 0, 0, 0, 1.08, 2.69, DiferimentoModel.Create(33.33, 0.80)
+  );
+  ibsUf := ResultadoCompraGov(0, 249.30, 0, 0, 0, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+  ibsMun := ResultadoCompraGov(0, 249.30, 0, 0, 0, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+
+  tributos := ExecutarCompraGov(cbs, ibsUf, ibsMun);
+  try
+    grupo := tributos.IBSCBS.GIBSCBS;
+    Assert.IsNotNull(grupo);
+    Assert.AreEqual(249.30, grupo.ValorBaseCalculoIBSCBS, 0.0001, 'vBC');
+    Assert.AreEqual(1.08, grupo.GCBS.GRed.PAliqEfet, 0.0001, 'gCBS/gRed/pAliqEfet');
+    Assert.AreEqual(33.33, grupo.GCBS.GDif.PDif, 0.0001, 'gCBS/gDif/pDif');
+    Assert.AreEqual(0.90, grupo.GCBS.GDif.VDif, 0.0001, 'gCBS/gDif/vDif');
+    Assert.AreEqual(1.79, grupo.GCBS.VCBS, 0.0001, 'gCBS/vCBS = bruto - vDif');
+  finally
+    tributos.Free;
+  end;
+end;
+
+procedure TTest_CalculoTributoService_CompraGovDiferimento.teste_CompraGovComDiferimentoAcimaDoBruto_DevidoPisoZero;
+var
+  cbs, ibsUf, ibsMun: ResultadoCbsIbs;
+  tributos: TributosModel;
+  grupo: GrupoIBSCBSModel;
+begin
+  // Cenario defensivo do Java (:344): pDif 150% gera vDif maior que o bruto;
+  // o devido e limitado a zero. vDif = arred2(2,69244 * 1,5) = 4,04.
+  cbs := ResultadoCompraGov(
+    1.08, 249.30, 2.69, 0, 0, 0, 0, 1.08, 2.69, DiferimentoModel.Create(150, 0)
+  );
+  ibsUf := ResultadoCompraGov(0, 249.30, 0, 0, 0, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+  ibsMun := ResultadoCompraGov(0, 249.30, 0, 0, 0, 0, 0, 0, 0, DiferimentoModel.NullInstance());
+
+  tributos := ExecutarCompraGov(cbs, ibsUf, ibsMun);
+  try
+    grupo := tributos.IBSCBS.GIBSCBS;
+    Assert.IsNotNull(grupo);
+    Assert.AreEqual(4.04, grupo.GCBS.GDif.VDif, 0.0001, 'gCBS/gDif/vDif');
+    Assert.AreEqual(0.00, grupo.GCBS.VCBS, 0.0001, 'devido com piso zero');
+  finally
+    tributos.Free;
+  end;
+end;
+
 { TFakeSituacaoTributariaService }
 
 function TFakeSituacaoTributariaService.ConsultarSituacaoTributariaPorCodigo(const CST: string;
@@ -498,5 +800,6 @@ end;
 
 Initialization
   TDUnitX.RegisterTestFixture(TTest_CalculoCbsIbsService_CompraGovernamental);
+  TDUnitX.RegisterTestFixture(TTest_CalculoTributoService_CompraGovDiferimento);
 
 end.

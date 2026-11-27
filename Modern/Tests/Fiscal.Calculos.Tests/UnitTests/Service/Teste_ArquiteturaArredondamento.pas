@@ -39,8 +39,8 @@ const
   ARQ_GRUPO_IBSCBS = 'GrupoIBSCBSModelUnit.pas';
   ARQ_RESULTADO_CBS_IBS = 'ResultadoCbsIbsUnit.pas';
 
-// Sitios ainda nao migrados e seus donos: fronteiras de tipo, I10 (compra
-// governamental) e I15 (servico de IS). Os residuos dos arquivos abaixo ficam
+// Sitios ainda nao migrados e seus donos: fronteiras de tipo, I15 (servico de
+// IS) e I16 (entrada de aliquota). Os residuos dos arquivos abaixo ficam
 // explicitos nesta allowlist; qualquer ocorrencia nova fora dela reprova o teste.
 function Permissao(const AArquivo, ATrecho, ADono: string): TPermissaoSitio;
 begin
@@ -248,23 +248,10 @@ begin
         'valorPercentualReducao.SetValue( fatorPercentual.ParaDouble )', 'I15 (fronteira DoubleNullable)')],
       Falhas);
 
+    // Compra governamental migrada no I10: o modelo publica via ValorFiscal/AliquotaPublicada.
     VerificarRegra(Raiz, ARQ_COMPRA_GOV,
       ['ArredondarInterno', 'RoundHalfUpTo2', 'RoundHalfUpTo4', 'DeDouble', 'ParaDouble'],
-      [Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo4(FPAliqIBSUF)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo2(FVTribIBSUF)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo4(FPAliqIBSMun)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo2(FVTribIBSMun)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo4(FPAliqCBS)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'NumberService.RoundHalfUpTo2(FVTribCBS)', 'I10'),
-       Permissao(ARQ_COMPRA_GOV,
-        'fracaoTransferencia.ParaDouble', 'I10')],
-      Falhas);
+      [], Falhas);
 
     VerificarRegra(Raiz, ARQ_DECIMAL,
       ['ArredondarInterno', 'RoundHalfUpTo2', 'RoundHalfUpTo4'], [], Falhas);

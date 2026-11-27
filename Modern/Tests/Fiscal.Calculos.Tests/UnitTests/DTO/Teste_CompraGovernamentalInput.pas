@@ -26,7 +26,7 @@ type
     procedure teste_CompraGovernamentalInput_Invalida_QuandoEnteNaoInformado;
 
     [Test]
-    procedure teste_CompraGovernamentalInput_Invalida_QuandoOperacaoNaoInformada;
+    procedure teste_CompraGovernamentalInput_Valida_QuandoOperacaoNaoInformada;
 
     [Test]
     procedure teste_TipoEnteGovernamentalFromCodigo_MapeiaCodigos;
@@ -86,13 +86,13 @@ begin
   Assert.IsFalse(input.IsValid(), 'Input sem ente deve ser invalido');
 end;
 
-procedure TTest_CompraGovernamentalInput.teste_CompraGovernamentalInput_Invalida_QuandoOperacaoNaoInformada;
+procedure TTest_CompraGovernamentalInput.teste_CompraGovernamentalInput_Valida_QuandoOperacaoNaoInformada;
 var
   input: CompraGovernamentalInput;
 begin
   input := CompraGovernamentalInput.Create(tegUniao, togUnassigned);
 
-  Assert.IsFalse(input.IsValid(), 'Input sem operacao deve ser invalido');
+  Assert.IsTrue(input.IsValid(), 'Input sem operacao deve ser valido: tpOperGov e opcional');
 end;
 
 procedure TTest_CompraGovernamentalInput.teste_TipoEnteGovernamentalFromCodigo_MapeiaCodigos;

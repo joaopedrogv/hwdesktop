@@ -52,6 +52,7 @@ type
     ): ResultadoCbsIbs; static;
 
     procedure SetMemoriaCalculo(const Value: string);
+    procedure SetGrupoDiferimento(const Value: DiferimentoModel);
     procedure SetGrupoReducao(const Value: ReducaoAliquotaModel);
     procedure SetTributoDevido(const Value: Currency);
     procedure SetTributacaoRegular(const Value: ResultadoTributacaoRegular);
@@ -123,6 +124,11 @@ end;
 procedure ResultadoCbsIbs.SetMemoriaCalculo(const Value: string);
 begin
   FMemoriaCalculo := Value;
+end;
+
+procedure ResultadoCbsIbs.SetGrupoDiferimento(const Value: DiferimentoModel);
+begin
+  FGrupoDiferimento := Value;
 end;
 
 procedure ResultadoCbsIbs.SetGrupoReducao(const Value: ReducaoAliquotaModel);

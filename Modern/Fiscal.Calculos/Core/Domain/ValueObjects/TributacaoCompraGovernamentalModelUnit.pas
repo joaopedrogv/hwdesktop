@@ -39,8 +39,6 @@ type
     /// <summary>Zera todos os valores do grupo (espelho de zerarValores).</summary>
     procedure ZerarValores();
 
-    procedure NormalizarSaida();
-
     /// <summary>
     ///   Calcula o valor que efetivamente cada ente federativo recebera em compra
     ///   governamental. Antes de 2027 retorna a propria instancia (sem rateio);
@@ -49,7 +47,8 @@ type
     function GetValoresEfetivos(
       TpEnteGov: TipoEnteGovernamental;
       PTransferenciaCBS: CurrencyNullable;
-      DataFatoGerador: TDate
+      DataFatoGerador: TDate;
+      VBC: Currency
     ): TributacaoCompraGovernamentalModel;
 
     property PAliqIBSUF: Currency read FPAliqIBSUF;
@@ -64,7 +63,20 @@ implementation
 
 uses
   SysUtils,
-  DecimalCalculoUnit, ArredondamentoCalculoUnit, NumberServiceUnit;
+  DecimalCalculoUnit, ArredondamentoCalculoUnit;
+
+function ValorPelaAliquotaPublicada(VBC, Aliquota: Currency): Currency;
+var
+  baseCalculo, fracaoAliquota, valor: DecimalCalculo;
+begin
+  baseCalculo := DecimalCalculo.DeCurrency(VBC);
+  fracaoAliquota := ArredondamentoCalculo.PercentualParaFracao(
+    DecimalCalculo.DeCurrency(Aliquota)
+  );
+  valor := baseCalculo.Multiplicar(fracaoAliquota);
+  valor := ArredondamentoCalculo.ValorFiscal(valor);
+  Result := valor.ParaCurrency;
+end;
 
 { TributacaoCompraGovernamentalModel }
 
@@ -91,16 +103,6 @@ begin
   Result := FInstance <> riNotNull;
 end;
 
-procedure TributacaoCompraGovernamentalModel.NormalizarSaida;
-begin
-  FPAliqIBSUF := NumberService.RoundHalfUpTo4(FPAliqIBSUF);
-  FVTribIBSUF := NumberService.RoundHalfUpTo2(FVTribIBSUF);
-  FPAliqIBSMun := NumberService.RoundHalfUpTo4(FPAliqIBSMun);
-  FVTribIBSMun := NumberService.RoundHalfUpTo2(FVTribIBSMun);
-  FPAliqCBS := NumberService.RoundHalfUpTo4(FPAliqCBS);
-  FVTribCBS := NumberService.RoundHalfUpTo2(FVTribCBS);
-end;
-
 class function TributacaoCompraGovernamentalModel.NullInstance: TributacaoCompraGovernamentalModel;
 begin
   Result := TributacaoCompraGovernamentalModel.Create( 0, 0, 0, 0, 0, 0 );
@@ -120,17 +122,13 @@ end;
 function TributacaoCompraGovernamentalModel.GetValoresEfetivos(
   TpEnteGov: TipoEnteGovernamental;
   PTransferenciaCBS: CurrencyNullable;
-  DataFatoGerador: TDate
+  DataFatoGerador: TDate;
+  VBC: Currency
 ): TributacaoCompraGovernamentalModel;
 var
-  pTransferenciaCBSEmDecimal: Double;
-  fracaoTransferencia: DecimalCalculo;
-  pAliqCBSTransferir: Double;
-  vTribCBSTransferir: Double;
-  pAliqCBSFinal: Double;
-  vTribCBSFinal: Double;
-  pcAliquotaFinal: Double;
-  valorFinal: Double;
+  somaAliquotas, fracaoTransferencia, pAliqCBS, pAliqCBSFinal, pAliqRecebedor: DecimalCalculo;
+  aliquotaCBS, aliquotaIBSUF, aliquotaIBSMun: Currency;
+  valorCBS, valorIBSUF, valorIBSMun: Currency;
 begin
   if TpEnteGov = tegUnassigned then
   begin
@@ -151,53 +149,51 @@ begin
     Exit;
   end;
 
+  somaAliquotas := DecimalCalculo.DeCurrency(FPAliqCBS);
+  somaAliquotas := somaAliquotas.Somar(DecimalCalculo.DeCurrency(FPAliqIBSUF));
+  somaAliquotas := somaAliquotas.Somar(DecimalCalculo.DeCurrency(FPAliqIBSMun));
+
   if TipoEnteGovernamentalIsUniao(TpEnteGov) then
   begin
     // se uniao compra, fica com tudo - estados e municipios ficam com zero
-    Result := TributacaoCompraGovernamentalModel.Create(
-      0, 0, 0, 0,
-      FPAliqCBS + FPAliqIBSUF + FPAliqIBSMun,
-      FVTribCBS + FVTribIBSUF + FVTribIBSMun
-    );
+    aliquotaCBS := somaAliquotas.ParaCurrency;
+    aliquotaIBSUF := 0;
+    aliquotaIBSMun := 0;
   end
   else
   begin
-    fracaoTransferencia := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(PTransferenciaCBS.Value));
-    pTransferenciaCBSEmDecimal := fracaoTransferencia.ParaDouble; // dividido por 100
-    pAliqCBSTransferir := FPAliqCBS * pTransferenciaCBSEmDecimal; // percentual CBS a transferir
-    vTribCBSTransferir := FVTribCBS * pTransferenciaCBSEmDecimal; // valor CBS a transferir
+    // Quem cede (CBS) tem a aliquota arredondada a 4 casas; quem recebe fecha pela
+    // diferenca, para preservar a soma das aliquotas originais.
+    fracaoTransferencia := ArredondamentoCalculo.PercentualParaFracao(
+      DecimalCalculo.DeCurrency(PTransferenciaCBS.Value)
+    );
+    pAliqCBS := DecimalCalculo.DeCurrency(FPAliqCBS);
+    pAliqCBSFinal := ArredondamentoCalculo.AliquotaPublicada(
+      pAliqCBS.Subtrair(pAliqCBS.Multiplicar(fracaoTransferencia))
+    );
+    pAliqRecebedor := somaAliquotas.Subtrair(pAliqCBSFinal);
 
-    pAliqCBSFinal := FPAliqCBS - pAliqCBSTransferir;
-    vTribCBSFinal := FVTribCBS - vTribCBSTransferir;
-
-    pcAliquotaFinal := pAliqCBSTransferir + FPAliqIBSUF + FPAliqIBSMun;
-    valorFinal := vTribCBSTransferir + FVTribIBSUF + FVTribIBSMun;
-
+    aliquotaCBS := pAliqCBSFinal.ParaCurrency;
+    aliquotaIBSUF := 0;
+    aliquotaIBSMun := 0;
     if TipoEnteGovernamentalIsEstado(TpEnteGov) then
-    begin
-      // Estado (inclui o Distrito Federal) compra: fica com o valor do municipio e
-      // (possivelmente) parte da CBS; IBS Municipal fica zero.
-      Result := TributacaoCompraGovernamentalModel.Create(
-        pcAliquotaFinal,
-        valorFinal,
-        0, 0,
-        pAliqCBSFinal,
-        vTribCBSFinal
-      );
-    end
+      aliquotaIBSUF := pAliqRecebedor.ParaCurrency
     else if TipoEnteGovernamentalIsMunicipio(TpEnteGov) then
-    begin
-      // Municipio (inclui Consorcio Publico e Comite Gestor do IBS) compra: fica com
-      // o valor da UF e (possivelmente) parte da CBS; IBS UF fica zero.
-      Result := TributacaoCompraGovernamentalModel.Create(
-        0, 0,
-        pcAliquotaFinal,
-        valorFinal,
-        pAliqCBSFinal,
-        vTribCBSFinal
-      );
-    end;
+      aliquotaIBSMun := pAliqRecebedor.ParaCurrency;
   end;
+
+  valorCBS := ValorPelaAliquotaPublicada(VBC, aliquotaCBS);
+  valorIBSUF := ValorPelaAliquotaPublicada(VBC, aliquotaIBSUF);
+  valorIBSMun := ValorPelaAliquotaPublicada(VBC, aliquotaIBSMun);
+
+  Result := TributacaoCompraGovernamentalModel.Create(
+    aliquotaIBSUF,
+    valorIBSUF,
+    aliquotaIBSMun,
+    valorIBSMun,
+    aliquotaCBS,
+    valorCBS
+  );
 end;
 
 end.
