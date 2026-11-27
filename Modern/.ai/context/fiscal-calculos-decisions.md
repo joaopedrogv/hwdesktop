@@ -21,6 +21,8 @@ para não repetir a pergunta.
 | DEC-07 | 2026-11-26 | `ncm` e `nbs` serão campos independentes; o parser por tamanho fica só no chamador | manter `NCMouNBS` fundido | dono: incremento de TipoDfe/nomenclatura; caso "ambos" hoje inalcançável |
 | DEC-08 | 2026-11-26 | `DeDouble`/`ParaDouble` usam representação decimal curta (15 dígitos significativos) nas fronteiras legadas | 17 dígitos (perde o empate `2.015`); proibir `Double` na fronteira | perda documentada acima de 15 significativos; origem `Currency` usa `DeCurrency` |
 | DEC-09 | 2026-11-26 | A tabela do avaliador é espelho fechado de `TRATAMENTO_TRIBUTARIO`: expressão nova vem de export do desenvolvedor ou das migrações no estado final; sintéticas de teste ficam em decorator | parser genérico; adicionar `0.50`/`tributoCalculado*0.50` à tabela | inventário v0073: 43 tratamentos/21 expressões, todas cobertas; `aliquota*(1-percentualReducao)` é compatibilidade de teste; candidatas do `B0001` antigo não entram |
+| DEC-10 | 2026-11-26 | `vBC` nulo no impacto da compra governamental: o Java propagaria `null` até `arredondarValorFiscal` (NPE); o Delphi publica 0 e usa 0 na recomposição | falhar com exceção; propagar nulo até o grupo | ramo defensivo sem produtor nos dados; dono: validação final; não afeta os cenários oficiais |
+| DEC-11 | 2026-11-26 | `Teste_LoteArredondamento` não é aplicável ao ERP (emissões unitárias); cenários `cenario_0x_*` são controller/HTTP (`not-applicable`); o t5 fica coberto no nível de serviço | criar lote de 2.000 notas e importar fixtures HTTP | não bloqueia I10/I11; dono: validação final; registrar no plano |
 
 ## Como registrar uma nova decisão
 
