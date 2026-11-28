@@ -42,7 +42,7 @@ implementation
 {$R *.dfm}
 
 uses
-  DateTimeServiceUnit, StatusRegistroEnumUnit;
+  DateTimeServiceUnit;
 
 constructor TfrmEventoDFe112150CadastroFrame.Create(AOwner: TComponent;
   const AHost: IEditorCadastroHost);
@@ -98,8 +98,6 @@ begin
 
   FreeAndNil(FRascunho);
   FRascunho := EventoDFe112150Etd(AEvento.Clone);
-  // A restauração solicitada na abertura é aplicada somente pela gravação.
-  FRascunho.Ativo := saAtivo;
 
   LimparCampos;
   LimparValidacao;

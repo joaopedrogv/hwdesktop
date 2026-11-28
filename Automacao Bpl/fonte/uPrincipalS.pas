@@ -8571,11 +8571,11 @@ end;
 
 procedure TfrmPrincipalS.RTC_RegrasFiscaisdoIBSeCBS1Click(Sender: TObject);
 var
-  ShowModelExecute: TShowForm;
+  Options: THwNextOpenOptions;
 begin
-  @ShowModelExecute := GetProcAddress(vDadosIni.vModern.AHandle, 'ShowRegrasFiscaisIbsCbs');
-  if Assigned(ShowModelExecute) then
-    ShowModelExecute( False );
+  Options := NextQueryOptions();
+  Options.DisplayTitle := 'Regras Fiscais da RTC';
+  OpenNextView(Self, 'regras.fiscais.rtc', Options);
 end;
 
 procedure TfrmPrincipalS.RTC_RegrasRedBenefPC1Click(Sender: TObject);

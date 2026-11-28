@@ -3,7 +3,7 @@ unit OperacoesFiscaisIbsCbsCadastroPresenter;
 interface
 
 uses
-  AuthorizationService, OperacoesFiscaisIbsCbsCadastroView, ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
+  AuthorizationService, OperacoesFiscaisIbsCbsCadastroView,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit, ResolverRegraFiscalIbsCbsUseCaseUnit, OperacaoFiscalIbsCbsEtdUnit,
   PresenterCadastroBase;
 
@@ -14,15 +14,11 @@ type
     // A view pertence ao frame do editor e as demais dependencias ao container de composicao: o apresentador apenas as
     // utiliza e nunca as libera.
     FView: IOperacoesFiscaisIbsCbsCadastroView;
-    FObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
     FSalvar: SalvarOperacaoFiscalIbsCbsUseCase;
     FResolver: ResolverRegraFiscalIbsCbsUseCase;
   public
     constructor Create(const AView: IOperacoesFiscaisIbsCbsCadastroView; const AAuthorization: IAuthorizationService;
-      AObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
       ASalvar: SalvarOperacaoFiscalIbsCbsUseCase; AResolver: ResolverRegraFiscalIbsCbsUseCase);
-    function PrepararInclusao: Boolean; override;
-    function PrepararAlteracao(const AId: string): Boolean; override;
     function Salvar(const ARascunho: OperacaoFiscalIbsCbsEtd): Boolean;
     function AnalisarCondicoes(const ARascunho: OperacaoFiscalIbsCbsEtd): Boolean;
   end;
@@ -30,14 +26,11 @@ type
 implementation
 
 uses
-  System.SysUtils, EValidacaoNegocioUnit, StatusRegistroEnumUnit,
+  System.SysUtils, EValidacaoNegocioUnit,
   ResolverRegraFiscalIbsCbsTypesUnit, CreateEntityUseCaseOutputUnit;
 
 const
-  ProcessoInclusao = 'MOD021';
-  ProcessoAlteracao = 'MOD022';
   ProcessoGravacao = 'MOD023';
-  ProcessoRestauracao = 'MOD025';
   TabelaOperacoesFiscais = 'OP_FISCAIS_IBSCBS';
 
 function DescricaoConfiguracao(const ARascunho: OperacaoFiscalIbsCbsEtd): string;
@@ -111,110 +104,20 @@ begin
 end;
 
 constructor TOperacoesFiscaisIbsCbsCadastroPresenter.Create(const AView: IOperacoesFiscaisIbsCbsCadastroView;
-  const AAuthorization: IAuthorizationService; AObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
+  const AAuthorization: IAuthorizationService;
   ASalvar: SalvarOperacaoFiscalIbsCbsUseCase; AResolver: ResolverRegraFiscalIbsCbsUseCase);
 begin
   inherited Create(AAuthorization, TabelaOperacoesFiscais);
   if AView = nil then
     raise Exception.Create('A view de Operações Fiscais IBS/CBS não foi informada.');
-  if AObter = nil then
-    raise Exception.Create('O caso de uso de carregamento de Operações Fiscais IBS/CBS não foi informado.');
   if ASalvar = nil then
     raise Exception.Create('O caso de uso de gravação de Operações Fiscais IBS/CBS não foi informado.');
   if AResolver = nil then
     raise Exception.Create('O caso de uso de análise das condições de Operações Fiscais IBS/CBS não foi informado.');
 
   FView := AView;
-  FObter := AObter;
   FSalvar := ASalvar;
   FResolver := AResolver;
-end;
-
-function TOperacoesFiscaisIbsCbsCadastroPresenter.PrepararInclusao: Boolean;
-var
-  Mensagem: string;
-begin
-  Result := False;
-
-  // A negativa ou o cancelamento ja foi apresentado pelo legado.
-  if not Autorizar(ProcessoInclusao, aaInserir) then
-    Exit;
-
-  if FView.PrepararInclusao then
-  begin
-    Result := True;
-    Exit;
-  end;
-
-  Mensagem := 'Não foi possível carregar os seletores e as empresas para a inclusão';
-  if FView.FalhaCarga <> '' then
-    Mensagem := Mensagem + ': ' + FView.FalhaCarga;
-  FView.ShowWarning(Mensagem + '.');
-end;
-
-function TOperacoesFiscaisIbsCbsCadastroPresenter.PrepararAlteracao(const AId: string): Boolean;
-var
-  Carregada: OperacaoFiscalIbsCbsEtd;
-  Descricao: string;
-  Mensagem: string;
-begin
-  Result := False;
-
-  // A permissao de alteracao e verificada antes de qualquer leitura.
-  if not Autorizar(ProcessoAlteracao, aaAlterar) then
-    Exit;
-
-  Carregada := nil;
-  try
-    try
-      Carregada := FObter.Executar(AId);
-      if Carregada = nil then
-      begin
-        FView.ShowError('A operação fiscal selecionada não foi encontrada.');
-        Exit;
-      end;
-
-      if Carregada.Ativo <> saAtivo then
-      begin
-        Descricao := Trim(Carregada.OperacaoInternaDescricao);
-        if Trim(Carregada.RegraFiscalDescricao) <> '' then
-          Descricao := Descricao + ' / ' + Trim(Carregada.RegraFiscalDescricao);
-        if Trim(Carregada.GrupoFiscalDescricao) <> '' then
-          Descricao := Descricao + ' / ' + Trim(Carregada.GrupoFiscalDescricao);
-
-        if not FView.ShowQuestion(Format('A operação fiscal "%s" está na lixeira. Deseja restaurar o registro?',
-          [Descricao])) then
-          Exit;
-
-        if not Autorizar(ProcessoRestauracao, aaAlterar) then
-          Exit;
-
-        // A restauracao so e persistida pela gravacao.
-        Carregada.Ativo := saAtivo;
-      end;
-
-      if not FView.PrepararAlteracao(Carregada) then
-      begin
-        Mensagem := 'Não foi possível carregar os seletores e as empresas para a alteração';
-        if FView.FalhaCarga <> '' then
-          Mensagem := Mensagem + ': ' + FView.FalhaCarga;
-        FView.ShowWarning(Mensagem + '.');
-        Exit;
-      end;
-
-      Result := True;
-    except
-      on E: EValidacaoNegocio do
-        FView.ShowError(E.Message);
-      on E: Exception do
-        // O texto tecnico do banco nao deve chegar a interface.
-        FView.ShowError('Não foi possível carregar a operação fiscal para alteração.');
-    end;
-  finally
-    // A view copia a operacao para o rascunho do frame; a entidade continua pertencendo a este metodo e e liberada no
-    // finally.
-    Carregada.Free;
-  end;
 end;
 
 function TOperacoesFiscaisIbsCbsCadastroPresenter.Salvar(const ARascunho: OperacaoFiscalIbsCbsEtd): Boolean;

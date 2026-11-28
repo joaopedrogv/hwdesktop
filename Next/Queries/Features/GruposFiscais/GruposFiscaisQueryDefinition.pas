@@ -19,6 +19,7 @@ type
   public
     constructor Create(AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
       ALayoutPreferences: IColumnLayoutPreferences);
+    class function CriterioAdicional(ALixeira: Boolean): TFilterCriteria; static;
     function TryGetSelected(out ASelected: TGrupoSelecionado): Boolean;
   protected
     function CreateQueryDefinition(const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition; override;
@@ -28,14 +29,14 @@ type
 implementation
 
 uses
-  System.SysUtils, QueryResultUnit, ParameterValueUnit, QueryFilterSqlBuilder,
+  System.SysUtils, QueryResultUnit, QueryFilterSqlBuilder, DatasetColumnDefinition,
   StatusRegistroEnumUnit, TipoTributoFiscalEnumUnit, TipoComunsUnit,
   EntityMetadataUnit, GrupoFiscalMetadataUnit;
 
 const
   LayoutDatasetId = 'grupos.fiscais';
   FilterMarker = '/*FILTROS*/';
-  ActiveParameterName = 'ATIVO';
+  ActiveField = 'ATIVO';
 
 // Os literais vem apenas do array de exibicao; nenhum valor de usuario entra na montagem do SQL.
 function TipoTributoDisplaySql: string;
@@ -66,41 +67,58 @@ begin
   inherited Create(AReaderFactory, AOperation, ALayoutPreferences);
 end;
 
-procedure TGruposFiscaisQueryDefinition.Configure();
+function BuildColumns: TDatasetColumnDefinitions;
 var
   Metadata: EntityMetadata;
 begin
-  FDatasetId := LayoutDatasetId;
-  // Os rotulos da grade e do filtro vem do metadata do grupo fiscal, o mesmo usado pelo validador na nomeacao dos
-  // campos.
   Metadata := TGrupoFiscalMetadata.GetMetadata();
 
-  FColumnsDef := GridColumns([
-    GridColumn('DESCRICAO', Metadata.GetDisplayAttribute('Descricao'), 300),
-    GridColumn('TIPO_TRIBUTO_DESCRICAO', Metadata.GetDisplayAttribute('TipoTributo'), 180),
-    GridColumn('GERIDO_SISTEMA_DESCRICAO', 'Sistema', 90)
+  Result := QueryColumns([
+    QueryColumn('DESCRICAO', Metadata.GetDisplayAttribute('Descricao'), fftString, 300),
+    QueryColumn('TIPO_TRIBUTO_DESCRICAO', Metadata.GetDisplayAttribute('TipoTributo'), fftString, 180),
+    QueryColumn('GERIDO_SISTEMA_DESCRICAO', Metadata.GetDisplayAttribute('GeridoPeloSistema'), fftString, 90)
   ]);
-  // Somente igualdade de descricao: o montador SQL traduz apenas igualdade e faixa, portanto outros operadores seriam
-  // oferecidos sem funcionar.
+end;
+
+procedure TGruposFiscaisQueryDefinition.Configure();
+var
+  Columns: TDatasetColumnDefinitions;
+begin
+  FDatasetId := LayoutDatasetId;
+
+  Columns := BuildColumns;
+  FColumnsDef := BuildGridColumns(Columns);
+
   FFiltersDef := FilterDefinitionOf([
-    FilterField('DESCRICAO', Metadata.GetDisplayAttribute('Descricao'), fftString, [foEquals])
+    FilterField('DESCRICAO', 'Descrição', fftString)
   ], True);
 end;
 
-function TGruposFiscaisQueryDefinition.CreateQueryDefinition(const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
+class function TGruposFiscaisQueryDefinition.CriterioAdicional(ALixeira: Boolean): TFilterCriteria;
 var
-  Builder: IParametersBuilder;
-  BaseSql: string;
+  Status: StatusRegistroEnum;
 begin
-  // O catalogo e global: o unico predicado fixo restringe aos registros ativos.
-  Builder := ParametersBuilder.Create(1);
-  Builder.ByName(ActiveParameterName, Ord(saAtivo));
+  if ALixeira then
+    Status := saLixeira
+  else
+    Status := saAtivo;
+
+  Result := [CreateCriterion(ActiveField, foEquals, TFilterValue.FromInteger(Ord(Status)))];
+end;
+
+function TGruposFiscaisQueryDefinition.CreateQueryDefinition(
+  const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
+var
+  BaseSql: string;
+  Filters: TFilterDefinition;
+begin
+  Filters.Fields := FFiltersDef.Fields + [FilterField(ActiveField, '', fftInteger, [foEquals])];
 
   BaseSql := 'select ID, DESCRICAO, ' + TipoTributoDisplaySql +
     ' as TIPO_TRIBUTO_DESCRICAO, ' + SistemaDisplaySql + ' as GERIDO_SISTEMA_DESCRICAO' + sLineBreak +
-    'from GRUPOS_FISCAIS' + sLineBreak + 'where ATIVO = :' + ActiveParameterName + sLineBreak + FilterMarker;
+    'from GRUPOS_FISCAIS' + sLineBreak + 'where 1 = 1' + sLineBreak + FilterMarker;
 
-  Result := TQueryFilterSqlBuilder.Build(BaseSql, FilterMarker, Builder.Build, FFiltersDef, ACriteria);
+  Result := TQueryFilterSqlBuilder.Build(BaseSql, FilterMarker, Filters, ACriteria);
   Result.Sql := Result.Sql + sLineBreak + 'order by SEQID';
 end;
 
