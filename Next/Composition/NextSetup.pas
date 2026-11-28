@@ -5,7 +5,8 @@ interface
 uses
   System.SysUtils, FireDACDatabaseConnectionUnit,
   IDataBaseConnectionUnit, IDataSetReaderUnit, IDataSetSorterUnit,
-  ISessionContextUnit, SessionContextUnit, Spring.Container;
+  ISessionContextUnit, SessionContextUnit, Spring.Container,
+  NextCallContract;
 
 type
   // SetSession publica somente a identidade e nunca abre a conexao. A infraestrutura nasce no primeiro Initialize, que
@@ -26,12 +27,14 @@ type
     procedure ClearInfrastructure;
     procedure ValidateValue(const AValue: string);
     procedure PrepareProcesses;
+    procedure EnsureAvailable;
   public
     constructor Create;
     procedure SetSession(ACompanyCode: Integer; const AUserLogin: string);
     procedure Initialize(const ADatabaseName, ADatabaseUserName, ADatabasePassword: string);
     procedure Release;
     function Resolve<T>: T;
+    function ResolveCall(const AOperationId: string): INextCall;
     property SessionContext: ISessionContext read FSessionContext;
     property HasSession: Boolean read FSessionSet;
     property IsAvailable: Boolean read GetIsAvailable;
@@ -232,14 +235,30 @@ begin
   FPreparedCompany := FSessionContext.EmpresaId;
 end;
 
-function TNextSetup.Resolve<T>: T;
+procedure TNextSetup.EnsureAvailable;
 begin
   if (not FInfrastructureReady) or (FContainer = nil) then
     raise Exception.Create('A infraestrutura do Next nao foi inicializada.');
   if not IsAvailable then
     raise Exception.Create('O Next nao esta disponivel para a empresa atual.');
+end;
 
+function TNextSetup.Resolve<T>: T;
+begin
+  EnsureAvailable;
   Result := FContainer.Resolve<T>;
+end;
+
+function TNextSetup.ResolveCall(const AOperationId: string): INextCall;
+begin
+  EnsureAvailable;
+  try
+    Result := FContainer.Resolve<INextCall>(AOperationId);
+  except
+    on E: Exception do
+      raise Exception.CreateFmt('Nao foi possivel resolver a operacao Next "%s": %s',
+        [AOperationId, E.Message]);
+  end;
 end;
 
 procedure TNextSetup.Release;

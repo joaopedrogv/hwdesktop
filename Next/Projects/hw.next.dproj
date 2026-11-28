@@ -98,6 +98,8 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="..\Interop\Contracts\HwNextViewApi.pas"/>
+        <DCCReference Include="..\Interop\Contracts\HwNextCallApi.pas"/>
+        <DCCReference Include="..\Interop\Contracts\HwNextCallFormat.pas"/>
         <DCCReference Include="..\Interop\Module\NextBaseForm.pas"/>
         <DCCReference Include="..\UI\Components\NextDialogs.pas"/>
         <DCCReference Include="..\Interop\Module\NextViewRegistry.pas"/>
@@ -196,6 +198,8 @@
         <DCCReference Include="..\Queries\Shared\Filters\StandardQueryFilterDefinition.pas"/>
         <DCCReference Include="..\Interop\Module\NextViewCatalog.pas"/>
         <DCCReference Include="..\Interop\Module\NextViewExports.pas"/>
+        <DCCReference Include="..\Interop\Module\NextCallContract.pas"/>
+        <DCCReference Include="..\Interop\Module\NextCallExports.pas"/>
         <DCCReference Include="..\Interop\Module\NextAuthorizationBridge.pas"/>
         <DCCReference Include="..\Infrastructure\Authorization\NextAuthorizationAdapter.pas"/>
         <DCCReference Include="..\Queries\Shared\DatasetResultOperations.pas"/>

@@ -4,7 +4,7 @@ unit HwNextHostUnit;
 interface
 
 uses
-  Windows, Classes, Forms, HwNextViewApi;
+  Windows, Classes, Forms, HwNextViewApi, HwNextCallApi;
 
 type
   THwNextPresentation = (npMdi, npModal);
@@ -31,6 +31,11 @@ function NextModalOptions: THwNextOpenOptions;
 function SetNextHostSession(ACompanyCode: Integer; const AUserLogin: string): Boolean;
 function InicializarNext(const AConfig: THwNextDatabaseConfig): Boolean;
 
+function ExecuteNextCallRaw(const AOperationId: WideString; const AVersion: Integer;
+  const AParams: WideString; ACallback: THwNextCallCallback;
+  ACallbackContext: Pointer; out AResponse: WideString;
+  out AError: string): Boolean;
+
 function OpenNextView(AOwner: TForm; const AIdentifier: string; const AOptions: THwNextOpenOptions): Boolean;
 
 function CloseAllNextViews: Boolean;
@@ -40,7 +45,8 @@ function ShutdownNextHost: Boolean;
 implementation
 
 uses
-  SysUtils, Messages, ExtCtrls, Dialogs, Controls, StrUtils, Registry, HwNextAuthorizationUnit;
+  SysUtils, Messages, ExtCtrls, Dialogs, Controls, StrUtils, Registry, HwNextAuthorizationUnit,
+  HwNextCallFormat;
 
 const
   HW_NEXT_DLL_NAME = 'hw.next.dll';
@@ -58,6 +64,7 @@ const
   EXPORT_SHUTDOWN: AnsiString = 'HwNextShutdown';
   EXPORT_LAST_ERROR: AnsiString = 'HwNextLastError';
   EXPORT_SET_AUTHORIZATION_CALLBACK_V2: AnsiString = 'HwNextSetAuthorizationCallbackV2';
+  EXPORT_EXECUTE_CALL: AnsiString = 'HwNextExecuteCall';
 
 type
   // O fechamento individual e sempre ncrUser; os demais motivos pertencem as operacoes coletivas.
@@ -78,6 +85,7 @@ type
     Initialize: THwNextInitialize;
     IsAvailable: THwNextIsAvailable;
     SetAuthorizationCallbackV2: THwNextSetAuthorizationCallbackV2;
+    ExecuteCall: THwNextExecuteCall;
   end;
 
   TfrmHwNextHost = class;
@@ -126,6 +134,10 @@ type
     function ShutdownHost: Boolean;
     procedure NotifyInstanceClosed(AHost: TfrmHwNextHost);
     function ReleaseLibrary: Boolean;
+    function ExecuteCallRaw(const AOperationId: WideString;
+      const AVersion: Integer; const AParams: WideString;
+      ACallback: THwNextCallCallback; ACallbackContext: Pointer;
+      out AResponse: WideString; out AError: string): Boolean;
     property InstanceCount: Integer read GetInstanceCount;
   end;
 
@@ -364,6 +376,8 @@ begin
       THwNextSetAuthorizationCallbackV2(ResolveExport(EXPORT_SET_AUTHORIZATION_CALLBACK_V2));
     if FApi.SetAuthorizationCallbackV2(@HwNextAuthorizeV2) = False then
       raise Exception.Create('A DLL hw.next.dll não aceitou o callback de autorização.');
+    FApi.ExecuteCall := THwNextExecuteCall(
+      GetProcAddress(FLibraryHandle, PAnsiChar(EXPORT_EXECUTE_CALL)));
   except
     FreeLibrary(FLibraryHandle);
     FLibraryHandle := 0;
@@ -848,6 +862,68 @@ begin
     DatabaseUserName := '';
     DatabasePassword := '';
   end;
+end;
+
+function THwNextHostBridge.ExecuteCallRaw(const AOperationId: WideString;
+  const AVersion: Integer; const AParams: WideString;
+  ACallback: THwNextCallCallback; ACallbackContext: Pointer;
+  out AResponse: WideString; out AError: string): Boolean;
+var
+  ResponseBuffer: PWideChar;
+  ResponseLength: Integer;
+begin
+  Result := False;
+  AResponse := '';
+  AError := '';
+  try
+    EnsureLibrary;
+  except
+    on E: Exception do
+    begin
+      AError := E.Message;
+      Exit;
+    end;
+  end;
+  if not Assigned(FApi.ExecuteCall) then
+  begin
+    AError := 'A DLL hw.next.dll instalada nao suporta Calls entre o Legado e o Next.';
+    Exit;
+  end;
+  ResponseBuffer := nil;
+  ResponseLength := 0;
+  try
+    try
+      if not FApi.ExecuteCall(PWideChar(AOperationId), AVersion, PWideChar(AParams),
+        Length(AParams), ACallback, ACallbackContext, ResponseBuffer,
+        ResponseLength) then
+      begin
+        AError := 'A DLL hw.next.dll nao produziu a resposta da Call.';
+        Exit;
+      end;
+      NextCallValidateBuffer(ResponseBuffer, ResponseLength, 'resposta da Call');
+      if ResponseLength = 0 then
+      begin
+        AError := 'A DLL hw.next.dll devolveu resposta vazia para a Call.';
+        Exit;
+      end;
+      AResponse := NextCallWideStringFromBuffer(ResponseBuffer, ResponseLength);
+      Result := True;
+    except
+      on E: Exception do
+        AError := 'Falha ao receber a resposta da Call: ' + E.Message;
+    end;
+  finally
+    NextCallFreeBuffer(ResponseBuffer);
+  end;
+end;
+
+function ExecuteNextCallRaw(const AOperationId: WideString;
+  const AVersion: Integer; const AParams: WideString;
+  ACallback: THwNextCallCallback; ACallbackContext: Pointer;
+  out AResponse: WideString; out AError: string): Boolean;
+begin
+  Result := FBridge.ExecuteCallRaw(AOperationId, AVersion, AParams, ACallback,
+    ACallbackContext, AResponse, AError);
 end;
 
 function THwNextHostBridge.CloseInstances(AReason: THwNextCloseReason): Boolean;

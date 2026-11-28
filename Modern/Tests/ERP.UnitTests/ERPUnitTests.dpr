@@ -90,7 +90,8 @@ uses
   StubSituacaoTributariaRepositoryUnit in 'Support\Fakes\StubSituacaoTributariaRepositoryUnit.pas',
   StubTratamentoClassificacaoRepositoryUnit in 'Support\Fakes\StubTratamentoClassificacaoRepositoryUnit.pas',
   Test_PrepararNFSeParaEmissaoServiceIndicador in 'Application\Services\Test_PrepararNFSeParaEmissaoServiceIndicador.pas',
-  Test_NFSeConverterIbsCbs in 'Domain\Services\Test_NFSeConverterIbsCbs.pas';
+  Test_NFSeConverterIbsCbs in 'Domain\Services\Test_NFSeConverterIbsCbs.pas',
+  Test_HwNextCallFormat in 'Contracts\Test_HwNextCallFormat.pas';
 
 { Keep this comment to prevent the IDE from removing the conditional below when adding a unit. }
 {$IFNDEF USE_TESTINSIGHT}
