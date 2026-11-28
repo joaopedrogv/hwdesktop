@@ -4196,7 +4196,7 @@ object frmPrincipalS: TfrmPrincipalS
         end
         object RTC_RegrasFiscaisdoIBSeCBS1: TMenuItem
           Tag = 9
-          Caption = 'Regras Fiscais do IBS e CBS'
+          Caption = 'Regras Fiscais da RTC'
           OnClick = RTC_RegrasFiscaisdoIBSeCBS1Click
         end
         object RTC_OperacoesFiscaisdoIBSeCBS1: TMenuItem

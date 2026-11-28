@@ -21,10 +21,12 @@ uses
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
+  ObterRegraFiscalIbsCbsPorIdUseCaseUnit, RemoverRegraFiscalIbsCbsUseCaseUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
-  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, EventosDFeQueryDefinition, NextDatasetDefinition,
+  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, RegrasFiscaisRtcQueryDefinition,
+  EventosDFeQueryDefinition, NextDatasetDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
   IConfiguracoesRepositoryUnit, ConfiguracoesRepositoryUnit,
@@ -41,7 +43,13 @@ uses
   EventoDFeEnvelopeResolverUnit, TransmitirEventoDFeUseCaseUnit,
   ConsultarSituacaoEventoDFeUseCaseUnit,
   EventosDFeComposition,
-  ValidadorItemEventoDFe211130Unit;
+  ValidadorItemEventoDFe211130Unit,
+  IDataBaseConnectionUnit, IClassificacaoTributariaRepositoryUnit,
+  ClassificacaoTributariaRepositoryUnit, ITratamentoClassificacaoRepositoryUnit,
+  TratamentoClassificacaoRepositoryUnit, IPercentualReducaoRepositoryUnit,
+  PercentualReducaoRepositoryUnit, ListarClassificacoesTributariasUseCaseUnit,
+  ObterClassificacaoTributariaIbsCbsUseCaseUnit, ObterTratamentoClassificacaoUseCaseUnit,
+  ObterPercentualDeReducaoUseCaseUnit, SalvarRegraFiscalIbsCbsUseCaseUnit;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
 begin
@@ -89,6 +97,24 @@ begin
   AContainer.RegisterType<ListarOperacoesInternasUseCase>.AsSingleton;
   AContainer.RegisterType<IListarAtualeTodosGruposFiscaisUseCase>.AsSingleton;
   AContainer.RegisterType<ListarRegrasFiscaisUseCase>.AsSingleton;
+  AContainer.RegisterType<ObterRegraFiscalIbsCbsPorIdUseCase>.AsSingleton;
+  AContainer.RegisterType<RemoverRegraFiscalIbsCbsUseCase>.AsSingleton;
+
+  // Os repositorios cacheaveis guardam o cache por instancia: o construtor de um parametro o inicializa e a instancia
+  // unica e reutilizada pelas telas.
+  AContainer.RegisterType<IClassificacaoTributariaRepository, ClassificacaoTributariaRepository>
+    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
+  AContainer.RegisterType<ITratamentoClassificacaoRepository, TratamentoClassificacaoRepository>
+    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
+  AContainer.RegisterType<IPercentualReducaoRepository, PercentualReducaoRepository>
+    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
+
+  // Os casos de uso usam apenas os repositorios e a sessao do Setup; cada tela recebe a propria instancia.
+  AContainer.RegisterType<ListarClassificacoesTributariasUseCase>.AsTransient;
+  AContainer.RegisterType<ObterClassificacaoTributariaIbsCbsUseCase>.AsTransient;
+  AContainer.RegisterType<ObterTratamentoClassificacaoUseCase>.AsTransient;
+  AContainer.RegisterType<ObterPercentualDeReducaoUseCase>.AsTransient;
+  AContainer.RegisterType<SalvarRegraFiscalIbsCbsUseCase>.AsTransient;
 
   // A gravacao usa apenas variaveis locais; o container possui a instancia unica e o apresentador nao a libera.
   AContainer.RegisterType<SalvarOperacaoFiscalIbsCbsUseCase>.AsSingleton;
@@ -97,6 +123,10 @@ begin
   // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
   AContainer.RegisterType<INextDatasetDefinition<TOperacaoFiscalSelecionada>,
     TOperacoesFiscaisIbsCbsQueryDefinition>.AsTransient;
+
+  // A consulta de Regras Fiscais da RTC e global e recebe a mesma definicao transiente por tela.
+  AContainer.RegisterType<INextDatasetDefinition<TRegraFiscalRtcSelecionada>,
+    TRegrasFiscaisRtcQueryDefinition>.AsTransient;
 
   // A analise consulta os dois repositorios ja registrados; sem estado, o caso de uso fica como instancia unica.
   AContainer.RegisterType<IResolverRegraFiscalIbsCbsService, ResolverRegraFiscalIbsCbsService>.AsTransient;
