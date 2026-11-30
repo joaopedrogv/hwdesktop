@@ -22,6 +22,9 @@ type
     // Nao abstrato (default vazio) para preservar os test doubles existentes sem
     // alteracao fora do escopo do incremento.
     function ListarClassificacoesServicoSemVinculoNbs(Data: TDate): TArrayString; virtual;
+    // Default nulo preserva os doubles existentes.
+    function ObterClassificacaoPorTributo(const CClassTrib: string; TipoTributo: TipoTributoEnum;
+      Data: TDate): ClassificacaoTributariaEtd; virtual;
   end;
 
 implementation
@@ -29,6 +32,12 @@ implementation
 function IClassificacaoTributariaRepository.ListarClassificacoesServicoSemVinculoNbs(Data: TDate): TArrayString;
 begin
   SetLength(Result, 0);
+end;
+
+function IClassificacaoTributariaRepository.ObterClassificacaoPorTributo(const CClassTrib: string;
+  TipoTributo: TipoTributoEnum; Data: TDate): ClassificacaoTributariaEtd;
+begin
+  Result := nil;
 end;
 
 end.

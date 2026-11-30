@@ -5,6 +5,7 @@ interface
 uses
   RegraFiscalSelecaoOption, ClassificacaoTributariaSelecaoOption,
   ObterRegraFiscalIbsCbsPorIdUseCaseUnit, ObterClassificacaoTributariaIbsCbsUseCaseUnit,
+  ObterClassificacaoTributariaIsUseCaseUnit,
   ObterTratamentoClassificacaoUseCaseUnit, ObterPercentualDeReducaoUseCaseUnit,
   ListarClassificacoesTributariasUseCaseUnit;
 
@@ -13,6 +14,10 @@ function CriarConsultaDetalhesClassificacao(AObterClassificacao: ObterClassifica
   AObterTratamento: ObterTratamentoClassificacaoUseCase;
   AObterPercentual: ObterPercentualDeReducaoUseCase;
   AListar: ListarClassificacoesTributariasUseCase): TConsultarDetalhesClassificacao;
+
+// Detalhes do catalogo de IS: CST, cClassTrib, descricao e vigencia, sem percentuais ou tratamento tributario.
+function CriarConsultaDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase):
+  TConsultarDetalhesClassificacao;
 
 // Reaproveita os detalhes da classificacao com o inicio de vigencia da propria regra.
 function CriarConsultaDetalhesRegraFiscal(AObterRegraFiscal: ObterRegraFiscalIbsCbsPorIdUseCase;
@@ -232,6 +237,45 @@ begin
       finally
         Regra.Free;
       end;
+    end;
+end;
+
+function MontarDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase;
+  const ACodigo: string; AData: TDate): string;
+var
+  Classificacao: ClassificacaoTributariaEtd;
+  FimVigencia: string;
+begin
+  Result := '';
+  Classificacao := nil;
+  try
+    Classificacao := AObter.Executar(ACodigo, AData);
+    if Classificacao = nil then
+      Exit;
+
+    FimVigencia := '';
+    if not Classificacao.FimVigencia.IsNull then
+      FimVigencia := DateService.ParseLocal(Classificacao.FimVigencia.Value);
+
+    Result :=
+      '--- CLASSIFICAÇÃO TRIBUTÁRIA ---' + sLineBreak + sLineBreak +
+      'cClassTrib: ' + Classificacao.Codigo + sLineBreak +
+      'Descrição: ' + Classificacao.Descricao + sLineBreak +
+      'CST: ' + Classificacao.SituacaoTributaria.Codigo + sLineBreak +
+      'Início Vigência: ' + DateService.ParseLocal(Classificacao.InicioVigencia) + sLineBreak +
+      'Fim Vigência: ' + FimVigencia + sLineBreak;
+  finally
+    Classificacao.Free;
+  end;
+end;
+
+function CriarConsultaDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase):
+  TConsultarDetalhesClassificacao;
+begin
+  Result :=
+    function(const ACodigo: string; ADataReferencia: TDate): string
+    begin
+      Result := MontarDetalhesClassificacaoIs(AObter, ACodigo, ADataReferencia);
     end;
 end;
 

@@ -18,7 +18,7 @@ type
 
   TClassificacaoTributariaSelecaoOptions = TArray<TClassificacaoTributariaSelecaoOption>;
 
-  // AIdAtual garante a classificacao ja vinculada mesmo fora da lista vigente; a falha devolve False e nenhuma opcao
+  // ACodigoAtual garante a classificacao ja vinculada mesmo fora da lista vigente; a falha devolve False e nenhuma opcao
   // parcial.
   TCarregarClassificacaoTributariaSelecao = reference to function(const ACodigoAtual: string;
     out AOpcoes: TClassificacaoTributariaSelecaoOptions): Boolean;

@@ -141,6 +141,15 @@ begin
     AdicionarLote([
       Add('EVT010', 'CONSULTAR SITUACAO EVENTO DFE', 5)
     ]);
+
+  if VersaoAtualMenor(6) then
+    AdicionarLote([
+      Add('IS002', 'INCLUIR REGRAS FISCAIS IS', 10),
+      Add('IS003', 'ALTERAR REGRAS FISCAIS IS', 10),
+      Add('IS004', 'SALVAR REGRAS FISCAIS IS', 10),
+      Add('IS005', 'EXCLUIR REGRAS FISCAIS IS', 10, True),
+      Add('IS006', 'RESTAURAR REGRAS FISCAIS IS', 10, True)
+    ]);
 end;
 
 end.

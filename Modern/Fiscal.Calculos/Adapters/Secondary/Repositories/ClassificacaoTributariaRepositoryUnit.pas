@@ -25,6 +25,8 @@ type
     function ObterClassificacaoCbsIbs(const CClassTrib: string; Data: TDate): ClassificacaoTributariaEtd; override;
     //De uso do ERP
     function ObterTodasEAtual(const CClassTribAtual: string; TipoTributo: TipoTributoEnum): ClassificacoesTributariasEtd; override;
+    function ObterClassificacaoPorTributo(const CClassTrib: string; TipoTributo: TipoTributoEnum;
+      Data: TDate): ClassificacaoTributariaEtd; override;
     function ListarClassificacoesServicoSemVinculoNbs(Data: TDate): TArrayString; override;
   end;
 
@@ -132,6 +134,58 @@ begin
 //    '--AND :DATA BETWEEN TB.TBTO_INICIO_VIGENCIA AND COALESCE(TB.TBTO_FIM_VIGENCIA, :DATA) ',
     ParametersBuilder.Create(2)
       .ByName('CODIGO', CClassTrib)
+      .ByName('DATA', Data)
+      .Build()
+  );
+  try
+    if query.IsEmpty then
+      Result := nil
+
+    else
+      Result := ObterDaQuery( query );
+
+    FCacheObjs.Add(CacheKey, Result);
+
+  finally
+    Query.Free();
+  end;
+end;
+
+function ClassificacaoTributariaRepository.ObterClassificacaoPorTributo(
+  const CClassTrib: string; TipoTributo: TipoTributoEnum; Data: TDate): ClassificacaoTributariaEtd;
+var
+  CacheKey: string;
+  query: QueryResult;
+begin
+  CacheKey := Format('class_%d_%s_%s', [ Ord(TipoTributo), CClassTrib, DateToStr(Data) ]);
+
+  if FCacheObjs.TryGetValue(CacheKey, TObject(Result)) then
+    Exit;
+
+  query := FConnection.CreateQuery(
+    'SELECT CT.CLTR_ID, CT.CLTR_CD, CT.CLTR_DESCRICAO, CT.CLTR_MEMORIA_CALCULO, ' +
+    '       CT.CLTR_APROP_CRED_ADQUIRENTE_CBS, CT.CLTR_APROP_CRED_ADQUIRENTE_IBS, ' +
+    '       CT.CLTR_CRED_PRESMD_FORNECEDOR, CT.CLTR_CRED_PRESMD_ADQUIRENTE, ' +
+    '       CT.CLTR_SITR_ID, CT.CLTR_TMES_ID, CT.CLTR_TIPO_ALIQUOTA, ' +
+    '       CT.CLTR_CRED_OPERACAO_ANTECEDENTE, CT.CLTR_NOMENCLATURA, ' +
+    '       CT.CLTR_IND_GCREDPRESOPER, CT.CLTR_IND_GMONOPADRAO, CT.CLTR_IND_GMONORETEN, ' +
+    '       CT.CLTR_IND_GMONORET, CT.CLTR_IND_GMONODIF, CT.CLTR_IND_GESTORNOCRED, CT.CLTR_ANEXO, ' +
+    '       CT.CLTR_INICIO_VIGENCIA, CT.CLTR_FIM_VIGENCIA, CT.CLTR_DATA_ATUALIZACAO, ' +
+    '       ST.SITR_ID, ST.SITR_CD, ST.SITR_DESCRICAO, ST.SITR_INICIO_VIGENCIA, ' +
+    '       ST.SITR_FIM_VIGENCIA, ST.SITR_IND_GIBSCBS, ST.SITR_IND_GIBSCBSMONO, ' +
+    '       ST.SITR_IND_GRED, ST.SITR_IND_GDIF, ST.SITR_IND_GTRANSFCRED, ' +
+    '       ST.SITR_IND_GCREDPRESIBSZFM, ST.SITR_IND_GAJUSTECOMPET ' +
+    'FROM RTC_CLASSIFICACAO_TRIBUTARIA CT ' +
+    'JOIN RTC_SITUACAO_TRIBUTARIA ST ON CT.CLTR_SITR_ID = ST.SITR_ID ' +
+    'JOIN RTC_TRIBUTO_SITUACAO_TRIBUTARIA TST ON TST.TRST_SITR_ID = ST.SITR_ID ' +
+    'WHERE CT.CLTR_CD = :CODIGO ' +
+    'AND TST.TIPO_TRIBUTO = :TIPO_TRIBUTO ' +
+    'AND :DATA BETWEEN CT.CLTR_INICIO_VIGENCIA AND COALESCE(CT.CLTR_FIM_VIGENCIA, :DATA) ' +
+    'AND :DATA BETWEEN ST.SITR_INICIO_VIGENCIA AND COALESCE(ST.SITR_FIM_VIGENCIA, :DATA) ' +
+    'AND :DATA BETWEEN TST.TRST_INICIO_VIGENCIA AND COALESCE(TST.TRST_FIM_VIGENCIA, :DATA) ',
+    ParametersBuilder.Create(3)
+      .ByName('CODIGO', CClassTrib)
+      .ByName('TIPO_TRIBUTO', IfThen(TipoTributo = tbtIS, 1, 2))
       .ByName('DATA', Data)
       .Build()
   );

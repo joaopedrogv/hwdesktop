@@ -49,7 +49,11 @@ uses
   TratamentoClassificacaoRepositoryUnit, IPercentualReducaoRepositoryUnit,
   PercentualReducaoRepositoryUnit, ListarClassificacoesTributariasUseCaseUnit,
   ObterClassificacaoTributariaIbsCbsUseCaseUnit, ObterTratamentoClassificacaoUseCaseUnit,
-  ObterPercentualDeReducaoUseCaseUnit, SalvarRegraFiscalIbsCbsUseCaseUnit;
+  ObterPercentualDeReducaoUseCaseUnit, SalvarRegraFiscalIbsCbsUseCaseUnit,
+  IRegrasFiscaisIsRepositoryUnit, RegrasFiscaisIsRepositoryUnit,
+  SalvarRegraFiscalIsUseCaseUnit, ObterRegraFiscalIsPorIdUseCaseUnit,
+  ListarRegrasFiscaisIsUseCaseUnit, RemoverRegraFiscalIsUseCaseUnit,
+  ObterClassificacaoTributariaIsUseCaseUnit;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
 begin
@@ -99,6 +103,15 @@ begin
   AContainer.RegisterType<ListarRegrasFiscaisUseCase>.AsSingleton;
   AContainer.RegisterType<ObterRegraFiscalIbsCbsPorIdUseCase>.AsSingleton;
   AContainer.RegisterType<RemoverRegraFiscalIbsCbsUseCase>.AsSingleton;
+
+  // As regras fiscais de IS seguem o padrao de IBS/CBS. A gravacao e a remocao recebem a conexao do Setup no
+  // construtor, que e o dono da transacao; as leituras e o catalogo de IS nao guardam estado.
+  AContainer.RegisterType<IRegrasFiscaisIsRepository, RegrasFiscaisIsRepository>.AsSingleton;
+  AContainer.RegisterType<ObterRegraFiscalIsPorIdUseCase>.AsSingleton;
+  AContainer.RegisterType<ListarRegrasFiscaisIsUseCase>.AsSingleton;
+  AContainer.RegisterType<RemoverRegraFiscalIsUseCase>.AsSingleton;
+  AContainer.RegisterType<SalvarRegraFiscalIsUseCase>.AsTransient;
+  AContainer.RegisterType<ObterClassificacaoTributariaIsUseCase>.AsTransient;
 
   // Os repositorios cacheaveis guardam o cache por instancia: o construtor de um parametro o inicializa e a instancia
   // unica e reutilizada pelas telas.

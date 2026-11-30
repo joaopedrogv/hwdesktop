@@ -18,7 +18,7 @@ implementation
 
 uses
   System.SysUtils, System.MaskUtils, OperacaoInternaEtdUnit, GrupoFiscalEtdUnit,
-  RegraFiscalIbsCbsEtdUnit, DateAndTimeNullableUnit;
+  RegraFiscalIbsCbsEtdUnit, DateAndTimeNullableUnit, TipoTributoFiscalEnumUnit;
 
 const
   // Identificacao textual da regra fiscal, como no cadastro legado.
@@ -96,7 +96,7 @@ begin
   Lista := nil;
   try
     try
-      Lista := AListar.Executar(AIdAtual);
+      Lista := AListar.Executar(AIdAtual, tfIBSCBS);
 
       if Lista = nil then
         Exit;

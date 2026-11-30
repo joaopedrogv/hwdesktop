@@ -4,19 +4,20 @@ interface
 
 uses
   IDataSetReaderUnit, DatasetResultOperations, FilterCriterion, NextDatasetDefinition,
-  NextQueryDefinition, DatasetColumnDefinition, ColumnLayoutPreferences;
+  NextQueryDefinition, DatasetColumnDefinition, ColumnLayoutPreferences, TipoTributoFiscalEnumUnit;
 
 type
   // Identificacao da regra escolhida na grade, copiada por valor: nenhum objeto precisa ser liberado pela tela ou pelo
-  // apresentador.
+  // apresentador. O tributo vem do proprio registro e escolhe o editor da alteracao.
   TRegraFiscalRtcSelecionada = record
     Id: string;
     Descricao: string;
     CClassTrib: string;
+    Tributo: TipoTributoFiscalEnum;
   end;
 
-  // Definicao de leitura das Regras Fiscais da RTC. A tabela nao possui empresa: o unico predicado fixo e o estado do
-  // registro, informado pela tela em cada pesquisa.
+  // Definicao de leitura das Regras Fiscais da RTC, unificando as duas familias de tributo. A tabela nao possui
+  // empresa: o unico predicado fixo e o estado do registro, informado pela tela em cada pesquisa.
   TRegrasFiscaisRtcQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TRegraFiscalRtcSelecionada>)
   private
     function BuildColumns: TDatasetColumnDefinitions;
@@ -44,13 +45,35 @@ const
   PercentDisplayFormat = '#,##0.0000';
   OrderSql = sLineBreak + 'order by r.DESCRICAO, r.CCLASSTRIB';
 
-// Os campos internos ID e ATIVO alimentam a linha corrente e o criterio, sem coluna na grade.
+// O texto do tributo vem do array de exibicao; nenhum valor de usuario entra na montagem do SQL.
+function TipoTributoDisplaySql(ATributo: TipoTributoFiscalEnum): string;
+begin
+  Result := QuotedStr(TipoTributoFiscalEnumDisplay[ATributo]);
+end;
+
+// Os ramos projetam as mesmas colunas, na mesma ordem e com o mesmo tipo. O ramo IS nao possui diferimento e projeta
+// os percentuais nulos. Os campos internos ID, TRIBUTO e ATIVO alimentam a linha corrente, o filtro e o criterio.
 function RegrasFiscaisSql: string;
 begin
-  Result := 'select r.ID, r.DESCRICAO, r.CCLASSTRIB,' + sLineBreak +
-    '       r.DATA_INI_VIGENCIA, r.DATA_FIM_VIGENCIA, r.DATA_CADASTRO, r.DATA_ALTERACAO,' + sLineBreak +
-    '       r.PDIFCBS, r.PDIFIBSUF, r.PDIFIBSMUN, r.ATIVO' + sLineBreak +
-    'from REGRAS_FISCAIS_IBSCBS r' + sLineBreak +
+  Result := 'select ID, DESCRICAO, CCLASSTRIB,' + sLineBreak +
+    '       DATA_INI_VIGENCIA, DATA_FIM_VIGENCIA, DATA_CADASTRO, DATA_ALTERACAO,' + sLineBreak +
+    '       PDIFCBS, PDIFIBSUF, PDIFIBSMUN, TIPO_TRIBUTO, TRIBUTO, ATIVO' + sLineBreak +
+    'from (' + sLineBreak +
+    '  select r.ID ID, r.DESCRICAO DESCRICAO, r.CCLASSTRIB CCLASSTRIB,' + sLineBreak +
+    '         r.DATA_INI_VIGENCIA DATA_INI_VIGENCIA, r.DATA_FIM_VIGENCIA DATA_FIM_VIGENCIA,' + sLineBreak +
+    '         r.DATA_CADASTRO DATA_CADASTRO, r.DATA_ALTERACAO DATA_ALTERACAO,' + sLineBreak +
+    '         r.PDIFCBS PDIFCBS, r.PDIFIBSUF PDIFIBSUF, r.PDIFIBSMUN PDIFIBSMUN,' + sLineBreak +
+    '         ' + TipoTributoDisplaySql(tfIBSCBS) + ' TIPO_TRIBUTO,' + sLineBreak +
+    '         ' + IntToStr(Ord(tfIBSCBS)) + ' TRIBUTO, r.ATIVO ATIVO' + sLineBreak +
+    '  from REGRAS_FISCAIS_IBSCBS r' + sLineBreak +
+    '  union all' + sLineBreak +
+    '  select r.ID, r.DESCRICAO, r.CCLASSTRIB,' + sLineBreak +
+    '         r.DATA_INI_VIGENCIA, r.DATA_FIM_VIGENCIA, r.DATA_CADASTRO, r.DATA_ALTERACAO,' + sLineBreak +
+    '         cast(null as numeric(7,4)), cast(null as numeric(7,4)), cast(null as numeric(7,4)),' + sLineBreak +
+    '         ' + TipoTributoDisplaySql(tfIS) + ',' + sLineBreak +
+    '         ' + IntToStr(Ord(tfIS)) + ', r.ATIVO' + sLineBreak +
+    '  from REGRAS_FISCAIS_IS r' + sLineBreak +
+    ') r' + sLineBreak +
     'where 1 = 1 ' + sLineBreak +
     FilterMarker;
 end;
@@ -75,7 +98,10 @@ begin
     QueryColumn('PDIFIBSUF', '% Diferimento IBS UF', fftCurrency, 140, qcaDefault, gcbConfigurableVisible,
       PercentDisplayFormat),
     QueryColumn('PDIFIBSMUN', '% Diferimento IBS Município', fftCurrency, 150, qcaDefault, gcbConfigurableVisible,
-      PercentDisplayFormat)
+      PercentDisplayFormat),
+    // O usuario identifica o tributo pelo texto; o codigo permanece filtravel e oculto na grade.
+    QueryColumn('TIPO_TRIBUTO', 'Tributo', fftString, 130, qcaDefault, gcbConfigurableVisible, '', False),
+    QueryColumn('TRIBUTO', 'Código Tributo', fftInteger, 110, qcaDefault, gcbConfigurableHidden, '', True, [foEquals])
   ]);
 end;
 
@@ -130,12 +156,13 @@ begin
     Exit;
 
   // A grade fornece o dataset: o wrapper apenas le a linha corrente e nao participa da posse. O Id e a PK da tabela, e
-  // vazio ainda e valor valido.
+  // vazio ainda e valor valido; o tributo vem do literal da consulta.
   Consulta := QueryResult.Create(DataSet, '', False);
   try
     ASelected.Id := Consulta.FieldAsString('ID');
     ASelected.Descricao := Consulta.FieldAsString('DESCRICAO');
     ASelected.CClassTrib := Consulta.FieldAsString('CCLASSTRIB');
+    ASelected.Tributo := TipoTributoFiscalEnum(Consulta.FieldAsInteger('TRIBUTO'));
     Result := True;
   finally
     Consulta.Free;
