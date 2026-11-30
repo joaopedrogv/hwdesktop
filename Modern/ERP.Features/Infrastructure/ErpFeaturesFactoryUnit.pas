@@ -288,7 +288,8 @@ uses
   RatearRetencoesNFSeOSServiceUnit, OperacaoPassivelDeRedBenefPcUseCaseUnit, IConsolidadorContextoFiscalPcServiceUnit,
   ICalcularAjusteRedBenefPcServiceUnit, ConsolidadorContextoFiscalPcServiceUnit, CalcularAjusteRedBenefPcServiceUnit,
   AplicadorRedBenefPcServiceUnit, IAplicadorRedBenefPcServiceUnit, RegistrarAjusteRedBenefPcUseCaseUnit,
-  ITokenDecryptorUnit, DFeDLLAdapterUnit, ITokenEncryptorUnit;
+  ITokenDecryptorUnit, DFeDLLAdapterUnit, ITokenEncryptorUnit, IMarcoFiscalVigenciaResolverUnit,
+  MarcoFiscalVigenciaResolverUnit, SetupUnit, IErrorLoggerUnit;
 
 { ErpFeaturesFactory }
 
@@ -815,7 +816,11 @@ begin
 		ErpFeaturesRepoContainer.GetInstance().PedVendaRepo,
 		ErpFeaturesRepoContainer.GetInstance().TributosDFeRepo,
 		FiscalRepoContainer.GetInstance().TratamentoClassificacaoRepo,
-		FiscalRepoContainer.GetInstance().SituacaoTributariaRepo
+		FiscalRepoContainer.GetInstance().SituacaoTributariaRepo,
+    MarcoFiscalVigenciaResolver.Create(
+      ErpFeaturesRepoContainer.GetInstance().MarcoFiscalRepo,
+      AppSetup().ErrorLogger
+    )
   );
 end;
 

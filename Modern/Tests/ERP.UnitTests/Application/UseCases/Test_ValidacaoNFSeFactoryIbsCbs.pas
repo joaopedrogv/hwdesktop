@@ -22,7 +22,7 @@ type
     function CriarContexto(const ACst, ACClassTrib: string;
       const ADataReferencia: DateNullable; AClassificacaoEncontrada: Boolean;
       const ACstEsperado: string; AIndicadorGrupoIbsCbs: Integer;
-      ADetalhamentoInformado: Boolean = False): TValidacaoIbsCbsNFSeContext;
+      ADetalhamentoInformado: Boolean = False; AAplicarRegrasCIndOp: Boolean = True): TValidacaoIbsCbsNFSeContext;
     function ContemValidacao(const Saida: ValidationEntityOutput; const AChave: string): Boolean;
     function DetalheValidacao(const Saida: ValidationEntityOutput; const AChave: string): string;
   public
@@ -82,6 +82,12 @@ type
 
     [Test]
     procedure DeveAceitarXInfCompVazioOuNuloNaEmissao;
+
+    [Test]
+    procedure DeveIgnorarCIndOpAusenteQuandoAtivacaoDesligada;
+
+    [Test]
+    procedure DeveIgnorarCIndOpPreenchidoQuandoAtivacaoDesligada;
   end;
 
 implementation
@@ -101,10 +107,11 @@ end;
 function TTestValidacaoNFSeFactoryIbsCbs.CriarContexto(const ACst, ACClassTrib: string;
   const ADataReferencia: DateNullable; AClassificacaoEncontrada: Boolean;
   const ACstEsperado: string; AIndicadorGrupoIbsCbs: Integer;
-  ADetalhamentoInformado: Boolean): TValidacaoIbsCbsNFSeContext;
+  ADetalhamentoInformado: Boolean; AAplicarRegrasCIndOp: Boolean): TValidacaoIbsCbsNFSeContext;
 begin
   Result := TValidacaoIbsCbsNFSeContext.Create(ACst, ACClassTrib, ADataReferencia,
-    AClassificacaoEncontrada, ACstEsperado, AIndicadorGrupoIbsCbs, ADetalhamentoInformado);
+    AClassificacaoEncontrada, ACstEsperado, AIndicadorGrupoIbsCbs, ADetalhamentoInformado,
+    AAplicarRegrasCIndOp);
 end;
 
 function TTestValidacaoNFSeFactoryIbsCbs.ContemValidacao(const Saida: ValidationEntityOutput;
@@ -539,6 +546,45 @@ begin
     Assert.IsTrue(Validador.IsValid());
     Assert.IsFalse(ContemValidacao(Saida, 'XInfComp'));
   finally
+    NFSe.Free;
+  end;
+end;
+
+procedure TTestValidacaoNFSeFactoryIbsCbs.DeveIgnorarCIndOpAusenteQuandoAtivacaoDesligada;
+var
+  NFSe: NFSeEtd;
+  Contexto: TValidacaoIbsCbsNFSeContext;
+  Validador: IEntityValidator;
+begin
+  NFSe := CriarNFSe(sdpsRascunho);
+  Contexto := CriarContexto('200', '200001', DateNullable.Create(EncodeDate(2026, 1, 5)),
+    True, '200', 1, False, False);
+  try
+    Validador := ValidacaoNFSeFactory.BuildEmitirNoWebService(NFSe, Contexto);
+
+    Assert.IsTrue(Validador.IsValid());
+  finally
+    Contexto.Free;
+    NFSe.Free;
+  end;
+end;
+
+procedure TTestValidacaoNFSeFactoryIbsCbs.DeveIgnorarCIndOpPreenchidoQuandoAtivacaoDesligada;
+var
+  NFSe: NFSeEtd;
+  Contexto: TValidacaoIbsCbsNFSeContext;
+  Validador: IEntityValidator;
+begin
+  NFSe := CriarNFSe(sdpsRascunho);
+  NFSe.CIndOp := StringNullable.Create('01');
+  Contexto := CriarContexto('200', '200001', DateNullable.Create(EncodeDate(2026, 1, 5)),
+    True, '200', 0, False, False);
+  try
+    Validador := ValidacaoNFSeFactory.BuildEmitirNoWebService(NFSe, Contexto);
+
+    Assert.IsTrue(Validador.IsValid());
+  finally
+    Contexto.Free;
     NFSe.Free;
   end;
 end;

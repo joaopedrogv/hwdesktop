@@ -41,7 +41,19 @@ uses
   EventoDFeEnvelopeResolverUnit, TransmitirEventoDFeUseCaseUnit,
   ConsultarSituacaoEventoDFeUseCaseUnit,
   EventosDFeComposition,
-  ValidadorItemEventoDFe211130Unit;
+  ValidadorItemEventoDFe211130Unit,
+  System.SysUtils,
+  IErrorLoggerUnit, FileErrorLoggerUnit, FileConfigUnit,
+  ErpFeaturesFactoryBaseUnit, ITokenDecryptorUnit, TwofishTokenDecryptorUnit,
+  IHttpJsonClientUnit, MarcoFiscalHttpJsonClientUnit,
+  IMarcoFiscalApiReaderUnit, MarcoFiscalApiReaderUnit,
+  IMarcoFiscalRepositoryUnit, MarcoFiscalRepositoryUnit,
+  ISincronizacaoEstadoRepositoryUnit, ISincronizacaoLockServiceUnit,
+  ISincronizacaoConfiguracaoProviderUnit, ISincronizacaoUnit,
+  IExecutorSincronizacaoUnit, ExecutorSincronizacaoUnit,
+  SincronizarMarcosFiscaisUseCaseUnit, SincronizacaoRotinaRepositoryUnit,
+  MarcoFiscalSincronizacaoConfiguracaoUnit,
+  NextCallContract, NextCallMarcoFiscal;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
 begin
@@ -117,6 +129,33 @@ begin
 
   // A validacao do item nao guarda estado; a instancia transiente e entregue a fabrica do editor.
   AContainer.RegisterType<IValidadorItemEventoDFe211130, ValidadorItemEventoDFe211130>.AsTransient;
+
+  // Marco fiscal: leitura/escrita e sincronizacao.
+  AContainer.RegisterType<IMarcoFiscalRepository, MarcoFiscalRepository>.AsSingleton;
+  AContainer.RegisterType<IMarcoFiscalApiReader, MarcoFiscalApiReader>.AsTransient;
+  AContainer.RegisterType<IHttpJsonClient, TMarcoFiscalHttpJsonClient>.AsTransient;
+
+  // O estado e o lease da sincronizacao usam a mesma linha identificada pela chave da configuracao.
+  AContainer.RegisterType<ISincronizacaoConfiguracaoProvider,
+    TMarcoFiscalSincronizacaoConfiguracao>.AsSingleton;
+  AContainer.RegisterType<ISincronizacaoEstadoRepository,
+    SincronizacaoRotinaRepository>.AsSingleton;
+  AContainer.RegisterType<ISincronizacaoLockService,
+    SincronizacaoRotinaRepository>.AsSingleton;
+
+  // O container possui a unica instancia do logger; o executor e o caso de uso apenas a recebem.
+  AContainer.RegisterInstance<IErrorLogger>(
+    FileErrorLogger.Create(FileConfig.Create(ExtractFilePath(ParamStr(0)),
+      'erros.log')));
+
+  AContainer.RegisterType<ISincronizacao, SincronizarMarcosFiscaisUseCase>.AsTransient;
+  AContainer.RegisterType<IExecutorSincronizacao, TExecutorSincronizacao>.AsTransient;
+
+  AContainer.RegisterInstance<ITokenDecryptor>(
+    TwofishTokenDecryptor.Create(ErpFeaturesFactoryBase.TokenSecretKey));
+
+  AContainer.RegisterType<INextCall, TNextCallMarcoFiscal>(
+    'marco.fiscal.sincronizar').AsTransient;
 end;
 
 end.

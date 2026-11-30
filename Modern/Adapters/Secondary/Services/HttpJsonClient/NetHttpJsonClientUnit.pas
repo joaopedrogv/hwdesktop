@@ -13,13 +13,19 @@ type
   NetHttpJsonClient = class(TInterfacedObject, IHttpJsonClient)
   private
     FHttpClient: TNetHTTPClient;
+    FConnectionTimeoutMs: Integer;
+    FResponseTimeoutMs: Integer;
     procedure Configurar;
     procedure ValidarHttps(const AUrl: string);
   public
-    constructor Create;
+    constructor Create(AConnectionTimeoutMs: Integer = 30000;
+      AResponseTimeoutMs: Integer = 30000);
     destructor Destroy; override;
 
     function Get(const AUrl, ABearerToken: string): THttpJsonResult;
+
+    property ConnectionTimeoutMs: Integer read FConnectionTimeoutMs;
+    property ResponseTimeoutMs: Integer read FResponseTimeoutMs;
   end;
 
 implementation
@@ -29,9 +35,21 @@ const
 
 { NetHttpJsonClient }
 
-constructor NetHttpJsonClient.Create;
+constructor NetHttpJsonClient.Create(AConnectionTimeoutMs: Integer;
+  AResponseTimeoutMs: Integer);
 begin
   inherited Create;
+
+  if AConnectionTimeoutMs > 0 then
+    FConnectionTimeoutMs := AConnectionTimeoutMs
+  else
+    FConnectionTimeoutMs := TIMEOUT_MS;
+
+  if AResponseTimeoutMs > 0 then
+    FResponseTimeoutMs := AResponseTimeoutMs
+  else
+    FResponseTimeoutMs := TIMEOUT_MS;
+
   FHttpClient := TNetHTTPClient.Create(nil);
   Configurar;
 end;
@@ -45,8 +63,8 @@ end;
 procedure NetHttpJsonClient.Configurar;
 begin
   FHttpClient.SecureProtocols := [THTTPSecureProtocol.TLS12];
-  FHttpClient.ConnectionTimeout := TIMEOUT_MS;
-  FHttpClient.ResponseTimeout := TIMEOUT_MS;
+  FHttpClient.ConnectionTimeout := FConnectionTimeoutMs;
+  FHttpClient.ResponseTimeout := FResponseTimeoutMs;
 end;
 
 procedure NetHttpJsonClient.ValidarHttps(const AUrl: string);

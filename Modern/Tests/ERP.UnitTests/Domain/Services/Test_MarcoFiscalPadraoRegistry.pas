@@ -1,0 +1,67 @@
+unit Test_MarcoFiscalPadraoRegistry;
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  SysUtils,
+  MarcoFiscalTypesUnit,
+  MarcoFiscalPadraoRegistryUnit;
+
+type
+  [TestFixture]
+  TTestMarcoFiscalPadraoRegistry = class
+  public
+    [Test]
+    procedure DeveRetornarPadraoDaNt009ComDatasAprovadas;
+
+    [Test]
+    procedure DeveRetornarFalsoParaChaveDesconhecida;
+
+    [Test]
+    procedure DeveRetornarFalsoParaChaveVazia;
+  end;
+
+implementation
+
+uses
+  MarcoFiscalConstantsUnit;
+
+procedure TTestMarcoFiscalPadraoRegistry.DeveRetornarPadraoDaNt009ComDatasAprovadas;
+var
+  Padrao: MarcoFiscalPadrao;
+begin
+  Assert.IsTrue(MarcoFiscalPadraoRegistry.TentarObter(
+    ChaveMarcoFiscal.Create(CHAVE_NFSE_NT009_CINDOP), Padrao));
+
+  Assert.AreEqual(CHAVE_NFSE_NT009_CINDOP, Padrao.Chave);
+  Assert.AreEqual(EncodeDate(2026, 12, 7), Padrao.VigenciaProducao);
+  Assert.AreEqual(EncodeDate(2026, 11, 28), Padrao.VigenciaHomologacao);
+  Assert.AreEqual('2026-12-07', FormatDateTime('yyyy-mm-dd', Padrao.VigenciaProducao));
+  Assert.AreEqual('2026-11-28', FormatDateTime('yyyy-mm-dd', Padrao.VigenciaHomologacao));
+end;
+
+procedure TTestMarcoFiscalPadraoRegistry.DeveRetornarFalsoParaChaveDesconhecida;
+var
+  Padrao: MarcoFiscalPadrao;
+begin
+  Assert.IsFalse(MarcoFiscalPadraoRegistry.TentarObter(
+    ChaveMarcoFiscal.Create('OUTRA.CAPACIDADE'), Padrao));
+
+  Assert.AreEqual('', Padrao.Chave);
+  Assert.IsTrue(Padrao.VigenciaProducao = 0);
+  Assert.IsTrue(Padrao.VigenciaHomologacao = 0);
+end;
+
+procedure TTestMarcoFiscalPadraoRegistry.DeveRetornarFalsoParaChaveVazia;
+var
+  Padrao: MarcoFiscalPadrao;
+begin
+  Assert.IsFalse(MarcoFiscalPadraoRegistry.TentarObter(
+    ChaveMarcoFiscal.Create('   '), Padrao));
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestMarcoFiscalPadraoRegistry);
+
+end.

@@ -16,13 +16,14 @@ type
     FCstEsperado: string;
     FIndicadorGrupoIbsCbs: Integer;
     FDetalhamentoInformado: Boolean;
+    FAplicarRegrasCIndOp: Boolean;
   public
     constructor Create(const ACst, ACClassTrib: string;
       const ADataReferencia: DateNullable;
       AClassificacaoEncontrada: Boolean;
       const ACstEsperado: string;
       AIndicadorGrupoIbsCbs: Integer;
-      ADetalhamentoInformado: Boolean);
+      ADetalhamentoInformado: Boolean; AAplicarRegrasCIndOp: Boolean = False);
 
     property Cst: string read FCst;
     property CClassTrib: string read FCClassTrib;
@@ -31,6 +32,7 @@ type
     property CstEsperado: string read FCstEsperado;
     property IndicadorGrupoIbsCbs: Integer read FIndicadorGrupoIbsCbs;
     property DetalhamentoInformado: Boolean read FDetalhamentoInformado;
+    property AplicarRegrasCIndOp: Boolean read FAplicarRegrasCIndOp;
   end;
 
   ValidacaoNFSeFactory = class
@@ -59,7 +61,7 @@ uses
 constructor TValidacaoIbsCbsNFSeContext.Create(const ACst, ACClassTrib: string;
   const ADataReferencia: DateNullable; AClassificacaoEncontrada: Boolean;
   const ACstEsperado: string; AIndicadorGrupoIbsCbs: Integer;
-  ADetalhamentoInformado: Boolean);
+  ADetalhamentoInformado: Boolean; AAplicarRegrasCIndOp: Boolean);
 begin
   FCst := ACst;
   FCClassTrib := ACClassTrib;
@@ -68,6 +70,7 @@ begin
   FCstEsperado := ACstEsperado;
   FIndicadorGrupoIbsCbs := AIndicadorGrupoIbsCbs;
   FDetalhamentoInformado := ADetalhamentoInformado;
+  FAplicarRegrasCIndOp := AAplicarRegrasCIndOp;
 end;
 
 { ValidacaoNFSeFactory }
@@ -213,7 +216,8 @@ begin
     Validador.Add(ValidationEntityItem.Create('FinNFSe',
       'A emissão comum suporta apenas finalidade regular (finNFSe = 0)'));
 
-  if (Contexto.IndicadorGrupoIbsCbs = 1) and Entity.CIndOp.IsNullOrWhiteSpace then
+  if Contexto.AplicarRegrasCIndOp and (Contexto.IndicadorGrupoIbsCbs = 1)
+    and Entity.CIndOp.IsNullOrWhiteSpace then
     Validador.Add(ValidationEntityItem.Create('CIndOp',
       'O indicador de operação (cIndOp) é obrigatório quando o indicador do grupo IBS/CBS é 1'));
 
@@ -227,7 +231,8 @@ begin
       'O CST informado (%s) não pertence ao grupo da classificação tributária %s (CST esperado: %s)',
       [Contexto.Cst, Contexto.CClassTrib, Contexto.CstEsperado])));
 
-  if (Contexto.IndicadorGrupoIbsCbs = 0) and not Entity.CIndOp.IsNullOrWhiteSpace then
+  if Contexto.AplicarRegrasCIndOp and (Contexto.IndicadorGrupoIbsCbs = 0)
+    and not Entity.CIndOp.IsNullOrWhiteSpace then
     Validador.Add(ValidationEntityItem.Create('CIndOp',
       'O indicador do grupo IBS/CBS é 0: remova o indicador de operação (cIndOp) para emitir'));
 

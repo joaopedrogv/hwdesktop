@@ -7,6 +7,8 @@ uses
 
 type
   ErpFeaturesFactoryBase = class
+  public
+    class function TokenSecretKey: string; static;
   protected
     FSession: ISessionContext;
     function CreateSecretPorEmpresaNFSe(): string;
@@ -21,6 +23,11 @@ uses
   SysUtils;
 
 { ErpFeaturesFactoryBase }
+
+class function ErpFeaturesFactoryBase.TokenSecretKey: string;
+begin
+  Result := TWOFISH_SECRET_KEY;
+end;
 
 function ErpFeaturesFactoryBase.CreateSecretPorEmpresaNFSe: string;
 begin

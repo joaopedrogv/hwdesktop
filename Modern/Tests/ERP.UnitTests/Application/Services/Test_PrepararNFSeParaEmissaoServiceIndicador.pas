@@ -30,7 +30,10 @@ uses
   StubNFSeRepositoryUnit,
   StubTributosDFeRepositoryUnit,
   StubTratamentoClassificacaoRepositoryUnit,
-  StubSituacaoTributariaRepositoryUnit;
+  StubSituacaoTributariaRepositoryUnit,
+  MarcoFiscalTypesUnit,
+  MarcoFiscalConstantsUnit,
+  FakeMarcoFiscalVigenciaResolverUnit;
 
 type
   [TestFixture]
@@ -40,6 +43,7 @@ type
     FTributosRepo: TTributosDFeRepositoryStub;
     FTratamentoRepo: TTratamentoClassificacaoRepositoryStub;
     FSituacaoRepo: TSituacaoTributariaRepositoryStub;
+    FResolver: TFakeMarcoFiscalVigenciaResolver;
     FService: IPrepararNFSeParaEmissaoService;
 
     function CriarNFSe(const ASituacao: SituacaoNFSeEnum): NFSeEtd;
@@ -101,6 +105,18 @@ type
 
     [Test]
     procedure DeveCarregarTributoUmaUnicaVez;
+
+    [Test]
+    procedure NaoDeveAplicarCIndOpQuandoResolverInativo;
+
+    [Test]
+    procedure NaoDeveRecusarCIndOpQuandoResolverInativo;
+
+    [Test]
+    procedure DeveResolverComAmbienteDeHomologacao;
+
+    [Test]
+    procedure DeveResolverComADataLocalDeExecucao;
   end;
 
 implementation
@@ -117,8 +133,9 @@ begin
   FTributosRepo := TTributosDFeRepositoryStub.Create;
   FTratamentoRepo := TTratamentoClassificacaoRepositoryStub.Create;
   FSituacaoRepo := TSituacaoTributariaRepositoryStub.Create;
+  FResolver := TFakeMarcoFiscalVigenciaResolver.Create;
   FService := PrepararNFSeParaEmissaoService.Create(
-    FNFSeRepo, nil, FTributosRepo, FTratamentoRepo, FSituacaoRepo
+    FNFSeRepo, nil, FTributosRepo, FTratamentoRepo, FSituacaoRepo, FResolver
   );
 end;
 
@@ -524,6 +541,83 @@ begin
     Assert.AreEqual(1, FTributosRepo.GetByIdCallCount);
     Assert.AreEqual(1, FSituacaoRepo.CallCount);
     Assert.AreEqual(1, FTratamentoRepo.CallCount);
+  finally
+    Resultado.NFSe.Free;
+  end;
+end;
+
+procedure TTestPrepararNFSeParaEmissaoServiceIndicador.NaoDeveAplicarCIndOpQuandoResolverInativo;
+var
+  Resultado: PreparacaoNFSeResult;
+begin
+  FResolver.ConfigurarAtivacao(False);
+  FNFSeRepo.NFSeToReturn := CriarNFSe(sdpsRascunho);
+  FTributosRepo.TributoToReturn := CriarTributo(CST_IBSCBS, CCLASS_TRIB);
+  FTratamentoRepo.TratamentoToReturn := CriarTratamento(CST_IBSCBS);
+  FSituacaoRepo.SituacaoToReturn := CriarSituacao(CST_IBSCBS, True);
+
+  Resultado := FService.Preparar(NFSE_ID, EMPRESA_ID, CriarConfiguracao);
+  try
+    Assert.IsTrue(Resultado.Validacoes.IsValid());
+    Assert.IsFalse(ContemValidacao(Resultado.Validacoes, 'CIndOp'));
+  finally
+    Resultado.NFSe.Free;
+  end;
+end;
+
+procedure TTestPrepararNFSeParaEmissaoServiceIndicador.NaoDeveRecusarCIndOpQuandoResolverInativo;
+var
+  NFSe: NFSeEtd;
+  Resultado: PreparacaoNFSeResult;
+begin
+  FResolver.ConfigurarAtivacao(False);
+  NFSe := CriarNFSe(sdpsRascunho);
+  NFSe.CIndOp := StringNullable.Create('01');
+  FNFSeRepo.NFSeToReturn := NFSe;
+  FTributosRepo.TributoToReturn := CriarTributo(CST_IBSCBS, CCLASS_TRIB);
+  FTratamentoRepo.TratamentoToReturn := CriarTratamento(CST_IBSCBS);
+  FSituacaoRepo.SituacaoToReturn := CriarSituacao(CST_IBSCBS, False);
+
+  Resultado := FService.Preparar(NFSE_ID, EMPRESA_ID, CriarConfiguracao);
+  try
+    Assert.IsTrue(Resultado.Validacoes.IsValid());
+    Assert.IsFalse(ContemValidacao(Resultado.Validacoes, 'CIndOp'));
+  finally
+    Resultado.NFSe.Free;
+  end;
+end;
+
+procedure TTestPrepararNFSeParaEmissaoServiceIndicador.DeveResolverComAmbienteDeHomologacao;
+var
+  Resultado: PreparacaoNFSeResult;
+begin
+  FNFSeRepo.NFSeToReturn := CriarNFSe(sdpsRascunho);
+  FTributosRepo.TributoToReturn := CriarTributo(CST_IBSCBS, CCLASS_TRIB);
+  FTratamentoRepo.TratamentoToReturn := CriarTratamento(CST_IBSCBS);
+  FSituacaoRepo.SituacaoToReturn := CriarSituacao(CST_IBSCBS, True);
+
+  Resultado := FService.Preparar(NFSE_ID, EMPRESA_ID, CriarConfiguracao);
+  try
+    Assert.AreEqual(1, FResolver.Chamadas);
+    Assert.AreEqual(CHAVE_NFSE_NT009_CINDOP, FResolver.UltimaChave);
+    Assert.IsTrue(FResolver.UltimoAmbiente.Tipo = aeHomologacao);
+  finally
+    Resultado.NFSe.Free;
+  end;
+end;
+
+procedure TTestPrepararNFSeParaEmissaoServiceIndicador.DeveResolverComADataLocalDeExecucao;
+var
+  Resultado: PreparacaoNFSeResult;
+begin
+  FNFSeRepo.NFSeToReturn := CriarNFSe(sdpsRascunho);
+  FTributosRepo.TributoToReturn := CriarTributo(CST_IBSCBS, CCLASS_TRIB);
+  FTratamentoRepo.TratamentoToReturn := CriarTratamento(CST_IBSCBS);
+  FSituacaoRepo.SituacaoToReturn := CriarSituacao(CST_IBSCBS, True);
+
+  Resultado := FService.Preparar(NFSE_ID, EMPRESA_ID, CriarConfiguracao);
+  try
+    Assert.IsTrue(Trunc(FResolver.UltimaData) = Date);
   finally
     Resultado.NFSe.Free;
   end;

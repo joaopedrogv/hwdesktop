@@ -25,6 +25,7 @@ uses
   IInfComplementarDFeRepositoryUnit,
   IAjustesRedBenefPcRepositoryUnit,
   INotasConsumidorRepositoryUnit,
+  IMarcoFiscalRepositoryUnit,
   INotasFiscaisRepositoryUnit, IDFeAlertasRepositoryUnit;
 
 type
@@ -56,6 +57,7 @@ type
     FNotasFiscaisRepo: INotasFiscaisRepository;
     FNotasConsumidorRepo: INotasConsumidorRepository;
     FDFeAlertasRepo: IDFeAlertasRepository;
+    FMarcoFiscalRepo: IMarcoFiscalRepository;
 
     function GetEmpresasRepo: IEmpresasRepository;
     function GetGruposFiscaisRepo: IGruposFiscaisRepository;
@@ -79,6 +81,7 @@ type
     function GetNotasConsumidorRepo: INotasConsumidorRepository;
     function GetNotasFiscaisRepo: INotasFiscaisRepository;
     function GetDFeAlertasRepo: IDFeAlertasRepository;
+    function GetMarcoFiscalRepo: IMarcoFiscalRepository;
   public
     destructor Destroy; override;
 
@@ -109,6 +112,7 @@ type
     property NotasFiscaisRepo: INotasFiscaisRepository read GetNotasFiscaisRepo;
     property NotasConsumidorRepo: INotasConsumidorRepository read GetNotasConsumidorRepo;
     property DFeAlertasRepo: IDFeAlertasRepository read GetDFeAlertasRepo;
+    property MarcoFiscalRepo: IMarcoFiscalRepository read GetMarcoFiscalRepo;
   end;
 
 implementation
@@ -130,7 +134,7 @@ uses
   NFSeRepositoryUnit,
   PedVendaRepositoryUnit, FormasPagamentoRepositoryUnit, ControleCreditosRepositoryUnit, RegrasRedBenefPcRepositoryUnit,
   AjustesRedBenefPcRepositoryUnit, NotasConsumidorRepositoryUnit, NotasFiscaisRepositoryUnit,
-  InfComplementarDFeRepositoryUnit, DFeAlertasRepositoryUnit;
+  InfComplementarDFeRepositoryUnit, DFeAlertasRepositoryUnit, MarcoFiscalRepositoryUnit;
 
 var
   GErpFeaturesRepoContainer: ErpFeaturesRepoContainer;
@@ -170,6 +174,7 @@ begin
   FNotasFiscaisRepo.Free();
   FNotasConsumidorRepo.Free();
   FDFeAlertasRepo.Free();
+  FMarcoFiscalRepo.FreeSafe();
 
   inherited;
 end;
@@ -262,6 +267,16 @@ begin
     FInfComplementarDFeRepo := InfComplementarDFeRepository.Create(FDataBaseConnection, FSession);
 
   Result := FInfComplementarDFeRepo;
+end;
+
+function ErpFeaturesRepoContainer.GetMarcoFiscalRepo: IMarcoFiscalRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FMarcoFiscalRepo) then
+    FMarcoFiscalRepo := MarcoFiscalRepository.Create(FDataBaseConnection);
+
+  Result := FMarcoFiscalRepo;
 end;
 
 class function ErpFeaturesRepoContainer.GetInstance: ErpFeaturesRepoContainer;

@@ -8,6 +8,7 @@ uses
   INFSeRepositoryUnit,
   IEntityValidatorUnit,
   ValidacaoNFSeFactoryUnit,
+  IMarcoFiscalVigenciaResolverUnit,
   NFSeAtualizarSituacaoTypesUnit,
   NFSeTypesUnit,
   DateUtils,
@@ -23,19 +24,21 @@ type
     FTributosDFeRepo: ITributosDFeRepository;
     FTratamentoClassificacaoRepo: ITratamentoClassificacaoRepository;
     FSituacaoTributariaRepo: ISituacaoTributariaRepository;
+    FMarcoFiscalResolver: IMarcoFiscalVigenciaResolver;
 
     function ObterDataReferencia(const NFSe: NFSeEtd): DateNullable;
     function ResolverIndicadorGrupoIbsCbs(const NFSe: NFSeEtd;
       const Tributo: TributoDFeContextEtd): Integer;
     function ResolverContextoIbsCbs(const NFSe: NFSeEtd; const Tributo: TributoDFeContextEtd;
-      AIndicadorGrupoIbsCbs: Integer): TValidacaoIbsCbsNFSeContext;
+      AIndicadorGrupoIbsCbs: Integer; AAplicarRegrasCIndOp: Boolean): TValidacaoIbsCbsNFSeContext;
   public
     constructor Create(
       NFSeRepo: INFSeRepository;
       OSRepo: IPedVendaRepository;
       TributosDFeRepo: ITributosDFeRepository;
       TratamentoClassificacaoRepo: ITratamentoClassificacaoRepository;
-      SituacaoTributariaRepo: ISituacaoTributariaRepository
+      SituacaoTributariaRepo: ISituacaoTributariaRepository;
+      MarcoFiscalResolver: IMarcoFiscalVigenciaResolver
     );
 
     function Preparar(
@@ -50,14 +53,17 @@ uses
   TipoTributoEnumUnit, SituacaoTributariaEtdUnit, TratamentoClassificacaoEtdUnit, ClassificacaoTributariaEtdUnit,
   TributoDFeOrigemEnumUnit, DoubleNullableUnit, TributoDFeGrupoIbsCbsEtdUnit,
   TributoDFeCredPresOpIbsCbsEtdUnit, TributoDFeIbsCbsTribRegEtdUnit,
-  UpdatePedvendaVinculoDpsNFSeCommandUnit;
+  UpdatePedvendaVinculoDpsNFSeCommandUnit,
+  MarcoFiscalConstantsUnit,
+  MarcoFiscalTypesUnit;
 
 constructor PrepararNFSeParaEmissaoService.Create(
   NFSeRepo: INFSeRepository;
   OSRepo: IPedVendaRepository;
   TributosDFeRepo: ITributosDFeRepository;
   TratamentoClassificacaoRepo: ITratamentoClassificacaoRepository;
-  SituacaoTributariaRepo: ISituacaoTributariaRepository
+  SituacaoTributariaRepo: ISituacaoTributariaRepository;
+  MarcoFiscalResolver: IMarcoFiscalVigenciaResolver
 );
 begin
   FNFSeRepo := NFSeRepo;
@@ -65,6 +71,7 @@ begin
   FTributosDFeRepo := TributosDFeRepo;
   FTratamentoClassificacaoRepo := TratamentoClassificacaoRepo;
   FSituacaoTributariaRepo := SituacaoTributariaRepo;
+  FMarcoFiscalResolver := MarcoFiscalResolver;
 end;
 
 function PrepararNFSeParaEmissaoService.Preparar(const NFSeId: string; EmpresaId: Integer;
@@ -77,6 +84,7 @@ var
   dhEmi: TDateTime;
   Tributo: TributoDFeContextEtd;
   Contexto: TValidacaoIbsCbsNFSeContext;
+  AplicarCIndOp: Boolean;
   I: Integer;
 begin
   Validacoes := ValidationEntityOutput.Create();
@@ -91,6 +99,7 @@ begin
 
   Tributo := nil;
   Contexto := nil;
+  AplicarCIndOp := False;
 
   try
     // Casos que não precisam de validação (já autorizada ou em processo de emissao)
@@ -135,8 +144,16 @@ begin
     if NFSe.LayoutNFSeComIbsCbs then
       Tributo := FTributosDFeRepo.GetById(NFSe.Id, tdfoNFSe);
 
+    if Assigned(FMarcoFiscalResolver) and NFSe.LayoutNFSeComIbsCbs
+      and Assigned(Tributo) and Assigned(Tributo.IbsCbs) then
+      AplicarCIndOp := FMarcoFiscalResolver.Resolver(
+        ChaveMarcoFiscal.Create(CHAVE_NFSE_NT009_CINDOP),
+        AmbienteExecucao.DeProducao(Config.WebService.EnvioEmProducao),
+        Date
+      ).Ativa;
+
     Contexto := ResolverContextoIbsCbs(NFSe, Tributo,
-      ResolverIndicadorGrupoIbsCbs(NFSe, Tributo));
+      ResolverIndicadorGrupoIbsCbs(NFSe, Tributo), AplicarCIndOp);
 
     // Validação
     Validator := ValidacaoNFSeFactory.BuildEmitirNoWebService(NFSe, Contexto);
@@ -192,7 +209,8 @@ begin
 end;
 
 function PrepararNFSeParaEmissaoService.ResolverContextoIbsCbs(const NFSe: NFSeEtd;
-  const Tributo: TributoDFeContextEtd; AIndicadorGrupoIbsCbs: Integer): TValidacaoIbsCbsNFSeContext;
+  const Tributo: TributoDFeContextEtd; AIndicadorGrupoIbsCbs: Integer;
+  AAplicarRegrasCIndOp: Boolean): TValidacaoIbsCbsNFSeContext;
 var
   DataReferencia: DateNullable;
   Cst: string;
@@ -240,7 +258,7 @@ begin
 
   Result := TValidacaoIbsCbsNFSeContext.Create(
     Cst, CClassTrib, DataReferencia, ClassificacaoEncontrada, CstEsperado, AIndicadorGrupoIbsCbs,
-    DetalhamentoInformado
+    DetalhamentoInformado, AAplicarRegrasCIndOp
   );
 end;
 

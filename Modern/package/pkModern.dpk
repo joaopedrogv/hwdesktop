@@ -712,6 +712,16 @@ contains
   AjustesRedBenefPcPresenter in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcPresenter.pas',
   AjustesRedBenefPcView in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcView.pas',
   ModernCadastroFormUnit in '..\UI\Infrastructure\Components\ModernCadastroFormUnit.pas' {ModernCadastroForm},
-  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas';
+  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas',
+  MarcoFiscalConstantsUnit in '..\ERP.Features\Core\Domain\Constants\Fiscal\MarcoFiscalConstantsUnit.pas',
+  MarcoFiscalTypesUnit in '..\ERP.Features\Core\Domain\Types\Fiscal\MarcoFiscalTypesUnit.pas',
+  SincronizacaoTypesUnit in '..\ERP.Features\Core\Domain\Types\Sincronizacao\SincronizacaoTypesUnit.pas',
+  MarcoFiscalEtdUnit in '..\ERP.Features\Core\Domain\Entities\Fiscal\MarcoFiscalEtdUnit.pas',
+  IMarcoFiscalApiReaderUnit in '..\ERP.Features\Core\Domain\Ports\IMarcoFiscalApiReaderUnit.pas',
+  IMarcoFiscalRepositoryUnit in '..\ERP.Features\Core\Domain\Ports\IMarcoFiscalRepositoryUnit.pas',
+  IMarcoFiscalVigenciaResolverUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\IMarcoFiscalVigenciaResolverUnit.pas',
+  MarcoFiscalPadraoRegistryUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalPadraoRegistryUnit.pas',
+  MarcoFiscalVigenciaResolverUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalVigenciaResolverUnit.pas',
+  MarcoFiscalRepositoryUnit in '..\ERP.Features\Adapters\Secondary\Repositories\MarcoFiscalRepositoryUnit.pas';
 
 end.
