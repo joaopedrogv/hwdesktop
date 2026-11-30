@@ -123,6 +123,8 @@ uses
   StringNullableUnit,
   BooleanNullableUnit,
   IntegerNullableUnit,
+  DoubleNullableUnit,
+  CurrencyNullableUnit,
   DateTimeServiceUnit,
   TipoTributoEnumUnit,
   LocalIncidenciaEnumUnit;
@@ -136,6 +138,14 @@ begin
     Result := BooleanNullable.NullInstance()
   else
     Result := BooleanNullable.Create(Value = '1');
+end;
+
+function DoubleNullableToCurrencyNullable(const Value: DoubleNullable): CurrencyNullable;
+begin
+  if Value.IsNull then
+    Result := CurrencyNullable.NullInstance()
+  else
+    Result := CurrencyNullable.Create(Value.Value);
 end;
 
 { CalculadoraApiReader }
@@ -1075,7 +1085,7 @@ begin
 
       Lista[Count] := AliquotaAdValoremEtd.CreateEtd(
         Qr.FieldAsInteger('AADV_ID'),
-        Qr.FieldAsFloat('AADV_VALOR'),
+        DoubleNullableToCurrencyNullable(Qr.FieldAsDoubleNullable('AADV_VALOR')),
         TipoTributoEnum(Qr.FieldAsInteger('AADV_TBTO_ID')),
         Qr.FieldAsIntNullable('AADV_CLTR_ID'),
         StrISOToDate(Qr.FieldAsString('AADV_INICIO_VIGENCIA')).Value,
@@ -1195,7 +1205,7 @@ begin
       begin
         Lista.Add(AliquotaAdRemEtd.Create(
           Qr.FieldAsInteger('AARE_ID'),
-          Qr.FieldAsDouble('AARE_VALOR'),
+          DoubleNullableToCurrencyNullable(Qr.FieldAsDoubleNullable('AARE_VALOR')),
           Qr.FieldAsInteger('AARE_UNMD_ID'),
           TipoTributoEnum(Qr.FieldAsInteger('AARE_TBTO_ID')),
           StrISOToDate(Qr.FieldAsString('AARE_INICIO_VIGENCIA')).Value,

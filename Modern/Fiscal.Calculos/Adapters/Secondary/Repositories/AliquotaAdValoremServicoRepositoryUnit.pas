@@ -119,7 +119,7 @@ begin
   with FConnection.ExecuteScalar(
     'SELECT aadv.AADV_VALOR ' +
     'FROM RTC_ALIQUOTA_AD_VALOREM aadv ' +
-    'WHERE aadv.AADV_TBTO_ID = :IDTRIBUTO ' +
+    'WHERE aadv.TIPO_TRIBUTO = :IDTRIBUTO ' +
     'AND aadv.AADV_CLTR_ID = :IDCLASSTRIB ' +
     'AND :data BETWEEN aadv.AADV_INICIO_VIGENCIA AND COALESCE(aadv.AADV_FIM_VIGENCIA, :data) ',
     ParametersBuilder.Create(3)
@@ -133,7 +133,7 @@ begin
       Result := CurrencyNullable.NullInstance()
 
     else
-      Result := CurrencyNullable.CreateOrNull( AsCurrency );
+      Result := CurrencyNullable.Create( AsCurrency );
 
     W := TWrapper.Create();
     W.Data := Result;

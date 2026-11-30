@@ -247,7 +247,7 @@ begin
 
     ParamsList[I] := ParametersBuilder.Create(6)
       .Add(Dado.Id)
-      .AddFloat(Dado.Valor)
+      .Add(Dado.Valor)
       .Add(Dado.UnidadeMedidaId)
       .Add(Ord(Dado.TipoTributo))
       .AddDate(Dado.InicioVigencia)
@@ -324,7 +324,7 @@ begin
   for I := 0 to High(Dados) do
     ParamsList[I] := ParametersBuilder.Create(6)
       .Add(Dados[I].Id)
-      .AddFloat(Dados[I].Valor)
+      .Add(Dados[I].Valor)
       .Add(Ord(Dados[I].TipoTributo))
       .Add(Dados[I].ClassificacaoTributariaId)
       .AddDate(Dados[I].InicioVigencia)
