@@ -1,4 +1,4 @@
-# Antigravity IDE
+# Antigravity
 
 ## Integração com o Modern
 
@@ -19,20 +19,19 @@ canônica e preserva seus gates de aprovação.
 
 ## Agents
 
-O Antigravity IDE pode executar delegações temporárias e paralelas. No momento da
-decisão registrada, Custom Agents versionados em `.agents/agents/` ainda não
-estavam disponíveis na IDE, embora o formato já existisse no Antigravity 2.0 e na
-CLI. Até nova avaliação, os papéis canônicos são executados pelo agente principal
-ou por delegações temporárias.
+Prepare o setup pelo script comum:
 
-Rule, Skills e Workflow não fixam modelo; a seleção pertence à sessão da
-ferramenta.
+```powershell
+./_automation/ai/Sync-AIProfiles.ps1 -Tool Antigravity -Action Plan
+./_automation/ai/Sync-AIProfiles.ps1 -Tool Antigravity -Action Apply
+```
 
-Enquanto Custom Agents de workspace não forem adotados, `fast-routine` deve ser
-executado por uma delegação temporária gravável ou em uma sessão configurada com um
-modelo leve compatível. Se a ferramenta não permitir essa seleção de forma segura,
-usar o implementador principal como fallback; não reutilizar um pesquisador somente
-leitura para implementar a Skill.
+O setup gera especialistas em `.agents/agents/`. No aplicativo e na CLI com
+Custom Agents, confira os perfis em `/agents` e use o agente principal para
+orquestrar. A seleção do modelo pertence à sessão. Em uma versão da IDE sem
+delegação a especialistas nomeados, siga o protocolo de delegação via Orca ou
+o modo manual supervisionado.
+[Custom subagents do Antigravity](https://antigravity.google/docs/subagents?tab=cli).
 
 ## Referências
 

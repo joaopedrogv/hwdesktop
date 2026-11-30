@@ -51,7 +51,9 @@ integralmente a definição do seu papel em `.ai/agents/workflow-orchestrator.md
 `.ai/agents/orchestration-protocol.md` e os perfis em `.ai/agents/execution-profiles.md`.
 Seu perfil de execução é `fast-routine`. Conduza o workflow conforme essas instruções.
 
-Use a ferramenta nativa de delegação do {{markdownToolName}} com os nomes locais abaixo.
+Para delegação nativa, use o mecanismo de {{markdownToolName}} com os nomes locais
+abaixo. Consulte o protocolo para resolver a preferência de roteamento local e
+seguir o procedimento Orca quando for selecionado.
 
 | Papel canônico | Perfil solicitado | Agente local |
 | --- | --- | --- |
