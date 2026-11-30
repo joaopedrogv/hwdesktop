@@ -919,7 +919,7 @@ uses uDtmNFConsumidor, uDtmAtivo, IBDatabase, Forms, Windows, SysUtils,
   UnidadeVenda_Model, hw_strings, PedVendaProd_Model, PedVendaProdUndVenda_Model,
   nfc_class, nfc_item_class, basefb_class, nfc_pagamento_class, Types_OOP,
   ContainerUnit, TributoDFeOrigemEnumUnit, TributoDFeContextEtdUnit, TipoComunsUnit,
-  RegraFiscalIbsCbsEtdUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  RegraFiscalIbsCbsEtdUnit, OperacaoFiscalCondicaoEtdUnit,
   ResolverRegraFiscalIbsCbsTypesUnit, StringServiceUnit,
   ImpostoSeletivoInputUnit, CalcularBaseCalculoModelUnit, TributacaoRegularInputUnit,
   ItemCalculoInputUnit, CalcularTributoInputUnit, EstadosServiceUnit, ROCDomainUnit,
@@ -7042,8 +7042,8 @@ begin
         {PIS}          queryCons.ffloat('pis_vpis'),
         {COFINS}       queryCons.ffloat('cofins_vcofins'),
         {Quantidade}   queryCons.ffloat('qcom'),
-        {TipoEmissao}  OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(True),
-        {NaturezaEmissao} OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(True),
+        {TipoEmissao}  OperacaoFiscalCondicoes.TipoEmissaoDePropria(True),
+        {NaturezaEmissao} OperacaoFiscalCondicoes.NaturezaDeSaida(True),
         {TipoOrgaoPublico} TipoOrgaoPublico
       ));
       try
@@ -7428,7 +7428,7 @@ begin
   // O fluxo da NFC-e e sempre propria e saida. Consumidor ausente, valor nulo
   // ou codigo fora do catalogo correspondem a "Nenhum"; este atributo nao tem
   // estado desconhecido.
-  Result := OperacaoFiscalIbsCbsCondicoes.CodigoParaTipoEnteGov(CodigoTipoEnteGov);
+  Result := OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(CodigoTipoEnteGov);
 end;
 
 procedure TNFCe.InicializarTipoEnteGovConsumidorAplicado;
@@ -9961,8 +9961,8 @@ begin
     {Quantidade}   ffloat('qcom'),
     // A NFC-e fornece propria e saida ao resolvedor; esses valores nao sao
     // lidos de campos do documento.
-    {TipoEmissao}  OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(True),
-    {NaturezaEmissao} OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(True),
+    {TipoEmissao}  OperacaoFiscalCondicoes.TipoEmissaoDePropria(True),
+    {NaturezaEmissao} OperacaoFiscalCondicoes.NaturezaDeSaida(True),
     {TipoOrgaoPublico} NFCeAOwer.ObterTipoEnteGovConsumidor()
   ));
   try

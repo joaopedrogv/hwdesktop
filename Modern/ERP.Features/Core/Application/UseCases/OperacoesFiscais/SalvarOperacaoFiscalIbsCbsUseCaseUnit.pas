@@ -36,7 +36,7 @@ implementation
 uses
   Sysutils, EntityValidatorFactoryUnit, IEntityValidatorUnit, ITransactionUnit,
   LimitesBasicosUnit, TipoComunsUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit, OperacaoFiscalIbsCbsMetadataUnit;
+  OperacaoFiscalCondicaoEtdUnit, OperacaoFiscalIbsCbsMetadataUnit;
 
 { SalvarOperacaoFiscalIbsCbsUseCase }
 
@@ -56,7 +56,7 @@ var
 begin
   // Normaliza antes de validar: duplicatas de valor sao removidas e a ordem
   // passa a ser canonica; o conjunto universal e mantido.
-  Input.Condicoes := OperacaoFiscalIbsCbsCondicoes.Normalizar(Input.Condicoes);
+  Input.Condicoes := OperacaoFiscalCondicoes.Normalizar(Input.Condicoes);
 
   validator := EntityValidatorFactory.Builder(TOperacaoFiscalIbsCbsMetadata.GetMetadata());
 
@@ -72,7 +72,7 @@ begin
   validator.Field('FimVigencia', Input.FimVigencia)
     .HasMinValue( Input.InicioVigencia, 'Final da vigência [@Value] menor que início [@MinValue] ' );
 
-  if not OperacaoFiscalIbsCbsCondicoes.Validar(Input.Condicoes, erros) then
+  if not OperacaoFiscalCondicoes.Validar(Input.Condicoes, erros) then
     for i := 0 to High(erros) do
       validator.Add('Condicoes', erros[i]);
 

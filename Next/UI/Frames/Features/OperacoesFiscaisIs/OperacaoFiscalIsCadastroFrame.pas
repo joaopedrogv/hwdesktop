@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Mask,
   Vcl.ComCtrls, Vcl.Buttons, CadastroEditorFrame, EditorCadastro, OperacoesFiscaisIsCadastroView,
   OperacoesFiscaisIsCadastroPresenter, DateTimeServiceUnit, StringNullableUnit,
-  DateAndTimeNullableUnit, OperacaoFiscalIsEtdUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  DateAndTimeNullableUnit, OperacaoFiscalIsEtdUnit, OperacaoFiscalCondicaoEtdUnit,
   SeletorEntidadeFrame, RegraFiscalSelecaoFrame, EmpresaChecklistFrame, ValidationPanelFrame,
   CondicoesOperacaoFiscalIsFrame;
 
@@ -46,7 +46,7 @@ type
     procedure LimparCampos;
     procedure LimparValidacao;
     function CopiarCondicoes(
-      const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): OperacaoFiscalIbsCbsCondicaoEtdArray;
+      const ACondicoes: OperacaoFiscalCondicaoEtdArray): OperacaoFiscalCondicaoEtdArray;
     function CopiarOperacao(const AOperacao: OperacaoFiscalIsEtd): OperacaoFiscalIsEtd;
     function CarregarSeletores(const AOperacao: OperacaoFiscalIsEtd): Boolean;
     procedure PreencherVigencias(const AOperacao: OperacaoFiscalIsEtd);
@@ -129,14 +129,14 @@ begin
 end;
 
 function TfrmOperacaoFiscalIsCadastroFrame.CopiarCondicoes(
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): OperacaoFiscalIbsCbsCondicaoEtdArray;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray): OperacaoFiscalCondicaoEtdArray;
 var
   I: Integer;
 begin
   SetLength(Result, Length(ACondicoes));
   for I := 0 to High(ACondicoes) do
     // A aba edita um conjunto proprio: os valores nao compartilham o array de origem.
-    Result[I] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
+    Result[I] := OperacaoFiscalCondicaoEtd.Create(
       ACondicoes[I].Atributo, Copy(ACondicoes[I].Valores, 0, Length(ACondicoes[I].Valores)));
 end;
 

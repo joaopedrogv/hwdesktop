@@ -24,10 +24,10 @@ wrappers in an example require their own assessment under the canonical Rules.
 
 ## Operacoes Fiscais IBS/CBS: selectors and multiple pages
 
-- [SQL dataset definition](../../../../Next/Queries/Features/OperacoesFiscaisIbsCbs/OperacoesFiscaisIbsCbsQueryDefinition.pas):
+- [SQL dataset definition](../../../../Next/Queries/Features/OperacoesFiscaisIbsCbs/OperacoesFiscaisRtcQueryDefinition.pas):
   BuildColumns, BuildGridColumns, BuildFilterDefinition, nullable row mapping and
   a checkbox read for a new search. Refresh keeps the last executed parameters.
-- [Composition](../../../../Next/Composition/Features/OperacoesFiscaisIbsCbsComposition.pas):
+- [Composition](../../../../Next/Composition/Features/OperacoesFiscaisRtcComposition.pas):
   reusable entity, fiscal-rule and company loaders configured on child frames.
 - [Editor PAS](../../../../Next/UI/Frames/Features/OperacoesFiscaisIbsCbs/OperacaoFiscalIbsCbsCadastroFrame.pas)
   and [DFM](../../../../Next/UI/Frames/Features/OperacoesFiscaisIbsCbs/OperacaoFiscalIbsCbsCadastroFrame.dfm):

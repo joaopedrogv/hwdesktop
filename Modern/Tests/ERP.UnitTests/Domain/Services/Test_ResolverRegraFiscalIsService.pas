@@ -6,7 +6,7 @@ uses
   DUnitX.TestFramework,
   TipoComunsUnit,
   DFeTypesUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   OperacaoFiscalIsEtdUnit,
   RegraFiscalIsEtdUnit,
   ResolverRegraFiscalIsTypesUnit,
@@ -24,9 +24,9 @@ type
 
     function CriarRegra(const Id, CClassTrib: string): RegraFiscalIsEtd;
     function CriarCandidato(const Id, RegraFiscalId, GrupoFiscalId: string;
-      const Condicoes: array of OperacaoFiscalIbsCbsCondicaoEtd): OperacaoFiscalIsEtd;
+      const Condicoes: array of OperacaoFiscalCondicaoEtd): OperacaoFiscalIsEtd;
     procedure AdicionarCandidato(const Id, RegraFiscalId, GrupoFiscalId: string;
-      const Condicoes: array of OperacaoFiscalIbsCbsCondicaoEtd);
+      const Condicoes: array of OperacaoFiscalCondicaoEtd);
     procedure AdicionarRegraSimples(const Id, CClassTrib: string);
 
     function Executar(const TipoEmissao: TipoEmissaoOcorrencia;
@@ -99,8 +99,8 @@ const
   OP_INTERNA_ID = 'OP-1';
   EMPRESA_ID = 1;
 
-function CriarCondicao(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  const Valores: array of Integer): OperacaoFiscalIbsCbsCondicaoEtd;
+function CriarCondicao(const Atributo: OperacaoFiscalCondicaoAtributo;
+  const Valores: array of Integer): OperacaoFiscalCondicaoEtd;
 var
   lista: TArrayInteger;
   i: Integer;
@@ -108,7 +108,7 @@ begin
   SetLength(lista, Length(Valores));
   for i := 0 to High(Valores) do
     lista[i] := Valores[i];
-  Result := OperacaoFiscalIbsCbsCondicaoEtd.Create(Atributo, lista);
+  Result := OperacaoFiscalCondicaoEtd.Create(Atributo, lista);
 end;
 
 function MensagensContem(const Analise: ResolverRegraFiscalIsAnalise;
@@ -177,10 +177,10 @@ end;
 
 function TTestResolverRegraFiscalIsService.CriarCandidato(
   const Id, RegraFiscalId, GrupoFiscalId: string;
-  const Condicoes: array of OperacaoFiscalIbsCbsCondicaoEtd): OperacaoFiscalIsEtd;
+  const Condicoes: array of OperacaoFiscalCondicaoEtd): OperacaoFiscalIsEtd;
 var
   grupo: StringNullable;
-  lista: OperacaoFiscalIbsCbsCondicaoEtdArray;
+  lista: OperacaoFiscalCondicaoEtdArray;
   i: Integer;
 begin
   if Trim(GrupoFiscalId) = '' then
@@ -212,7 +212,7 @@ end;
 
 procedure TTestResolverRegraFiscalIsService.AdicionarCandidato(
   const Id, RegraFiscalId, GrupoFiscalId: string;
-  const Condicoes: array of OperacaoFiscalIbsCbsCondicaoEtd);
+  const Condicoes: array of OperacaoFiscalCondicaoEtd);
 begin
   FOperacoesRepo.AdicionarCandidato(
     CriarCandidato(Id, RegraFiscalId, GrupoFiscalId, Condicoes));
@@ -366,7 +366,7 @@ end;
 procedure TTestResolverRegraFiscalIsService.DeveRetornarPendenciaQuandoFatoDesconhecidoAlteraResposta;
 var
   resultado: ResolverRegraFiscalIsResult;
-  pendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+  pendentes: OperacaoFiscalCondicaoAtributoArray;
 begin
   AdicionarRegraSimples('R1', '000001');
   AdicionarRegraSimples('R2', '000002');

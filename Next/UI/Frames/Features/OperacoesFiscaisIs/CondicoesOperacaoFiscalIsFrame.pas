@@ -4,7 +4,7 @@ interface
 
 uses
   System.Classes, Vcl.Forms, Vcl.Controls, Vcl.StdCtrls, Vcl.CheckLst,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit, TipoComunsUnit;
+  OperacaoFiscalCondicaoEtdUnit, TipoComunsUnit;
 
 type
   // Os checklists de condicao da operacao IS reutilizam o value object do IBS/CBS; a ligacao de tela fica propria desta
@@ -23,22 +23,22 @@ type
     FCodigosTipoOrgaoPublico: TArrayInteger;
     // Condicoes recebidas na carga: uma condicao que os checklists nao representam permanece aqui para o dominio
     // reportar a configuracao invalida em vez de descarta-la.
-    FCarregadas: OperacaoFiscalIbsCbsCondicaoEtdArray;
+    FCarregadas: OperacaoFiscalCondicaoEtdArray;
     procedure CarregarCheckList(const ACheckList: TCheckListBox;
-      const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo; var ACodigos: TArrayInteger);
-    function CheckListDoAtributo(const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TCheckListBox;
-    function CodigosDoAtributo(const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TArrayInteger;
+      const AAtributo: OperacaoFiscalCondicaoAtributo; var ACodigos: TArrayInteger);
+    function CheckListDoAtributo(const AAtributo: OperacaoFiscalCondicaoAtributo): TCheckListBox;
+    function CodigosDoAtributo(const AAtributo: OperacaoFiscalCondicaoAtributo): TArrayInteger;
     function ValoresMarcados(const ACheckList: TCheckListBox; const ACodigos: TArrayInteger): TArrayInteger;
     procedure LimparMarcas;
-    procedure MarcarCondicao(const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd);
-    function CondicaoForaDoDominio(const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean;
-    function AtributoNasCondicoes(const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
-      const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): Boolean;
+    procedure MarcarCondicao(const ACondicao: OperacaoFiscalCondicaoEtd);
+    function CondicaoForaDoDominio(const ACondicao: OperacaoFiscalCondicaoEtd): Boolean;
+    function AtributoNasCondicoes(const ACondicoes: OperacaoFiscalCondicaoEtdArray;
+      const AAtributo: OperacaoFiscalCondicaoAtributo): Boolean;
   public
     // As opcoes das condicoes sao fixas: as listas sao montadas uma unica vez, depois da carga do DFM.
     procedure CarregarOpcoes;
-    procedure Preencher(const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray);
-    function Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+    procedure Preencher(const ACondicoes: OperacaoFiscalCondicaoEtdArray);
+    function Condicoes: OperacaoFiscalCondicaoEtdArray;
     procedure Limpar;
     function ControleFoco: TWinControl;
   end;
@@ -55,19 +55,19 @@ begin
 end;
 
 procedure TfrmCondicoesOperacaoFiscalIsFrame.CarregarCheckList(const ACheckList: TCheckListBox;
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo; var ACodigos: TArrayInteger);
+  const AAtributo: OperacaoFiscalCondicaoAtributo; var ACodigos: TArrayInteger);
 var
   I: Integer;
 begin
   ACheckList.Items.Clear;
 
-  ACodigos := OperacaoFiscalIbsCbsCondicoes.ValoresDoDominio(AAtributo);
+  ACodigos := OperacaoFiscalCondicoes.ValoresDoDominio(AAtributo);
   for I := 0 to High(ACodigos) do
-    ACheckList.Items.Add(OperacaoFiscalIbsCbsCondicoes.DescricaoValor(AAtributo, ACodigos[I]));
+    ACheckList.Items.Add(OperacaoFiscalCondicoes.DescricaoValor(AAtributo, ACodigos[I]));
 end;
 
 function TfrmCondicoesOperacaoFiscalIsFrame.CheckListDoAtributo(
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TCheckListBox;
+  const AAtributo: OperacaoFiscalCondicaoAtributo): TCheckListBox;
 begin
   case AAtributo of
     ocaTipoEmissao:
@@ -83,7 +83,7 @@ begin
 end;
 
 function TfrmCondicoesOperacaoFiscalIsFrame.CodigosDoAtributo(
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TArrayInteger;
+  const AAtributo: OperacaoFiscalCondicaoAtributo): TArrayInteger;
 begin
   case AAtributo of
     ocaTipoEmissao:
@@ -127,7 +127,7 @@ begin
 end;
 
 procedure TfrmCondicoesOperacaoFiscalIsFrame.MarcarCondicao(
-  const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd);
+  const ACondicao: OperacaoFiscalCondicaoEtd);
 var
   CheckList: TCheckListBox;
   Codigos: TArrayInteger;
@@ -139,12 +139,12 @@ begin
 
   Codigos := CodigosDoAtributo(ACondicao.Atributo);
   for I := 0 to High(Codigos) do
-    if OperacaoFiscalIbsCbsCondicoes.Contem(ACondicao, Codigos[I]) then
+    if OperacaoFiscalCondicoes.Contem(ACondicao, Codigos[I]) then
       CheckList.Checked[I] := True;
 end;
 
 function TfrmCondicoesOperacaoFiscalIsFrame.CondicaoForaDoDominio(
-  const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean;
+  const ACondicao: OperacaoFiscalCondicaoEtd): Boolean;
 var
   I: Integer;
 begin
@@ -154,7 +154,7 @@ begin
     Exit;
 
   for I := 0 to High(ACondicao.Valores) do
-    if not OperacaoFiscalIbsCbsCondicoes.CodigoValido(ACondicao.Atributo, ACondicao.Valores[I]) then
+    if not OperacaoFiscalCondicoes.CodigoValido(ACondicao.Atributo, ACondicao.Valores[I]) then
     begin
       Result := True;
       Exit;
@@ -162,8 +162,8 @@ begin
 end;
 
 function TfrmCondicoesOperacaoFiscalIsFrame.AtributoNasCondicoes(
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): Boolean;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray;
+  const AAtributo: OperacaoFiscalCondicaoAtributo): Boolean;
 var
   I: Integer;
 begin
@@ -178,7 +178,7 @@ begin
 end;
 
 procedure TfrmCondicoesOperacaoFiscalIsFrame.Preencher(
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray);
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray);
 var
   I: Integer;
 begin
@@ -189,18 +189,18 @@ begin
     MarcarCondicao(FCarregadas[I]);
 end;
 
-function TfrmCondicoesOperacaoFiscalIsFrame.Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+function TfrmCondicoesOperacaoFiscalIsFrame.Condicoes: OperacaoFiscalCondicaoEtdArray;
 var
   I: Integer;
 
-  procedure Adicionar(const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo; const AValores: TArrayInteger);
+  procedure Adicionar(const AAtributo: OperacaoFiscalCondicaoAtributo; const AValores: TArrayInteger);
   begin
     // Um atributo sem valor marcado nao vira condicao; o conjunto vazio nao e gravado.
     if Length(AValores) = 0 then
       Exit;
 
     SetLength(Result, Length(Result) + 1);
-    Result[High(Result)] := OperacaoFiscalIbsCbsCondicaoEtd.Create(AAtributo, AValores);
+    Result[High(Result)] := OperacaoFiscalCondicaoEtd.Create(AAtributo, AValores);
   end;
 
 begin

@@ -1,21 +1,21 @@
-unit OperacoesFiscaisIbsCbsPresenter;
+unit OperacoesFiscaisRtcPresenter;
 
 interface
 
 uses
-  AuthorizationService, OperacoesFiscaisIbsCbsView,
+  AuthorizationService, OperacoesFiscaisRtcView,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit, RemoverOperacaoFiscalIbsCbsUseCaseUnit,
   ObterOperacaoFiscalIsPorIdUseCaseUnit, RemoverOperacaoFiscalIsUseCaseUnit,
-  NextDatasetDefinition, OperacoesFiscaisIbsCbsQueryDefinition, PresenterConsultaBase;
+  NextDatasetDefinition, OperacoesFiscaisRtcQueryDefinition, PresenterConsultaBase;
 
 type
   // A consulta autoriza, carrega e abre a aba; a gravacao e a conferencia do registro pertencem ao apresentador do
   // cadastro.
-  TOperacoesFiscaisIbsCbsPresenter = class(TPresenterConsultaBase)
+  TOperacoesFiscaisRtcPresenter = class(TPresenterConsultaBase)
   private
     // A view pertence a tela e as demais dependencias ao container de composicao: o apresentador apenas as utiliza e
     // nunca as libera.
-    FView: IOperacoesFiscaisIbsCbsView;
+    FView: IOperacoesFiscaisRtcView;
     FQueryDefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
     FRemover: RemoverOperacaoFiscalIbsCbsUseCase;
     FObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
@@ -24,7 +24,7 @@ type
     function EditarIbsCbs(const AId: string): Boolean;
     function EditarIs(const AId: string): Boolean;
   public
-    constructor Create(const AView: IOperacoesFiscaisIbsCbsView;
+    constructor Create(const AView: IOperacoesFiscaisRtcView;
       const AQueryDefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
       const AAuthorization: IAuthorizationService; AObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
       ARemover: RemoverOperacaoFiscalIbsCbsUseCase; AObterIs: ObterOperacaoFiscalIsPorIdUseCase;
@@ -96,8 +96,8 @@ begin
   Result := 'Inclusão - ' + TipoTributoFiscalEnumDisplay[ATributo];
 end;
 
-constructor TOperacoesFiscaisIbsCbsPresenter.Create(
-  const AView: IOperacoesFiscaisIbsCbsView;
+constructor TOperacoesFiscaisRtcPresenter.Create(
+  const AView: IOperacoesFiscaisRtcView;
   const AQueryDefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
   const AAuthorization: IAuthorizationService; AObter: ObterOperacaoFiscalIbsCbsPorIdUseCase;
   ARemover: RemoverOperacaoFiscalIbsCbsUseCase; AObterIs: ObterOperacaoFiscalIsPorIdUseCase;
@@ -126,7 +126,7 @@ begin
   FRemoverIs := ARemoverIs;
 end;
 
-function TOperacoesFiscaisIbsCbsPresenter.EnviarParaLixeira: Boolean;
+function TOperacoesFiscaisRtcPresenter.EnviarParaLixeira: Boolean;
 var
   Selected: TOperacaoFiscalSelecionada;
   Chave: string;
@@ -174,7 +174,7 @@ begin
   end;
 end;
 
-function TOperacoesFiscaisIbsCbsPresenter.SolicitarInclusao: Boolean;
+function TOperacoesFiscaisRtcPresenter.SolicitarInclusao: Boolean;
 var
   Tributo: TipoTributoFiscalEnum;
   Chave: string;
@@ -210,7 +210,7 @@ begin
   Result := FView.AbrirInclusao(Chave, TituloInclusao(Tributo));
 end;
 
-function TOperacoesFiscaisIbsCbsPresenter.SolicitarEdicao: Boolean;
+function TOperacoesFiscaisRtcPresenter.SolicitarEdicao: Boolean;
 var
   Selected: TOperacaoFiscalSelecionada;
   Id: string;
@@ -248,7 +248,7 @@ begin
     Result := EditarIbsCbs(Id);
 end;
 
-function TOperacoesFiscaisIbsCbsPresenter.EditarIbsCbs(const AId: string): Boolean;
+function TOperacoesFiscaisRtcPresenter.EditarIbsCbs(const AId: string): Boolean;
 var
   Operacao: OperacaoFiscalIbsCbsEtd;
   Descricao: string;
@@ -306,7 +306,7 @@ begin
   end;
 end;
 
-function TOperacoesFiscaisIbsCbsPresenter.EditarIs(const AId: string): Boolean;
+function TOperacoesFiscaisRtcPresenter.EditarIs(const AId: string): Boolean;
 var
   Operacao: OperacaoFiscalIsEtd;
   Descricao: string;

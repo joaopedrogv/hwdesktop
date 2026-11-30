@@ -30,7 +30,7 @@ uses
   IDataBaseConnectionUnit,
   StringServiceUnit,
   Classes, Contnrs, ArrayServiceUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit;
+  OperacaoFiscalCondicaoEtdUnit;
 
 type
   CondicaoPersistida = record
@@ -100,7 +100,7 @@ end;
 function CondicoesDoVinculo(
   const ARows: CondicaoPersistidaArray;
   const AOpFiscaisId: string
-): OperacaoFiscalIbsCbsCondicaoEtdArray;
+): OperacaoFiscalCondicaoEtdArray;
 var
   I, Count, AtributoAtual: Integer;
   Valores: TArrayInteger;
@@ -120,8 +120,8 @@ begin
     if TemAtributo and (ARows[I].Atributo <> AtributoAtual) then
     begin
       SetLength(Result, Count + 1);
-      Result[Count] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
-        OperacaoFiscalIbsCbsCondicoes.CodigoParaAtributo(AtributoAtual),
+      Result[Count] := OperacaoFiscalCondicaoEtd.Create(
+        OperacaoFiscalCondicoes.CodigoParaAtributo(AtributoAtual),
         Valores
       );
       Inc(Count);
@@ -137,8 +137,8 @@ begin
   if TemAtributo then
   begin
     SetLength(Result, Count + 1);
-    Result[Count] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
-      OperacaoFiscalIbsCbsCondicoes.CodigoParaAtributo(AtributoAtual),
+    Result[Count] := OperacaoFiscalCondicaoEtd.Create(
+      OperacaoFiscalCondicoes.CodigoParaAtributo(AtributoAtual),
       Valores
     );
   end;
@@ -147,7 +147,7 @@ end;
 procedure InserirCondicoes(
   const AConnection: IDataBaseConnection;
   const AOpFiscaisId: string;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray
 );
 var
   I, J: Integer;
@@ -159,7 +159,7 @@ begin
         ' VALUES (:OP_FISCAIS_ID, :ATRIBUTO, :VALOR)',
         ParametersBuilder.Create(3)
           .ByName('OP_FISCAIS_ID', AOpFiscaisId)
-          .ByName('ATRIBUTO', OperacaoFiscalIbsCbsCondicoes.AtributoParaCodigo(
+          .ByName('ATRIBUTO', OperacaoFiscalCondicoes.AtributoParaCodigo(
             ACondicoes[I].Atributo))
           .ByName('VALOR', ACondicoes[I].Valores[J])
           .Build()
@@ -169,7 +169,7 @@ end;
 procedure SubstituirCondicoes(
   const AConnection: IDataBaseConnection;
   const AOpFiscaisId: string;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray
 );
 begin
   AConnection.ExecuteCommand(

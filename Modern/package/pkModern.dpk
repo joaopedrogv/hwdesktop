@@ -306,7 +306,7 @@ contains
   ObterTiposVendasUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\TiposVendas\ObterTiposVendasUseCaseUnit.pas',
   ResolverRegraFiscalIbsCbsUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\RegrasFiscais\ResolverRegraFiscalIbsCbsUseCaseUnit.pas',
   ResolverRegraFiscalIbsCbsTypesUnit in '..\ERP.Features\Core\Application\InputPorts\ResolverRegraFiscalIbsCbsTypesUnit.pas',
-  OperacaoFiscalIbsCbsCondicaoEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsCondicaoEtdUnit.pas',
+  OperacaoFiscalCondicaoEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoFiscalCondicaoEtdUnit.pas',
   CalcularBCImpostoSeletivoUseCaseUnit in '..\Fiscal.Calculos\Core\Application\UseCases\BaseDeCalculo\CalcularBCImpostoSeletivoUseCaseUnit.pas',
   CalculoBaseCalculoServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\CalculoBaseCalculoServiceUnit.pas',
   CalcularBaseCalculoModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\CalcularBaseCalculoModelUnit.pas',

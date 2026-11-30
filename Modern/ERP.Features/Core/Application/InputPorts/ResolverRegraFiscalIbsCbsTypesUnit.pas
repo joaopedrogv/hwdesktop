@@ -5,7 +5,7 @@ interface
 uses
   TipoComunsUnit,
   DFeTypesUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   OperacaoFiscalIbsCbsEtdUnit,
   RegraFiscalIbsCbsEtdUnit;
 
@@ -79,21 +79,21 @@ type
     FStatus: ResolverRegraFiscalIbsCbsResultado;
     FRegraFiscal: RegraFiscalIbsCbsEtd;
     FMensagem: string;
-    FAtributosPendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+    FAtributosPendentes: OperacaoFiscalCondicaoAtributoArray;
     FRedundante: Boolean;
   public
     constructor Create(
       Status: ResolverRegraFiscalIbsCbsResultado;
       RegraFiscal: RegraFiscalIbsCbsEtd;
       const Mensagem: string;
-      const AtributosPendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+      const AtributosPendentes: OperacaoFiscalCondicaoAtributoArray;
       Redundante: Boolean);
     destructor Destroy; override;
 
     property Status: ResolverRegraFiscalIbsCbsResultado read FStatus;
     property RegraFiscal: RegraFiscalIbsCbsEtd read FRegraFiscal;
     property Mensagem: string read FMensagem;
-    property AtributosPendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray read FAtributosPendentes;
+    property AtributosPendentes: OperacaoFiscalCondicaoAtributoArray read FAtributosPendentes;
     property Redundante: Boolean read FRedundante;
   end;
 
@@ -187,7 +187,7 @@ constructor ResolverRegraFiscalIbsCbsResult.Create(
   Status: ResolverRegraFiscalIbsCbsResultado;
   RegraFiscal: RegraFiscalIbsCbsEtd;
   const Mensagem: string;
-  const AtributosPendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+  const AtributosPendentes: OperacaoFiscalCondicaoAtributoArray;
   Redundante: Boolean);
 begin
   inherited Create;

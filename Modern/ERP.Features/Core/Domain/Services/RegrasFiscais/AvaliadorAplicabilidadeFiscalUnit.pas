@@ -6,7 +6,7 @@ uses
   SysUtils,
   TipoComunsUnit,
   DFeTypesUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit;
+  OperacaoFiscalCondicaoEtdUnit;
 
 const
   MASCARA_DOMINIO_TIPO_EMISSAO = 3;   // codigos 1 e 2
@@ -37,10 +37,10 @@ type
     eacConfiguracaoInvalida
   );
 
-function MascaraDoCodigo(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+function MascaraDoCodigo(const Atributo: OperacaoFiscalCondicaoAtributo;
   Codigo: Integer): Integer;
-function MascaraDaCondicao(const Condicao: OperacaoFiscalIbsCbsCondicaoEtd): Integer;
-procedure MascarasDasCondicoes(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+function MascaraDaCondicao(const Condicao: OperacaoFiscalCondicaoEtd): Integer;
+procedure MascarasDasCondicoes(const Condicoes: OperacaoFiscalCondicaoEtdArray;
   out Hipotese: THipotese);
 function MascaraContida(AMascara, BMascara: Integer): Boolean;
 function HipoteseContida(const A, B: THipotese): Boolean;
@@ -48,11 +48,11 @@ function HipoteseEstritamenteMaisRestritiva(const A, B: THipotese): Boolean;
 function HipoteseIntersecaoNaoVazia(const A, B: THipotese): Boolean;
 function HipoteseMaiorQue(const A, B: THipotese): Boolean;
 
-function AvaliarCondicoes(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+function AvaliarCondicoes(const Condicoes: OperacaoFiscalCondicaoEtdArray;
   const Fatos: TFatosCondicao; out Mensagem: string): TEstadoAvaliacao;
 function HipotesesMinimas(const AHipoteses: THipoteseArray): TArrayInteger;
 function AtributosDesconhecidos(
-  const Fatos: TFatosCondicao): OperacaoFiscalIbsCbsCondicaoAtributoArray;
+  const Fatos: TFatosCondicao): OperacaoFiscalCondicaoAtributoArray;
 function IdentificacaoVinculo(const OperacaoInterna, GrupoFiscal, RegraFiscal: string;
   InicioVigencia: TDate; const VinculoId: string): string;
 
@@ -60,11 +60,11 @@ implementation
 
 { Mascaras e relacoes entre hipoteses }
 
-function MascaraDoCodigo(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+function MascaraDoCodigo(const Atributo: OperacaoFiscalCondicaoAtributo;
   Codigo: Integer): Integer;
 begin
   Result := 0;
-  if not OperacaoFiscalIbsCbsCondicoes.CodigoValido(Atributo, Codigo) then
+  if not OperacaoFiscalCondicoes.CodigoValido(Atributo, Codigo) then
     Exit;
 
   case Atributo of
@@ -75,7 +75,7 @@ begin
   end;
 end;
 
-function MascaraDaCondicao(const Condicao: OperacaoFiscalIbsCbsCondicaoEtd): Integer;
+function MascaraDaCondicao(const Condicao: OperacaoFiscalCondicaoEtd): Integer;
 var
   i: Integer;
 begin
@@ -84,7 +84,7 @@ begin
     Result := Result or MascaraDoCodigo(Condicao.Atributo, Condicao.Valores[i]);
 end;
 
-procedure MascarasDasCondicoes(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+procedure MascarasDasCondicoes(const Condicoes: OperacaoFiscalCondicaoEtdArray;
   out Hipotese: THipotese);
 var
   i: Integer;
@@ -142,7 +142,7 @@ end;
 
 { Avaliacao de condicoes }
 
-function AvaliarCondicoes(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+function AvaliarCondicoes(const Condicoes: OperacaoFiscalCondicaoEtdArray;
   const Fatos: TFatosCondicao; out Mensagem: string): TEstadoAvaliacao;
 var
   erros: TArrayString;
@@ -152,7 +152,7 @@ var
 begin
   Mensagem := '';
 
-  if not OperacaoFiscalIbsCbsCondicoes.Validar(Condicoes, erros) then
+  if not OperacaoFiscalCondicoes.Validar(Condicoes, erros) then
   begin
     Result := eacConfiguracaoInvalida;
     if Length(erros) > 0 then
@@ -170,24 +170,24 @@ begin
       ocaTipoEmissao:
         if not Fatos.TipoEmissao.IsConhecido then
           possuiPendencia := True
-        else if not OperacaoFiscalIbsCbsCondicoes.Contem(
+        else if not OperacaoFiscalCondicoes.Contem(
           Condicoes[i],
-          OperacaoFiscalIbsCbsCondicoes.TipoEmissaoParaCodigo(
+          OperacaoFiscalCondicoes.TipoEmissaoParaCodigo(
             Fatos.TipoEmissao.Valor)) then
           possuiFalso := True;
       ocaNaturezaEmissao:
         if not Fatos.NaturezaEmissao.IsConhecido then
           possuiPendencia := True
-        else if not OperacaoFiscalIbsCbsCondicoes.Contem(
+        else if not OperacaoFiscalCondicoes.Contem(
           Condicoes[i],
-          OperacaoFiscalIbsCbsCondicoes.NaturezaParaCodigo(
+          OperacaoFiscalCondicoes.NaturezaParaCodigo(
             Fatos.NaturezaEmissao.Valor)) then
           possuiFalso := True;
       ocaTipoOrgaoPublico:
         begin
-          codigoFato := OperacaoFiscalIbsCbsCondicoes.TipoEnteGovParaCodigo(
+          codigoFato := OperacaoFiscalCondicoes.TipoEnteGovParaCodigo(
             Fatos.TipoOrgaoPublico);
-          if not OperacaoFiscalIbsCbsCondicoes.Contem(Condicoes[i], codigoFato) then
+          if not OperacaoFiscalCondicoes.Contem(Condicoes[i], codigoFato) then
             possuiFalso := True;
         end;
     end;
@@ -229,7 +229,7 @@ begin
 end;
 
 function AtributosDesconhecidos(
-  const Fatos: TFatosCondicao): OperacaoFiscalIbsCbsCondicaoAtributoArray;
+  const Fatos: TFatosCondicao): OperacaoFiscalCondicaoAtributoArray;
 var
   n: Integer;
 begin

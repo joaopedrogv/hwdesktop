@@ -453,7 +453,7 @@
     ..\ERP.Features\Core\Application\UseCases\TiposVendas\ObterTiposVendasUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\RegrasFiscais\ResolverRegraFiscalIbsCbsUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\InputPorts\ResolverRegraFiscalIbsCbsTypesUnit.pas;
-    ..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsCondicaoEtdUnit.pas;
+    ..\ERP.Features\Core\Domain\Entities\OperacaoFiscalCondicaoEtdUnit.pas;
     ..\Fiscal.Calculos\Core\Application\UseCases\BaseDeCalculo\CalcularBCImpostoSeletivoUseCaseUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\CalculoBaseCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\CalcularBaseCalculoModelUnit.pas;

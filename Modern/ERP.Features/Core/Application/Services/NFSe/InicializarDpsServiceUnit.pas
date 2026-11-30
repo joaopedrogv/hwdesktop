@@ -33,7 +33,7 @@ implementation
 uses
   StrUtils, DateUtils, ConfiguracaoEtdUnit, ConfigFactoryUnit, IConfigReaderAndWriterUnit, ConfigLegacyTypes,
   IntegerNullableUnit, DateAndTimeNullableUnit, NFSeTypesUnit, StringNullableUnit, CurrencyNullableUnit, TipoComunsUnit,
-  StringServiceUnit, NFSeEtdUnit, ResolverRegraFiscalIbsCbsTypesUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  StringServiceUnit, NFSeEtdUnit, ResolverRegraFiscalIbsCbsTypesUnit, OperacaoFiscalCondicaoEtdUnit,
   EValidacaoNegocioUnit, RegraFiscalIbsCbsEtdUnit, TipoServicoEtdUnit,
   NFSeParticipanteEtdUnit, ClienteEtdUnit, NFSeParticipanteFactoryUnit, DFeTypesUnit, TipoRegraTributoDFeEnumUnit,
   NFSeIbsCbsFactoryUnit, ConfiguracaoNFSeModelUnit, VersaoAplicacaoUnit, DpsEmitirIbsCbsNacionalModelUnit;
@@ -223,8 +223,8 @@ begin
       Propria := Input.Natureza in [nemtPrestadorWS, nemtPrestadorPortal];
       Resultado := FResolverRegrasFiscais.Executar(ResolverRegraFiscalIbsCbsInput.Create(
         ConfigNFSe.OpInternaId.Value, GrupoFiscalIbsCbsId, Input.EmpresaId, Input.DataCompetencia,
-        OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(Propria),
-        OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(Propria),
+        OperacaoFiscalCondicoes.TipoEmissaoDePropria(Propria),
+        OperacaoFiscalCondicoes.NaturezaDeSaida(Propria),
         TpEnteGov
       ));
       try

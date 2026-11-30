@@ -322,7 +322,7 @@ uses
   ConsultaSqlEtdUnit in '..\ERP.Features\Core\Domain\Entities\ConsultaSqlEtdUnit.pas',
   EmpresaEtdUnit in '..\ERP.Features\Core\Domain\Entities\EmpresaEtdUnit.pas',
   GrupoFiscalEtdUnit in '..\ERP.Features\Core\Domain\Entities\GrupoFiscalEtdUnit.pas',
-  OperacaoFiscalIbsCbsCondicaoEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsCondicaoEtdUnit.pas',
+  OperacaoFiscalCondicaoEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoFiscalCondicaoEtdUnit.pas',
   OperacaoFiscalIbsCbsEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsEtdUnit.pas',
   OperacaoInternaEtdUnit in '..\ERP.Features\Core\Domain\Entities\OperacaoInternaEtdUnit.pas',
   OpInternaComTpVendaEtdUnit in '..\ERP.Features\Core\Domain\Entities\OpInternaComTpVendaEtdUnit.pas',

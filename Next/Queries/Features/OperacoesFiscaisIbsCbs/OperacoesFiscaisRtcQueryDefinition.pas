@@ -1,4 +1,4 @@
-unit OperacoesFiscaisIbsCbsQueryDefinition;
+unit OperacoesFiscaisRtcQueryDefinition;
 
 interface
 
@@ -19,7 +19,7 @@ type
 
   // Definicao de leitura das Operacoes Fiscais da RTC, unificando as duas familias de tributo. A tabela nao possui
   // empresa: o unico predicado fixo e o estado do registro, informado pela tela em cada pesquisa.
-  TOperacoesFiscaisIbsCbsQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TOperacaoFiscalSelecionada>)
+  TOperacoesFiscaisRtcQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TOperacaoFiscalSelecionada>)
   private
     function BuildColumns: TDatasetColumnDefinitions;
   protected
@@ -107,14 +107,14 @@ begin
     FilterMarker;
 end;
 
-constructor TOperacoesFiscaisIbsCbsQueryDefinition.Create(
+constructor TOperacoesFiscaisRtcQueryDefinition.Create(
   AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
   ALayoutPreferences: IColumnLayoutPreferences);
 begin
   inherited Create(AReaderFactory, AOperation, ALayoutPreferences);
 end;
 
-function TOperacoesFiscaisIbsCbsQueryDefinition.BuildColumns:
+function TOperacoesFiscaisRtcQueryDefinition.BuildColumns:
   TDatasetColumnDefinitions;
 begin
   // Cada coluna e declarada uma vez, com o tipo do filtro e o comportamento da grade. As colunas sempre visiveis
@@ -142,7 +142,7 @@ begin
   ]);
 end;
 
-procedure TOperacoesFiscaisIbsCbsQueryDefinition.Configure();
+procedure TOperacoesFiscaisRtcQueryDefinition.Configure();
 var
   Columns: TDatasetColumnDefinitions;
 begin
@@ -155,7 +155,7 @@ begin
   FFiltersDef := BuildFilterDefinition(Columns, True);
 end;
 
-class function TOperacoesFiscaisIbsCbsQueryDefinition.CriterioAdicional(ALixeira: Boolean): TFilterCriteria;
+class function TOperacoesFiscaisRtcQueryDefinition.CriterioAdicional(ALixeira: Boolean): TFilterCriteria;
 var
   Status: StatusRegistroEnum;
 begin
@@ -167,7 +167,7 @@ begin
   Result := [CreateCriterion(ActiveField, foEquals, TFilterValue.FromInteger(Ord(Status)))];
 end;
 
-function TOperacoesFiscaisIbsCbsQueryDefinition.CreateQueryDefinition(
+function TOperacoesFiscaisRtcQueryDefinition.CreateQueryDefinition(
   const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
 var
   Filters: TFilterDefinition;
@@ -180,7 +180,7 @@ begin
   Result.Sql := Result.Sql + OrderSql;
 end;
 
-function TOperacoesFiscaisIbsCbsQueryDefinition.TryGetSelected(out ASelected: TOperacaoFiscalSelecionada): Boolean;
+function TOperacoesFiscaisRtcQueryDefinition.TryGetSelected(out ASelected: TOperacaoFiscalSelecionada): Boolean;
 var
   DataSet: TDataSet;
   Consulta: QueryResult;

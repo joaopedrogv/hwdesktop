@@ -1,17 +1,17 @@
-unit OperacoesFiscaisIbsCbsForm;
+unit OperacoesFiscaisRtcForm;
 
 interface
 
 uses
   System.SysUtils, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm,
   PresenterConsultaBase, NextDatasetDefinition, FilterCriterion, LocalPreferences,
-  OperacoesFiscaisIbsCbsView, OperacoesFiscaisIbsCbsPresenter,
-  OperacoesFiscaisIbsCbsQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalIsEtdUnit,
+  OperacoesFiscaisRtcView, OperacoesFiscaisRtcPresenter,
+  OperacoesFiscaisRtcQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalIsEtdUnit,
   TipoTributoFiscalEnumUnit, EditorCadastro, Vcl.Menus, System.ImageList, Vcl.ImgList, Data.DB,
   DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
 
 type
-  TfrmOperacoesFiscaisIbsCbs = class(TfrmConsultaBase, IOperacoesFiscaisIbsCbsView)
+  TfrmOperacoesFiscaisRtc = class(TfrmConsultaBase, IOperacoesFiscaisRtcView)
     chkLixeira: TCheckBox;
     procedure btnNovoAcoesClick(Sender: TObject);
     procedure btnAlterarClick(Sender: TObject);
@@ -25,7 +25,7 @@ type
     function AbrirEdicaoIs(const AOperacao: OperacaoFiscalIsEtd): Boolean;
     function AbrirInclusao(const AChave, ATitulo: string): Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
-      const APresenter: TOperacoesFiscaisIbsCbsPresenter; const APreferences: ILocalPreferences;
+      const APresenter: TOperacoesFiscaisRtcPresenter; const APreferences: ILocalPreferences;
       const ACriarEditor: TCriarEditorCadastroComandos);
   end;
 
@@ -56,8 +56,8 @@ begin
   Adicionar(AGrupoFiscal);
 end;
 
-procedure TfrmOperacoesFiscaisIbsCbs.ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
-  const APresenter: TOperacoesFiscaisIbsCbsPresenter; const APreferences: ILocalPreferences;
+procedure TfrmOperacoesFiscaisRtc.ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
+  const APresenter: TOperacoesFiscaisRtcPresenter; const APreferences: ILocalPreferences;
   const ACriarEditor: TCriarEditorCadastroComandos);
 begin
   if APresenter = nil then
@@ -70,7 +70,7 @@ begin
   AssociarCriteriosAdicionais(
     function: TFilterCriteria
     begin
-      Result := TOperacoesFiscaisIbsCbsQueryDefinition.CriterioAdicional(chkLixeira.Checked);
+      Result := TOperacoesFiscaisRtcQueryDefinition.CriterioAdicional(chkLixeira.Checked);
     end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
@@ -85,7 +85,7 @@ begin
   btnExcluir.OnClick := btnExcluirClick;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.SelecionarTributo(out ATributo: TipoTributoFiscalEnum): Boolean;
+function TfrmOperacoesFiscaisRtc.SelecionarTributo(out ATributo: TipoTributoFiscalEnum): Boolean;
 var
   Dialogo: TfrmSelecaoTributoFiscal;
 begin
@@ -104,13 +104,13 @@ begin
   end;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.TituloAlteracao(ATributo: TipoTributoFiscalEnum;
+function TfrmOperacoesFiscaisRtc.TituloAlteracao(ATributo: TipoTributoFiscalEnum;
   const ADescricao: string): string;
 begin
   Result := 'Alterar - ' + TipoTributoFiscalEnumDisplay[ATributo] + ' - ' + ADescricao;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
+function TfrmOperacoesFiscaisRtc.AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
 var
   Id: string;
   Descricao: string;
@@ -148,7 +148,7 @@ begin
   ShowWarning('Não foi possível carregar os seletores e as empresas para a alteração: ' + FalhaCarga + '.');
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.AbrirEdicaoIs(const AOperacao: OperacaoFiscalIsEtd): Boolean;
+function TfrmOperacoesFiscaisRtc.AbrirEdicaoIs(const AOperacao: OperacaoFiscalIsEtd): Boolean;
 var
   Id: string;
   Descricao: string;
@@ -185,7 +185,7 @@ begin
   ShowWarning('Não foi possível carregar os seletores e as empresas para a alteração: ' + FalhaCarga + '.');
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.AbrirInclusao(const AChave, ATitulo: string): Boolean;
+function TfrmOperacoesFiscaisRtc.AbrirInclusao(const AChave, ATitulo: string): Boolean;
 var
   Tributo: TipoTributoFiscalEnum;
   Id: string;
@@ -224,19 +224,19 @@ begin
   ShowWarning('Não foi possível carregar os seletores e as empresas para a inclusão: ' + FalhaCarga + '.');
 end;
 
-procedure TfrmOperacoesFiscaisIbsCbs.btnNovoAcoesClick(Sender: TObject);
+procedure TfrmOperacoesFiscaisRtc.btnNovoAcoesClick(Sender: TObject);
 begin
-  TOperacoesFiscaisIbsCbsPresenter(PresenterConsulta).SolicitarInclusao;
+  TOperacoesFiscaisRtcPresenter(PresenterConsulta).SolicitarInclusao;
 end;
 
-procedure TfrmOperacoesFiscaisIbsCbs.btnAlterarClick(Sender: TObject);
+procedure TfrmOperacoesFiscaisRtc.btnAlterarClick(Sender: TObject);
 begin
-  TOperacoesFiscaisIbsCbsPresenter(PresenterConsulta).SolicitarEdicao;
+  TOperacoesFiscaisRtcPresenter(PresenterConsulta).SolicitarEdicao;
 end;
 
-procedure TfrmOperacoesFiscaisIbsCbs.btnExcluirClick(Sender: TObject);
+procedure TfrmOperacoesFiscaisRtc.btnExcluirClick(Sender: TObject);
 begin
-  if not TOperacoesFiscaisIbsCbsPresenter(PresenterConsulta).EnviarParaLixeira then
+  if not TOperacoesFiscaisRtcPresenter(PresenterConsulta).EnviarParaLixeira then
     Exit;
 
   try

@@ -1,13 +1,13 @@
-unit OperacoesFiscaisIbsCbsView;
+unit OperacoesFiscaisRtcView;
 
 interface
 
 uses
-  ConsultaBaseView, OperacoesFiscaisIbsCbsQueryDefinition,
+  ConsultaBaseView, OperacoesFiscaisRtcQueryDefinition,
   OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalIsEtdUnit, TipoTributoFiscalEnumUnit;
 
 type
-  IOperacoesFiscaisIbsCbsView = interface(IConsultaBaseView)
+  IOperacoesFiscaisRtcView = interface(IConsultaBaseView)
     ['{84B0BEDF-5168-40D8-853A-DF60E4201C0B}']
     // O modal devolve o tributo escolhido; False quando o usuario cancela, sem aba e sem autorizacao.
     function SelecionarTributo(out ATributo: TipoTributoFiscalEnum): Boolean;

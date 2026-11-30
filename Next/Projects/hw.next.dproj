@@ -195,8 +195,8 @@
             <Form>frmGruposFiscais</Form>
             <FormType>dfm</FormType>
         </DCCReference>
-        <DCCReference Include="..\UI\Forms\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisIbsCbsForm.pas">
-            <Form>frmOperacoesFiscaisIbsCbs</Form>
+        <DCCReference Include="..\UI\Forms\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisRtcForm.pas">
+            <Form>frmOperacoesFiscaisRtc</Form>
             <FormType>dfm</FormType>
         </DCCReference>
         <DCCReference Include="..\UI\Forms\Features\RegrasFiscaisRtc\RegrasFiscaisRtcForm.pas">
@@ -219,9 +219,9 @@
         <DCCReference Include="..\UI\Presenters\Shared\PresenterConsultaBase.pas"/>
         <DCCReference Include="..\UI\Presenters\Shared\PresenterCadastroBase.pas"/>
         <DCCReference Include="..\UI\Presenters\Shared\PresenterAutorizacao.pas"/>
-        <DCCReference Include="..\Queries\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisIbsCbsQueryDefinition.pas"/>
+        <DCCReference Include="..\Queries\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisRtcQueryDefinition.pas"/>
         <DCCReference Include="..\Queries\Features\RegrasFiscaisRtc\RegrasFiscaisRtcQueryDefinition.pas"/>
-        <DCCReference Include="..\UI\Presenters\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisIbsCbsPresenter.pas"/>
+        <DCCReference Include="..\UI\Presenters\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisRtcPresenter.pas"/>
         <DCCReference Include="..\UI\Presenters\Features\RegrasFiscaisRtc\RegrasFiscaisRtcPresenter.pas"/>
         <DCCReference Include="..\UI\Presenters\Features\RegraFiscalIbsCbs\RegraFiscalIbsCbsCadastroPresenter.pas"/>
         <DCCReference Include="..\UI\Presenters\Features\RegraFiscalIs\RegraFiscalIsCadastroPresenter.pas"/>
@@ -257,7 +257,7 @@
         <DCCReference Include="..\Contracts\Shared\Cadastro\ChaveEditorTributo.pas"/>
         <DCCReference Include="..\Contracts\Shared\Seletores\SelecaoEntidadeOption.pas"/>
         <DCCReference Include="..\Contracts\Shared\Seletores\RegraFiscalSelecaoOption.pas"/>
-        <DCCReference Include="..\Contracts\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisIbsCbsView.pas"/>
+        <DCCReference Include="..\Contracts\Features\OperacoesFiscaisIbsCbs\OperacoesFiscaisRtcView.pas"/>
         <DCCReference Include="..\Contracts\Features\RegrasFiscaisRtc\RegrasFiscaisRtcView.pas"/>
         <DCCReference Include="..\Contracts\Shared\Seletores\ClassificacaoTributariaSelecaoOption.pas"/>
         <DCCReference Include="..\Contracts\Features\RegraFiscalIbsCbs\RegraFiscalIbsCbsCadastroView.pas"/>
@@ -276,7 +276,7 @@
         <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas"/>
         <DCCReference Include="..\..\Modern\ERP.Features\Core\Application\UseCases\RegrasFiscais\ResolverRegraFiscalIsUseCaseUnit.pas"/>
         <DCCReference Include="..\Queries\Features\GruposFiscais\GruposFiscaisQueryDefinition.pas"/>
-        <DCCReference Include="..\Composition\Features\OperacoesFiscaisIbsCbsComposition.pas"/>
+        <DCCReference Include="..\Composition\Features\OperacoesFiscaisRtcComposition.pas"/>
         <DCCReference Include="..\Composition\Features\GruposFiscaisComposition.pas"/>
         <DCCReference Include="..\Composition\Features\RegrasFiscaisRtcComposition.pas"/>
         <DCCReference Include="..\Composition\Shared\Seletores\ClassificacaoTributariaSelecoesBuilder.pas"/>

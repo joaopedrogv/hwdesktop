@@ -1,4 +1,4 @@
-inherited frmOperacoesFiscaisIbsCbs: TfrmOperacoesFiscaisIbsCbs
+inherited frmOperacoesFiscaisRtc: TfrmOperacoesFiscaisRtc
   PixelsPerInch = 96
   TextHeight = 13
   inherited pcAbas: TPageControl

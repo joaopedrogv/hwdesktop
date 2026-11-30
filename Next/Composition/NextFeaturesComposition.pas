@@ -27,7 +27,7 @@ uses
   ResolverRegraFiscalIsUseCaseUnit, IResolverRegraFiscalIsServiceUnit,
   ResolverRegraFiscalIsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
-  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, RegrasFiscaisRtcQueryDefinition,
+  GruposFiscaisQueryDefinition, OperacoesFiscaisRtcQueryDefinition, RegrasFiscaisRtcQueryDefinition,
   EventosDFeQueryDefinition, NextDatasetDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
@@ -148,7 +148,7 @@ begin
 
   // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
   AContainer.RegisterType<INextDatasetDefinition<TOperacaoFiscalSelecionada>,
-    TOperacoesFiscaisIbsCbsQueryDefinition>.AsTransient;
+    TOperacoesFiscaisRtcQueryDefinition>.AsTransient;
 
   // A consulta de Regras Fiscais da RTC e global e recebe a mesma definicao transiente por tela.
   AContainer.RegisterType<INextDatasetDefinition<TRegraFiscalRtcSelecionada>,

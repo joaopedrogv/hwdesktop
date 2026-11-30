@@ -643,7 +643,7 @@ uses
   gs1prefix,
   ContainerUnit,
   ResolverRegraFiscalIbsCbsTypesUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   RegraFiscalIbsCbsEtdUnit,
   CalcularTributoInputUnit,
   ItemCalculoInputUnit,
@@ -6574,7 +6574,7 @@ begin
         // conforme TDQ-01); ausente/invalido resulta em Nenhum (bivalente).
         fatoTipoOrgaoPublico := tgvNenhum;
         if Assigned(FOwnerNF.cliente) then
-          fatoTipoOrgaoPublico := OperacaoFiscalIbsCbsCondicoes.CodigoParaTipoEnteGov(
+          fatoTipoOrgaoPublico := OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(
             FOwnerNF.cliente.tipo_ente_gov);
 
         with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegraFiscalIbsCbsUseCase() do

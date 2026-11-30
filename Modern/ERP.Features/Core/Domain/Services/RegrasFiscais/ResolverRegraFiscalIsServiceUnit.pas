@@ -5,7 +5,7 @@ interface
 uses
   IResolverRegraFiscalIsServiceUnit,
   ResolverRegraFiscalIsTypesUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   IOperacoesFiscaisIsRepositoryUnit,
   IRegrasFiscaisIsRepositoryUnit,
   OperacaoFiscalIsEtdUnit,
@@ -58,7 +58,7 @@ type
     Mensagem: string;
     Redundante: Boolean;
     AssinaturaConflito: string;
-    AtributosPendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+    AtributosPendentes: OperacaoFiscalCondicaoAtributoArray;
   end;
 
 function ResolucaoVazia: TResolucao;
@@ -72,7 +72,7 @@ begin
 end;
 
 function DescricaoAbrangencia(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): string;
+  const Atributo: OperacaoFiscalCondicaoAtributo): string;
 begin
   case Atributo of
     ocaTipoEmissao:
@@ -87,7 +87,7 @@ begin
 end;
 
 function DescricaoAbrangenciaFrase(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): string;
+  const Atributo: OperacaoFiscalCondicaoAtributo): string;
 begin
   case Atributo of
     ocaTipoEmissao:
@@ -102,19 +102,19 @@ begin
 end;
 
 function AtributoDeCondicaoConhecido(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): Boolean;
+  const Atributo: OperacaoFiscalCondicaoAtributo): Boolean;
 begin
   Result := (Atributo = ocaTipoEmissao) or (Atributo = ocaNaturezaEmissao) or
     (Atributo = ocaTipoOrgaoPublico);
 end;
 
 function DescricaoCondicaoInvalida(
-  const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): string;
+  const Condicoes: OperacaoFiscalCondicaoEtdArray): string;
 var
   atributosOcupados: array[1..3] of Boolean;
   i, j: Integer;
-  atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  atributoAfetado: OperacaoFiscalIbsCbsCondicaoAtributo;
+  atributo: OperacaoFiscalCondicaoAtributo;
+  atributoAfetado: OperacaoFiscalCondicaoAtributo;
 begin
   Result := 'de aplicabilidade';
   atributoAfetado := ocaInvalida;
@@ -146,44 +146,44 @@ begin
         atributoAfetado := atributo;
 
     for j := 0 to High(Condicoes[i].Valores) do
-      if not OperacaoFiscalIbsCbsCondicoes.CodigoValido(
+      if not OperacaoFiscalCondicoes.CodigoValido(
         atributo, Condicoes[i].Valores[j]) then
         if atributoAfetado = ocaInvalida then
           atributoAfetado := atributo;
   end;
 
   if atributoAfetado <> ocaInvalida then
-    Result := OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(atributoAfetado);
+    Result := OperacaoFiscalCondicoes.DescricaoAtributo(atributoAfetado);
 end;
 
-function DescricaoValoresMascara(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+function DescricaoValoresMascara(const Atributo: OperacaoFiscalCondicaoAtributo;
   Mascara: Integer): string;
 var
   dominio: TArrayInteger;
   i: Integer;
 begin
   Result := '';
-  dominio := OperacaoFiscalIbsCbsCondicoes.ValoresDoDominio(Atributo);
+  dominio := OperacaoFiscalCondicoes.ValoresDoDominio(Atributo);
 
   for i := 0 to High(dominio) do
     if (Mascara and MascaraDoCodigo(Atributo, dominio[i])) <> 0 then
     begin
       if Result <> '' then
         Result := Result + ', ';
-      Result := Result + OperacaoFiscalIbsCbsCondicoes.DescricaoValor(Atributo, dominio[i]);
+      Result := Result + OperacaoFiscalCondicoes.DescricaoValor(Atributo, dominio[i]);
     end;
 
   if Result = '' then
     Result := 'nenhum';
 end;
 
-function DescricaoAtributoMascara(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+function DescricaoAtributoMascara(const Atributo: OperacaoFiscalCondicaoAtributo;
   Mascara, MascaraCompleta: Integer): string;
 begin
   if Mascara = MascaraCompleta then
-    Result := OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(Atributo) + ': qualquer'
+    Result := OperacaoFiscalCondicoes.DescricaoAtributo(Atributo) + ': qualquer'
   else
-    Result := OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(Atributo) + ': ' +
+    Result := OperacaoFiscalCondicoes.DescricaoAtributo(Atributo) + ': ' +
       DescricaoValoresMascara(Atributo, Mascara);
 end;
 
@@ -360,7 +360,7 @@ begin
 end;
 
 function MensagemAtributosPendentes(
-  const Atributos: OperacaoFiscalIbsCbsCondicaoAtributoArray): string;
+  const Atributos: OperacaoFiscalCondicaoAtributoArray): string;
 var
   i: Integer;
 begin
@@ -369,7 +369,7 @@ begin
   begin
     if Result <> '' then
       Result := Result + ', ';
-    Result := Result + OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(Atributos[i]);
+    Result := Result + OperacaoFiscalCondicoes.DescricaoAtributo(Atributos[i]);
   end;
 
   Result := 'Informacao indispensavel pendente para concluir a determinacao: ' + Result + '.';
@@ -567,7 +567,7 @@ begin
     Result := AvaliarEscopo(Padrao, Fatos, RegrasRepo, Cache);
 end;
 
-function MesmosAtributos(const A, B: OperacaoFiscalIbsCbsCondicaoAtributoArray): Boolean;
+function MesmosAtributos(const A, B: OperacaoFiscalCondicaoAtributoArray): Boolean;
 var
   i: Integer;
 begin
@@ -656,8 +656,8 @@ begin
 end;
 
 procedure AdicionarAtributoPendente(
-  var Atributos: OperacaoFiscalIbsCbsCondicaoAtributoArray;
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo);
+  var Atributos: OperacaoFiscalCondicaoAtributoArray;
+  const Atributo: OperacaoFiscalCondicaoAtributo);
 var
   n: Integer;
 begin
@@ -677,7 +677,7 @@ var
   indicesEmissao: array of Integer;
   indicesNatureza: array of Integer;
   fatos: TFatosCondicao;
-  pendentes: OperacaoFiscalIbsCbsCondicaoAtributoArray;
+  pendentes: OperacaoFiscalCondicaoAtributoArray;
   i, j: Integer;
   todosEquivalentes: Boolean;
   resolucaoInterna: TResolucao;
@@ -837,7 +837,7 @@ begin
   begin
     candidato := OperacaoFiscalIsEtd(Candidatos[i]);
 
-    if not OperacaoFiscalIbsCbsCondicoes.Validar(candidato.Condicoes, erros) then
+    if not OperacaoFiscalCondicoes.Validar(candidato.Condicoes, erros) then
     begin
       // Um unico apontamento por configuracao invalida; os erros de validacao
       // permanecem internos e nao sao despejados ao usuario.
@@ -860,11 +860,11 @@ begin
     end;
 
     for k := 0 to High(candidato.Condicoes) do
-      if OperacaoFiscalIbsCbsCondicoes.EhUniversal(candidato.Condicoes[k]) then
+      if OperacaoFiscalCondicoes.EhUniversal(candidato.Condicoes[k]) then
         if candidato = ARascunho then
           Analise.AdicionarApontamento(ratIsObservacaoOpcoes, Format(
             '%s permite %s.',
-            [OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(
+            [OperacaoFiscalCondicoes.DescricaoAtributo(
                candidato.Condicoes[k].Atributo),
              DescricaoAbrangenciaFrase(candidato.Condicoes[k].Atributo)]))
         else
@@ -873,7 +873,7 @@ begin
             [IdentificacaoVinculo(candidato.OperacaoInternaDescricao,
                candidato.GrupoFiscalDescricao, candidato.RegraFiscalDescricao,
                candidato.InicioVigencia, candidato.Id),
-             OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(
+             OperacaoFiscalCondicoes.DescricaoAtributo(
                candidato.Condicoes[k].Atributo),
              DescricaoAbrangencia(candidato.Condicoes[k].Atributo)]));
 

@@ -1,4 +1,4 @@
-unit OperacoesFiscaisIbsCbsComposition;
+unit OperacoesFiscaisRtcComposition;
 
 interface
 
@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Vcl.Controls, NextBaseForm, EditorCadastro;
 
 type
-  TOperacoesFiscaisIbsCbsComposition = class
+  TOperacoesFiscaisRtcComposition = class
   private
     class function CriarEditorIbsCbs(AParent: TWinControl;
       const AHost: IEditorCadastroHost): TWinControl; static;
@@ -21,9 +21,9 @@ type
 implementation
 
 uses
-  OperacoesFiscaisIbsCbsForm, LocalPreferences,
-  OperacoesFiscaisIbsCbsQueryDefinition, NextDatasetDefinition,
-  OperacoesFiscaisIbsCbsPresenter, OperacoesFiscaisSelecoesBuilder,
+  OperacoesFiscaisRtcForm, LocalPreferences,
+  OperacoesFiscaisRtcQueryDefinition, NextDatasetDefinition,
+  OperacoesFiscaisRtcPresenter, OperacoesFiscaisSelecoesBuilder,
   OperacaoFiscalIbsCbsCadastroFrame, OperacoesFiscaisIbsCbsCadastroPresenter,
   OperacaoFiscalIsCadastroFrame, OperacoesFiscaisIsCadastroPresenter,
   RegraFiscalDetalhesBuilder, SelecaoEntidadeOption, RegraFiscalSelecaoOption, EmpresaOption,
@@ -36,21 +36,21 @@ uses
   ObterRegraFiscalIsPorIdUseCaseUnit, ObterClassificacaoTributariaIsUseCaseUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit, ResolverRegraFiscalIsUseCaseUnit;
 
-class function TOperacoesFiscaisIbsCbsComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
+class function TOperacoesFiscaisRtcComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
 var
-  View: TfrmOperacoesFiscaisIbsCbs;
+  View: TfrmOperacoesFiscaisRtc;
   Preferences: ILocalPreferences;
   Definition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
-  Presenter: TOperacoesFiscaisIbsCbsPresenter;
+  Presenter: TOperacoesFiscaisRtcPresenter;
 begin
   Preferences := NextSetupInstance.Resolve<ILocalPreferences>;
 
-  View := TfrmOperacoesFiscaisIbsCbs.CreateParented(AParent);
+  View := TfrmOperacoesFiscaisRtc.CreateParented(AParent);
   try
     // A definicao e transiente: cada tela resolve a propria instancia e a compartilha com o apresentador.
     Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TOperacaoFiscalSelecionada>>;
 
-    Presenter := TOperacoesFiscaisIbsCbsPresenter.Create(View, Definition,
+    Presenter := TOperacoesFiscaisRtcPresenter.Create(View, Definition,
       NextSetupInstance.Resolve<IAuthorizationService>,
       NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
       NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>,
@@ -58,7 +58,7 @@ begin
       NextSetupInstance.Resolve<RemoverOperacaoFiscalIsUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
-      View.ConfigurarTela(Definition, Presenter, Preferences, TOperacoesFiscaisIbsCbsComposition.CriarEditor);
+      View.ConfigurarTela(Definition, Presenter, Preferences, TOperacoesFiscaisRtcComposition.CriarEditor);
     except
       Presenter.Free;
       raise;
@@ -71,7 +71,7 @@ begin
   end;
 end;
 
-class function TOperacoesFiscaisIbsCbsComposition.CriarEditor(const AChave: string; AParent: TWinControl;
+class function TOperacoesFiscaisRtcComposition.CriarEditor(const AChave: string; AParent: TWinControl;
   const AHost: IEditorCadastroHost): TWinControl;
 var
   Tributo: TipoTributoFiscalEnum;
@@ -86,7 +86,7 @@ begin
     Result := CriarEditorIbsCbs(AParent, AHost);
 end;
 
-class function TOperacoesFiscaisIbsCbsComposition.CriarEditorIbsCbs(AParent: TWinControl;
+class function TOperacoesFiscaisRtcComposition.CriarEditorIbsCbs(AParent: TWinControl;
   const AHost: IEditorCadastroHost): TWinControl;
 var
   Frame: TfrmOperacaoFiscalIbsCbsCadastroFrame;
@@ -124,7 +124,7 @@ begin
   end;
 end;
 
-class function TOperacoesFiscaisIbsCbsComposition.CriarEditorIs(AParent: TWinControl;
+class function TOperacoesFiscaisRtcComposition.CriarEditorIs(AParent: TWinControl;
   const AHost: IEditorCadastroHost): TWinControl;
 var
   Frame: TfrmOperacaoFiscalIsCadastroFrame;

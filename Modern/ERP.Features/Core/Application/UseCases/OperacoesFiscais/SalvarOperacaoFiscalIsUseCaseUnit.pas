@@ -34,7 +34,7 @@ uses
   SysUtils, EntityValidatorFactoryUnit, ITransactionUnit,
   TipoComunsUnit, TipoTributoFiscalEnumUnit,
   RegraFiscalIsEtdUnit, GrupoFiscalEtdUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit, OperacaoFiscalIsMetadataUnit;
+  OperacaoFiscalCondicaoEtdUnit, OperacaoFiscalIsMetadataUnit;
 
 { SalvarOperacaoFiscalIsUseCase }
 
@@ -83,7 +83,7 @@ var
   saida: CreateEntityUseCaseOutPut;
   transacao: ITransaction;
 begin
-  Input.Condicoes := OperacaoFiscalIbsCbsCondicoes.Normalizar(Input.Condicoes);
+  Input.Condicoes := OperacaoFiscalCondicoes.Normalizar(Input.Condicoes);
 
   validator := EntityValidatorFactory.Builder(TOperacaoFiscalIsMetadata.GetMetadata());
 
@@ -102,7 +102,7 @@ begin
   if Length(Input.EmpresasId) = 0 then
     validator.Add('EmpresasId', 'Selecione ao menos uma empresa.');
 
-  if not OperacaoFiscalIbsCbsCondicoes.Validar(Input.Condicoes, erros) then
+  if not OperacaoFiscalCondicoes.Validar(Input.Condicoes, erros) then
     for i := 0 to High(erros) do
       validator.Add('Condicoes', erros[i]);
 
