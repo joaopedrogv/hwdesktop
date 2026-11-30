@@ -24,6 +24,8 @@ uses
   ObterRegraFiscalIbsCbsPorIdUseCaseUnit, RemoverRegraFiscalIbsCbsUseCaseUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
+  ResolverRegraFiscalIsUseCaseUnit, IResolverRegraFiscalIsServiceUnit,
+  ResolverRegraFiscalIsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
   GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, RegrasFiscaisRtcQueryDefinition,
   EventosDFeQueryDefinition, NextDatasetDefinition,
@@ -155,6 +157,10 @@ begin
   // A analise consulta os dois repositorios ja registrados; sem estado, o caso de uso fica como instancia unica.
   AContainer.RegisterType<IResolverRegraFiscalIbsCbsService, ResolverRegraFiscalIbsCbsService>.AsTransient;
   AContainer.RegisterType<ResolverRegraFiscalIbsCbsUseCase>.AsSingleton;
+
+  // A analise de IS usa as portas de IS ja registradas; sem estado, o caso de uso fica como instancia unica.
+  AContainer.RegisterType<IResolverRegraFiscalIsService, ResolverRegraFiscalIsService>.AsTransient;
+  AContainer.RegisterType<ResolverRegraFiscalIsUseCase>.AsSingleton;
 
   // Eventos DF-e: repositorios e leituras nao guardam estado e usam a conexao do Setup;
   // as gravacoes usam variaveis locais e sao transientes.

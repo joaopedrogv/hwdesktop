@@ -49,6 +49,7 @@ uses
   Test_SincronizadorCalculadoraService in 'Domain\Services\Test_SincronizadorCalculadoraService.pas',
   Test_OperacaoFiscalIbsCbsCondicaoEtd in 'Domain\Entities\Test_OperacaoFiscalIbsCbsCondicaoEtd.pas',
   Test_ResolverRegraFiscalIbsCbsService in 'Domain\Services\Test_ResolverRegraFiscalIbsCbsService.pas',
+  Test_ResolverRegraFiscalIsService in 'Domain\Services\Test_ResolverRegraFiscalIsService.pas',
   Test_SalvarOperacaoFiscalIbsCbsUseCase in 'Application\UseCases\Test_SalvarOperacaoFiscalIbsCbsUseCase.pas',
   Test_SalvarRegraFiscalIsUseCase in 'Application\UseCases\Test_SalvarRegraFiscalIsUseCase.pas',
   Test_SalvarOperacaoFiscalIsUseCase in 'Application\UseCases\Test_SalvarOperacaoFiscalIsUseCase.pas',

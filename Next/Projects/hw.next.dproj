@@ -270,6 +270,11 @@
         <DCCReference Include="..\..\Modern\ERP.Features\Core\Application\InputPorts\ResolverRegraFiscalIbsCbsTypesUnit.pas"/>
         <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas"/>
+        <DCCReference Include="..\..\Modern\ERP.Features\Core\Application\InputPorts\ResolverRegraFiscalIsTypesUnit.pas"/>
+        <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIsServiceUnit.pas"/>
+        <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIsServiceUnit.pas"/>
+        <DCCReference Include="..\..\Modern\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas"/>
+        <DCCReference Include="..\..\Modern\ERP.Features\Core\Application\UseCases\RegrasFiscais\ResolverRegraFiscalIsUseCaseUnit.pas"/>
         <DCCReference Include="..\Queries\Features\GruposFiscais\GruposFiscaisQueryDefinition.pas"/>
         <DCCReference Include="..\Composition\Features\OperacoesFiscaisIbsCbsComposition.pas"/>
         <DCCReference Include="..\Composition\Features\GruposFiscaisComposition.pas"/>

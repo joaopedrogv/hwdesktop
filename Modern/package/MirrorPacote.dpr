@@ -435,6 +435,7 @@ uses
   IAplicadorRedBenefPcServiceUnit in '..\ERP.Features\Core\Domain\Services\RedBenefPC\IAplicadorRedBenefPcServiceUnit.pas',
   ICalcularAjusteRedBenefPcServiceUnit in '..\ERP.Features\Core\Domain\Services\RedBenefPC\ICalcularAjusteRedBenefPcServiceUnit.pas',
   ICompilarRegistrosDeAjusteEFDRedBenefPCServiceUnit in '..\ERP.Features\Core\Domain\Services\RedBenefPC\ICompilarRegistrosDeAjusteEFDRedBenefPCServiceUnit.pas',
+  AvaliadorAplicabilidadeFiscalUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas',
   IResolverRegraFiscalIbsCbsServiceUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas',
   ResolverRegraFiscalIbsCbsServiceUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas',
   TipoServicoFactoryUnit in '..\ERP.Features\Core\Domain\Services\TiposServicos\TipoServicoFactoryUnit.pas',

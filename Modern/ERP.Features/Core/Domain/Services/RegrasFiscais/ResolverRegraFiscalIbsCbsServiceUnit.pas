@@ -35,35 +35,10 @@ uses
   DFeTypesUnit,
   CurrencyNullableUnit,
   IntegerNullableUnit,
-  StringNullableUnit;
-
-const
-  MASCARA_DOMINIO_TIPO_EMISSAO = 3;   // codigos 1 e 2
-  MASCARA_DOMINIO_NATUREZA = 3;       // codigos 1 e 2
-  MASCARA_DOMINIO_ORGAO = 127;        // codigos 0 a 6
+  StringNullableUnit,
+  AvaliadorAplicabilidadeFiscalUnit;
 
 type
-  TFatosCondicao = record
-    TipoEmissao: TipoEmissaoOcorrencia;
-    NaturezaEmissao: NaturezaEmissaoOcorrencia;
-    TipoOrgaoPublico: TipoEnteGovEnum;
-  end;
-
-  // Hipotese de aplicabilidade representada por mascaras de bits; a ordem dos
-  // candidatos devolvidos pelo repositorio nao participa da decisao.
-  THipotese = record
-    MascaraTipoEmissao: Integer;
-    MascaraNatureza: Integer;
-    MascaraOrgao: Integer;
-  end;
-
-  TEstadoAvaliacao = (
-    eacNaoAplicavel,
-    eacAplicavel,
-    eacPendente,
-    eacConfiguracaoInvalida
-  );
-
   TAvaliacaoCandidato = record
     Candidato: OperacaoFiscalIbsCbsEtd;
     Estado: TEstadoAvaliacao;
@@ -98,118 +73,6 @@ begin
   Result.Redundante := False;
   Result.AssinaturaConflito := '';
   SetLength(Result.AtributosPendentes, 0);
-end;
-
-{ Mascaras e relacoes entre hipoteses }
-
-function MascaraDoCodigo(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  Codigo: Integer): Integer;
-begin
-  Result := 0;
-  if not OperacaoFiscalIbsCbsCondicoes.CodigoValido(Atributo, Codigo) then
-    Exit;
-
-  case Atributo of
-    ocaTipoEmissao, ocaNaturezaEmissao:
-      Result := 1 shl (Codigo - 1);
-    ocaTipoOrgaoPublico:
-      Result := 1 shl Codigo;
-  end;
-end;
-
-function MascaraDaCondicao(const Condicao: OperacaoFiscalIbsCbsCondicaoEtd): Integer;
-var
-  i: Integer;
-begin
-  Result := 0;
-  for i := 0 to High(Condicao.Valores) do
-    Result := Result or MascaraDoCodigo(Condicao.Atributo, Condicao.Valores[i]);
-end;
-
-procedure MascarasDasCondicoes(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
-  out Hipotese: THipotese);
-var
-  i: Integer;
-begin
-  Hipotese.MascaraTipoEmissao := MASCARA_DOMINIO_TIPO_EMISSAO;
-  Hipotese.MascaraNatureza := MASCARA_DOMINIO_NATUREZA;
-  Hipotese.MascaraOrgao := MASCARA_DOMINIO_ORGAO;
-
-  for i := 0 to High(Condicoes) do
-    case Condicoes[i].Atributo of
-      ocaTipoEmissao:
-        Hipotese.MascaraTipoEmissao := MascaraDaCondicao(Condicoes[i]);
-      ocaNaturezaEmissao:
-        Hipotese.MascaraNatureza := MascaraDaCondicao(Condicoes[i]);
-      ocaTipoOrgaoPublico:
-        Hipotese.MascaraOrgao := MascaraDaCondicao(Condicoes[i]);
-    end;
-end;
-
-function MascaraContida(AMascara, BMascara: Integer): Boolean;
-begin
-  Result := (AMascara and BMascara) = AMascara;
-end;
-
-function HipoteseContida(const A, B: THipotese): Boolean;
-begin
-  Result :=
-    MascaraContida(A.MascaraTipoEmissao, B.MascaraTipoEmissao) and
-    MascaraContida(A.MascaraNatureza, B.MascaraNatureza) and
-    MascaraContida(A.MascaraOrgao, B.MascaraOrgao);
-end;
-
-function HipoteseEstritamenteMaisRestritiva(const A, B: THipotese): Boolean;
-begin
-  Result := HipoteseContida(A, B) and not HipoteseContida(B, A);
-end;
-
-function HipoteseIntersecaoNaoVazia(const A, B: THipotese): Boolean;
-begin
-  Result :=
-    ((A.MascaraTipoEmissao and B.MascaraTipoEmissao) <> 0) and
-    ((A.MascaraNatureza and B.MascaraNatureza) <> 0) and
-    ((A.MascaraOrgao and B.MascaraOrgao) <> 0);
-end;
-
-function HipoteseMaiorQue(const A, B: THipotese): Boolean;
-begin
-  if A.MascaraTipoEmissao <> B.MascaraTipoEmissao then
-    Result := A.MascaraTipoEmissao > B.MascaraTipoEmissao
-  else if A.MascaraNatureza <> B.MascaraNatureza then
-    Result := A.MascaraNatureza > B.MascaraNatureza
-  else
-    Result := A.MascaraOrgao > B.MascaraOrgao;
-end;
-
-{ Descricoes }
-
-function IdentificacaoVinculo(const Candidato: OperacaoFiscalIbsCbsEtd): string;
-var
-  operacaoInterna: string;
-  grupoFiscal: string;
-  regraFiscal: string;
-begin
-  operacaoInterna := Candidato.OperacaoInternaDescricao;
-  if Trim(operacaoInterna) = '' then
-    operacaoInterna := 'Operação Interna não identificada';
-
-  grupoFiscal := Candidato.GrupoFiscalDescricao;
-  if Trim(grupoFiscal) = '' then
-    grupoFiscal := 'Nenhum';
-
-  regraFiscal := Candidato.RegraFiscalDescricao;
-  if Trim(regraFiscal) = '' then
-    regraFiscal := 'Regra Fiscal não identificada';
-
-  Result := Format('%s / %s / %s / Vigência a partir de %s',
-    [operacaoInterna, grupoFiscal, regraFiscal,
-     FormatDateTime('dd/mm/yyyy', Candidato.InicioVigencia)]);
-
-  // Um rascunho ainda nao persistido nao possui Id; o prefixo o distingue dos
-  // vinculos carregados do repositorio.
-  if Trim(Candidato.Id) = '' then
-    Result := 'Nova configuração: ' + Result;
 end;
 
 function DescricaoAbrangencia(
@@ -432,65 +295,10 @@ end;
 
 function AvaliarCandidato(const Candidato: OperacaoFiscalIbsCbsEtd;
   const Fatos: TFatosCondicao): TAvaliacaoCandidato;
-var
-  erros: TArrayString;
-  i: Integer;
-  possuiPendencia, possuiFalso: Boolean;
-  codigoFato: Integer;
 begin
   Result.Candidato := Candidato;
-  Result.Estado := eacNaoAplicavel;
-  Result.Mensagem := '';
   MascarasDasCondicoes(Candidato.Condicoes, Result.Hipotese);
-
-  if not OperacaoFiscalIbsCbsCondicoes.Validar(Candidato.Condicoes, erros) then
-  begin
-    Result.Estado := eacConfiguracaoInvalida;
-    if Length(erros) > 0 then
-      Result.Mensagem := erros[0]
-    else
-      Result.Mensagem := 'Condicoes invalidas.';
-    Exit;
-  end;
-
-  possuiPendencia := False;
-  possuiFalso := False;
-
-  for i := 0 to High(Candidato.Condicoes) do
-    case Candidato.Condicoes[i].Atributo of
-      ocaTipoEmissao:
-        if not Fatos.TipoEmissao.IsConhecido then
-          possuiPendencia := True
-        else if not OperacaoFiscalIbsCbsCondicoes.Contem(
-          Candidato.Condicoes[i],
-          OperacaoFiscalIbsCbsCondicoes.TipoEmissaoParaCodigo(
-            Fatos.TipoEmissao.Valor)) then
-          possuiFalso := True;
-      ocaNaturezaEmissao:
-        if not Fatos.NaturezaEmissao.IsConhecido then
-          possuiPendencia := True
-        else if not OperacaoFiscalIbsCbsCondicoes.Contem(
-          Candidato.Condicoes[i],
-          OperacaoFiscalIbsCbsCondicoes.NaturezaParaCodigo(
-            Fatos.NaturezaEmissao.Valor)) then
-          possuiFalso := True;
-      ocaTipoOrgaoPublico:
-        begin
-          codigoFato := OperacaoFiscalIbsCbsCondicoes.TipoEnteGovParaCodigo(
-            Fatos.TipoOrgaoPublico);
-          if not OperacaoFiscalIbsCbsCondicoes.Contem(Candidato.Condicoes[i], codigoFato) then
-            possuiFalso := True;
-        end;
-    end;
-
-  // Uma condicao comprovadamente falsa descarta o vinculo mesmo que outro
-  // atributo esteja desconhecido.
-  if possuiFalso then
-    Result.Estado := eacNaoAplicavel
-  else if possuiPendencia then
-    Result.Estado := eacPendente
-  else
-    Result.Estado := eacAplicavel;
+  Result.Estado := AvaliarCondicoes(Candidato.Condicoes, Fatos, Result.Mensagem);
 end;
 
 function AvaliarLista(const Candidatos: TList;
@@ -526,7 +334,12 @@ begin
     if Avaliacoes[i].Estado = eacConfiguracaoInvalida then
     begin
       Result := Format('Configuracao invalida no vinculo %s: %s',
-        [IdentificacaoVinculo(Avaliacoes[i].Candidato), Avaliacoes[i].Mensagem]);
+        [IdentificacaoVinculo(Avaliacoes[i].Candidato.OperacaoInternaDescricao,
+           Avaliacoes[i].Candidato.GrupoFiscalDescricao,
+           Avaliacoes[i].Candidato.RegraFiscalDescricao,
+           Avaliacoes[i].Candidato.InicioVigencia,
+           Avaliacoes[i].Candidato.Id),
+         Avaliacoes[i].Mensagem]);
       Exit;
     end;
 end;
@@ -555,28 +368,6 @@ begin
       Result := True;
       Exit;
     end;
-end;
-
-function AtributosDesconhecidos(
-  const Fatos: TFatosCondicao): OperacaoFiscalIbsCbsCondicaoAtributoArray;
-var
-  n: Integer;
-begin
-  SetLength(Result, 0);
-
-  if not Fatos.TipoEmissao.IsConhecido then
-  begin
-    n := Length(Result);
-    SetLength(Result, n + 1);
-    Result[n] := ocaTipoEmissao;
-  end;
-
-  if not Fatos.NaturezaEmissao.IsConhecido then
-  begin
-    n := Length(Result);
-    SetLength(Result, n + 1);
-    Result[n] := ocaNaturezaEmissao;
-  end;
 end;
 
 function MensagemAtributosPendentes(
@@ -671,40 +462,35 @@ function ResolverAplicaveis(const Avaliacoes: TAvaliacaoCandidatoArray;
   const RegrasRepo: IRegrasFiscaisIbsCbsRepository;
   Cache: TStringList): TResolucao;
 var
-  minimas: array of Integer;
+  minimas: TArrayInteger;
+  relativas: TArrayInteger;
+  hipoteses: THipoteseArray;
+  indicesCandidatos: TArrayInteger;
   regras: array of RegraFiscalIbsCbsEtd;
-  i, j: Integer;
-  dominada: Boolean;
+  i: Integer;
   indiceRegra: Integer;
 begin
   Result := ResolucaoVazia;
   Result.Status := rrNenhumaRegra;
 
-  // Minimas: nenhuma outra hipotese aplicavel e estritamente mais restritiva.
-  SetLength(minimas, 0);
+  SetLength(hipoteses, 0);
+  SetLength(indicesCandidatos, 0);
   for i := 0 to High(Avaliacoes) do
-  begin
-    if Avaliacoes[i].Estado <> eacAplicavel then
-      Continue;
-
-    dominada := False;
-    for j := 0 to High(Avaliacoes) do
-      if (i <> j) and (Avaliacoes[j].Estado = eacAplicavel) and
-        HipoteseEstritamenteMaisRestritiva(Avaliacoes[j].Hipotese, Avaliacoes[i].Hipotese) then
-      begin
-        dominada := True;
-        Break;
-      end;
-
-    if not dominada then
+    if Avaliacoes[i].Estado = eacAplicavel then
     begin
-      SetLength(minimas, Length(minimas) + 1);
-      minimas[High(minimas)] := i;
+      SetLength(hipoteses, Length(hipoteses) + 1);
+      hipoteses[High(hipoteses)] := Avaliacoes[i].Hipotese;
+      SetLength(indicesCandidatos, Length(indicesCandidatos) + 1);
+      indicesCandidatos[High(indicesCandidatos)] := i;
     end;
-  end;
 
-  if Length(minimas) = 0 then
+  relativas := HipotesesMinimas(hipoteses);
+  if Length(relativas) = 0 then
     Exit;
+
+  SetLength(minimas, Length(relativas));
+  for i := 0 to High(relativas) do
+    minimas[i] := indicesCandidatos[relativas[i]];
 
   // A regra e carregada somente para as hipoteses que podem prevalecer.
   SetLength(regras, Length(minimas));
@@ -718,7 +504,12 @@ begin
       Result.Status := rrConfiguracaoInvalida;
       Result.Mensagem := Format(
         'Configuracao invalida no vinculo %s: regra fiscal %s nao encontrada.',
-        [IdentificacaoVinculo(Avaliacoes[indiceRegra].Candidato),
+        [IdentificacaoVinculo(
+           Avaliacoes[indiceRegra].Candidato.OperacaoInternaDescricao,
+           Avaliacoes[indiceRegra].Candidato.GrupoFiscalDescricao,
+           Avaliacoes[indiceRegra].Candidato.RegraFiscalDescricao,
+           Avaliacoes[indiceRegra].Candidato.InicioVigencia,
+           Avaliacoes[indiceRegra].Candidato.Id),
          Avaliacoes[indiceRegra].Candidato.RegraFiscalId]);
       Exit;
     end;
@@ -1065,13 +856,17 @@ begin
         Analise.AdicionarApontamento(ratValorInvalido, Format(
           'A configuração "%s" contém uma condição com um valor que o sistema ' +
           'não reconhece. Abra esse cadastro e selecione uma das opções disponíveis.',
-          [IdentificacaoVinculo(candidato)]))
+          [IdentificacaoVinculo(candidato.OperacaoInternaDescricao,
+             candidato.GrupoFiscalDescricao, candidato.RegraFiscalDescricao,
+             candidato.InicioVigencia, candidato.Id)]))
       else
         Analise.AdicionarApontamento(ratValorInvalido, Format(
           'A condição "%s" da configuração "%s" contém um valor que o sistema ' +
           'não reconhece. Abra esse cadastro e selecione uma das opções disponíveis.',
           [DescricaoCondicaoInvalida(candidato.Condicoes),
-           IdentificacaoVinculo(candidato)]));
+           IdentificacaoVinculo(candidato.OperacaoInternaDescricao,
+             candidato.GrupoFiscalDescricao, candidato.RegraFiscalDescricao,
+             candidato.InicioVigencia, candidato.Id)]));
       Continue;
     end;
 
@@ -1086,7 +881,9 @@ begin
         else
           Analise.AdicionarApontamento(ratObservacaoOpcoes, Format(
             'A configuração "%s" aceita todas as opções de %s (%s).',
-            [IdentificacaoVinculo(candidato),
+            [IdentificacaoVinculo(candidato.OperacaoInternaDescricao,
+               candidato.GrupoFiscalDescricao, candidato.RegraFiscalDescricao,
+               candidato.InicioVigencia, candidato.Id),
              OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(
                candidato.Condicoes[k].Atributo),
              DescricaoAbrangencia(candidato.Condicoes[k].Atributo)]));
@@ -1097,7 +894,9 @@ begin
       Analise.AdicionarApontamento(ratRegraAusente, Format(
         'A configuração "%s" está associada a uma Regra Fiscal que não foi ' +
         'encontrada. Abra esse cadastro e selecione a regra correspondente.',
-        [IdentificacaoVinculo(candidato)]));
+        [IdentificacaoVinculo(candidato.OperacaoInternaDescricao,
+           candidato.GrupoFiscalDescricao, candidato.RegraFiscalDescricao,
+           candidato.InicioVigencia, candidato.Id)]));
       Continue;
     end;
 
@@ -1117,8 +916,16 @@ begin
         Analise.AdicionarApontamento(ratDuplicidade, Format(
           'As configurações "%s" e "%s" podem atender à mesma operação e ' +
           'produzir o mesmo resultado tributário. Confira se ambas são necessárias.',
-          [IdentificacaoVinculo(validos[i].Candidato),
-           IdentificacaoVinculo(validos[j].Candidato)]))
+          [IdentificacaoVinculo(validos[i].Candidato.OperacaoInternaDescricao,
+             validos[i].Candidato.GrupoFiscalDescricao,
+             validos[i].Candidato.RegraFiscalDescricao,
+             validos[i].Candidato.InicioVigencia,
+             validos[i].Candidato.Id),
+           IdentificacaoVinculo(validos[j].Candidato.OperacaoInternaDescricao,
+             validos[j].Candidato.GrupoFiscalDescricao,
+             validos[j].Candidato.RegraFiscalDescricao,
+             validos[j].Candidato.InicioVigencia,
+             validos[j].Candidato.Id)]))
       else if (not HipoteseContida(validos[i].Hipotese, validos[j].Hipotese)) and
         (not HipoteseContida(validos[j].Hipotese, validos[i].Hipotese)) then
         Analise.AdicionarApontamento(ratConflito, Format(
@@ -1126,8 +933,16 @@ begin
           'indicar resultados tributários diferentes. As regras de preferência ' +
           'podem não resolver essa combinação. Revise as condições e as regras ' +
           'fiscais envolvidas para definir o tratamento desejado.',
-          [IdentificacaoVinculo(validos[i].Candidato),
-           IdentificacaoVinculo(validos[j].Candidato)]));
+          [IdentificacaoVinculo(validos[i].Candidato.OperacaoInternaDescricao,
+             validos[i].Candidato.GrupoFiscalDescricao,
+             validos[i].Candidato.RegraFiscalDescricao,
+             validos[i].Candidato.InicioVigencia,
+             validos[i].Candidato.Id),
+           IdentificacaoVinculo(validos[j].Candidato.OperacaoInternaDescricao,
+             validos[j].Candidato.GrupoFiscalDescricao,
+             validos[j].Candidato.RegraFiscalDescricao,
+             validos[j].Candidato.InicioVigencia,
+             validos[j].Candidato.Id)]));
     end;
 end;
 

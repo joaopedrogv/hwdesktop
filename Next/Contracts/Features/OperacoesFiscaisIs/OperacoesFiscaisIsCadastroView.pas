@@ -12,6 +12,7 @@ type
     function PrepararInclusao: Boolean;
     function PrepararAlteracao(const AOperacao: OperacaoFiscalIsEtd): Boolean;
     function FalhaCarga: string;
+    procedure ExibirAnaliseCondicoes(const AResumo, ARelatorio: string);
   end;
 
 implementation

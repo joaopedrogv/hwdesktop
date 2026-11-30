@@ -66,7 +66,7 @@ begin
     raise Exception.Create('A definição da consulta não foi informada.');
 
   // As validacoes precisam acontecer antes da posse. a sequencia preserva o resultado esperado
-  Attach(ADefinition, 'Operações Fiscais IBS/CBS');
+  Attach(ADefinition, 'Operações Fiscais da RTC');
   AssociarCriteriosAdicionais(
     function: TFilterCriteria
     begin

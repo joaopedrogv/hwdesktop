@@ -155,12 +155,20 @@ inherited frmOperacaoFiscalIsCadastroFrame: TfrmOperacaoFiscalIsCadastroFrame
           Left = 16
           Top = 36
           Width = 700
-          Height = 330
+          Height = 296
           TabOrder = 0
           ExplicitLeft = 16
           ExplicitTop = 36
           ExplicitWidth = 700
-          ExplicitHeight = 330
+          ExplicitHeight = 296
+        end
+        object btnVerificarCondicoes: TSpeedButton
+          Left = 16
+          Top = 340
+          Width = 140
+          Height = 25
+          Caption = 'Verificar condi'#231#245'es'
+          OnClick = btnVerificarCondicoesClick
         end
       end
     end

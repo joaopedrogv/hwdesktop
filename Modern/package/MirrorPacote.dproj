@@ -526,6 +526,7 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\IAplicadorRedBenefPcServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\ICalcularAjusteRedBenefPcServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\ICompilarRegistrosDeAjusteEFDRedBenefPCServiceUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TiposServicos\TipoServicoFactoryUnit.pas"/>

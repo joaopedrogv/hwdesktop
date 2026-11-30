@@ -3,12 +3,14 @@ unit StubRegrasFiscaisIsRepositoryUnit;
 interface
 
 uses
+  Classes,
   IRegrasFiscaisIsRepositoryUnit,
   RegraFiscalIsEtdUnit;
 
 type
   TRegrasFiscaisIsRepositoryStub = class(IRegrasFiscaisIsRepository)
   private
+    FRegras: TStringList;
     FGetByIdRetorno: RegraFiscalIsEtd;
     FGetByIdChamado: Boolean;
     FUltimoGetById: string;
@@ -26,6 +28,8 @@ type
     function Put(Input: RegraFiscalIsEtd): RegraFiscalIsEtd; override;
     function GetById(const Id: string): RegraFiscalIsEtd; override;
     function ListCurrentAndActives(const CurrentId: string): RegrasFiscaisIsEtd; override;
+
+    procedure AdicionarRegra(const Regra: RegraFiscalIsEtd);
 
     property GetByIdRetorno: RegraFiscalIsEtd
       read FGetByIdRetorno write FGetByIdRetorno;
@@ -49,10 +53,17 @@ uses
 constructor TRegrasFiscaisIsRepositoryStub.Create;
 begin
   inherited Create(nil);
+  FRegras := TStringList.Create;
 end;
 
 destructor TRegrasFiscaisIsRepositoryStub.Destroy;
+var
+  i: Integer;
 begin
+  for i := 0 to FRegras.Count - 1 do
+    if FRegras.Objects[i] <> nil then
+      RegraFiscalIsEtd(FRegras.Objects[i]).Free;
+  FRegras.Free;
   FGetByIdRetorno.Free;
   inherited;
 end;
@@ -78,11 +89,16 @@ begin
 end;
 
 function TRegrasFiscaisIsRepositoryStub.GetById(const Id: string): RegraFiscalIsEtd;
+var
+  indice: Integer;
 begin
   FGetByIdChamado := True;
   FUltimoGetById := Id;
 
-  if Assigned(FGetByIdRetorno) then
+  indice := FRegras.IndexOf(Id);
+  if indice >= 0 then
+    Result := RegraFiscalIsEtd(FRegras.Objects[indice]).Clone
+  else if Assigned(FGetByIdRetorno) then
     Result := FGetByIdRetorno.Clone
   else
     Result := nil;
@@ -95,6 +111,11 @@ begin
   FUltimoListCurrentId := CurrentId;
 
   Result := RegrasFiscaisIsEtd.Create;
+end;
+
+procedure TRegrasFiscaisIsRepositoryStub.AdicionarRegra(const Regra: RegraFiscalIsEtd);
+begin
+  FRegras.AddObject(Regra.Id, Regra);
 end;
 
 end.

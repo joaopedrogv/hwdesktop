@@ -671,6 +671,7 @@
     ..\Core\Domain\Services\Shared\EstadosServiceUnit.pas;
     ..\Core\Domain\Ports\Services\Shared\ICalculadorBaseCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\ICalculoBaseCalculoServiceUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas;
     ..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas;
     ..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\NFSe\ConcluirDoPortalNFSeUseCaseUnit.pas;

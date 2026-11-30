@@ -3,6 +3,7 @@ unit StubOperacoesFiscaisIsRepositoryUnit;
 interface
 
 uses
+  Contnrs,
   IOperacoesFiscaisIsRepositoryUnit,
   OperacaoFiscalIsEtdUnit,
   TipoComunsUnit;
@@ -10,13 +11,19 @@ uses
 type
   TOperacoesFiscaisIsRepositoryStub = class(IOperacoesFiscaisIsRepository)
   private
+    FCandidatos: TObjectList;
     FGetByIdRetorno: OperacaoFiscalIsEtd;
     FGetByIdChamado: Boolean;
+    FGetByOpInternaGrupoFiscalChamado: Boolean;
     FUltimoGetById: string;
     FPostChamado: Boolean;
     FPutChamado: Boolean;
     FFalharNoPost: Boolean;
     FFalharNoPut: Boolean;
+    FUltimaOperacaoInternaId: string;
+    FUltimoGrupoFiscalId: string;
+    FUltimaEmpresaId: Integer;
+    FUltimaData: TDate;
   public
     constructor Create;
     destructor Destroy; override;
@@ -30,20 +37,30 @@ type
       Data: TDate
     ): OperacaoFiscalIsEtdList; override;
 
+    procedure AdicionarCandidato(const Candidato: OperacaoFiscalIsEtd);
+    procedure LimparCandidatos;
+
     property GetByIdRetorno: OperacaoFiscalIsEtd
       read FGetByIdRetorno write FGetByIdRetorno;
     property GetByIdChamado: Boolean read FGetByIdChamado;
+    property GetByOpInternaGrupoFiscalChamado: Boolean
+      read FGetByOpInternaGrupoFiscalChamado;
     property UltimoGetById: string read FUltimoGetById;
     property PostChamado: Boolean read FPostChamado;
     property PutChamado: Boolean read FPutChamado;
     property FalharNoPost: Boolean read FFalharNoPost write FFalharNoPost;
     property FalharNoPut: Boolean read FFalharNoPut write FFalharNoPut;
+    property UltimaOperacaoInternaId: string read FUltimaOperacaoInternaId;
+    property UltimoGrupoFiscalId: string read FUltimoGrupoFiscalId;
+    property UltimaEmpresaId: Integer read FUltimaEmpresaId;
+    property UltimaData: TDate read FUltimaData;
   end;
 
 implementation
 
 uses
-  SysUtils;
+  SysUtils,
+  StatusRegistroEnumUnit;
 
 function Clonar(const Origem: OperacaoFiscalIsEtd): OperacaoFiscalIsEtd;
 begin
@@ -70,11 +87,13 @@ end;
 constructor TOperacoesFiscaisIsRepositoryStub.Create;
 begin
   inherited Create(nil);
+  FCandidatos := TObjectList.Create(True);
 end;
 
 destructor TOperacoesFiscaisIsRepositoryStub.Destroy;
 begin
   FGetByIdRetorno.Free;
+  FCandidatos.Free;
   inherited;
 end;
 
@@ -116,8 +135,38 @@ function TOperacoesFiscaisIsRepositoryStub.GetByOpInternaGrupoFiscal(
   const OpInternaId, GrupoFiscalId: string;
   EmpresaId: Integer;
   Data: TDate): OperacaoFiscalIsEtdList;
+var
+  i: Integer;
+  candidato: OperacaoFiscalIsEtd;
 begin
-  raise Exception.Create('GetByOpInternaGrupoFiscal nao usado no teste');
+  FGetByOpInternaGrupoFiscalChamado := True;
+  FUltimaOperacaoInternaId := OpInternaId;
+  FUltimoGrupoFiscalId := GrupoFiscalId;
+  FUltimaEmpresaId := EmpresaId;
+  FUltimaData := Data;
+
+  // Permissivo: devolve todos os candidatos ativos, mesmo de grupo diferente;
+  // o repositorio real entrega apenas o padrao quando o grupo e vazio.
+  Result := OperacaoFiscalIsEtdList.Create;
+  for i := 0 to FCandidatos.Count - 1 do
+  begin
+    candidato := OperacaoFiscalIsEtd(FCandidatos[i]);
+
+    // Espelha o filtro de ATIVO do repositorio: a lixeira nao participa da selecao.
+    if candidato.Ativo = saAtivo then
+      Result.Add(Clonar(candidato));
+  end;
+end;
+
+procedure TOperacoesFiscaisIsRepositoryStub.AdicionarCandidato(
+  const Candidato: OperacaoFiscalIsEtd);
+begin
+  FCandidatos.Add(Candidato);
+end;
+
+procedure TOperacoesFiscaisIsRepositoryStub.LimparCandidatos;
+begin
+  FCandidatos.Clear;
 end;
 
 end.

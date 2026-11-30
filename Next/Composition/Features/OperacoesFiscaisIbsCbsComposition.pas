@@ -34,7 +34,7 @@ uses
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit, ObterOperacaoFiscalIsPorIdUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit, RemoverOperacaoFiscalIsUseCaseUnit,
   ObterRegraFiscalIsPorIdUseCaseUnit, ObterClassificacaoTributariaIsUseCaseUnit,
-  ResolverRegraFiscalIbsCbsUseCaseUnit;
+  ResolverRegraFiscalIbsCbsUseCaseUnit, ResolverRegraFiscalIsUseCaseUnit;
 
 class function TOperacoesFiscaisIbsCbsComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
 var
@@ -158,7 +158,8 @@ begin
 
     Presenter := TOperacoesFiscaisIsCadastroPresenter.Create(Frame,
       NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<SalvarOperacaoFiscalIsUseCase>);
+      NextSetupInstance.Resolve<SalvarOperacaoFiscalIsUseCase>,
+      NextSetupInstance.Resolve<ResolverRegraFiscalIsUseCase>);
     Frame.ConfigurarPresenter(Presenter);
     Result := Frame;
   except

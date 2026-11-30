@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Mask,
-  Vcl.ComCtrls, CadastroEditorFrame, EditorCadastro, OperacoesFiscaisIsCadastroView,
+  Vcl.ComCtrls, Vcl.Buttons, CadastroEditorFrame, EditorCadastro, OperacoesFiscaisIsCadastroView,
   OperacoesFiscaisIsCadastroPresenter, DateTimeServiceUnit, StringNullableUnit,
   DateAndTimeNullableUnit, OperacaoFiscalIsEtdUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
   SeletorEntidadeFrame, RegraFiscalSelecaoFrame, EmpresaChecklistFrame, ValidationPanelFrame,
@@ -30,7 +30,9 @@ type
     tsCondicoes: TTabSheet;
     lblEscopo: TLabel;
     fraCondicoes: TfrmCondicoesOperacaoFiscalIsFrame;
+    btnVerificarCondicoes: TSpeedButton;
     procedure ckFimVigenciaClick(Sender: TObject);
+    procedure btnVerificarCondicoesClick(Sender: TObject);
   private
     // A alteracao recebe uma copia independente do registro carregado; o frame libera o rascunho ao ser destruido,
     // junto com a aba.
@@ -65,6 +67,7 @@ type
     function FalhaCarga: string;
     function HasPendingChanges: Boolean; override;
     function TryFocus: Boolean; override;
+    procedure ExibirAnaliseCondicoes(const AResumo, ARelatorio: string);
   protected
     function Salvar: Boolean; override;
   end;
@@ -72,6 +75,9 @@ type
 implementation
 
 {$R *.dfm}
+
+uses
+  AnaliseCondicoesForm;
 
 const
   // Identificacao das cargas que interrompem a preparacao da aba.
@@ -378,6 +384,26 @@ begin
   begin
     fraOperacaoInterna.ControleEdicao.SetFocus;
     Result := True;
+  end;
+end;
+
+procedure TfrmOperacaoFiscalIsCadastroFrame.btnVerificarCondicoesClick(Sender: TObject);
+begin
+  if not AplicarCamposAoRascunho then
+    Exit;
+  Presenter.AnalisarCondicoes(FRascunho);
+end;
+
+procedure TfrmOperacaoFiscalIsCadastroFrame.ExibirAnaliseCondicoes(const AResumo, ARelatorio: string);
+var
+  Dialogo: TfrmAnaliseCondicoes;
+begin
+  Dialogo := TfrmAnaliseCondicoes.Create(nil);
+  try
+    Dialogo.Configure(AResumo, ARelatorio);
+    Dialogo.ShowModal;
+  finally
+    Dialogo.Free;
   end;
 end;
 

@@ -175,6 +175,7 @@
         <DCCReference Include="Support\Fakes\StubOperacoesFiscaisIsRepositoryUnit.pas"/>
         <DCCReference Include="Application\UseCases\Test_SalvarRegraFiscalIsUseCase.pas"/>
         <DCCReference Include="Application\UseCases\Test_SalvarOperacaoFiscalIsUseCase.pas"/>
+        <DCCReference Include="Domain\Services\Test_ResolverRegraFiscalIsService.pas"/>
         <DCCReference Include="Application\UseCases\Test_ListarGruposFiscaisUseCase.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

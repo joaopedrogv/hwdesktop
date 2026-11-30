@@ -498,6 +498,7 @@ contains
   EstadosServiceUnit in '..\Core\Domain\Services\Shared\EstadosServiceUnit.pas',
   ICalculadorBaseCalculoServiceUnit in '..\Core\Domain\Ports\Services\Shared\ICalculadorBaseCalculoServiceUnit.pas',
   ICalculoBaseCalculoServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\ICalculoBaseCalculoServiceUnit.pas',
+  AvaliadorAplicabilidadeFiscalUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas',
   IResolverRegraFiscalIbsCbsServiceUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas',
   ResolverRegraFiscalIbsCbsServiceUnit in '..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas',
   ConcluirDoPortalNFSeUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\NFSe\ConcluirDoPortalNFSeUseCaseUnit.pas',

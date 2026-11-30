@@ -8828,7 +8828,7 @@ var
   Options: THwNextOpenOptions;
 begin
   Options := NextQueryOptions();
-  Options.DisplayTitle := 'Operações Fiscais IBS/CBS';
+  Options.DisplayTitle := 'Operações Fiscais da RTC';
   OpenNextView(Self, 'operacoes.fiscais.ibscbs', Options);
 end;
 
