@@ -1836,7 +1836,7 @@ function Test-AISetup {
         [pscustomobject]@{ Code=$LASTEXITCODE; Output=($output -join [Environment]::NewLine) }
     }
     function InstalledHashes {
-        $rows = foreach ($relative in @('.kilo','.agents')) {
+        $rows = foreach ($relative in @('.kilo','.opencode','.codex','.claude','.agents')) {
             $directory = Join-Path $project $relative
             if ([IO.Directory]::Exists($directory)) {
                 Get-ChildItem -LiteralPath $directory -Recurse -File | Sort-Object FullName | ForEach-Object {
@@ -1968,6 +1968,44 @@ function Test-AISetup {
             [IO.File]::Delete((Join-Path $project '_automation/config/ai-models.local.json'))
             $result = InvokeSetup @('-Action','Remove') OpenCode
             Assert-Check ($result.Code -eq 0 -and -not (Test-Path -LiteralPath $localReview) -and (Test-Path -LiteralPath (Join-Path $project '.opencode/opencode.jsonc')) -and (Test-Path -LiteralPath (Join-Path $project '.kilo/.modern-ai-setup.json')) -and (Test-Path -LiteralPath (Join-Path $project '.agents/.modern-ai-setup.json'))) 'Remove OpenCode preserva a configuração pessoal, Kilo e Shared'
+
+            $profiles = @{ schemaVersion = 1; executionProfiles = @{} }
+            foreach ($profile in @('fast-routine', 'balanced-work', 'quality-critical')) {
+                $profiles.executionProfiles[$profile] = @{
+                    codex = @{ model = 'fixture-model'; reasoningEffort = 'medium' }
+                }
+            }
+            WriteFixture '_automation/config/ai-models.local.json' ($profiles | ConvertTo-Json -Depth 6)
+            WriteFixture '.claude/agents/planner.md' 'perfil pessoal ficticio'
+            $hashes = InstalledHashes
+            $result = InvokeSetup @('-Action','Apply') All
+            Assert-Check ($result.Code -ne 0 -and (InstalledHashes) -ceq $hashes) 'Conflito no Claude interrompe Apply All antes de escrever em qualquer cliente'
+            [IO.File]::Delete((Join-Path $project '.claude/agents/planner.md'))
+            WriteFixture '.claude/settings.local.json' '{"local":"preservar"}'
+            WriteFixture '.agents/agents/meu-agente.md' 'perfil pessoal ficticio'
+
+            $result = InvokeSetup @('-Action','Apply') All
+            if ($result.Code -ne 0) { throw $result.Output }
+            $claude = [IO.File]::ReadAllText((Join-Path $project '.claude/agents/implementer-critical.md'))
+            $antigravity = [IO.File]::ReadAllText((Join-Path $project '.agents/agents/reviewer.md'))
+            $codex = [IO.File]::ReadAllText((Join-Path $project '.codex/agents/reviewer.toml'))
+            $claudeCommand = [IO.File]::ReadAllText((Join-Path $project '.claude/skills/implement-erp-feature/SKILL.md'))
+            $sharedCommand = [IO.File]::ReadAllText((Join-Path $project '.agents/skills/implement-erp-feature/SKILL.md'))
+            Assert-Check ($claude.Contains('model: inherit') -and $claude.Contains('.ai/agents/increment-implementer.md') -and $claude.Contains('quality-critical')) 'Claude gera o agente nomeado com o papel e o perfil canônicos'
+            Assert-Check ($antigravity.Contains('subagent: true') -and $antigravity.Contains('mainAgent: false') -and $antigravity.Contains('.ai/agents/increment-reviewer.md')) 'Antigravity gera o agente de revisão para delegação nativa'
+            Assert-Check ($codex.Contains('model = "fixture-model"') -and $sharedCommand.Contains('native Codex invocation')) 'Codex preserva o mapeamento de modelos e a espera nativa'
+            Assert-Check ($claudeCommand -ceq $sharedCommand -and $sharedCommand.Contains('optional local routing preferences') -and $sharedCommand.Contains('invoke_subagent')) 'Wrappers compartilham roteamento nativo e encaminham a delegação Orca ao protocolo'
+            $result = InvokeSetup @('-Action','Check') All
+            Assert-Check ($result.Code -eq 0) 'Check confirma todos os clientes e Shared'
+            $hashes = InstalledHashes
+            $result = InvokeSetup @('-Action','Apply') All
+            Assert-Check ($result.Code -eq 0 -and (InstalledHashes) -ceq $hashes) 'Apply All é idempotente com os novos clientes'
+            $result = InvokeSetup @('-Action','Remove') Shared
+            Assert-Check ($result.Code -ne 0 -and $result.Output.Contains('Antigravity') -and (InstalledHashes) -ceq $hashes) 'Shared permanece instalado enquanto o Antigravity depende dele'
+            $result = InvokeSetup @('-Action','Remove') Antigravity
+            Assert-Check ($result.Code -eq 0 -and -not [IO.File]::Exists((Join-Path $project '.agents/agents/reviewer.md')) -and [IO.File]::Exists((Join-Path $project '.agents/agents/meu-agente.md')) -and [IO.File]::Exists((Join-Path $project '.agents/skills/implement-erp-feature/SKILL.md'))) 'Remove Antigravity preserva o agente pessoal e os wrappers de Shared'
+            $result = InvokeSetup @('-Action','Remove') Claude
+            Assert-Check ($result.Code -eq 0 -and -not [IO.File]::Exists((Join-Path $project '.claude/agents/implementer-critical.md')) -and [IO.File]::Exists((Join-Path $project '.claude/settings.local.json'))) 'Remove Claude preserva suas preferências pessoais'
 
             $statePath=Join-Path $project '.kilo/.modern-ai-setup.json'
             $state=Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
