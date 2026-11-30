@@ -11,6 +11,8 @@ type
   TGruposFiscaisRepositoryStub = class(IGruposFiscaisRepository)
   private
     FListRetorno: GruposFiscaisEtd;
+    FGetByIdRetorno: GrupoFiscalEtd;
+    FUltimoGetById: string;
     FListChamado: Boolean;
     FUltimoListCurrentId: string;
     FUltimoListTipoTributo: TipoTributoFiscalEnum;
@@ -27,6 +29,8 @@ type
     procedure RemoverLogicamente(const Id: string); override;
 
     property ListRetorno: GruposFiscaisEtd read FListRetorno write FListRetorno;
+    property GetByIdRetorno: GrupoFiscalEtd read FGetByIdRetorno write FGetByIdRetorno;
+    property UltimoGetById: string read FUltimoGetById;
     property ListChamado: Boolean read FListChamado;
     property UltimoListCurrentId: string read FUltimoListCurrentId;
     property UltimoListTipoTributo: TipoTributoFiscalEnum read FUltimoListTipoTributo;
@@ -47,6 +51,7 @@ end;
 destructor TGruposFiscaisRepositoryStub.Destroy;
 begin
   FListRetorno.Free;
+  FGetByIdRetorno.Free;
   inherited;
 end;
 
@@ -62,7 +67,12 @@ end;
 
 function TGruposFiscaisRepositoryStub.GetById(const Id: string): GrupoFiscalEtd;
 begin
-  raise Exception.Create('GetById nao usado no teste');
+  FUltimoGetById := Id;
+
+  if Assigned(FGetByIdRetorno) then
+    Result := GrupoFiscalEtd(FGetByIdRetorno.Clone)
+  else
+    Result := nil;
 end;
 
 function TGruposFiscaisRepositoryStub.ListCurrentAndActives(

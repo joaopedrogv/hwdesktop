@@ -172,7 +172,9 @@
         <DCCReference Include="Support\Fakes\StubRegrasFiscaisIsRepositoryUnit.pas"/>
         <DCCReference Include="Support\Fakes\StubGruposFiscaisRepositoryUnit.pas"/>
         <DCCReference Include="Support\Fakes\StubClassificacaoTributariaRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubOperacoesFiscaisIsRepositoryUnit.pas"/>
         <DCCReference Include="Application\UseCases\Test_SalvarRegraFiscalIsUseCase.pas"/>
+        <DCCReference Include="Application\UseCases\Test_SalvarOperacaoFiscalIsUseCase.pas"/>
         <DCCReference Include="Application\UseCases\Test_ListarGruposFiscaisUseCase.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

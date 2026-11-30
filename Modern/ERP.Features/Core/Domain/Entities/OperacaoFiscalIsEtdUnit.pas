@@ -1,0 +1,105 @@
+unit OperacaoFiscalIsEtdUnit;
+
+interface
+
+uses
+  Contnrs,
+  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  TipoComunsUnit,
+  StringNullableUnit,
+  DateAndTimeNullableUnit,
+  StatusRegistroEnumUnit;
+
+type
+  OperacaoFiscalIsEtd = class
+  private
+    FId: string;
+    FOperacaoInternaId: string;
+    FRegraFiscalId: string;
+    FGrupoFiscalId: StringNullable;
+    FInicioVigencia: TDate;
+    FFimVigencia: DateNullable;
+    FDataCadastro: TDateTime;
+    FDataAlteracao: TDateTime;
+    FAtivo: StatusRegistroEnum;
+    FEmpresasId: TArrayInteger;
+    FCondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+    FOperacaoInternaDescricao: string;
+    FGrupoFiscalDescricao: string;
+    FRegraFiscalDescricao: string;
+  public
+    constructor Create(); overload;
+    constructor Create(
+      const Id: string;
+      const OperacaoInternaId: string;
+      const RegraFiscalId: string;
+      const GrupoFiscalId: StringNullable;
+      InicioVigencia: TDate;
+      const FimVigencia: DateNullable;
+      DataCadastro: TDateTime;
+      DataAlteracao: TDateTime;
+      Ativo: StatusRegistroEnum;
+      const EmpresasId: TArrayInteger
+    ); overload;
+
+    property Id: string read FId;
+    property OperacaoInternaId: string read FOperacaoInternaId write FOperacaoInternaId;
+    property RegraFiscalId: string read FRegraFiscalId write FRegraFiscalId;
+    property GrupoFiscalId: StringNullable read FGrupoFiscalId write FGrupoFiscalId;
+    property InicioVigencia: TDate read FInicioVigencia write FInicioVigencia;
+    property FimVigencia: DateNullable read FFimVigencia write FFimVigencia;
+    property DataCadastro: TDateTime read FDataCadastro;
+    property DataAlteracao: TDateTime read FDataAlteracao;
+    property Ativo: StatusRegistroEnum read FAtivo write FAtivo;
+    property EmpresasId: TArrayInteger read FEmpresasId write FEmpresasId;
+    property Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray read FCondicoes write FCondicoes;
+    property OperacaoInternaDescricao: string read FOperacaoInternaDescricao write FOperacaoInternaDescricao;
+    property GrupoFiscalDescricao: string read FGrupoFiscalDescricao write FGrupoFiscalDescricao;
+    property RegraFiscalDescricao: string read FRegraFiscalDescricao write FRegraFiscalDescricao;
+  end;
+
+  OperacaoFiscalIsEtdList = class(TObjectList);
+
+implementation
+
+uses
+  SysUtils;
+
+{ OperacaoFiscalIsEtd }
+
+constructor OperacaoFiscalIsEtd.Create;
+begin
+  FId := '';
+  FAtivo := saAtivo;
+  FInicioVigencia := Date();
+  SetLength(FEmpresasId, 0);
+  SetLength(FCondicoes, 0);
+end;
+
+constructor OperacaoFiscalIsEtd.Create(
+  const Id: string;
+  const OperacaoInternaId: string;
+  const RegraFiscalId: string;
+  const GrupoFiscalId: StringNullable;
+  InicioVigencia: TDate;
+  const FimVigencia: DateNullable;
+  DataCadastro: TDateTime;
+  DataAlteracao: TDateTime;
+  Ativo: StatusRegistroEnum;
+  const EmpresasId: TArrayInteger
+);
+begin
+  FId := Id;
+  FOperacaoInternaId := OperacaoInternaId;
+  FRegraFiscalId := RegraFiscalId;
+  FGrupoFiscalId := GrupoFiscalId;
+  FInicioVigencia := InicioVigencia;
+  FFimVigencia := FimVigencia;
+  FDataCadastro := DataCadastro;
+  FDataAlteracao := DataAlteracao;
+  FAtivo := Ativo;
+  FEmpresasId := EmpresasId;
+  SetLength(FCondicoes, 0);
+end;
+
+end.

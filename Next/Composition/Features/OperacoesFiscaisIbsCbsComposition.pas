@@ -7,6 +7,11 @@ uses
 
 type
   TOperacoesFiscaisIbsCbsComposition = class
+  private
+    class function CriarEditorIbsCbs(AParent: TWinControl;
+      const AHost: IEditorCadastroHost): TWinControl; static;
+    class function CriarEditorIs(AParent: TWinControl;
+      const AHost: IEditorCadastroHost): TWinControl; static;
   public
     class function CriarConsulta(AParent: HWND): TfrmNextBase; static;
     class function CriarEditor(const AChave: string; AParent: TWinControl;
@@ -20,13 +25,16 @@ uses
   OperacoesFiscaisIbsCbsQueryDefinition, NextDatasetDefinition,
   OperacoesFiscaisIbsCbsPresenter, OperacoesFiscaisSelecoesBuilder,
   OperacaoFiscalIbsCbsCadastroFrame, OperacoesFiscaisIbsCbsCadastroPresenter,
-  SelecaoEntidadeOption, RegraFiscalSelecaoOption, EmpresaOption,
-  AuthorizationService, NextSetup, EmpresaOptionsBuilder,
-  ListarOperacoesInternasUseCaseUnit, ListarGruposFiscaisUseCaseUnit,
-  ListarRegrasFiscaisUseCaseUnit, ListarEmpresasUseCaseUnit,
-  SalvarOperacaoFiscalIbsCbsUseCaseUnit,
-  ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
-  RemoverOperacaoFiscalIbsCbsUseCaseUnit, ResolverRegraFiscalIbsCbsUseCaseUnit;
+  OperacaoFiscalIsCadastroFrame, OperacoesFiscaisIsCadastroPresenter,
+  RegraFiscalDetalhesBuilder, SelecaoEntidadeOption, RegraFiscalSelecaoOption, EmpresaOption,
+  AuthorizationService, NextSetup, EmpresaOptionsBuilder, ChaveEditorTributo,
+  TipoTributoFiscalEnumUnit, ListarOperacoesInternasUseCaseUnit, ListarGruposFiscaisUseCaseUnit,
+  ListarGruposFiscaisIsUseCaseUnit, ListarRegrasFiscaisUseCaseUnit, ListarRegrasFiscaisIsUseCaseUnit,
+  ListarEmpresasUseCaseUnit, SalvarOperacaoFiscalIbsCbsUseCaseUnit, SalvarOperacaoFiscalIsUseCaseUnit,
+  ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit, ObterOperacaoFiscalIsPorIdUseCaseUnit,
+  RemoverOperacaoFiscalIbsCbsUseCaseUnit, RemoverOperacaoFiscalIsUseCaseUnit,
+  ObterRegraFiscalIsPorIdUseCaseUnit, ObterClassificacaoTributariaIsUseCaseUnit,
+  ResolverRegraFiscalIbsCbsUseCaseUnit;
 
 class function TOperacoesFiscaisIbsCbsComposition.CriarConsulta(AParent: HWND): TfrmNextBase;
 var
@@ -45,7 +53,9 @@ begin
     Presenter := TOperacoesFiscaisIbsCbsPresenter.Create(View, Definition,
       NextSetupInstance.Resolve<IAuthorizationService>,
       NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
-      NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>);
+      NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>,
+      NextSetupInstance.Resolve<ObterOperacaoFiscalIsPorIdUseCase>,
+      NextSetupInstance.Resolve<RemoverOperacaoFiscalIsUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
       View.ConfigurarTela(Definition, Presenter, Preferences, TOperacoesFiscaisIbsCbsComposition.CriarEditor);
@@ -62,6 +72,21 @@ begin
 end;
 
 class function TOperacoesFiscaisIbsCbsComposition.CriarEditor(const AChave: string; AParent: TWinControl;
+  const AHost: IEditorCadastroHost): TWinControl;
+var
+  Tributo: TipoTributoFiscalEnum;
+  Id: string;
+begin
+  // A chave escolhe o editor pelo tributo; uma chave invalida interrompe a montagem da aba.
+  LerChaveEditor(AChave, Tributo, Id);
+
+  if Tributo = tfIS then
+    Result := CriarEditorIs(AParent, AHost)
+  else
+    Result := CriarEditorIbsCbs(AParent, AHost);
+end;
+
+class function TOperacoesFiscaisIbsCbsComposition.CriarEditorIbsCbs(AParent: TWinControl;
   const AHost: IEditorCadastroHost): TWinControl;
 var
   Frame: TfrmOperacaoFiscalIbsCbsCadastroFrame;
@@ -91,6 +116,49 @@ begin
       NextSetupInstance.Resolve<IAuthorizationService>,
       NextSetupInstance.Resolve<SalvarOperacaoFiscalIbsCbsUseCase>,
       NextSetupInstance.Resolve<ResolverRegraFiscalIbsCbsUseCase>);
+    Frame.ConfigurarPresenter(Presenter);
+    Result := Frame;
+  except
+    Frame.Free;
+    raise;
+  end;
+end;
+
+class function TOperacoesFiscaisIbsCbsComposition.CriarEditorIs(AParent: TWinControl;
+  const AHost: IEditorCadastroHost): TWinControl;
+var
+  Frame: TfrmOperacaoFiscalIsCadastroFrame;
+  Presenter: TOperacoesFiscaisIsCadastroPresenter;
+  CarregarOperacaoInterna: TCarregarSelecaoEntidade;
+  CarregarGrupoFiscal: TCarregarSelecaoEntidade;
+  CarregarRegraFiscal: TCarregarRegraFiscalSelecao;
+  CarregarEmpresas: TCarregarOpcoesEmpresas;
+  ConsultarDetalhesRegraFiscal: TConsultarDetalhesRegraFiscal;
+begin
+  CarregarOperacaoInterna := CriarCarregadorOperacoesInternas(
+    NextSetupInstance.Resolve<ListarOperacoesInternasUseCase>);
+  CarregarGrupoFiscal := CriarCarregadorGruposFiscaisIs(
+    NextSetupInstance.Resolve<ListarGruposFiscaisIsUseCase>);
+  CarregarRegraFiscal := CriarCarregadorRegrasFiscaisIs(
+    NextSetupInstance.Resolve<ListarRegrasFiscaisIsUseCase>);
+  CarregarEmpresas := CriarCarregadorEmpresas(NextSetupInstance.Resolve<ListarEmpresasUseCase>,
+    NextSetupInstance.SessionContext);
+  ConsultarDetalhesRegraFiscal := CriarConsultaDetalhesRegraFiscalIs(
+    NextSetupInstance.Resolve<ObterRegraFiscalIsPorIdUseCase>,
+    NextSetupInstance.Resolve<ObterClassificacaoTributariaIsUseCase>);
+
+  Frame := TfrmOperacaoFiscalIsCadastroFrame.Create(AParent, AHost);
+  try
+    // Somente o Grupo Fiscal aceita a opcao vazia, que representa a operacao padrao no rascunho.
+    Frame.fraOperacaoInterna.ConfigurarCarregamento(CarregarOperacaoInterna, False);
+    Frame.fraGrupoFiscal.ConfigurarCarregamento(CarregarGrupoFiscal, True);
+    Frame.fraRegraFiscal.ConfigurarCarregamento(CarregarRegraFiscal);
+    Frame.fraRegraFiscal.ConfigurarDetalhes(ConsultarDetalhesRegraFiscal);
+    Frame.fraEmpresas.ConfigurarCarregamento(CarregarEmpresas);
+
+    Presenter := TOperacoesFiscaisIsCadastroPresenter.Create(Frame,
+      NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<SalvarOperacaoFiscalIsUseCase>);
     Frame.ConfigurarPresenter(Presenter);
     Result := Frame;
   except

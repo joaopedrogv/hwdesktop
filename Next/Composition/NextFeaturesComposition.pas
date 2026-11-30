@@ -53,6 +53,9 @@ uses
   IRegrasFiscaisIsRepositoryUnit, RegrasFiscaisIsRepositoryUnit,
   SalvarRegraFiscalIsUseCaseUnit, ObterRegraFiscalIsPorIdUseCaseUnit,
   ListarRegrasFiscaisIsUseCaseUnit, RemoverRegraFiscalIsUseCaseUnit,
+  IOperacoesFiscaisIsRepositoryUnit, OperacoesFiscaisIsRepositoryUnit,
+  SalvarOperacaoFiscalIsUseCaseUnit, ObterOperacaoFiscalIsPorIdUseCaseUnit,
+  RemoverOperacaoFiscalIsUseCaseUnit, ListarGruposFiscaisIsUseCaseUnit,
   ObterClassificacaoTributariaIsUseCaseUnit;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
@@ -112,6 +115,14 @@ begin
   AContainer.RegisterType<RemoverRegraFiscalIsUseCase>.AsSingleton;
   AContainer.RegisterType<SalvarRegraFiscalIsUseCase>.AsTransient;
   AContainer.RegisterType<ObterClassificacaoTributariaIsUseCase>.AsTransient;
+
+  // A operacao fiscal de IS segue o padrao da IBS/CBS: repositorio e leituras sem estado; a gravacao usa apenas
+  // variaveis locais e a instancia unica e do container.
+  AContainer.RegisterType<IOperacoesFiscaisIsRepository, OperacoesFiscaisIsRepository>.AsSingleton;
+  AContainer.RegisterType<ObterOperacaoFiscalIsPorIdUseCase>.AsSingleton;
+  AContainer.RegisterType<SalvarOperacaoFiscalIsUseCase>.AsSingleton;
+  AContainer.RegisterType<RemoverOperacaoFiscalIsUseCase>.AsSingleton;
+  AContainer.RegisterType<ListarGruposFiscaisIsUseCase>.AsSingleton;
 
   // Os repositorios cacheaveis guardam o cache por instancia: o construtor de um parametro o inicializa e a instancia
   // unica e reutilizada pelas telas.

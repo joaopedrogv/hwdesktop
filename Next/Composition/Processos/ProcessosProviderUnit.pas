@@ -150,6 +150,16 @@ begin
       Add('IS005', 'EXCLUIR REGRAS FISCAIS IS', 10, True),
       Add('IS006', 'RESTAURAR REGRAS FISCAIS IS', 10, True)
     ]);
+
+  if VersaoAtualMenor(7) then
+    AdicionarLote([
+      Add('IS008', 'INCLUIR OPERACOES FISCAIS IS', 10),
+      Add('IS009', 'ALTERAR OPERACOES FISCAIS IS', 10),
+      Add('IS010', 'SALVAR OPERACOES FISCAIS IS', 10),
+      Add('IS011', 'EXCLUIR OPERACOES FISCAIS IS', 10, True),
+      Add('IS012', 'RESTAURAR OPERACOES FISCAIS IS', 10, True),
+      Add('IS013', 'SALVAR OPERACAO FISCAL IS PADRAO', 10, True)
+    ]);
 end;
 
 end.

@@ -5,7 +5,7 @@ interface
 uses
   RegraFiscalSelecaoOption, ClassificacaoTributariaSelecaoOption,
   ObterRegraFiscalIbsCbsPorIdUseCaseUnit, ObterClassificacaoTributariaIbsCbsUseCaseUnit,
-  ObterClassificacaoTributariaIsUseCaseUnit,
+  ObterClassificacaoTributariaIsUseCaseUnit, ObterRegraFiscalIsPorIdUseCaseUnit,
   ObterTratamentoClassificacaoUseCaseUnit, ObterPercentualDeReducaoUseCaseUnit,
   ListarClassificacoesTributariasUseCaseUnit;
 
@@ -25,10 +25,14 @@ function CriarConsultaDetalhesRegraFiscal(AObterRegraFiscal: ObterRegraFiscalIbs
   AObterTratamento: ObterTratamentoClassificacaoUseCase;
   AObterPercentual: ObterPercentualDeReducaoUseCase): TConsultarDetalhesRegraFiscal;
 
+// Detalhes da Regra Fiscal de IS: descricao, vigencias e o bloco da classificacao IS, sem percentuais de diferimento.
+function CriarConsultaDetalhesRegraFiscalIs(AObterRegraFiscal: ObterRegraFiscalIsPorIdUseCase;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): TConsultarDetalhesRegraFiscal;
+
 implementation
 
 uses
-  System.Classes, System.Contnrs, System.SysUtils, RegraFiscalIbsCbsEtdUnit,
+  System.Classes, System.Contnrs, System.SysUtils, RegraFiscalIbsCbsEtdUnit, RegraFiscalIsEtdUnit,
   ClassificacaoTributariaEtdUnit,
   TratamentoClassificacaoEtdUnit, PercentualReducaoEtdUnit, TipoTributoEnumUnit,
   DateAndTimeNullableUnit, CurrencyNullableUnit, DateTimeServiceUnit;
@@ -276,6 +280,46 @@ begin
     function(const ACodigo: string; ADataReferencia: TDate): string
     begin
       Result := MontarDetalhesClassificacaoIs(AObter, ACodigo, ADataReferencia);
+    end;
+end;
+
+function MontarDetalhesRegraIs(ARegra: RegraFiscalIsEtd;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): string;
+var
+  FimVigencia: string;
+begin
+  FimVigencia := '';
+  if not ARegra.FimVigencia.IsNull then
+    FimVigencia := DateService.ParseLocal(ARegra.FimVigencia.Value);
+
+  Result :=
+    '--- REGRA FISCAL ---' + sLineBreak + sLineBreak +
+    'Descrição: ' + ARegra.Descricao + sLineBreak +
+    'Início Vigência: ' + DateService.ParseLocal(ARegra.InicioVigencia) + sLineBreak +
+    'Fim Vigência: ' + FimVigencia + sLineBreak + sLineBreak;
+
+  Result := Result + MontarDetalhesClassificacaoIs(AObterClassificacao, ARegra.CClassTrib, ARegra.InicioVigencia);
+end;
+
+function CriarConsultaDetalhesRegraFiscalIs(AObterRegraFiscal: ObterRegraFiscalIsPorIdUseCase;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): TConsultarDetalhesRegraFiscal;
+begin
+  Result :=
+    function(const AId: string): string
+    var
+      Regra: RegraFiscalIsEtd;
+    begin
+      Result := '';
+      Regra := nil;
+      try
+        Regra := AObterRegraFiscal.Executar(AId);
+        if Regra = nil then
+          Exit;
+
+        Result := MontarDetalhesRegraIs(Regra, AObterClassificacao);
+      finally
+        Regra.Free;
+      end;
     end;
 end;
 

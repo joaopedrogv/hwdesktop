@@ -6,8 +6,8 @@ uses
   System.SysUtils, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm,
   PresenterConsultaBase, NextDatasetDefinition, FilterCriterion, LocalPreferences,
   OperacoesFiscaisIbsCbsView, OperacoesFiscaisIbsCbsPresenter,
-  OperacoesFiscaisIbsCbsQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, EditorCadastro, Vcl.Menus,
-  System.ImageList, Vcl.ImgList, Data.DB,
+  OperacoesFiscaisIbsCbsQueryDefinition, OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalIsEtdUnit,
+  TipoTributoFiscalEnumUnit, EditorCadastro, Vcl.Menus, System.ImageList, Vcl.ImgList, Data.DB,
   DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
 
 type
@@ -17,11 +17,13 @@ type
     procedure btnAlterarClick(Sender: TObject);
     procedure btnExcluirClick(Sender: TObject);
   private
-    function TituloAlteracao(const AOperacao: OperacaoFiscalIbsCbsEtd): string;
+    function TituloAlteracao(ATributo: TipoTributoFiscalEnum; const ADescricao: string): string;
   protected
   public
+    function SelecionarTributo(out ATributo: TipoTributoFiscalEnum): Boolean;
     function AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
-    function AbrirInclusao: Boolean;
+    function AbrirEdicaoIs(const AOperacao: OperacaoFiscalIsEtd): Boolean;
+    function AbrirInclusao(const AChave, ATitulo: string): Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
       const APresenter: TOperacoesFiscaisIbsCbsPresenter; const APreferences: ILocalPreferences;
       const ACriarEditor: TCriarEditorCadastroComandos);
@@ -32,14 +34,34 @@ implementation
 {$R *.dfm}
 
 uses
-  OperacaoFiscalIbsCbsCadastroFrame;
+  ChaveEditorTributo, SelecaoTributoFiscalForm, OperacaoFiscalIbsCbsCadastroFrame,
+  OperacaoFiscalIsCadastroFrame;
+
+// Acrescenta apenas a descricao existente, sem separador solto no inicio ou no fim.
+function DescricaoOperacao(const AOperacaoInterna, ARegraFiscal, AGrupoFiscal: string): string;
+
+  procedure Adicionar(const ATexto: string);
+  begin
+    if Trim(ATexto) = '' then
+      Exit;
+    if Result <> '' then
+      Result := Result + ' / ';
+    Result := Result + Trim(ATexto);
+  end;
+
+begin
+  Result := '';
+  Adicionar(AOperacaoInterna);
+  Adicionar(ARegraFiscal);
+  Adicionar(AGrupoFiscal);
+end;
 
 procedure TfrmOperacoesFiscaisIbsCbs.ConfigurarTela(const ADefinition: INextDatasetDefinition<TOperacaoFiscalSelecionada>;
   const APresenter: TOperacoesFiscaisIbsCbsPresenter; const APreferences: ILocalPreferences;
   const ACriarEditor: TCriarEditorCadastroComandos);
 begin
   if APresenter = nil then
-    raise Exception.Create('O apresentador de Operações Fiscais IBS/CBS não foi informado.');
+    raise Exception.Create('O apresentador de Operações Fiscais da RTC não foi informado.');
   if ADefinition = nil then
     raise Exception.Create('A definição da consulta não foi informada.');
 
@@ -63,36 +85,35 @@ begin
   btnExcluir.OnClick := btnExcluirClick;
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.TituloAlteracao(const AOperacao: OperacaoFiscalIbsCbsEtd): string;
+function TfrmOperacoesFiscaisIbsCbs.SelecionarTributo(out ATributo: TipoTributoFiscalEnum): Boolean;
 var
-  Descricao: string;
-
-  // Acrescenta apenas a descricao existente, sem separador solto no inicio.
-  procedure Adicionar(const ATexto: string);
-  begin
-    if Trim(ATexto) = '' then
-      Exit;
-    if Descricao <> '' then
-      Descricao := Descricao + ' / ';
-    Descricao := Descricao + Trim(ATexto);
-  end;
-
+  Dialogo: TfrmSelecaoTributoFiscal;
 begin
-  Descricao := '';
-  Adicionar(AOperacao.OperacaoInternaDescricao);
-  Adicionar(AOperacao.RegraFiscalDescricao);
-  Adicionar(AOperacao.GrupoFiscalDescricao);
+  Result := False;
 
-  // Sem descricao o identificador ainda permite reconhecer a aba aberta.
-  if Descricao = '' then
-    Descricao := AOperacao.Id;
+  Dialogo := TfrmSelecaoTributoFiscal.Create(nil);
+  try
+    Dialogo.Configurar([tfIBSCBS, tfIS]);
+    if Dialogo.ShowModal <> mrOk then
+      Exit;
 
-  Result := 'Alterar - ' + Descricao;
+    ATributo := Dialogo.TributoSelecionado;
+    Result := True;
+  finally
+    Dialogo.Free;
+  end;
+end;
+
+function TfrmOperacoesFiscaisIbsCbs.TituloAlteracao(ATributo: TipoTributoFiscalEnum;
+  const ADescricao: string): string;
+begin
+  Result := 'Alterar - ' + TipoTributoFiscalEnumDisplay[ATributo] + ' - ' + ADescricao;
 end;
 
 function TfrmOperacoesFiscaisIbsCbs.AbrirEdicao(const AOperacao: OperacaoFiscalIbsCbsEtd): Boolean;
 var
   Id: string;
+  Descricao: string;
   FalhaCarga: string;
 begin
   Result := False;
@@ -100,8 +121,14 @@ begin
   if Id = '' then
     Exit;
 
+  Descricao := DescricaoOperacao(AOperacao.OperacaoInternaDescricao, AOperacao.RegraFiscalDescricao,
+    AOperacao.GrupoFiscalDescricao);
+  // Sem descricao o identificador ainda permite reconhecer a aba aberta.
+  if Descricao = '' then
+    Descricao := Id;
+
   FalhaCarga := '';
-  Result := AbrirAbaPreparada(Id, TituloAlteracao(AOperacao),
+  Result := AbrirAbaPreparada(ChaveRegistroTributo(tfIBSCBS, Id), TituloAlteracao(tfIBSCBS, Descricao),
     function(AEditor: TWinControl): Boolean
     begin
       Result := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararAlteracao(AOperacao);
@@ -121,17 +148,68 @@ begin
   ShowWarning('Não foi possível carregar os seletores e as empresas para a alteração: ' + FalhaCarga + '.');
 end;
 
-function TfrmOperacoesFiscaisIbsCbs.AbrirInclusao: Boolean;
+function TfrmOperacoesFiscaisIbsCbs.AbrirEdicaoIs(const AOperacao: OperacaoFiscalIsEtd): Boolean;
 var
+  Id: string;
+  Descricao: string;
   FalhaCarga: string;
 begin
+  Result := False;
+  Id := Trim(AOperacao.Id);
+  if Id = '' then
+    Exit;
+
+  Descricao := DescricaoOperacao(AOperacao.OperacaoInternaDescricao, AOperacao.RegraFiscalDescricao,
+    AOperacao.GrupoFiscalDescricao);
+  if Descricao = '' then
+    Descricao := Id;
+
   FalhaCarga := '';
-  Result := AbrirAbaPreparada(ChaveAbaInclusao, 'Inclusão',
+  Result := AbrirAbaPreparada(ChaveRegistroTributo(tfIS, Id), TituloAlteracao(tfIS, Descricao),
     function(AEditor: TWinControl): Boolean
     begin
-      Result := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararInclusao;
+      Result := TfrmOperacaoFiscalIsCadastroFrame(AEditor).PrepararAlteracao(AOperacao);
       if not Result then
-        FalhaCarga := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).FalhaCarga;
+        FalhaCarga := TfrmOperacaoFiscalIsCadastroFrame(AEditor).FalhaCarga;
+    end);
+
+  if Result then
+    Exit;
+
+  if FalhaCarga = '' then
+  begin
+    ShowError('Não foi possível iniciar a alteração da operação fiscal.');
+    Exit;
+  end;
+
+  ShowWarning('Não foi possível carregar os seletores e as empresas para a alteração: ' + FalhaCarga + '.');
+end;
+
+function TfrmOperacoesFiscaisIbsCbs.AbrirInclusao(const AChave, ATitulo: string): Boolean;
+var
+  Tributo: TipoTributoFiscalEnum;
+  Id: string;
+  FalhaCarga: string;
+begin
+  // A chave invalida interrompe antes de criar a aba; nenhum editor e aberto.
+  LerChaveEditor(AChave, Tributo, Id);
+
+  FalhaCarga := '';
+  Result := AbrirAbaPreparada(AChave, ATitulo,
+    function(AEditor: TWinControl): Boolean
+    begin
+      if Tributo = tfIS then
+      begin
+        Result := TfrmOperacaoFiscalIsCadastroFrame(AEditor).PrepararInclusao;
+        if not Result then
+          FalhaCarga := TfrmOperacaoFiscalIsCadastroFrame(AEditor).FalhaCarga;
+      end
+      else
+      begin
+        Result := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).PrepararInclusao;
+        if not Result then
+          FalhaCarga := TfrmOperacaoFiscalIbsCbsCadastroFrame(AEditor).FalhaCarga;
+      end;
     end);
 
   if Result then
