@@ -6,9 +6,9 @@ Read `AGENTS.md` and `Modern/.ai/commands/update-fiscal-calculos.md` completely.
 canonical Command and every artifact it selects.
 
 Run this Command only with `coordinator` selected as the primary
-Agent. For every assignment attempt, invoke the exact named worker through the
-native Task tool exactly once and wait for its result. If that invocation is
-unavailable or not observably issued, use the canonical supervised manual mode.
+Agent. Resolve the delegation mode under the canonical protocol, including local
+routing preferences. Use Task for native delegation and follow the protocol's
+result and failure rules.
 
 Treat only the exact source and target tags as mandatory developer input. If one or
 both are absent, remain in `RECEIVED`, ask only for the missing tags in Brazilian

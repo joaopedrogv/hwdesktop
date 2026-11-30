@@ -63,14 +63,11 @@ scripts canônicos. Build e testes preservam suas autorizações explícitas.
 
 O agente principal recebe a solicitação, ativa a Command correspondente e assume o
 papel canônico `workflow-orchestrator`. Ele mantém o estado do Workflow e invoca
-diretamente cada Custom Agent especialista `modern-*` pelo nome exato, uma vez por
-tentativa de atribuição. Enquanto houver uma atribuição ativa, permanece no mesmo
-turno e repete a espera nativa em intervalos limitados, sem exigir mensagens do
-desenvolvedor para continuar e sem reler artefatos a cada timeout. Não existe um Custom Agent
-intermediário `modern-workflow-orchestrator` no Codex, pois um Subagent não dispõe
-da delegação aninhada necessária para chamar os Specialists. Se um Specialist não
-puder ser invocado, o Workflow usa o modo manual supervisionado; o agente principal
-não absorve silenciosamente o trabalho especializado.
+diretamente o especialista pelo nome exato em delegações nativas. Enquanto houver
+uma atribuição nativa ativa, espera o resultado no mesmo turno em intervalos
+limitados. Quando Orca for o mecanismo escolhido, o agente principal usa o
+[protocolo canônico](../../../.ai/agents/orchestration-protocol.md#orca-delegation)
+para despachar e receber o resultado.
 
 O roteamento é fechado por papel e perfil: Agents de `fast-routine` não podem ser
 registrados como `balanced-work` ou `quality-critical`. Quando não existe uma

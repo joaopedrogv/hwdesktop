@@ -305,8 +305,8 @@ Prefer fast-routine for established bounded implementation with verified inputs,
 including suitable Skills; unresolved judgment stays with the appropriate profile.
 Nested delegation is not allowed. Only the Orchestrator updates state.json.
 
-If the active tool cannot invoke a required role, use supervised manual mode: the
-Workflow Orchestrator emits the complete assignment, stops, and waits for the
+If the selected mechanism cannot invoke a required role, use supervised manual mode:
+the Workflow Orchestrator emits the complete assignment, stops, and waits for the
 developer to return that role's result. It must not perform specialist work as a
 fallback.
 
