@@ -114,7 +114,7 @@ type
       const Item: ItemCalculoInput;
       const Tratamento: TratamentoClassificacaoModel;
       const ValorImpostoSeletivoCalculado: Currency;
-      const TratamentoTribRegular: TratamentoClassificacaoModel; // Paramtro TratamentoTribRegular para geracao correta gred
+      const TratamentoTribRegular: TratamentoClassificacaoModel; // Tratamento regular; usado no recalculo que gera o gRed exigido pelo WS
       TemTributacaoRegular: Boolean;
       Data: TDate;
       TpEnteGov: TipoEnteGovernamental;
@@ -485,6 +485,7 @@ var
   tratTribDesoneracao: TratamentoTributarioEtd; // Adicionado para preencher o grupo gRed, ex: 200024
   resultadoCbsIbsRedDeson: ResultadoCbsIbs;
   classificacaoTrib: ClassificacaoTributariaCalculoModel;
+  classificacaoItem: ClassificacaoTributariaCalculoModel;
   situacaoTributaria: SituacaoTributariaEtd;
   percentualReducao: CurrencyNullable;
   //inputExpressao: ExpressaoInput;
@@ -842,7 +843,16 @@ begin
   {$REGION 'Grupo Reducao e Grupo Desoneracao'}
   if TemTributacaoRegular then
   begin
-    if classificacaoTrib.InGrupoReducao then
+    // No fluxo do item com desoneracao, o tratamento principal e o regular; o
+    // tratamento do item (200022/200024, por exemplo) chega em TratamentoTribRegular.
+    // O gRed deve considerar a classificacao do ITEM, nao a regular.
+    classificacaoItem := ClassificacaoTributariaCalculoModel.NullInstance();
+    if not TratamentoTribRegular.IsNull then
+      classificacaoItem := FClassificacoesTribRepo.ObterClassificacaoCalculo(
+        TratamentoTribRegular.IdClassificacaoTributaria);
+
+    if classificacaoTrib.InGrupoReducao or
+       ((TpEnteGov = tegUnassigned) and classificacaoItem.InGrupoReducao) then
     begin
       if TpEnteGov <> tegUnassigned then
       begin
@@ -854,7 +864,13 @@ begin
       end
       else
       begin
-        // Codigo adicional a calculadora para gerar o grupo gred com base no CST, ao WS fez essa validacao, v0029 ainda nao resolveu
+        // DIFERENCA DELIBERADA EM RELACAO AO JAVA v0073.
+        // O Java (CalculoCbsIbsService.java:505) devolve grupoReducao = null em
+        // tributacao regular sem ente governamental. O WS da NFe, porem, rejeita a
+        // nota nesse cenario ("Nao informado o grupo de reducao de aliquota
+        // Estadual"), mesmo com o gTribRegular preenchido. Por isso o ERP mantem o
+        // workaround da v0029 abaixo: recalcula o item sem o tratamento regular e
+        // publica o gRed resultante. Nao suprimir sem antes validar o WS.
         resultadoCbsIbsRedDeson :=  Self.Calcular(
           TipoTributo,
           CodigoUF,
@@ -892,7 +908,7 @@ begin
     grupoDesoneracao := ResultadoTributacaoRegular.NullInstance();
   end;
 
-  {$REGION 'Codigo correspondente a calculadora, como nao passa no WS, fica apenas como registro'}
+  {$REGION 'Regra do Java v0073 (CalculoCbsIbsService.java:505) mantida apenas como registro; o WS da NFe exige o gRed e a regra ativa e a do ramo acima'}
   {
   if not classificacaoTrib.InGrupoReducao or TemTributacaoRegular then
     grupoReducao := ReducaoAliquotaModel.NullInstance()

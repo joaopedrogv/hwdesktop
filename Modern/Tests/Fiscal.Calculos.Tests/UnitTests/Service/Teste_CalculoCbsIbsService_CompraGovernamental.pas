@@ -121,6 +121,9 @@ type
     procedure teste_TributacaoRegular_ComCompraGov_NaoSuprimeGrupoReducao;
 
     [Test]
+    procedure teste_TributacaoRegular_SemCompraGov_PublicaGrupoReducao;
+
+    [Test]
     procedure teste_PRedutorCompraGov_AplicadoNaAliquotaEfetiva;
 
     [Test]
@@ -512,6 +515,35 @@ begin
   Assert.IsFalse(resultado.TributacaoRegular.IsNull(), 'Tributacao regular (desoneracao) deve ser gerada');
   Assert.AreEqual(0, resultado.TributoDevido, 0.0001, 'Tributo devido deve ser zerado sob tributacao regular');
   Assert.IsTrue(resultado.PossuiCompraGov());
+end;
+
+procedure TTest_CalculoCbsIbsService_CompraGovernamental.teste_TributacaoRegular_SemCompraGov_PublicaGrupoReducao;
+var
+  item: ItemCalculoInput;
+  tratamento: TratamentoClassificacaoModel;
+  resultado: ResultadoCbsIbs;
+begin
+  item := CriarItem(True);
+  tratamento := TratamentoClassificacaoModel.Create(1, 1, False, False);
+  CriarService();
+
+  resultado := FService.Calcular(
+    tbtCBS, 0, 0, item, tratamento, 0,
+    TratamentoClassificacaoModel.NullInstance(), True,
+    EncodeDate(2027, 1, 1), tegUnassigned, 0
+  );
+
+  // DIFERENCA DELIBERADA EM RELACAO AO JAVA v0073: o Java devolve grupoReducao
+  // nulo em tributacao regular sem ente governamental, mas o WS da NFe rejeita a
+  // nota sem o gRed ("Nao informado o grupo de reducao de aliquota Estadual").
+  // O ERP mantem o workaround da v0029 e publica o grupo. Nao inverter sem antes
+  // validar o WS.
+  Assert.IsFalse(resultado.GrupoReducao.IsNull(),
+    'o WS exige o gRed em tributacao regular sem compra governamental');
+  Assert.AreEqual(10, resultado.GrupoReducao.PRedAliq, 0.0001,
+    'pRedAliq deve refletir o percentual de reducao');
+  Assert.AreEqual(22.5, resultado.GrupoReducao.PAliqEfet, 0.0001,
+    'pAliqEfet deve refletir a aliquota efetiva sem o pRedutor de compra gov');
 end;
 
 procedure TTest_CalculoCbsIbsService_CompraGovernamental.teste_PRedutorCompraGov_AplicadoNaAliquotaEfetiva;
