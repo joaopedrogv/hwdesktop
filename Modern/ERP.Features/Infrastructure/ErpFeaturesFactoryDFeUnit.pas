@@ -10,6 +10,7 @@ uses
   IDatabaseConnectionUnit,
   ISessionContextUnit,
   IErrorLoggerUnit,
+  IMarcoFiscalRepositoryUnit,
   ListarTributosDFePorDocFiscalUseCaseUnit,
   ISalvarTributoDFeUseCaseUnit,
   IRemoverTributoDFeUseCaseUnit,
@@ -121,7 +122,9 @@ uses
   ILocalManifestHashesServiceUnit, IDFeAlertasRepositoryUnit, DFeAlertasRepositoryUnit, NotasFiscaisRepositoryUnit,
   DocumentosEletronicosRepositoryUnit, IHttpJsonClientUnit, NetHttpJsonClientUnit, IControleVersaoCalculadoraApiUnit,
   ControleVersaoCalculadoraApiUnit, ISincronizacaoCalculadoraLockServiceUnit, SincronizacaoCalculadoraLockServiceUnit,
-  CalculadoraApiReaderUnit, ITokenDecryptorUnit, TwofishTokenDecryptorUnit, ITokenEncryptorUnit;
+  CalculadoraApiReaderUnit, ITokenDecryptorUnit, TwofishTokenDecryptorUnit, ITokenEncryptorUnit,
+  MarcoFiscalRepositoryUnit, MarcoFiscalVigenciaResolverUnit, NFSeIniServicosNT009Unit,
+  INFSeIniServicosNT009Unit;
 
 type
   ErpFeaturesRepoContainerDFe = class
@@ -141,6 +144,7 @@ type
     FDFeAlertasRepo: IDFeAlertasRepository;
     FNotasFiscaisRepo: INotasFiscaisRepository;
     FDocumentosEletRepo: IDocumentosEletronicosRepository;
+    FMarcoFiscalRepo: IMarcoFiscalRepository;
 
     function GetTributosDFeRepo: ITributosDFeRepository;
     function GetNFSeRepo: INFSeRepository;
@@ -153,6 +157,7 @@ type
     function GetDFeAlertasRepo: IDFeAlertasRepository;
     function GetNotasFiscaisRepo: INotasFiscaisRepository;
     function GetDocumentosEletRepo: IDocumentosEletronicosRepository;
+    function GetMarcoFiscalRepo: IMarcoFiscalRepository;
   public
     destructor Destroy; override;
 
@@ -172,6 +177,7 @@ type
     property DFeAlertasRepo: IDFeAlertasRepository read GetDFeAlertasRepo;
     property NotasFiscaisRepo: INotasFiscaisRepository read GetNotasFiscaisRepo;
     property DocumentosEletRepo: IDocumentosEletronicosRepository read GetDocumentosEletRepo;
+    property MarcoFiscalRepo: IMarcoFiscalRepository read GetMarcoFiscalRepo;
   end;
 
   ErpFeaturesFactoryDFeInternal = class
@@ -205,6 +211,7 @@ begin
   FDFeAlertasRepo.FreeSafe();
   FNotasFiscaisRepo.FreeSafe();
   FDocumentosEletRepo.FreeSafe();
+  FMarcoFiscalRepo.FreeSafe();
 
   inherited;
 end;
@@ -285,6 +292,16 @@ begin
     GFeaturesRepoContainerDFe := ErpFeaturesRepoContainerDFe.Create();
 
   Result := GFeaturesRepoContainerDFe;
+end;
+
+function ErpFeaturesRepoContainerDFe.GetMarcoFiscalRepo: IMarcoFiscalRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FMarcoFiscalRepo) then
+    FMarcoFiscalRepo := MarcoFiscalRepository.Create(FDataBaseConnection);
+
+  Result := FMarcoFiscalRepo;
 end;
 
 function ErpFeaturesRepoContainerDFe.GetNFSeRepo: INFSeRepository;
@@ -382,15 +399,24 @@ function ErpFeaturesFactoryDFe.CreateACBrNFSeAdapter(Observer: IProgressObserver
 var
   ConfigReader: IConfigReader;
   LoggerNFSe: ISimpleLogger;
+  IniServicosNT009: INFSeIniServicosNT009;
 begin
   ConfigReader := IniConfigReaderAndWriter.Create( FileConfig.Create(ExtractFilePath(ParamStr(0)), 'Config.ini' ));
   LoggerNFSe  := SimpleFileLogger.Create( FileConfig.Create(ExtractFilePath(ParamStr(0)), 'NFSe.log' ));
+
+  IniServicosNT009 := NFSeIniServicosNT009.Create(
+    MarcoFiscalVigenciaResolver.Create(
+      ErpFeaturesRepoContainerDFe.GetInstance().MarcoFiscalRepo,
+      FErrorLogger
+    )
+  );
 
   Result := ACBrNFSeAdapter.Create(
     FSession,
     ConfigReader,
     LoggerNFSe,
-    Observer
+    Observer,
+    IniServicosNT009
   );
 end;
 
@@ -644,6 +670,7 @@ begin
     FSession,
     ConfigReader,
     LoggerNFSe,
+    nil,
     nil
   );
   Result := ListarRegimesEspeciaisDeTributacaoNFSeUseCase.Create(

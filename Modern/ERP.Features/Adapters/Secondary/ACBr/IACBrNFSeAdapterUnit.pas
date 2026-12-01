@@ -14,6 +14,7 @@ type
   IACBrNFSeAdapter = interface
     ['{AF22BA6E-F0B0-4F1F-BD8F-D3936103874C}']
     procedure Configurar(const Config: ConfiguracaoNFSeModel; const Empresa: EmpresaEtd);
+    procedure ConfigurarParaWebService(const Config: ConfiguracaoNFSeModel; const Empresa: EmpresaEtd);
     //procedure ConfigurarImpressao(const Config: ConfiguracaoNFSeModel; const Empresa: EmpresaEtd);
     function GetNotaFiscalRequest(): TNotaFiscal;
     function GetNotaFiscalResponse(): TNotaFiscal;

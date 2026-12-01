@@ -90,7 +90,7 @@ begin
       raise Exception.Create('Empresa = nil');
 
     // Configuracao e alimentacao Adapter ACBr
-    FACBr.Configurar( confNFSe, empresa );
+    FACBr.ConfigurarParaWebService( confNFSe, empresa );
 
     FObserver.OnMessage('Iniciando processo de comunicação');
 

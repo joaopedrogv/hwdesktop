@@ -736,10 +736,10 @@ contains
   AjustesRedBenefPcPresenter in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcPresenter.pas',
   AjustesRedBenefPcView in '..\UI\Forms\RedBenefPC\AjustesRedBenefPcView.pas',
   ModernCadastroFormUnit in '..\UI\Infrastructure\Components\ModernCadastroFormUnit.pas' {ModernCadastroForm},
+  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas',
   TipoDfeServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas',
   ITipoDfeRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas',
   TipoDfeRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas',
-  IViewFeedbackUnit in '..\UI\Infrastructure\Interfaces\IViewFeedbackUnit.pas',
   OpcaoSimplesNacionalEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\OpcaoSimplesNacionalEnumUnit.pas',
   RegimeApuracaoIbsCbsSNEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\RegimeApuracaoIbsCbsSNEnumUnit.pas',
   SituacaoOperacaoNfseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\SituacaoOperacaoNfseEnumUnit.pas',
@@ -748,6 +748,16 @@ contains
   LocacaoNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\LocacaoNfseInputUnit.pas',
   BaseCalculoUnificadaNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseInputUnit.pas',
   BaseCalculoUnificadaNfseOutputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseOutputUnit.pas',
-  BaseCalculoUnificadaNfseServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaNfseServiceUnit.pas';
+  BaseCalculoUnificadaNfseServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaNfseServiceUnit.pas',
+  MarcoFiscalConstantsUnit in '..\ERP.Features\Core\Domain\Constants\Fiscal\MarcoFiscalConstantsUnit.pas',
+  MarcoFiscalTypesUnit in '..\ERP.Features\Core\Domain\Types\Fiscal\MarcoFiscalTypesUnit.pas',
+  SincronizacaoTypesUnit in '..\ERP.Features\Core\Domain\Types\Sincronizacao\SincronizacaoTypesUnit.pas',
+  MarcoFiscalEtdUnit in '..\ERP.Features\Core\Domain\Entities\Fiscal\MarcoFiscalEtdUnit.pas',
+  IMarcoFiscalApiReaderUnit in '..\ERP.Features\Core\Domain\Ports\IMarcoFiscalApiReaderUnit.pas',
+  IMarcoFiscalRepositoryUnit in '..\ERP.Features\Core\Domain\Ports\IMarcoFiscalRepositoryUnit.pas',
+  IMarcoFiscalVigenciaResolverUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\IMarcoFiscalVigenciaResolverUnit.pas',
+  MarcoFiscalPadraoRegistryUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalPadraoRegistryUnit.pas',
+  MarcoFiscalVigenciaResolverUnit in '..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalVigenciaResolverUnit.pas',
+  MarcoFiscalRepositoryUnit in '..\ERP.Features\Adapters\Secondary\Repositories\MarcoFiscalRepositoryUnit.pas';
 
 end.

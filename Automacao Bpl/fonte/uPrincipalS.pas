@@ -852,6 +852,8 @@ type
     procedure SetupModern();
     procedure SetupModernShutdown();
     procedure ShutDownApp();
+    procedure ExecutarSincronizacaoMarcosFiscais(const AModo: string);
+    procedure RegistrarErroSincronizacao(const AMensagem: string);
   private
     { Private declarations }
 	 vNotificarBackupBD, vNotificarBackupBD_Fixa: Boolean;
@@ -990,7 +992,7 @@ uses uDtmAtivo, uDadosIni, uDtmEntrada, {UdtmTerminalF, UTerminalF,}
   uClassesSpedFBlocoH, TlHelp32, StrUtils, Math, config_sistema_class, hw_utils, hw_win_utils,
   uCadEmpresa_RepInterna, uClassesNotasFiscais_ServTransporte, hw_Confirmacao, //UclassesintegraFab;
   hw_const_types, hw_grid_utils, uCadPadraoModal, uCadPadrao, uPadrao,
-  HwNextHostUnit;
+  HwNextHostUnit, HwNextCallClient, HwNextCallFormat;
 
 function sintegra2009(comveic, vendBanco: PChar; codempresa: integer; vversao: Pchar; vdtini,
   vdtfinal: Pchar): longbool; stdcall; external 'CompativelHW.dll';
@@ -6262,6 +6264,8 @@ begin
   try
     timerProcessamentos.Enabled := False;
 
+    ExecutarSincronizacaoMarcosFiscais('programado');
+
     if vProcessamentos = nil then
     begin
       timerProcessamentos.Interval := vDadosIni.getConfSisInt('prcss_intervalo_em_segundos', cQuery) * 1000;
@@ -8641,6 +8645,32 @@ procedure TfrmPrincipalS.ShutDownApp();
 begin
   ShutdownNextHost();
   SetupModernShutdown();
+end;
+
+procedure TfrmPrincipalS.ExecutarSincronizacaoMarcosFiscais(
+  const AModo: string);
+var
+  Resposta: INextCallResponse;
+begin
+  try
+    Resposta := ExecuteNextCall('marco.fiscal.sincronizar', 1)
+      .ParamAsString('modo', AModo)
+      .Execute;
+    if not Resposta.Success then
+      RegistrarErroSincronizacao(string(Resposta.Error));
+  except
+    on E: Exception do
+      RegistrarErroSincronizacao(E.Message);
+  end;
+end;
+
+procedure TfrmPrincipalS.RegistrarErroSincronizacao(const AMensagem: string);
+begin
+  try
+    vDadosIni.registraErro('marco fiscal: ' + AMensagem);
+  except
+    // Falha ao gravar o log nao pode interromper o timer.
+  end;
 end;
 
 function TfrmPrincipalS.ShowFormMainForm(AFormName: string; AForm: string): Boolean;

@@ -14,6 +14,7 @@ type
   public
     constructor Create(Configuracao: TStrings); overload;
     constructor Create(const InputFile: FileConfig); overload;
+    constructor CreateForFile(const InputFile: FileConfig);
     destructor Destroy; override;
 
     function ReadString(const Section, Ident: string; DefaultValue: string = ''): string;
@@ -24,6 +25,8 @@ type
     procedure WriteInteger(const Section, Ident: string; Value: Integer);
 
     function GetStrings(): string;
+
+    procedure UpdateFile;
   end;
 
 implementation
@@ -59,6 +62,11 @@ begin
   finally
     IniConfFile.Clear();
   end;
+end;
+
+constructor IniConfigReaderAndWriter.CreateForFile(const InputFile: FileConfig);
+begin
+  FIniConfig := TMemIniFile.Create(InputFile.FullFileName);
 end;
 
 destructor IniConfigReaderAndWriter.Destroy;
@@ -123,6 +131,11 @@ end;
 procedure IniConfigReaderAndWriter.WriteString(const Section, Ident: string; Value: string);
 begin
   FIniConfig.WriteString( Section, Ident, Value );
+end;
+
+procedure IniConfigReaderAndWriter.UpdateFile;
+begin
+  FIniConfig.UpdateFile();
 end;
 
 end.

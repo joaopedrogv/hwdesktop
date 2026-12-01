@@ -76,7 +76,7 @@ begin
     if empresa = nil then
       raise Exception.Create('Empresa = nil');
 
-    FACBr.Configurar( confNFSe, empresa );
+    FACBr.ConfigurarParaWebService( confNFSe, empresa );
 
     FObserver.OnMessage('Atualizando situação do Evento para "Em Emissão"');
 

@@ -98,6 +98,12 @@
         <Debugger_HostApplication>..\bpl\HwSistemas.exe</Debugger_HostApplication>
         <Debugger_RunParams>pkAutomacao TfrmPrincipalS modoNF</Debugger_RunParams>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(HwNfeDxBuild)'=='true'">
+        <DCC_UnitSearchPath>..\Utils\src;$(HwNfeDxUnitPath)</DCC_UnitSearchPath>
+        <DCC_ResourcePath>$(HwNfeDxResourcePath)</DCC_ResourcePath>
+        <DCC_DcuOutput>$(HwNfeDxDcuOutput)</DCC_DcuOutput>
+        <DCC_ExeOutput>$(HwNfeDxExeOutput)</DCC_ExeOutput>
+    </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
@@ -400,6 +406,17 @@
         <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\Repositories\ConfiguracoesRepositoryUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\ACBr\IACBrNFSeAdapterUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\ACBr\ACBrNFSeAdapterUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\ACBr\INFSeIniServicosNT009Unit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\ACBr\NFSeIniServicosNT009Unit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Ports\IMarcoFiscalRepositoryUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Services\Fiscal\IMarcoFiscalVigenciaResolverUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalVigenciaResolverUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalPadraoRegistryUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\Fiscal\MarcoFiscalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Types\Fiscal\MarcoFiscalTypesUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Constants\Fiscal\MarcoFiscalConstantsUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Adapters\Secondary\Repositories\MarcoFiscalRepositoryUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Types\Sincronizacao\SincronizacaoTypesUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\ValueObjects\DFe\CertificadoDigitalConfigUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Infrastructure\Interfaces\ISimpleLoggerUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Infrastructure\Logging\SimpleFileLoggerUnit.pas"/>

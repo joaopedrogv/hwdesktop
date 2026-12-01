@@ -5,6 +5,7 @@ interface
 uses
   SysUtils, Classes,
   IACBrNFSeAdapterUnit,
+  INFSeIniServicosNT009Unit,
   IProgressObserverUnit,
   ConfiguracaoNFSeModelUnit,
   ACBrNFSeX,
@@ -42,6 +43,7 @@ type
     FACBr: TACBrNFSeX;
     FDANFSe: TACBrNFSeXDANFSeRL;
     FConfigReader: IConfigReader;
+    FIniServicosNT009: INFSeIniServicosNT009;
     FObserver: IProgressObserver;
     FConfig: ConfiguracaoNFSeModel;
     FEmpresa: EmpresaEtd;
@@ -69,11 +71,13 @@ type
       Session: ISessionContext;
       ConfigReader: IConfigReader;
       LoggerNFSe: ISimpleLogger;
-      Observer: IProgressObserver
+      Observer: IProgressObserver;
+      IniServicosNT009: INFSeIniServicosNT009
     );
     destructor Destroy; override;
 
     procedure Configurar(const Config: ConfiguracaoNFSeModel; const Empresa: EmpresaEtd);
+    procedure ConfigurarParaWebService(const Config: ConfiguracaoNFSeModel; const Empresa: EmpresaEtd);
     function GetNotaFiscalRequest(): TNotaFiscal;
     function GetNotaFiscalResponse(): TNotaFiscal;
     function ObterXmlDPS(): string;
@@ -233,14 +237,16 @@ constructor ACBrNFSeAdapter.Create(
   Session: ISessionContext;
   ConfigReader: IConfigReader;
   LoggerNFSe: ISimpleLogger;
-  Observer: IProgressObserver
+  Observer: IProgressObserver;
+  IniServicosNT009: INFSeIniServicosNT009
 );
 begin
-  FEmpresa      := nil;
-  FSession      := Session;
-  FConfigReader := ConfigReader;
-  FLoggerNFSe   := LoggerNFSe;
-  FObserver     := Observer;
+  FEmpresa          := nil;
+  FSession          := Session;
+  FConfigReader     := ConfigReader;
+  FLoggerNFSe       := LoggerNFSe;
+  FObserver         := Observer;
+  FIniServicosNT009 := IniServicosNT009;
 
   FACBr := TACBrNFSeX.Create(nil);
   if Assigned(FLoggerNFSe) then
@@ -420,12 +426,13 @@ begin
 
   {$ENDREGION}
 
+  // Nacional usa sempre o schema v1.01; a opção de layout apenas habilita o cálculo IBS/CBS
   if FConfig.WebService.ApiPropria then
     FACBr.Configuracoes.Geral.LayoutNFSe := TLayoutNFSe.lnfsProvedor
   else
     case FConfig.LayoutNFSe of
       lytPrefeitura       : FACBr.Configuracoes.Geral.LayoutNFSe := TLayoutNFSe.lnfsProvedor;
-      lytNacionalSemIbsCbs: FACBr.Configuracoes.Geral.LayoutNFSe := TLayoutNFSe.lnfsPadraoNacionalv1;
+      lytNacionalSemIbsCbs,
       lytNacionalComIbsCbs: FACBr.Configuracoes.Geral.LayoutNFSe := TLayoutNFSe.lnfsPadraoNacionalv101;
     end;
 
@@ -576,6 +583,16 @@ begin
   end;
   }
   FACBr.Configuracoes.Geral.CodigoMunicipio := Empresa.CMunIbge;
+end;
+
+procedure ACBrNFSeAdapter.ConfigurarParaWebService(const Config: ConfiguracaoNFSeModel;
+  const Empresa: EmpresaEtd);
+begin
+  FIniServicosNT009.Reconciliar(
+    FACBr.Configuracoes.Arquivos.IniServicos,
+    FACBr.Configuracoes.WebServices.ResourceName
+  );
+  Configurar(Config, Empresa);
 end;
 
 procedure ACBrNFSeAdapter.ConfigurarImpressao;
@@ -1033,7 +1050,7 @@ begin
   begin
     case FConfig.LayoutNFSe of
       lytPrefeitura       : Result := TLayoutNFSe.lnfsProvedor;
-      lytNacionalSemIbsCbs: Result := TLayoutNFSe.lnfsPadraoNacionalv1;
+      lytNacionalSemIbsCbs,
       lytNacionalComIbsCbs: Result := TLayoutNFSe.lnfsPadraoNacionalv101;
     end;
   end;

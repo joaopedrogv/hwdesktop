@@ -773,7 +773,7 @@ begin
       raise Exception.Create('Empresa = nil');
 
     // Configuracao e alimentacao Adapter ACBr
-    FACBr.Configurar( FConfigNFSe, FEmpresa );
+    FACBr.ConfigurarParaWebService( FConfigNFSe, FEmpresa );
 
     // Tratamento individual
     for I := Low(Input.NFSeIds) to High(Input.NFSeIds) do
