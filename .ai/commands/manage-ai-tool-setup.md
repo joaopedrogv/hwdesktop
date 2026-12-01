@@ -11,8 +11,8 @@ Provide a stable, tool-independent entry point for managing generated AI tool
 setups without editing tool directories ad hoc.
 
 Use this Command when the developer asks to configure, add, update, verify, switch,
-or remove the setup of Kilo, OpenCode, Codex, Claude, or Antigravity. The same
-intent may be expressed in natural language without naming this Command.
+or remove the setup of Kilo, OpenCode, or Codex. The same intent may be expressed in
+natural language without naming this Command.
 
 ## Canonical Automation
 

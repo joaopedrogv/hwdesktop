@@ -97,6 +97,11 @@ type
     cdsMensMobileSLA_SEG_TAREFA: TIntegerField;
     cdsMensMobileDATA_AGENDAMENTO: TDateTimeField;
     cdsMensMobileDATA_ULT_STATUS: TDateTimeField;
+    cdsMensMobileCOD_US_DEST: TIntegerField;
+    cdsMensMobileTIPO_US_DEST: TStringField;
+    cdsMensMobilePESSOA_DEST: TStringField;
+    cdsMensMobileIDENTIFICADOR: TStringField;
+    cdsMensMobilePARA: TStringField;
     procedure cdsMensMobileOBS_ENVGetText(Sender: TField; var Text: string;
       DisplayText: Boolean);
     procedure cdsMensMobileHTMLGetText(Sender: TField; var Text: string;

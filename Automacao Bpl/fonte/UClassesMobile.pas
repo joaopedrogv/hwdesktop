@@ -11,15 +11,18 @@ type
   TSenhas = class;
 
   RMensMob = record
+    vLixeira: Boolean;
     vAvancado: Boolean;
     vAplicativo, vMobile, vEcommerce, vFinanceiro, vPagOnline: Boolean;
     vStatusNO, vStatusEP, vStatusAC, vStatusER, vStatusPP: Boolean;
     vOrigemErp, vOrigemBot: Boolean;
     vDestinoErp, vDestinoBot: Boolean;
     vCampo, vCondicao, vValor, vData1, vData2: string;
-    vNaolidas: Boolean;
+    vLidas, vNaolidas: Boolean;
     vAdicional: Boolean; vCampoAd, vCondicaoAd, vValorAd, vData1Ad, vData2Ad: string;
-    vPorDataAd: Boolean; vMensagem, vTarefa: Boolean
+    vPorDataAd: Boolean;
+    vMensagem, vMensagemProflLog: Boolean;
+    vTarefa, vTarefaProflLog, vTarefaSemProf: Boolean
   end;
 
   TUsuario = class(TDataset_OOP)
@@ -67,7 +70,6 @@ type
   public
     destructor Destroy; override;
     constructor create;
-    function LerMensagem: boolean;
     function post: boolean; override;
     function Insert: boolean; override;
     function edit: boolean; override;
@@ -79,6 +81,7 @@ type
     procedure _cadVerMensMobile(pTipoForm: Integer; pOrigMens: string = '');
     function _pesquisa: Boolean;
     function lerDadosApiMensagem: Boolean;
+    function LerMensagem: boolean;
     function AtribuirProf: Boolean;
     function AtualizarStatus: Boolean;
     procedure _marcarTodos;
@@ -90,6 +93,7 @@ type
     vSenhas: TSenhas;
     vDoc: TDocEletronicoMensMobile;
     vMensMob: RMensMob;
+    ultimasql: string;
   end;
 
 	TSenhas = class(TDataset_OOP)
@@ -114,8 +118,8 @@ implementation
 uses uDadosIni, uPadrao, IBDatabase, Forms, Windows, uDtmAtivo, SysUtils, RDprint, Controls,
   Variants, UDtmMobile, uCadMobile, uCadMensMobile;
 
-function hwc_atribuir_prof(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Acod_tarefa: Integer; Atipo_tarefa: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
-function hwc_update_mensageria(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Astatus: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
+function hwc_atribuir_prof(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Acod_tarefa: Integer; Atipo_tarefa: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function hwc_update_mensageria(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Astatus: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
 
 { TMobile }
 
@@ -478,94 +482,394 @@ end;
 { TMensMobile }
 
 function TMensMobile.AtribuirProf: Boolean;
-begin
- Result := False;
-
- if dataSet.IsEmpty then
-   Exit;
-
- if dataSet.FieldByName('COD_TAREFA').AsInteger <= 0 then
- begin
-   Application.MessageBox('Mensagem selecionada não é do tipo tarefa.', 'Informação', MB_ICONWARNING + MB_OK);
-   Exit;
- end;
-
- if not dataSet.FieldByName('COD_PROF_RESP').IsNull then
- begin
-   Application.MessageBox('Tarefa com profissional responsável já atribuído.', 'Informação', MB_ICONWARNING + MB_OK);
-   Exit;
- end;
-
- if not vDadosIni.PesqPros('MOB021', 'ATRIBUIR', '', 'MENSAGEM_MOB',
- 	dataSet.FieldByName('IDSEQM').AsString, buscas, False) then
-     Exit;
-
- if Application.MessageBox('Deseja atribuir profissional a esta tarefa?',
-    'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
-    Exit;
-
- Result := hwc_atribuir_prof(
-    Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
-           [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
-    dataSet.FieldByName('IDSEQM').AsInteger,
-    dataSet.FieldByName('UUID').AsString,
-    dataSet.FieldByName('ORIGEM').AsString,
-    dataSet.FieldByName('COD_TAREFA').AsInteger,
-    dataSet.FieldByName('TIPO_TAREFA').AsString);
-
- if Result then
- begin
-   Refresh;
-   Application.MessageBox('Profissional atribuído a tarefa.', 'Informação', MB_OK + MB_ICONINFORMATION);
- end;
-end;
-
-function TMensMobile.AtualizarStatus: Boolean;
+var
+  vIdSeqm: string;
+  vIdMobile: string;
+  vDataEnvio: string;
+  vHoraEnvio: string;
+  vAssunto: string;
+  vCodTarefa: string;
+  vTipoTarefa: string;
+  vtemp: string;
 begin
   Result := False;
 
- if dataSet.IsEmpty then
-   Exit;
-
- if dataSet.FieldByName('COD_TAREFA').AsInteger <= 0 then
- begin
-   Application.MessageBox('Mensagem selecionada não é do tipo tarefa.', 'Informação', MB_ICONWARNING + MB_OK);
-   Exit;
- end;
-
- if dataSet.FieldByName('ORIGEM').AsString <> 'bot' then
- begin
-   Application.MessageBox('Origem da tarefa deve ser do tipo bot.', 'Informação', MB_ICONWARNING + MB_OK);
-   Exit;
- end;
-
- if (dataSet.FieldByName('STATUS_ENV').AsString <> 'NO') and (dataSet.FieldByName('STATUS_ENV').AsString <> 'EP') then
- begin
-   Application.MessageBox('Mensagem com status finalizado.', 'Informação', MB_ICONWARNING + MB_OK);
-   Exit;
- end;
-
- if not vDadosIni.PesqPros('MOB022', 'STATUS', '', 'MENSAGEM_MOB',
- 	dataSet.FieldByName('IDSEQM').AsString, buscas, False) then
-     Exit;
-
- if Application.MessageBox('Deseja finalizar esta tarefa?',
-    'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
+  if dataSet.IsEmpty then
     Exit;
 
- Result := hwc_update_mensageria(
-    Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
-           [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
-    dataSet.FieldByName('IDSEQM').AsInteger,
-    dataSet.FieldByName('UUID').AsString,
-    dataSet.FieldByName('ORIGEM').AsString,
-    'PP');
+  try
+    vIdSeqm := IntToStr(dataSet.FieldByName('IDSEQM').AsInteger);
+    vIdMobile := dataSet.FieldByName('IDMOBILE').AsString;
+    vDataEnvio := vDadosIni.IfThen(dataSet.FieldByName('DATA_ENVIO').IsNull, '', FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime));
+    vHoraEnvio := vDadosIni.IfThen(trim(dataSet.FieldByName('HORA_ENVIO').AsString) = '', '', dataSet.FieldByName('HORA_ENVIO').AsString);
+    vAssunto := dataSet.FieldByName('ASSUNTO').AsString;
+    vCodTarefa := IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger);
+    vTipoTarefa := dataSet.FieldByName('TIPO_TAREFA').AsString;
 
- if Result then
- begin
-   Refresh;
-   Application.MessageBox('Status da tarefa finalizado.', 'Informação', MB_OK + MB_ICONINFORMATION);
- end;
+    prepare_loop('Sel = ''S''');
+    if not dataset.IsEmpty then
+    begin
+      vIdSeqm    := '';
+      vIdMobile  := '';
+      vDataEnvio := '';
+      vHoraEnvio := '';
+      vAssunto   := '';
+      vCodTarefa := '';
+      vTipoTarefa := '';
+    end;
+  finally
+    prepare_loop_done;
+  end;
+
+  try
+    if (trim(vIdSeqm) <> '') then
+      prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+    else
+      prepare_loop('Sel = ''S''');
+
+    dataset.First;
+    while not dataset.Eof do
+    begin
+      if dataSet.FieldByName('ORIG_MENS').AsString <> 'A' then
+      begin
+        vtemp :=
+          'Mensagem não foi gerada pelo serviço de mensageria' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+          	'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+          	'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+          
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      if (dataSet.FieldByName('COD_TAREFA').AsInteger <= 0) and (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) = '') then
+      begin
+        vtemp :=
+          'Mensagem selecionada não é do tipo tarefa' + #13 + #13 +
+        	 'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 + 
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+          
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      if dataSet.FieldByName('COD_PROF_RESP').AsInteger > 0 then
+      begin
+        vtemp :=	
+        	 'Tarefa com profissional responsável já atribuído, não é necessário atribuir profissional' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+          
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      if (dataSet.FieldByName('STATUS_ENV').AsString <> 'NO') and (dataSet.FieldByName('STATUS_ENV').AsString <> 'EP') then
+      begin
+        vtemp :=
+        	 'Mensagem / Tarefa já foi finalizada' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      if (dataSet.FieldByName('TIPO_US_DEST').AsString = 'CI') then
+      begin
+        vtemp :=
+        	 'Mensagem / Tarefa já foi enviada a um colaborador, não é necessário atribuir profissional' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      dataset.Next;
+    end;
+  finally
+    vDadosIni.fechaStatusProcessamento;
+    prepare_loop_done;
+  end;
+
+  try
+    if (trim(vIdSeqm) <> '') then
+      prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+    else
+      prepare_loop('Sel = ''S''');
+
+    vtemp := 'Deseja atribuir profissional a esta tarefa?' + #13 + #13 +
+      'MENSAGEM' + #13 +
+      'Codigo: ' + vIdSeqm + #13 +
+      'Data Envio: ' + vDataEnvio + #13 +
+      'Hora Envio: ' + vHoraEnvio + #13 +
+      'Assunto: ' + vHoraEnvio + 
+      vDadosIni.IfThen((trim(vCodTarefa) <> '0') or (trim(vTipoTarefa) <> ''),      
+        #13 + 'Cod Tarefa: ' + vCodTarefa + #13 +
+      		  'Tipo Tarefa: ' + vTipoTarefa, '');
+
+    if (trim(vIdSeqm) = '') then
+      vtemp := 'Deseja atribuir profissionais as ' + IntToStr(dataSet.RecordCount) + ' tarefa selecionadas?';
+
+    if not vDadosIni.PesqPros('MOB021', 'ATRIBUIR', '', 'MENSAGEM_MOB',
+      vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas, False) then
+        Exit;
+
+    if Application.MessageBox(PChar(vtemp),
+       'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
+       Exit;
+
+    vDadosIni.abreStatusProcessamento('', 'Atribuindo profissional');
+
+    dataset.First;
+    while not dataset.Eof do
+    begin
+      vDadosIni.abreStatusProcessamento('', 'Atribuindo profissional (' + IntToStr(dataSet.RecNo) + '/' + IntToStr(dataSet.RecordCount) + ')');
+
+      Result := hwc_atribuir_prof(
+        Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
+               [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+        dataSet.FieldByName('IDSEQM').AsInteger,
+        dataSet.FieldByName('UUID').AsString,
+        dataSet.FieldByName('ORIGEM').AsString,
+        dataSet.FieldByName('COD_TAREFA').AsInteger,
+        dataSet.FieldByName('TIPO_TAREFA').AsString,
+        vDadosIni.vCodUsuario);
+
+      if Result then
+        if (trim(vIdSeqm) = '') then
+          vDadosIni.GravaAuditoria('MOB021', 'ATRIBUIR', '', 'MENSAGEM_MOB',
+            dataSet.FieldByName('IDSEQM').AsString, buscas);
+      
+      if not Result then
+        Break;
+
+      dataset.Next;
+    end;
+  finally
+    vDadosIni.fechaStatusProcessamento;
+    prepare_loop_done;
+  end;
+
+  if Result then
+  begin
+    vDadosIni.GravaAuditoria('MOB021', 'ATRIBUIR', 'SUCESSO', 'MENSAGEM_MOB',
+    	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
+  end
+  else
+  begin
+    vDadosIni.GravaAuditoria('MOB021', 'ATRIBUIR', 'FALHA', 'MENSAGEM_MOB',
+    	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
+  end;
+
+  if Result then
+    Application.MessageBox('Profissional atribuído as tarefas com sucesso.', 'Informação', MB_OK + MB_ICONINFORMATION);
+
+  if Result then
+    Refresh;
+end;
+
+function TMensMobile.AtualizarStatus: Boolean;
+var
+  vIdSeqm: string;
+  vIdMobile: string;
+  vDataEnvio: string;
+  vHoraEnvio: string;
+  vAssunto: string;
+  vCodTarefa: string;
+  vTipoTarefa: string;
+  vtemp: string;
+begin
+  Result := False;
+
+  if dataSet.IsEmpty then
+    Exit;
+
+  try
+    vIdSeqm := IntToStr(dataSet.FieldByName('IDSEQM').AsInteger);
+    vIdMobile := dataSet.FieldByName('IDMOBILE').AsString;
+    vDataEnvio := vDadosIni.IfThen(dataSet.FieldByName('DATA_ENVIO').IsNull, '', FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime));
+    vHoraEnvio := vDadosIni.IfThen(trim(dataSet.FieldByName('HORA_ENVIO').AsString) = '', '', dataSet.FieldByName('HORA_ENVIO').AsString);
+    vAssunto := dataSet.FieldByName('ASSUNTO').AsString;
+    vCodTarefa := IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger);
+    vTipoTarefa := dataSet.FieldByName('TIPO_TAREFA').AsString;
+
+    prepare_loop('Sel = ''S''');
+    if not dataset.IsEmpty then
+    begin
+      vIdSeqm    := '';
+      vIdMobile  := '';
+      vDataEnvio := '';
+      vHoraEnvio := '';
+      vAssunto   := '';
+      vCodTarefa := '';
+      vTipoTarefa := '';
+    end;
+  finally
+    prepare_loop_done;
+  end;
+
+  try
+    if (trim(vIdSeqm) <> '') then
+      prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+    else
+      prepare_loop('Sel = ''S''');
+
+    dataset.First;
+    while not dataset.Eof do
+    begin
+      if dataSet.FieldByName('ORIG_MENS').AsString <> 'A' then
+      begin
+        vtemp :=	
+        	 'Mensagem / Tarefa não foi gerada pelo serviço de mensageria' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      if (dataSet.FieldByName('STATUS_ENV').AsString <> 'NO') and (dataSet.FieldByName('STATUS_ENV').AsString <> 'EP') then
+      begin
+        vtemp := 
+        	 'Mensagem / Tarefa já foi finalizada' + #13 + #13 +
+          'MENSAGEM' + #13 +
+          'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+          'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+          'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+          'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+          vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+            'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+            'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+          'Favor verificar antes de continuar!';
+
+        Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+      dataset.Next;
+    end;
+  finally
+    vDadosIni.fechaStatusProcessamento;
+    prepare_loop_done;
+  end;
+
+  try
+    if (trim(vIdSeqm) <> '') then
+      prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+    else
+      prepare_loop('Sel = ''S''');
+
+    vtemp := 'Deseja finalizar esta mensagem / tarefa?' + #13 + #13 +
+      'MENSAGEM' + #13 +
+      'Codigo: ' + vIdSeqm + #13 +
+      'Data Envio: ' + vDataEnvio + #13 +
+      'Hora Envio: ' + vHoraEnvio + #13 +
+      'Assunto: ' + vHoraEnvio + 
+      vDadosIni.IfThen((trim(vCodTarefa) <> '0') or (trim(vTipoTarefa) <> ''),      
+        #13 + 'Cod Tarefa: ' + vCodTarefa + #13 +
+        		  'Tipo Tarefa: ' + vTipoTarefa, '');
+
+    if (trim(vIdSeqm) = '') then
+      vtemp := 'Deseja finalizar as ' + IntToStr(dataSet.RecordCount) + ' mensagem /tarefa selecionadas?';
+
+    if not vDadosIni.PesqPros('MOB022', 'ATUALIZAR', '', 'MENSAGEM_MOB',
+      vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas, False) then
+        Exit;
+
+    if Application.MessageBox(PChar(vtemp),
+       'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
+       Exit;
+
+    vDadosIni.abreStatusProcessamento('', 'Atualizando status mensagem');
+
+    dataset.First;
+    while not dataset.Eof do
+    begin
+      vDadosIni.abreStatusProcessamento('', 'Atualizando status mensagem (' + IntToStr(dataSet.RecNo) + '/' + IntToStr(dataSet.RecordCount) + ')');
+
+      Result := hwc_update_mensageria(
+        Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
+               [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+        dataSet.FieldByName('IDSEQM').AsInteger,
+        dataSet.FieldByName('UUID').AsString,
+        dataSet.FieldByName('ORIGEM').AsString,
+        'PP',
+        vDadosIni.vCodUsuario);
+
+      if Result then
+        if (trim(vIdSeqm) = '') then
+          vDadosIni.GravaAuditoria('MOB022', 'ATUALIZAR', '', 'MENSAGEM_MOB',
+            dataSet.FieldByName('IDSEQM').AsString, buscas);
+      
+      if not Result then
+        Break;
+
+      dataset.Next;
+    end;
+  finally
+    vDadosIni.fechaStatusProcessamento;
+    prepare_loop_done;
+  end;
+
+  if Result then
+  begin
+    vDadosIni.GravaAuditoria('MOB022', 'ATUALIZAR', 'SUCESSO', 'MENSAGEM_MOB',
+    	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
+  end
+  else
+  begin
+    vDadosIni.GravaAuditoria('MOB022', 'ATUALIZAR', 'FALHA', 'MENSAGEM_MOB',
+    	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
+  end;
+
+  if Result then
+    Application.MessageBox('Mensagens / tarefas finalizadas com sucesso.', 'Informação', MB_OK + MB_ICONINFORMATION);
+
+  if Result then
+    Refresh;
 end;
 
 constructor TMensMobile.create;
@@ -667,8 +971,8 @@ begin
       if vApagar then
       begin
         SqlExec(' delete from mensagem_mob ' +
-          ' where idseqm = %d and cod_empresa = %d ',
-          [fint('idseqm'), fint('cod_empresa')], buscas);
+          ' where idseqm = %d and idmobile = %d and cod_empresa = %d ',
+          [fint('idseqm'), fint('idmobile'), fint('cod_empresa')], buscas);
 
         if (trim(codMensagemMob) = '') then
           vDadosIni.GravaAuditoria('MOB016', 'EXCLUIR', 'SUCESSO', 'MENSAGEM_MOB',
@@ -677,8 +981,8 @@ begin
       else
       begin
         SqlExec(' update mensagem_mob set ativo = 0 ' +
-          ' where idseqm = %d and cod_empresa = %d ',
-          [fint('idseqm'), fint('cod_empresa')], buscas);
+          ' where idseqm = %d and idmobile = %d and cod_empresa = %d ',
+          [fint('idseqm'), fint('idmobile'), fint('cod_empresa')], buscas);
 
         if (trim(codMensagemMob) = '') then
           vDadosIni.GravaAuditoria('MOB015', 'EXCLUIR', '', 'MENSAGEM_MOB',
@@ -783,27 +1087,47 @@ begin
     Exit;
 
   if not dataSet.Active then
-    montaSelect(' select mb.*, ' +
-      ' m.descricao_mob, ' +
-      ' c.nome_vendedor as usuario_leu, ' +
-      ' f.nome_vendedor as usuario_envio, ' +
-      ' a.aplicativo, ' +
-      ' p.plataforma, ' +
-      ' tp.sla_seg_tarefa, ' +
-      ' r.nome_vendedor as prof_resp, ' +
-      ' ar.aplicativo as aplicativo_resp, ' +
-      ' pr.plataforma as plataforma_resp ' +
-      ' from mensagem_mob mb ' +
-      ' left join mobile m on m.idmobile = mb.idmobile and m.cod_empresa = mb.cod_empresa ' +
-      ' left join colaborador c on c.cod_vendedor = mb.cod_us_leu and c.cod_empresa = mb.cod_empresa ' +
-      ' left join colaborador f on f.cod_vendedor = mb.us_envio and f.cod_empresa = mb.cod_empresa ' +
-      ' left join colaborador r on r.cod_vendedor = mb.cod_prof_resp and r.cod_empresa = mb.cod_empresa ' +
-      ' left join msg_aplicativo a on a.id = mb.id_msg_aplicativo ' +
-      ' left join msg_plataforma p on p.id = mb.id_msg_plataforma and p.cod_empresa = mb.cod_empresa ' +
-      ' left join msg_aplicativo ar on ar.id = mb.id_msg_aplicativo_resp ' +
-      ' left join msg_plataforma pr on pr.id = mb.id_msg_plataforma_resp and pr.cod_empresa = mb.cod_empresa ' +
-      ' left join msg_tipo_tarefa tp on tp.id = mb.id_msg_tipo_tarefa ' +
-      ' where mb.idseqm = 0 and mb.cod_empresa = 0 and m.ativo = 0 and c.ativo = 0');
+    montaSelect(' select ' +
+      ' mensagem_mob.*, ' +
+      ' mobile.descricao_mob, ' +
+      ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+      '		   usuario_envio_resp.nome_vendedor ' +
+      '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+      '			colaborador_dest.nome_vendedor ' +
+      '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+      '			clientes_dest.nome_cliente ' +
+      '		 else ' +
+      '			mensagem_mob.us_dest ' +
+      ' end para, ' +
+      ' usuario_envio.nome_vendedor as usuario_envio, ' +
+		' usuario_leu.nome_vendedor as usuario_leu, ' +
+      ' msg_aplicativo.aplicativo, ' +
+      ' msg_plataforma.plataforma, ' +
+      ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+      '			colaborador_dest.nome_vendedor ' +
+      '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+      '			clientes_dest.nome_cliente ' +
+      '		 else ' +
+      '			null ' +
+      ' end pessoa_dest, ' +
+      ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+      ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+      ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+      ' msg_tipo_tarefa.sla_seg_tarefa ' +
+      ' from mensagem_mob ' +
+      ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+		' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+      ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +         
+      ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+      ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+      ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ' +
+      ' where mensagem_mob.idseqm = 0 ' +
+      ' and mensagem_mob.cod_empresa = 0 ');
 
   if inherited insert then
   begin
@@ -860,37 +1184,108 @@ begin
 end;
 
 function TMensMobile.LerMensagem: boolean;
+var
+  vIdSeqm: string;
+  vIdMobile: string;
+  vDataEnvio: string;
+  vHoraEnvio: string;
+  vAssunto: string;
+  vCodTarefa: string;
+  vTipoTarefa: string;
+  vtemp: string;
 begin
   try
     Result := False;
 
-    storeRecNo;
-
     if dataSet.IsEmpty then
       Exit;
 
-    if dataSet.FieldByName('ativo').AsInteger <> 1 then
-      Exit;
+    try
+      vIdSeqm := IntToStr(dataSet.FieldByName('IDSEQM').AsInteger);
+      vIdMobile := dataSet.FieldByName('IDMOBILE').AsString;
+      vDataEnvio := vDadosIni.IfThen(dataSet.FieldByName('DATA_ENVIO').IsNull, '', FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime));
+      vHoraEnvio := vDadosIni.IfThen(trim(dataSet.FieldByName('HORA_ENVIO').AsString) = '', '', dataSet.FieldByName('HORA_ENVIO').AsString);
+      vAssunto := dataSet.FieldByName('ASSUNTO').AsString;
+      vCodTarefa := IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger);
+      vTipoTarefa := dataSet.FieldByName('TIPO_TAREFA').AsString;
 
-    if not vDadosIni.PesqPros('MOB014', 'ALTERAR', '', 'MENSAGEM_MOB', '', buscas, False) then
-      Exit;
-
-    if Application.MessageBox('Deseja ler as mensagens selecionadas?',
-        'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
-    begin
-      Result := false;
-      exit;
+      prepare_loop('Sel = ''S''');
+      if not dataset.IsEmpty then
+      begin
+        vIdSeqm    := '';
+        vIdMobile  := '';
+        vDataEnvio := '';
+        vHoraEnvio := '';
+        vAssunto   := '';
+        vCodTarefa := '';
+        vTipoTarefa := '';
+      end;
+    finally
+      prepare_loop_done;
     end;
 
     try
-      dataSet.Filter := 'sel = ''S'' ';
-      dataSet.Filtered := True;
+      if (trim(vIdSeqm) <> '') then
+        prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+      else
+        prepare_loop('Sel = ''S''');
 
-      if dataSet.IsEmpty then
+      dataset.First;
+      while not dataset.Eof do
       begin
-        Application.MessageBox(pchar('Nenhuma mensagem selecionado!'), 'Atenção', MB_ICONERROR + MB_OK);
-        exit;
+        if (not dataSet.FieldByName('DATA_RECEPCAO').IsNull) or (trim(dataSet.FieldByName('HORA_RECEPCAO').AsString) = '') then
+        begin
+        	 vtemp :=
+          	'Mensagem / Tarefa já foi lida' + #13 + #13 +
+            'MENSAGEM' + #13 +
+            'Codigo: ' + IntToStr(dataSet.FieldByName('IDSEQM').AsInteger) + #13 +
+            'Data Envio: ' + FormatDateTime('dd/mm/yyyy', dataSet.FieldByName('DATA_ENVIO').AsDateTime) + #13 +
+            'Hora Envio: ' + trim(dataSet.FieldByName('HORA_ENVIO').AsString) + #13 +
+            'Assunto: ' + trim(dataSet.FieldByName('ASSUNTO').AsString) + #13 +
+            vDadosIni.IfThen((dataSet.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(dataSet.FieldByName('TIPO_TAREFA').AsString) <> ''),
+              'Cod Tarefa: ' + IntToStr(dataSet.FieldByName('COD_TAREFA').AsInteger) + #13 +
+              'Tipo Tarefa: ' + trim(dataSet.FieldByName('TIPO_TAREFA').AsString) + #13, '') + #13 +
+            'Favor verificar antes de continuar!';
+            
+          Application.MessageBox(PChar(vtemp), 'Informação', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+          Exit;
+        end;
+
+        dataset.Next;
       end;
+    finally
+      vDadosIni.fechaStatusProcessamento;
+      prepare_loop_done;
+    end;
+
+    try
+      if (trim(vIdSeqm) <> '') then
+        prepare_loop('IDSEQM = ' + vIdSeqm + ' AND IDMOBILE = ' + vIdMobile)
+      else
+        prepare_loop('Sel = ''S''');
+
+      vtemp := 'Deseja marcar mensagem como lida?' + #13 + #13 +
+        'MENSAGEM' + #13 +
+        'Codigo: ' + vIdSeqm + #13 +
+        'Data Envio: ' + vDataEnvio + #13 +
+        'Hora Envio: ' + vHoraEnvio + #13 +
+        'Assunto: ' + vHoraEnvio + 
+        vDadosIni.IfThen((trim(vCodTarefa) <> '0') or (trim(vTipoTarefa) <> ''),      
+          #13 + 'Cod Tarefa: ' + vCodTarefa + #13 +
+          		 'Tipo Tarefa: ' + vTipoTarefa, '');
+
+      if (trim(vIdSeqm) = '') then
+        vtemp := 'Deseja marcar ' + IntToStr(dataSet.RecordCount) + ' mensagens como lidas?';
+
+      if not vDadosIni.PesqPros('MOB014', 'LER', '', 'MENSAGEM_MOB',
+        vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas, False) then
+          Exit;
+
+      if Application.MessageBox(PChar(vtemp),
+         'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> IDYES then
+         Exit;
+
+      vDadosIni.abreStatusProcessamento('', 'Ler mensagem');
 
       dataSet.First;
       while not dataSet.Eof do
@@ -905,31 +1300,38 @@ begin
           dataSet.FieldByName('data_recepcao').AsDateTime);
         dataSet.Post;
 
-        vDadosIni.GravaAuditoria('MOB018', 'SALVAR', '', 'MENSAGEM_MOB',
-        	dataSet.FieldByName('idseqm').AsString, buscas);
+        if (trim(vIdSeqm) = '') then
+        	 vDadosIni.GravaAuditoria('MOB014', 'LER', '', 'MENSAGEM_MOB',
+        	   dataSet.FieldByName('IDSEQM').AsString, buscas);
+        
         dataSet.Next;
       end;
     finally
-      dataSet.Filtered := False;
+      vDadosIni.fechaStatusProcessamento;
+    	prepare_loop_done;
     end;
 
     Result := Apply;
 
     if Result then
+    	Result := CommitaTransacao;
+    
+	 if Result then
     begin
-      CommitaTransacao;
-      vDadosIni.GravaAuditoria('MOB018', 'SALVAR', 'SUCESSO', 'MENSAGEM_MOB',
-      	dataSet.FieldByName('idseqm').AsString, buscas);
+      vDadosIni.GravaAuditoria('MOB014', 'LER', 'SUCESSO', 'MENSAGEM_MOB',
+      	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
     end
     else
     begin
-      RollBackTransacao;
-      vDadosIni.GravaAuditoria('MOB018', 'SALVAR', 'FALHA', 'MENSAGEM_MOB', '', buscas);
+      vDadosIni.GravaAuditoria('MOB014', 'LER', 'FALHA', 'MENSAGEM_MOB',
+      	vDadosIni.IfThen(trim(vIdSeqm) <> '', vIdSeqm, ''), buscas);
     end;
 
-    dataSet.Refresh;
+    if Result then
+      Application.MessageBox('Mensagens marcada(s) com sucesso.', 'Informação', MB_OK + MB_ICONINFORMATION);
 
-    restoreRecNo;
+    if Result then
+      Refresh;
   except on E: Exception do
     begin
       Result := false;
@@ -1083,27 +1485,46 @@ begin
     Result := False;
   end
   else
-    result := montaSelect(' select mb.*, ' +
-    	 ' m.descricao_mob, ' +
-       ' c.nome_vendedor as usuario_leu, ' +
-       ' f.nome_vendedor as usuario_envio, ' +
-       ' a.aplicativo, ' +
-       ' p.plataforma, ' +
-       ' tp.sla_seg_tarefa, ' +
-       ' r.nome_vendedor as prof_resp, ' +
-       ' ar.aplicativo as aplicativo_resp, ' +
-       ' pr.plataforma as plataforma_resp ' +
-       ' from mensagem_mob mb' +
-       ' left join mobile m on m.idmobile = mb.idmobile and m.cod_empresa = mb.cod_empresa ' +
-       ' left join colaborador c on c.cod_vendedor = mb.cod_us_leu and c.cod_empresa = mb.cod_empresa ' +
-       ' left join colaborador f on f.cod_vendedor = mb.us_envio and f.cod_empresa = mb.cod_empresa ' +
-       ' left join colaborador r on r.cod_vendedor = mb.cod_prof_resp and r.cod_empresa = mb.cod_empresa ' +
-       ' left join msg_aplicativo a on a.id = mb.id_msg_aplicativo ' +
-       ' left join msg_plataforma p on p.id = mb.id_msg_plataforma and p.cod_empresa = mb.cod_empresa ' +
-       ' left join msg_aplicativo ar on ar.id = mb.id_msg_aplicativo_resp ' +
-       ' left join msg_plataforma pr on pr.id = mb.id_msg_plataforma_resp and pr.cod_empresa = mb.cod_empresa ' +
-       ' left join msg_tipo_tarefa tp on tp.id = mb.id_msg_tipo_tarefa ' +
-       ' where mb.ativo = 0 and mb.cod_empresa = ' + vDadosIni.codEmpresa);
+    result := montaSelect(' select ' +
+    	 ' mensagem_mob.*, ' +
+       ' mobile.descricao_mob, ' +
+       ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+       '		   usuario_envio_resp.nome_vendedor ' +
+       '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+       '			colaborador_dest.nome_vendedor ' +
+       '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+       '			clientes_dest.nome_cliente ' +
+       '		 else ' +
+       '			mensagem_mob.us_dest ' +
+       ' end para, ' +
+       ' usuario_envio.nome_vendedor as usuario_envio, ' +
+       ' usuario_leu.nome_vendedor as usuario_leu, ' +
+       ' msg_aplicativo.aplicativo, ' +
+       ' msg_plataforma.plataforma, ' +
+       ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+       '        colaborador_dest.nome_vendedor ' +
+       '		  when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+       '			 clientes_dest.nome_cliente ' +
+       '		  else ' +
+       '			 null ' +
+       '	end pessoa_dest, ' +
+       ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+       ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+       ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+       ' msg_tipo_tarefa.sla_seg_tarefa ' +
+       ' from mensagem_mob ' +
+       ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+       ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+       ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+       ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ' +
+       ' where mensagem_mob.ativo = 0 and mensagem_mob.cod_empresa = ' + vDadosIni.codEmpresa);
 end;
 
 procedure TMensMobile._cadMensMobile(pTipoForm: Integer);
@@ -1169,45 +1590,44 @@ begin
       Application.CreateForm(TfrmCadMensMob, frmCadMensMob);
     end;
 
-    frmCadMensMob.CheckBox1.Checked    := true;
-    frmCadMensMob.CheckBox2.Checked    := true;
+    frmCadMensMob.CheckBox3.Checked    := true;
+
+    frmCadMensMob.ckAplicativo.Checked := false;
+    frmCadMensMob.ckMobile.Checked := false;
+    frmCadMensMob.ckEcommerce.Checked := false;
+    frmCadMensMob.ckFinanceiro.Checked := false;
+    frmCadMensMob.ckPagOnline.Checked := false;
+
+    frmCadMensMob.ckStatusNO.Checked := false;
+    frmCadMensMob.ckStatusEP.Checked := false;
+    frmCadMensMob.ckStatusAC.Checked := false;
+    frmCadMensMob.ckStatusER.Checked := false;
+    frmCadMensMob.ckStatusPP.Checked := false;
+
+    frmCadMensMob.ckOrigemErp.Checked := false;
+    frmCadMensMob.ckOrigemBot.Checked := false;
+    frmCadMensMob.ckDestinoErp.Checked := false;
+    frmCadMensMob.ckDestinoBot.Checked := false;
+
+    frmCadMensMob.ckMensagem.Checked := true;
+    frmCadMensMob.ckMensagemProflLog.Checked := true;
+    frmCadMensMob.ckTarefa.Checked := true;
+    frmCadMensMob.ckTarefaProflLog.Checked := true;
+    frmCadMensMob.ckTarefaSemProf.Checked := true;
+
+    frmCadMensMob.ckLida.Checked       := false;
+	 frmCadMensMob.ckNaoLida.Checked    := true;
 
     frmCadMensMob.ComboBox1.Text       := 'Data Envio';
     frmCadMensMob.ComboBox1.ItemIndex  := frmCadMensMob.ComboBox1.Items.IndexOf(frmCadMensMob.ComboBox1.Text);
     frmCadMensMob.ComboBox1Exit(frmCadMensMob.ComboBox1);
     frmCadMensMob.MaskEdit1.Text       := FormatDateTime('dd/mm/yyyy', Date - 30);
     frmCadMensMob.MaskEdit2.Text       := FormatDateTime('dd/mm/yyyy', Date);
-
-    frmCadMensMob.ComboBox11.Text      := 'Para';
-    frmCadMensMob.ComboBox11.ItemIndex := frmCadMensMob.ComboBox11.Items.IndexOf(frmCadMensMob.ComboBox11.Text);
-    frmCadMensMob.ComboBox11Exit(frmCadMensMob.ComboBox11);
-    frmCadMensMob.ComboBox12.Text      := 'Igual';
-    frmCadMensMob.MaskEdit7.Text       := vDadosIni.vNomeUsuario;
-
+    
     frmCadMensMob.ckMobile.Checked     := false;
     frmCadMensMob.ckEcommerce.Checked  := false;
     frmCadMensMob.ckFinanceiro.Checked := false;
     frmCadMensMob.ckPagOnline.Checked  := false;
-    if pOrigMens = 'M' then
-    begin
-    	frmCadMensMob.CheckBox3.Checked := true;
-    	frmCadMensMob.ckMobile.Checked := true;
-    end
-    else if pOrigMens = 'E' then
-    begin
-    	frmCadMensMob.CheckBox3.Checked := true;
-    	frmCadMensMob.ckEcommerce.Checked := true;
-    end
-    else if pOrigMens = 'F' then
-    begin
-    	frmCadMensMob.CheckBox3.Checked := true;
-    	frmCadMensMob.ckFinanceiro.Checked := true;
-    end
-    else if pOrigMens = 'P' then
-    begin
-    	frmCadMensMob.CheckBox3.Checked := true;
-    	frmCadMensMob.ckPagOnline.Checked := true;
-    end;
 
     if (pTipoForm > 0) and (not frmCadMensMob.Visible) then
       frmCadMensMob.ShowModal
@@ -1305,24 +1725,44 @@ begin
   vSqlTemp   := '';
   vSqlTempAd := '';
 
-  if trim(vMensMob.vCampo) = 'Usuario Envio' then
-    vSqlTemp := 'f.nome_vendedor '
+  if trim(vMensMob.vCampo) = 'Guid' then
+    vSqlTemp := 'lower(mensagem_mob.uuid) '
+  else if trim(vMensMob.vCampo) = 'Usuario Envio' then
+    vSqlTemp := 'usuario_envio.nome_vendedor '
   else if trim(vMensMob.vCampo) = 'Usuario Receptor' then
-    vSqlTemp := 'c.nome_vendedor '
+    vSqlTemp := 'usuario_leu.nome_vendedor '
   else if trim(vMensMob.vCampo) = 'Mobile' then
-  	vSqlTemp := 'm.descricao_mob '
+  	 vSqlTemp := 'mobile.descricao_mob '
+  else if trim(vMensMob.vCampo) = 'Para' then
+    vSqlTemp := 'case when (mensagem_mob.cod_prof_resp > 0) then ' +
+            	 '       usuario_envio_resp.nome_vendedor ' +
+    				 ' 	 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+    				 '       colaborador_dest.nome_vendedor ' +
+                '	    when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+                '		   clientes_dest.nome_cliente ' +
+                '		 else ' +
+                '			mensagem_mob.us_dest ' +
+                'end '
+  else if trim(vMensMob.vCampo) = 'Pessoa' then
+    vSqlTemp := 'case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+    				 '       colaborador_dest.nome_vendedor ' +
+                '	    when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+                '		   clientes_dest.nome_cliente ' +
+                '		 else ' +
+                '			null ' +
+                'end '
   else if trim(vMensMob.vCampo) = 'Aplicativo' then
-  	vSqlTemp := 'a.aplicativo '
+  	 vSqlTemp := 'msg_aplicativo.aplicativo '
   else if trim(vMensMob.vCampo) = 'Plataforma' then
-  	vSqlTemp := 'p.plataforma '
+  	 vSqlTemp := 'msg_plataforma.plataforma '
   else if trim(vMensMob.vCampo) = 'Sla Segundos Tarefa' then
-   vSqlTemp := 'tp.sla_seg_tarefa '
+    vSqlTemp := 'msg_tipo_tarefa.sla_seg_tarefa '
   else if trim(vMensMob.vCampo) = 'Prof Resp' then
-    vSqlTemp := 'r.nome_vendedor'
+    vSqlTemp := 'usuario_envio_resp.nome_vendedor'
   else if trim(vMensMob.vCampo) = 'Aplicativo Resp' then
-    vSqlTemp := 'ar.aplicativo'
+    vSqlTemp := 'msg_aplicativo_resp.aplicativo'
   else if trim(vMensMob.vCampo) = 'Plataforma Resp' then
-    vSqlTemp := 'pr.plataforma';
+    vSqlTemp := 'msg_plataforma_resp.plataforma';
 
   if vSqlTemp <> '' then
   begin
@@ -1354,11 +1794,14 @@ begin
     vMensMob.vValor := '';
   end;
 
-  if vMensMob.vNaolidas then
+  if (vMensMob.vLidas <> vMensMob.vNaolidas) then
   begin
-  	if trim(vSqlTemp) <> '' then
+  	 if trim(vSqlTemp) <> '' then
     	vSqlTemp := vSqlTemp + ' and ';
-    vSqlTemp := vSqlTemp + ' mensagem_mob.data_recepcao is null and mensagem_mob.hora_recepcao is null';
+    if vMensMob.vLidas then
+      vSqlTemp := vSqlTemp + ' mensagem_mob.data_recepcao is not null and mensagem_mob.hora_recepcao is not null';
+    if vMensMob.vNaolidas then
+      vSqlTemp := vSqlTemp + ' mensagem_mob.data_recepcao is null and mensagem_mob.hora_recepcao is null';
   end;
 
   vSeqm := copy(dataSet.IndexName, 5, length(dataSet.IndexName));
@@ -1418,14 +1861,57 @@ begin
       vSqlTemp := vSqlTemp + ' mensagem_mob.status_env in (' + vStatusEnv + ')';
     end;
 
-    if vMensMob.vMensagem <> vMensMob.vTarefa then
+    if (vMensMob.vMensagem) or (vMensMob.vTarefa) then
     begin
       if trim(vSqlTemp) <> '' then
         vSqlTemp := vSqlTemp + ' and ';
+
+      if (vMensMob.vMensagem) and (vMensMob.vTarefa) then
+        vSqlTemp := vSqlTemp + ' ((';
+
       if vMensMob.vMensagem then
-        vSqlTemp := vSqlTemp + ' mensagem_mob.cod_tarefa is null';
+      begin
+        vSqlTemp := vSqlTemp +
+        	 ' (mensagem_mob.cod_tarefa is null)';
+
+        if vMensMob.vMensagemProflLog then
+        	 vSqlTemp := vSqlTemp +
+          	' and ((mensagem_mob.cod_us_dest = ' + IntToStr(vDadosIni.vCodUsuario) + '	and mensagem_mob.tipo_us_dest = ''CI'') or (mensagem_mob.cod_prof_resp = ' + IntToStr(vDadosIni.vCodUsuario) + '))';
+      end;
+
+      if (vMensMob.vMensagem) and (vMensMob.vTarefa) then
+        vSqlTemp := vSqlTemp + ') or (';
+
       if vMensMob.vTarefa then
-        vSqlTemp := vSqlTemp + ' mensagem_mob.cod_tarefa > 0';
+      begin
+        vSqlTemp := vSqlTemp +
+        	 ' (mensagem_mob.cod_tarefa > 0)';
+
+        if (vMensMob.vTarefaProflLog) or (vMensMob.vTarefaSemProf) then
+        begin
+          vSqlTemp := vSqlTemp + ' and ';
+
+          if (vMensMob.vTarefaProflLog) and (vMensMob.vTarefaSemProf) then
+            vSqlTemp := vSqlTemp + ' ((';
+            
+          if (vMensMob.vTarefaProflLog) then
+            vSqlTemp := vSqlTemp +
+              ' ((mensagem_mob.cod_us_dest = ' + IntToStr(vDadosIni.vCodUsuario) + ' and mensagem_mob.tipo_us_dest = ''CI'') or (mensagem_mob.cod_prof_resp = ' + IntToStr(vDadosIni.vCodUsuario) + '))';
+
+          if (vMensMob.vTarefaProflLog) and (vMensMob.vTarefaSemProf) then
+            vSqlTemp := vSqlTemp + ') or (';
+            
+          if vMensMob.vTarefaSemProf then
+            vSqlTemp := vSqlTemp +
+              ' (mensagem_mob.cod_prof_resp is null) ';
+
+          if (vMensMob.vTarefaProflLog) and (vMensMob.vTarefaSemProf) then
+            vSqlTemp := vSqlTemp + '))';
+        end;
+      end;
+
+      if (vMensMob.vMensagem) and (vMensMob.vTarefa) then
+        vSqlTemp := vSqlTemp + '))';
     end;
 
     if trim(vOrigem) <> '' then
@@ -1503,24 +1989,44 @@ begin
       begin
         if UpperCase(dataset.Fields[I].DisplayName) = UpperCase(vMensMob.vCampoAd) then
         begin
-        	if trim(vMensMob.vCampoAd) = 'Usuario Envio' then
-            vMensMob.vCampoAd := 'f.nome_vendedor '
+          if trim(vMensMob.vCampoAd) = 'Guid' then
+            vMensMob.vCampoAd := 'lower(mensagem_mob.uuid) '
+        	 else if trim(vMensMob.vCampoAd) = 'Usuario Envio' then
+            vMensMob.vCampoAd := 'usuario_envio.nome_vendedor '
           else if trim(vMensMob.vCampoAd) = 'Usuario Receptor' then
-            vMensMob.vCampoAd := 'c.nome_vendedor '
+            vMensMob.vCampoAd := 'usuario_leu.nome_vendedor '
           else if trim(vMensMob.vCampoAd) = 'Mobile' then
-          	vMensMob.vCampoAd := 'm.descricao_mob '
+          	vMensMob.vCampoAd := 'mobile.descricao_mob '
+          else if trim(vMensMob.vCampoAd) = 'Para' then
+            vMensMob.vCampoAd := 'case when (mensagem_mob.cod_prof_resp > 0) then ' +
+                                 '       usuario_envio_resp.nome_vendedor ' +
+                                 ' 	   when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+                                 '       colaborador_dest.nome_vendedor ' +
+                                 '	   when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+                                 '		  clientes_dest.nome_cliente ' +
+                                 '		else ' +
+                                 '		  mensagem_mob.us_dest ' +
+                                 'end '
+          else if trim(vMensMob.vCampoAd) = 'Pessoa' then
+          	vMensMob.vCampoAd := 'case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+                                 '       colaborador_dest.nome_vendedor ' +
+                                 '	   when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+                                 '		  clientes_dest.nome_cliente ' +
+                                 '		else ' +
+                                 '		  null ' +
+                                 'end '
           else if trim(vMensMob.vCampoAd) = 'Aplicativo' then
-          	vMensMob.vCampoAd := 'a.aplicativo '
+          	vMensMob.vCampoAd := 'msg_aplicativo.aplicativo '
           else if trim(vMensMob.vCampoAd) = 'Plataforma' then
-          	vMensMob.vCampoAd := 'p.plataforma '
+          	vMensMob.vCampoAd := 'msg_plataforma.plataforma '
           else if trim(vMensMob.vCampoAd) = 'Sla Segundos Tarefa' then
-            vMensMob.vCampoAd := 'tp.sla_seg_tarefa '
+            vMensMob.vCampoAd := 'msg_tipo_tarefa.sla_seg_tarefa '
           else if trim(vMensMob.vCampoAd) = 'Prof Resp' then
-            vMensMob.vCampoAd := 'r.nome_vendedor '
+            vMensMob.vCampoAd := 'usuario_envio_resp.nome_vendedor '
           else if trim(vMensMob.vCampoAd) = 'Aplicativo Resp' then
-            vMensMob.vCampoAd := 'ar.aplicativo '
+            vMensMob.vCampoAd := 'msg_aplicativo_resp.aplicativo '
           else if trim(vMensMob.vCampoAd) = 'Plataforma Resp' then
-            vMensMob.vCampoAd := 'pr.plataforma '
+            vMensMob.vCampoAd := 'msg_plataforma_resp.plataforma '
           else
           	vMensMob.vCampoAd := 'mensagem_mob.' + trim(DataSet.Fields[I].FieldName);
 
@@ -1575,51 +2081,170 @@ begin
 
   if vMensMob.vValor <> '*D*A*T*A*' then
   begin
-    Result := ConsultaCampos('MENSAGEM_MOB', vMensMob.vValor, vMensMob.vCampo, vMensMob.vCondicao, vSeqm, True,
-      vDadosIni.codEmpresa,
-      ' mensagem_mob.*, ' +
-      ' m.descricao_mob, ' +
-      ' c.nome_vendedor as usuario_leu, ' +
-      ' f.nome_vendedor as usuario_envio, ' +
-      ' a.aplicativo, ' +
-      ' p.plataforma, ' +
-      ' tp.sla_seg_tarefa, ' +
-      ' r.nome_vendedor as prof_resp, ' +
-      ' ar.aplicativo as aplicativo_resp, ' +
-      ' pr.plataforma as plataforma_resp ',
-      ' left join mobile m on m.idmobile = mensagem_mob.idmobile and m.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador c on c.cod_vendedor = mensagem_mob.cod_us_leu and c.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador f on f.cod_vendedor = mensagem_mob.us_envio and f.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador r on r.cod_vendedor = mensagem_mob.cod_prof_resp and r.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_aplicativo a on a.id = mensagem_mob.id_msg_aplicativo ' +
-      ' left join msg_plataforma p on p.id = mensagem_mob.id_msg_plataforma and p.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_aplicativo ar on ar.id = mensagem_mob.id_msg_aplicativo_resp ' +
-      ' left join msg_plataforma pr on pr.id = mensagem_mob.id_msg_plataforma_resp and pr.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_tipo_tarefa tp on tp.id = mensagem_mob.id_msg_tipo_tarefa ',
-      vSqlTemp);
+    if (vMensMob.vLixeira) then
+    	Result := ConsultaCamposLixeira('MENSAGEM_MOB', vMensMob.vValor, vMensMob.vCampo, vMensMob.vCondicao, vSeqm, True, vDadosIni.codEmpresa,
+        ' mensagem_mob.*, ' +
+        ' mobile.descricao_mob, ' +
+        ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+        '		   usuario_envio_resp.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			mensagem_mob.us_dest ' +
+        ' end para, ' +
+        ' usuario_envio.nome_vendedor as usuario_envio, ' +
+        ' usuario_leu.nome_vendedor as usuario_leu, ' +
+        ' msg_aplicativo.aplicativo, ' +
+        ' msg_plataforma.plataforma, ' +
+        ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			null ' +
+        ' end pessoa_dest, ' +
+        ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+        ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+        ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+        ' msg_tipo_tarefa.sla_seg_tarefa ',
+        ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+        ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+        ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ',
+        vSqlTemp)
+    else
+      Result := ConsultaCampos('MENSAGEM_MOB', vMensMob.vValor, vMensMob.vCampo, vMensMob.vCondicao, vSeqm, True, vDadosIni.codEmpresa,
+        ' mensagem_mob.*, ' +
+        ' mobile.descricao_mob, ' +
+        ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+        '		   usuario_envio_resp.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			mensagem_mob.us_dest ' +
+        ' end para, ' +
+        ' usuario_envio.nome_vendedor as usuario_envio, ' +
+        ' usuario_leu.nome_vendedor as usuario_leu, ' +
+        ' msg_aplicativo.aplicativo, ' +
+        ' msg_plataforma.plataforma, ' +
+        ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			null ' +
+        ' end pessoa_dest, ' +
+        ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+        ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+        ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+        ' msg_tipo_tarefa.sla_seg_tarefa ',
+        ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+        ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+        ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ',
+        vSqlTemp);
   end
   else
-    Result := ConsultaCampos('MENSAGEM_MOB', vMensMob.vCampo, vSeqm, vMensMob.vData1, vMensMob.vData2, vDadosIni.codEmpresa, 1,
-      ' mensagem_mob.*, ' +
-      ' m.descricao_mob, ' +
-      ' c.nome_vendedor as usuario_leu, ' +
-      ' f.nome_vendedor as usuario_envio, ' +
-      ' a.aplicativo, ' +
-      ' p.plataforma, ' +
-      ' tp.sla_seg_tarefa, ' +
-      ' r.nome_vendedor as prof_resp, ' +
-      ' ar.aplicativo as aplicativo_resp, ' +
-      ' pr.plataforma as plataforma_resp ',
-      ' left join mobile m on m.idmobile = mensagem_mob.idmobile and m.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador c on c.cod_vendedor = mensagem_mob.cod_us_leu and c.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador f on f.cod_vendedor = mensagem_mob.us_envio and f.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join colaborador r on r.cod_vendedor = mensagem_mob.cod_prof_resp and r.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_aplicativo a on a.id = mensagem_mob.id_msg_aplicativo ' +
-      ' left join msg_plataforma p on p.id = mensagem_mob.id_msg_plataforma and p.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_aplicativo ar on ar.id = mensagem_mob.id_msg_aplicativo_resp ' +
-      ' left join msg_plataforma pr on pr.id = mensagem_mob.id_msg_plataforma_resp and pr.cod_empresa = mensagem_mob.cod_empresa ' +
-      ' left join msg_tipo_tarefa tp on tp.id = mensagem_mob.id_msg_tipo_tarefa ',
-      vSqlTemp);
+  begin
+    if (vMensMob.vLixeira) then
+      Result := ConsultaCamposLixeira('MENSAGEM_MOB', vMensMob.vCampo, vSeqm, vMensMob.vData1, vMensMob.vData2, vDadosIni.codEmpresa, 1,
+        ' mensagem_mob.*, ' +
+        ' mobile.descricao_mob, ' +
+        ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+        '			usuario_envio_resp.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			mensagem_mob.us_dest ' +
+        ' end para, ' +
+        ' usuario_envio.nome_vendedor as usuario_envio, ' +
+        ' usuario_leu.nome_vendedor as usuario_leu, ' +
+        ' msg_aplicativo.aplicativo, ' +
+        ' msg_plataforma.plataforma, ' +
+        ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			null ' +
+        ' end pessoa_dest, ' +
+        ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+        ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+        ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+        ' msg_tipo_tarefa.sla_seg_tarefa ',
+        ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+        ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+        ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ',
+        vSqlTemp)
+    else
+      Result := ConsultaCampos('MENSAGEM_MOB', vMensMob.vCampo, vSeqm, vMensMob.vData1, vMensMob.vData2, vDadosIni.codEmpresa, 1,
+        ' mensagem_mob.*, ' +
+        ' mobile.descricao_mob, ' +
+        ' case when (mensagem_mob.cod_prof_resp > 0) then ' +
+        '			usuario_envio_resp.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			mensagem_mob.us_dest ' +
+        ' end para, ' +
+        ' usuario_envio.nome_vendedor as usuario_envio, ' +
+        ' usuario_leu.nome_vendedor as usuario_leu, ' +
+        ' msg_aplicativo.aplicativo, ' +
+        ' msg_plataforma.plataforma, ' +
+        ' case when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+        '			colaborador_dest.nome_vendedor ' +
+        '		 when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+        '			clientes_dest.nome_cliente ' +
+        '		 else ' +
+        '			null ' +
+        ' end pessoa_dest, ' +
+        ' usuario_envio_resp.nome_vendedor as prof_resp, ' +
+        ' msg_aplicativo_resp.aplicativo as aplicativo_resp, ' +
+        ' msg_plataforma_resp.plataforma as plataforma_resp, ' +
+        ' msg_tipo_tarefa.sla_seg_tarefa ',
+        ' left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_msg_aplicativo ' +
+        ' left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_resp.id = mensagem_mob.id_msg_aplicativo_resp ' +
+        ' left join msg_plataforma msg_plataforma_resp on msg_plataforma_resp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+        ' left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ',
+        vSqlTemp);
+  end;
 end;
 
 function TMensMobile._restauralixeira: boolean;
@@ -1675,8 +2300,8 @@ begin
       vDadosIni.abreStatusProcessamento('', 'Restaurando mensagem(ns) (' + IntToStr(dataSet.RecNo) + '/' + IntToStr(dataSet.RecordCount) + ')');
 
       SqlExec(' update mensagem_mob set ativo = 1 ' +
-        ' where idseqm = %d and cod_empresa = %d ',
-        [fint('idseqm'), fint('cod_empresa')], buscas);
+        ' where idseqm = %d and idmobile = %d and cod_empresa = %d ',
+        [fint('idseqm'), fint('idmobile'), fint('cod_empresa')], buscas);
 
       if (trim(codMensagemMob) = '') then
         vDadosIni.GravaAuditoria('MOB017', 'RESTAURAR', '', 'MENSAGEM_MOB',

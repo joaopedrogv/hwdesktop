@@ -36,10 +36,10 @@ separately in `execution-profiles.md` through the `fast-routine`,
 `balanced-work`, and `quality-critical` presets.
 
 Tool adapters map execution profiles to available models, reasoning effort, cost,
-and native subagent mechanisms. The orchestration protocol also supports
-Orca delegation across harnesses, selected in the request or local routing file.
-When the selected mechanism
-cannot invoke a required role, use supervised manual mode under the same protocol.
+and subagent mechanisms. When a Workflow requires role separation and the active
+tool lacks delegation support, use supervised manual mode: the Orchestrator emits
+the next assignment, stops, and waits for the developer to return that role's
+result.
 
 ## Delegation Criteria
 

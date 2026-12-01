@@ -21,12 +21,10 @@ uses
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
-  ObterRegraFiscalIbsCbsPorIdUseCaseUnit, RemoverRegraFiscalIbsCbsUseCaseUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit, IResolverRegraFiscalIbsCbsServiceUnit,
   ResolverRegraFiscalIbsCbsServiceUnit,
   ListarOperacoesInternasUseCaseUnit, ListarRegrasFiscaisUseCaseUnit,
-  GruposFiscaisQueryDefinition, OperacoesFiscaisIbsCbsQueryDefinition, RegrasFiscaisRtcQueryDefinition,
-  EventosDFeQueryDefinition, NextDatasetDefinition,
+  NextDatasetDefinition, GruposFiscaisQueryDefinition,
   ColumnLayoutPreferences, ColumnLayoutPreferencesRepository,
   LocalPreferences, WindowsRegistryLocalPreferences,
   IConfiguracoesRepositoryUnit, ConfiguracoesRepositoryUnit,
@@ -43,13 +41,7 @@ uses
   EventoDFeEnvelopeResolverUnit, TransmitirEventoDFeUseCaseUnit,
   ConsultarSituacaoEventoDFeUseCaseUnit,
   EventosDFeComposition,
-  ValidadorItemEventoDFe211130Unit,
-  IDataBaseConnectionUnit, IClassificacaoTributariaRepositoryUnit,
-  ClassificacaoTributariaRepositoryUnit, ITratamentoClassificacaoRepositoryUnit,
-  TratamentoClassificacaoRepositoryUnit, IPercentualReducaoRepositoryUnit,
-  PercentualReducaoRepositoryUnit, ListarClassificacoesTributariasUseCaseUnit,
-  ObterClassificacaoTributariaIbsCbsUseCaseUnit, ObterTratamentoClassificacaoUseCaseUnit,
-  ObterPercentualDeReducaoUseCaseUnit, SalvarRegraFiscalIbsCbsUseCaseUnit;
+  ValidadorItemEventoDFe211130Unit;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
 begin
@@ -76,10 +68,6 @@ begin
   AContainer.RegisterType<IGruposFiscaisRepository, GruposFiscaisRepository>.AsSingleton;
   AContainer.RegisterType<IRemoverGrupoFiscalUseCase, RemoverGrupoFiscalUseCase>.AsTransient;
 
-  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
-  AContainer.RegisterType<INextDatasetDefinition<TGrupoSelecionado>,
-    TGruposFiscaisQueryDefinition>.AsTransient;
-
   // Repositorio e casos de uso sem estado usam a conexao e a sessao do Setup; a instancia unica pode ser reutilizada
   // por qualquer tela.
   AContainer.RegisterType<IEmpresasRepository, EmpresasRepository>.AsSingleton;
@@ -88,6 +76,7 @@ begin
 
   // Sem interface, a instancia nao e contada por referencia: o container a possui e o apresentador nao a libera.
   AContainer.RegisterType<ObterGrupoFiscalPorIdUseCase>.AsSingleton;
+  AContainer.RegisterType<INextDatasetDefinition<TGrupoSelecionado>, TGruposFiscaisQueryDefinition>().AsTransient;
 
   // Repositorios e casos de uso de leitura nao guardam estado e leem a conexao do Setup.
   AContainer.RegisterType<IOperacoesFiscaisIbsCbsRepository, OperacoesFiscaisIbsCbsRepository>.AsSingleton;
@@ -97,36 +86,10 @@ begin
   AContainer.RegisterType<ListarOperacoesInternasUseCase>.AsSingleton;
   AContainer.RegisterType<IListarAtualeTodosGruposFiscaisUseCase>.AsSingleton;
   AContainer.RegisterType<ListarRegrasFiscaisUseCase>.AsSingleton;
-  AContainer.RegisterType<ObterRegraFiscalIbsCbsPorIdUseCase>.AsSingleton;
-  AContainer.RegisterType<RemoverRegraFiscalIbsCbsUseCase>.AsSingleton;
-
-  // Os repositorios cacheaveis guardam o cache por instancia: o construtor de um parametro o inicializa e a instancia
-  // unica e reutilizada pelas telas.
-  AContainer.RegisterType<IClassificacaoTributariaRepository, ClassificacaoTributariaRepository>
-    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
-  AContainer.RegisterType<ITratamentoClassificacaoRepository, TratamentoClassificacaoRepository>
-    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
-  AContainer.RegisterType<IPercentualReducaoRepository, PercentualReducaoRepository>
-    .InjectConstructor([TypeInfo(IDataBaseConnection)]).AsSingleton;
-
-  // Os casos de uso usam apenas os repositorios e a sessao do Setup; cada tela recebe a propria instancia.
-  AContainer.RegisterType<ListarClassificacoesTributariasUseCase>.AsTransient;
-  AContainer.RegisterType<ObterClassificacaoTributariaIbsCbsUseCase>.AsTransient;
-  AContainer.RegisterType<ObterTratamentoClassificacaoUseCase>.AsTransient;
-  AContainer.RegisterType<ObterPercentualDeReducaoUseCase>.AsTransient;
-  AContainer.RegisterType<SalvarRegraFiscalIbsCbsUseCase>.AsTransient;
 
   // A gravacao usa apenas variaveis locais; o container possui a instancia unica e o apresentador nao a libera.
   AContainer.RegisterType<SalvarOperacaoFiscalIbsCbsUseCase>.AsSingleton;
   AContainer.RegisterType<RemoverOperacaoFiscalIbsCbsUseCase>.AsSingleton;
-
-  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
-  AContainer.RegisterType<INextDatasetDefinition<TOperacaoFiscalSelecionada>,
-    TOperacoesFiscaisIbsCbsQueryDefinition>.AsTransient;
-
-  // A consulta de Regras Fiscais da RTC e global e recebe a mesma definicao transiente por tela.
-  AContainer.RegisterType<INextDatasetDefinition<TRegraFiscalRtcSelecionada>,
-    TRegrasFiscaisRtcQueryDefinition>.AsTransient;
 
   // A analise consulta os dois repositorios ja registrados; sem estado, o caso de uso fica como instancia unica.
   AContainer.RegisterType<IResolverRegraFiscalIbsCbsService, ResolverRegraFiscalIbsCbsService>.AsTransient;
@@ -149,10 +112,6 @@ begin
   AContainer.RegisterType<IEventoDFeEnvelopeResolver, EventoDFeEnvelopeResolver>.AsSingleton;
   AContainer.RegisterType<TransmitirEventoDFeUseCase>.AsSingleton;
   AContainer.RegisterType<ConsultarSituacaoEventoDFeUseCase>.AsSingleton;
-
-  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
-  AContainer.RegisterType<INextDatasetDefinition<TEventoDFeSelecionado>,
-    TEventosDFeQueryDefinition>.AsTransient;
 
   TEventosDFeComposition.Registrar(AContainer);
 

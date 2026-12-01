@@ -2955,49 +2955,60 @@ begin
   inherited;
   if vDadosIni.PesqPros('PRO116', 'ABRIR LIXEIRA', '','KITS_PROD_KITS','', kit.buscas, true) then
   begin
-    if not Kit.AbrirLixeira then
-    begin
-      SpeedButton2.Hint := 'Enviar para Lixeira - [PRO114]';
-      btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRO114]';
+    try
+      Screen.Cursor := crHourGlass;
+      if not Kit.AbrirLixeira then
+      begin
+        SpeedButton2.Hint := 'Enviar para Lixeira - [PRO114]';
+        btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRO114]';
 
-      SpeedButton1.Visible := true;
-      SpeedButton5.Visible := false;
-      SpeedButton6.Visible := true;
-      SpeedButtonECommerce.Visible := (vDadosIni.vEcommerce.vHabilitarEcommerce) and (trim(vDadosIni.vEcommerce.vEcommerceIntegrado) = 'TRAY');
-      SpeedButton7.Visible := true;
+        SpeedButton1.Visible := true;
+        SpeedButton5.Visible := false;
+        SpeedButton6.Visible := true;
+        SpeedButtonECommerce.Visible := (vDadosIni.vEcommerce.vHabilitarEcommerce) and (trim(vDadosIni.vEcommerce.vEcommerceIntegrado) = 'TRAY');
+        SpeedButton7.Visible := true;
 
-      btRestaurarRegistro.Visible := false;
-      SpeedButtonAlterarKit.Visible := true;
-      SpeedButtonAlterarKit2.Visible := true;
-      btIncluirItemKit.Visible := true;
-      btEcommerce.Visible := true;
-      btSincronizarKit.Visible := true;
-      
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := false;
-      ckLixeira.Enabled := true;
-    end
-    else
-    begin
-      SpeedButton2.Hint := 'Excluir registro permanentemente - [PRO113]';
-      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRO113]';
-                                
-      SpeedButton1.Visible := false;
-      SpeedButton5.Visible := true;
-      SpeedButton6.Visible := false;
-      SpeedButtonECommerce.Visible := false;
-      SpeedButton7.Visible := false;
+        btRestaurarRegistro.Visible := false;
+        SpeedButtonAlterarKit.Visible := true;
+        SpeedButtonAlterarKit2.Visible := true;
+        btIncluirItemKit.Visible := true;
+        btEcommerce.Visible := true;
+        btSincronizarKit.Visible := true;
 
-      btRestaurarRegistro.Visible := true;
-      SpeedButtonAlterarKit.Visible := false;
-      SpeedButtonAlterarKit2.Visible := false;
-      btIncluirItemKit.Visible := false;
-      btEcommerce.Visible := false;
-      btSincronizarKit.Visible := false;
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := false;
+        ckLixeira.Enabled := true;
+      end
+      else
+      begin
+        SpeedButton2.Hint := 'Excluir registro permanentemente - [PRO113]';
+        btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRO113]';
 
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := true;
-      ckLixeira.Enabled := true;
+        SpeedButton1.Visible := false;
+        SpeedButton5.Visible := true;
+        SpeedButton6.Visible := false;
+        SpeedButtonECommerce.Visible := false;
+        SpeedButton7.Visible := false;
+
+        btRestaurarRegistro.Visible := true;
+        SpeedButtonAlterarKit.Visible := false;
+        SpeedButtonAlterarKit2.Visible := false;
+        btIncluirItemKit.Visible := false;
+        btEcommerce.Visible := false;
+        btSincronizarKit.Visible := false;
+
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := true;
+        ckLixeira.Enabled := true;
+      end;
+
+      if ckLixeira.Checked then
+        FrmCadKits.Caption := 'Kits de Produtos (Lixeira)'
+      else
+        FrmCadKits.Caption := 'Kits de Produtos';
+      Kit.ultimasql := Kit.dataSet.CommandText;
+    finally
+      Screen.Cursor := crDefault;
     end;
   end;
 end;

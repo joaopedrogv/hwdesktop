@@ -1633,31 +1633,37 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       item
                         Expanded = False
                         FieldName = 'TIPO_PERFIL'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'ABRANG_PERFIL'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'EM_CIMA_PERFIL'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'TIPO_SERV_PROD'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'FLAG_SERV_PROD'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'CONTEUDO_FLAG'
+                        Width = 64
                         Visible = True
                       end
                       item
@@ -1668,6 +1674,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       item
                         Expanded = False
                         FieldName = 'DATA_CADASTRO'
+                        Width = 64
                         Visible = True
                       end
                       item
@@ -1719,11 +1726,13 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       item
                         Expanded = False
                         FieldName = 'COD_EMPRESA'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'DESCRICAO'
+                        Width = 64
                         Visible = True
                       end
                       item
@@ -1744,11 +1753,13 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       item
                         Expanded = False
                         FieldName = 'NATUREZA'
+                        Width = 64
                         Visible = True
                       end
                       item
                         Expanded = False
                         FieldName = 'COD_FUNCAO'
+                        Width = 64
                         Visible = True
                       end>
                   end

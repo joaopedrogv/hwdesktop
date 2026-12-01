@@ -36,7 +36,7 @@ type
     QRShape3: TQRShape;
     pnMensagemNaoLidas: TPanel;
     BitBtn7: TBitBtn;
-    CheckBox2: TCheckBox;
+    ckNaoLida: TCheckBox;
     SpeedButton9: TSpeedButton;
     SpeedButton10: TSpeedButton;
     GroupBoxAvancado: TGroupBox;
@@ -105,8 +105,12 @@ type
     SplitterMensageriaPost: TSplitter;
     SplitterMensageriaGet: TSplitter;
     SplitterMensageriaUpdate: TSplitter;
-    Panel4: TPanel;
+    pnTarefaAtrasada: TPanel;
+    ckLida: TCheckBox;
+    pnTarefaNoPrazo: TPanel;
     GroupBox7: TGroupBox;
+    ckTarefa: TCheckBox;
+    ckMensagem: TCheckBox;
     GroupBox8: TGroupBox;
     Label8: TLabel;
     Label12: TLabel;
@@ -114,9 +118,13 @@ type
     ckOrigemBot: TCheckBox;
     ckDestinoErp: TCheckBox;
     ckDestinoBot: TCheckBox;
-    ckTarefa: TCheckBox;
-    ckMensagem: TCheckBox;
-    pnTarefaAtrasada: TPanel;
+    ckMensagemProflLog: TCheckBox;
+    ckTarefaSemProf: TCheckBox;
+    ckTarefaProflLog: TCheckBox;
+    ckLixeira: TCheckBox;
+    procedure ckLixeiraClick(Sender: TObject);
+    procedure ckMensagemClick(Sender: TObject);
+    procedure ckTarefaClick(Sender: TObject);
     procedure SpeedButton11Click(Sender: TObject);
     procedure SpeedButton7Click(Sender: TObject);
     procedure SplitterMensageriaUpdateMoved(Sender: TObject);
@@ -213,14 +221,19 @@ begin
 
     Screen.Cursor := crHourGlass;
 
-    vDataHoraBanco := vDadosIni.getDataBanco(CadMensMobile.buscas);
+    vDadosIni.apagarMensagensAntigas(CadMensMobile.buscas);
+
+    vDataHoraBanco := vDadosIni.getDataHoraBanco(CadMensMobile.buscas);
+
+    CadMensMobile.vMensMob.vLixeira := (ckLixeira.Checked) and (ckLixeira.Visible);
 
     CadMensMobile.vMensMob.vCampo := ComboBox1.Text;
     CadMensMobile.vMensMob.vCondicao := ComboBox3.Text;
     CadMensMobile.vMensMob.vValor := vDadosIni.IfThen(MaskEdit2.Visible, '*D*A*T*A*', MaskEdit3.Text);
     CadMensMobile.vMensMob.vData1 := MaskEdit1.Text;
     CadMensMobile.vMensMob.vData2 := MaskEdit2.Text;
-    CadMensMobile.vMensMob.vNaolidas := CheckBox2.checked;
+    CadMensMobile.vMensMob.vLidas := ckLida.checked;
+    CadMensMobile.vMensMob.vNaolidas := ckNaoLida.checked;
 
     CadMensMobile.vMensMob.vAvancado := CheckBox3.Checked;
 
@@ -237,7 +250,10 @@ begin
     CadMensMobile.vMensMob.vStatusPP := ckStatusPP.Checked;
 
     CadMensMobile.vMensMob.vMensagem := ckMensagem.Checked;
+    CadMensMobile.vMensMob.vMensagemProflLog := (ckMensagem.Checked) and (ckMensagemProflLog.Checked);
     CadMensMobile.vMensMob.vTarefa := ckTarefa.Checked;
+    CadMensMobile.vMensMob.vTarefaProflLog := (ckTarefa.Checked) and (ckTarefaProflLog.Checked);
+    CadMensMobile.vMensMob.vTarefaSemProf := (ckTarefa.Checked) and (ckTarefaSemProf.Checked);
 
     CadMensMobile.vMensMob.vOrigemErp := ckOrigemErp.Checked;
     CadMensMobile.vMensMob.vOrigemBot := ckOrigemBot.Checked;
@@ -259,6 +275,29 @@ begin
     end
     else if (Self.Enabled) and (Self.Visible) and (ComboBox1.CanFocus) then
       ComboBox1.SetFocus;
+
+    if ckLixeira.Checked then
+    begin
+      SpeedButton1.Visible := false;
+      SpeedButton5.Visible := true;
+      SpeedButton6.Visible := false;
+      SpeedButton8.Visible := false;
+      SpeedButton7.Visible := false;
+      SpeedButton11.Visible := false;
+
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [MOB016]';
+    end
+    else
+    begin
+      SpeedButton1.Visible := true;
+      SpeedButton5.Visible := false;
+      SpeedButton6.Visible := true;
+      SpeedButton8.Visible := true;
+      SpeedButton7.Visible := true;
+      SpeedButton11.Visible := true;
+
+      SpeedButton2.Hint := 'Enviar para Lixeira - [MOB015]';
+    end;
 
     if CadMensMobile.dataSet.Active then
        for I := 0 to DBGrid1.Columns.Count - 1 do
@@ -471,8 +510,56 @@ begin
 
   GroupBoxAvancado.Visible := CheckBox3.Checked;
 
+  ckMensagemProflLog.Enabled := ckMensagem.Checked;
+  ckTarefaProflLog.Enabled := ckTarefa.Checked;
+  ckTarefaSemProf.Enabled := ckTarefa.Checked;
+
 	if (Self.Enabled) and (Self.Visible) and (GroupBoxAvancado.CanFocus) then
     GroupBoxAvancado.SetFocus;
+end;
+
+procedure TfrmCadMensMob.ckLixeiraClick(Sender: TObject);
+begin
+  inherited;
+  if not ckLixeira.Visible then
+    exit;
+
+  if not ckLixeira.Enabled then
+  begin
+  	 if ckLixeira.Checked then
+    begin
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [MOB016]';
+    end
+    else
+    begin
+      SpeedButton2.Hint := 'Enviar para Lixeira - [MOB015]';
+    end;
+  	exit;
+  end;
+
+  if ckLixeira.Checked then
+  	 SpeedButton2.Hint := 'Excluir registro permanentemente - [MOB016]'
+  else
+ 	 SpeedButton2.Hint := 'Enviar para Lixeira - [MOB015]';
+
+  if ckLixeira.Checked then
+    frmCadMensMob.Caption := 'Mensagens (Lixeira)'
+  else
+    frmCadMensMob.Caption := 'Mensagens';
+  BitBtn1Click(Sender);
+end;
+
+procedure TfrmCadMensMob.ckMensagemClick(Sender: TObject);
+begin
+  inherited;
+  ckMensagemProflLog.Enabled := ckMensagem.Checked;
+end;
+
+procedure TfrmCadMensMob.ckTarefaClick(Sender: TObject);
+begin
+  inherited;
+  ckTarefaProflLog.Enabled := ckTarefa.Checked;
+  ckTarefaSemProf.Enabled := ckTarefa.Checked;
 end;
 
 procedure TfrmCadMensMob.ComboBox11Exit(Sender: TObject);
@@ -548,45 +635,7 @@ begin
     end;
   TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
 
-  if (trim(CadMensMobile.dataSet.FieldByName('ORIG_MENS').AsString) = 'A')
-  	 and ((trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'NO') or (trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'EP'))
-    and (CadMensMobile.dataset.FieldByName('COD_TAREFA').AsInteger > 0) then
-  begin
-    if not CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').IsNull then
-      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').AsDateTime
-    else if not CadMensMobile.dataset.FieldByName('DATA_ULT_STATUS').IsNull then
-      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_ULT_STATUS').AsDateTime
-    else if not CadMensMobile.dataset.FieldByName('DATA_TAREFA').IsNull then
-      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_TAREFA').AsDateTime
-    else
-      vDataTarefa := vDataHoraBanco;
-
-    if (vDataHoraBanco > IncSecond(vDataTarefa, CadMensMobile.dataset.FieldByName('SLA_SEG_TAREFA').AsInteger)) then
-    begin
-      if (gdFocused in State) then
-      begin
-        TDBGrid(sender).canvas.brush.color := clWindow;
-        TDBGrid(sender).canvas.Font.color := clWindowText;
-      end
-      else
-      begin
-        TDBGrid(sender).canvas.brush.color := pnTarefaAtrasada.Color;
-        TDBGrid(sender).canvas.Font.color := clWindowText;
-      end;
-    end
-    else if (gdFocused in State) then
-    begin
-      TDBGrid(sender).canvas.brush.color := clWindow;
-      TDBGrid(sender).canvas.Font.color := clWindowText;
-    end
-    else
-    begin
-      TDBGrid(sender).canvas.brush.color := pnMensagemNaoLidas.Color;
-      TDBGrid(sender).canvas.Font.color := clWindowText;
-    end;
-    TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
-  end
-  else if (CadMensMobile.dataSet.FieldByName('IDSEQM').AsInteger > 0) then
+  if (CadMensMobile.dataSet.FieldByName('IDSEQM').AsInteger > 0) then
   begin
     if ((CadMensMobile.dataSet.FieldByName('DATA_RECEPCAO').IsNull)
     	and (CadMensMobile.dataSet.FieldByName('HORA_RECEPCAO').IsNull)) then
@@ -603,6 +652,50 @@ begin
       end;
     end;
     TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+  end;
+
+  if (trim(CadMensMobile.dataSet.FieldByName('ORIG_MENS').AsString) = 'A')
+  	 and ((trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'NO') or (trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'EP'))
+    and ((CadMensMobile.dataset.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(CadMensMobile.dataset.FieldByName('TIPO_TAREFA').AsString) <> ''))
+    and ((Column.FieldName = 'ASSUNTO') or (Column.FieldName = 'HTML') or (Column.FieldName = 'STATUS_ENV')) then
+  begin
+    if not CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').IsNull then
+      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').AsDateTime
+    else if not CadMensMobile.dataset.FieldByName('DATA_ULT_STATUS').IsNull then
+      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_ULT_STATUS').AsDateTime
+    else if not CadMensMobile.dataset.FieldByName('DATA_TAREFA').IsNull then
+      vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_TAREFA').AsDateTime
+    else
+      vDataTarefa := StrToDate('01/01/2000');
+
+     if (vDataHoraBanco > IncSecond(vDataTarefa, CadMensMobile.dataset.FieldByName('SLA_SEG_TAREFA').AsInteger)) then
+     begin
+       if (gdFocused in State) then
+       begin
+         TDBGrid(sender).canvas.brush.color := clWindow;
+         TDBGrid(sender).canvas.Font.color := clWindowText;
+       end
+       else
+       begin
+         TDBGrid(sender).canvas.brush.color := pnTarefaAtrasada.Color;
+         TDBGrid(sender).canvas.Font.color := clWindowText;
+       end;
+       TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+     end
+     else
+     begin
+       if (gdFocused in State) then
+       begin
+         TDBGrid(sender).canvas.brush.color := clWindow;
+         TDBGrid(sender).canvas.Font.color := clWindowText;
+       end
+       else
+       begin
+         TDBGrid(sender).canvas.brush.color := pnTarefaNoPrazo.Color;
+         TDBGrid(sender).canvas.Font.color := clWindowText;
+       end;
+       TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+     end;
   end;
 
   if Column.FieldName = 'SEL' then
@@ -837,14 +930,21 @@ begin
     end;
   end;
 
-  if key =  VK_F9 then
+  if key =  VK_F6 then
   begin
-   if CheckBox2.Checked then
-   CheckBox2.Checked := not CheckBox2.Checked
-   else
-   CheckBox2.Checked := not CheckBox2.Checked;
+    if (ckLixeira.visible) and (ckLixeira.Enabled) and (PageControl1.ActivePage = TabSheet2) then
+    	ckLixeira.Checked := not ckLixeira.Checked
+  end
+  else if key =  VK_F2 then
+  begin
+    if (ckLida.visible) and (ckLida.Enabled) and (PageControl1.ActivePage = TabSheet2) then
+    	ckLida.Checked := not ckLida.Checked
+  end
+  else if key =  VK_F4 then
+  begin
+    if (ckNaoLida.visible) and (ckNaoLida.Enabled) and (PageControl1.ActivePage = TabSheet2) then
+    	ckNaoLida.Checked := not ckNaoLida.Checked
   end;
-
 end;
 
 procedure TfrmCadMensMob.FormShow(Sender: TObject);
@@ -872,6 +972,8 @@ begin
     SpeedButton2.Hint := 'Enviar para Lixeira -  [MOB015]';
   end;
 
+  vDadosIni.apagarMensagensAntigas(CadMensMobile.buscas);
+
   if TelaCadastro = 1 then
     BitBtn3Click(Sender)
   else
@@ -890,6 +992,10 @@ begin
   leConfiguracoesFormRegistro;
 
   SpeedButton8.Visible := vDadosIni.vHwCloudIA.vUsarServMensageria = 'S';
+  SpeedButton7.Visible := vDadosIni.vHwCloudIA.vUsarServMensageria = 'S';
+  SpeedButton11.Visible := vDadosIni.vHwCloudIA.vUsarServMensageria = 'S';
+  pnTarefaNoPrazo.Visible := vDadosIni.vHwCloudIA.vUsarServMensageria = 'S';
+  pnTarefaAtrasada.Visible := vDadosIni.vHwCloudIA.vUsarServMensageria = 'S';
 
   imgInformation.Hint := imgInformation.Hint + #13 + #13 +
     'STATUS ENVIO' + #13+
@@ -928,6 +1034,13 @@ begin
 
     _GravaConfiguracoesBoolean(ckDestinoErp.Name, ckDestinoErp.Checked);
     _GravaConfiguracoesBoolean(ckDestinoBot.Name, ckDestinoBot.Checked);
+
+    _GravaConfiguracoesBoolean(ckMensagem.Name, ckMensagem.Checked);
+    _GravaConfiguracoesBoolean(ckMensagemProflLog.Name, ckMensagemProflLog.Checked);
+
+    _GravaConfiguracoesBoolean(ckTarefa.Name, ckTarefa.Checked);
+    _GravaConfiguracoesBoolean(ckTarefaSemProf.Name, ckTarefaSemProf.Checked);
+    _GravaConfiguracoesBoolean(ckTarefaProflLog.Name, ckTarefaProflLog.Checked);
   end;
 
   if (not SalvarValoresConsultaAdicional.Checked) and (CheckBox1.Checked) then
@@ -1014,6 +1127,13 @@ begin
 
     ckDestinoErp.Checked := _LerConfiguracoesRegistroBoolean(ckDestinoErp.Name);
     ckDestinoBot.Checked := _LerConfiguracoesRegistroBoolean(ckDestinoBot.Name);
+
+    ckMensagem.Checked := _LerConfiguracoesRegistroBoolean(ckMensagem.Name);
+    ckMensagemProflLog.Checked := _LerConfiguracoesRegistroBoolean(ckMensagemProflLog.Name);
+
+    ckTarefa.Checked := _LerConfiguracoesRegistroBoolean(ckTarefa.Name);
+    ckTarefaSemProf.Checked := _LerConfiguracoesRegistroBoolean(ckTarefaSemProf.Name);
+    ckTarefaProflLog.Checked := _LerConfiguracoesRegistroBoolean(ckTarefaProflLog.Name);
   end;
 
   if (TelaCadastro <= 0) and (CheckBox1.Checked) then
@@ -1106,15 +1226,15 @@ begin
 
     if CadMensMobile.dataSet.FieldByName('ORIG_MENS').AsString = 'A' then
     begin
-      vDataHoraBanco := vDadosIni.getDataBanco(CadMensMobile.buscas);
+      vDataHoraBanco := vDadosIni.getDataHoraBanco(CadMensMobile.buscas);
       
       vHtml := CadMensMobile.dataset.FieldByName('HTML').AsString;
       vAssunto := CadMensMobile.dataset.FieldByName('ASSUNTO').AsString + ' - ' +
          'Status: ' + vDadosIni.IfThen((trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'NO') or (trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'EP'),
          	'Aberta', 'Fechada');
-
+                                              
       if ((trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'NO') or (trim(CadMensMobile.dataset.FieldByName('STATUS_ENV').AsString) = 'EP')) 
-        and (CadMensMobile.dataset.FieldByName('COD_TAREFA').AsInteger > 0) then
+        and ((CadMensMobile.dataset.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(CadMensMobile.dataset.FieldByName('TIPO_TAREFA').AsString) <> '')) then
       begin
         if not CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').IsNull then
           vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_AGENDAMENTO').AsDateTime
@@ -1123,10 +1243,10 @@ begin
         else if not CadMensMobile.dataset.FieldByName('DATA_TAREFA').IsNull then
           vDataTarefa := CadMensMobile.dataset.FieldByName('DATA_TAREFA').AsDateTime
         else
-          vDataTarefa := vDataHoraBanco;
+          vDataTarefa := StrToDate('01/01/2000');
 
         vAssunto := vAssunto +
-           ' - Prazo: ' + vDadosIni.IfThen(IncSecond(vDataTarefa, CadMensMobile.dataset.FieldByName('SLA_SEG_TAREFA').AsInteger) > vDataHoraBanco, 'No Prazo', 'Atrasada');
+           ' - Prazo: ' + vDadosIni.IfThen(vDataHoraBanco > IncSecond(vDataTarefa, CadMensMobile.dataset.FieldByName('SLA_SEG_TAREFA').AsInteger), 'Atrasada', 'No Prazo');
       end;
 
       if (CadMensMobile.dataset.FieldByName('APLICATIVO').AsString = 'WHATSAPP') or (CadMensMobile.dataset.FieldByName('APLICATIVO').AsString = 'TELEGRAM') then
@@ -1185,19 +1305,38 @@ begin
     '', CadMensMobile.buscas, true) then
     Exit;
 
-  inherited;
+  try
+    Screen.Cursor := crHourGlass;
+    inherited;
 
-  if not CadMensMobile._abrelixeira then
-  begin
-    SpeedButton2.Hint := 'Enviar para Lixeira -  [MOB015]';
-    SpeedButton1.Visible := True;
-    SpeedButton5.Visible := False;
-  end
-  else
-  begin
-    SpeedButton2.Hint := 'Excluir registro permanentemente -  [MOB016]';
-    SpeedButton1.Visible := False;
-    SpeedButton5.Visible := True;
+    if not CadMensMobile._abrelixeira then
+    begin
+      SpeedButton2.Hint := 'Enviar para Lixeira - [MOB015]';
+      SpeedButton1.Visible := True;
+      SpeedButton5.Visible := False;
+
+      ckLixeira.Enabled := false;
+      ckLixeira.Checked := false;
+      ckLixeira.Enabled := true;
+    end
+    else
+    begin
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [MOB016]';
+      SpeedButton1.Visible := False;
+      SpeedButton5.Visible := True;
+
+      ckLixeira.Enabled := false;
+      ckLixeira.Checked := true;
+      ckLixeira.Enabled := true;
+    end;
+
+    if ckLixeira.Checked then
+      frmCadMensMob.Caption := 'Mensagens (Lixeira)'
+    else
+      frmCadMensMob.Caption := 'Mensagens';
+    CadMensMobile.ultimasql := CadMensMobile.dataSet.CommandText;
+  finally
+    Screen.Cursor := crDefault;
   end;
 end;
 

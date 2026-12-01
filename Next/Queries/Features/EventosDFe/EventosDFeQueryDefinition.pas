@@ -10,6 +10,10 @@ uses
   EventoDFeStatusUnit;
 
 type
+  // Opção da tela lida a cada pesquisa: a marcação da lixeira pertence à view e pode mudar enquanto a janela permanece
+  // aberta.
+  TEventosDFeLixeiraSearch = function: Boolean of object;
+
   // Identificação do evento escolhido na grade, copiada por valor: nenhum objeto precisa ser liberado pela tela ou pelo
   // apresentador. O SeqId é a chave de negócio encaminhada ao host de autorização.
   TEventoDFeSelecionado = record
@@ -26,15 +30,16 @@ type
   TEventosDFeQueryDefinition = class(TNextQueryDefinition, INextDatasetDefinition<TEventoDFeSelecionado>)
   private
     FSession: ISessionContext;
+    FLixeiraSearch: TEventosDFeLixeiraSearch;
     function BuildColumns: TDatasetColumnDefinitions;
   protected
     procedure Configure(); override;
     function CreateQueryDefinition(const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition; override;
   public
-    // A empresa da sessão é lida a cada pesquisa, não na construção.
+    // A empresa e a opção da lixeira são lidas a cada pesquisa, não na construção.
     constructor Create(AReaderFactory: ISqlDataSetReaderFactory; AOperation: IDataSetResultOperations;
-      ALayoutPreferences: IColumnLayoutPreferences; ASession: ISessionContext);
-    class function CriterioAdicional(ALixeira: Boolean): TFilterCriteria; static;
+      ALayoutPreferences: IColumnLayoutPreferences; ASession: ISessionContext;
+      const ALixeiraSearch: TEventosDFeLixeiraSearch);
     function TryGetSelected(out ASelected: TEventoDFeSelecionado): Boolean;
   end;
 
@@ -47,7 +52,7 @@ const
   LayoutDatasetId = 'eventos.dfe';
   FilterMarker = '/*FILTROS*/';
   EmpresaParameterName = 'EMPRESA';
-  AtivoField = 'ATIVO';
+  AtivoParameterName = 'ATIVO';
   OrderSql = sLineBreak + 'order by SEQID';
 
 // Os literais vêm apenas das funções de exibição; nenhum valor de usuário entra na montagem do SQL.
@@ -89,6 +94,7 @@ begin
     '         e.CHAVE_DOCUMENTO, e.ATIVO, e.STATUS, e.NSEQ_EVENTO, e.DATA_CADASTRO, e.DATA_ALTERACAO' + sLineBreak +
     '  from EVENTOS_DFE e' + sLineBreak +
     '  where e.COD_EMPRESA = :' + EmpresaParameterName + sLineBreak +
+    '    and e.ATIVO = :' + AtivoParameterName + sLineBreak +
     ') q' + sLineBreak +
     'where 1 = 1' + sLineBreak +
     FilterMarker;
@@ -96,28 +102,17 @@ end;
 
 constructor TEventosDFeQueryDefinition.Create(AReaderFactory: ISqlDataSetReaderFactory;
   AOperation: IDataSetResultOperations; ALayoutPreferences: IColumnLayoutPreferences;
-  ASession: ISessionContext);
+  ASession: ISessionContext; const ALixeiraSearch: TEventosDFeLixeiraSearch);
 begin
   inherited Create(AReaderFactory, AOperation, ALayoutPreferences);
 
   if ASession = nil then
     raise Exception.Create('A sessão da consulta de Eventos DF-e não foi informada.');
+  if not Assigned(ALixeiraSearch) then
+    raise Exception.Create('A opção da consulta de Eventos DF-e não foi informada.');
 
   FSession := ASession;
-end;
-
-class function TEventosDFeQueryDefinition.CriterioAdicional(
-  ALixeira: Boolean): TFilterCriteria;
-var
-  Status: StatusRegistroEnum;
-begin
-  if ALixeira then
-    Status := saLixeira
-  else
-    Status := saAtivo;
-
-  Result := [CreateCriterion(AtivoField, foEquals,
-    TFilterValue.FromInteger(Ord(Status)))];
+  FLixeiraSearch := ALixeiraSearch;
 end;
 
 function TEventosDFeQueryDefinition.BuildColumns: TDatasetColumnDefinitions;
@@ -149,7 +144,8 @@ begin
 
   Columns := BuildColumns;
   FColumnsDef := BuildGridColumns(Columns);
-  // O estado do registro não entra nos filtros visíveis; a tela o envia como critério adicional.
+  // Os filtros usam os mesmos aliases das colunas; o estado do registro não está aqui, porque a lixeira é escolhida em
+  // cada pesquisa.
   FFiltersDef := BuildFilterDefinition(Columns, True);
 end;
 
@@ -157,17 +153,20 @@ function TEventosDFeQueryDefinition.CreateQueryDefinition(
   const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
 var
   Builder: IParametersBuilder;
-  Filters: TFilterDefinition;
+  StatusPesquisa: StatusRegistroEnum;
 begin
-  Filters.Fields := FFiltersDef.Fields +
-    [FilterField(AtivoField, '', fftInteger, [foEquals])];
+  if FLixeiraSearch() then
+    StatusPesquisa := saLixeira
+  else
+    StatusPesquisa := saAtivo;
 
-  Builder := ParametersBuilder.Create(1);
+  Builder := ParametersBuilder.Create(2);
   Builder.ByName(EmpresaParameterName, FSession.EmpresaId);
+  Builder.ByName(AtivoParameterName, Ord(StatusPesquisa));
 
   // Os critérios da tela viram condições parametrizadas; campo, operador ou quantidade de valores fora do contrato
   // interrompem a montagem.
-  Result := TQueryFilterSqlBuilder.Build(EventosDFeSql, FilterMarker, Filters, ACriteria, Builder.Build);
+  Result := TQueryFilterSqlBuilder.Build(EventosDFeSql, FilterMarker, Builder.Build, FFiltersDef, ACriteria);
   Result.Sql := Result.Sql + OrderSql;
 end;
 

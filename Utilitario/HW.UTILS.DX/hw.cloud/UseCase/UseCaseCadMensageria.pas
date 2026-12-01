@@ -22,6 +22,7 @@ type
       pCodPlataforma: Integer;
       pAplicativo: WideString;
       pPlataforma: WideString;
+      pCodCliente: Integer;
       pTipoCliente: WideString;
       pCodUserPlatafoma: WideString;
       pIdentificacaoBot: WideString;
@@ -60,6 +61,7 @@ function TUseCaseCadMensageria.Run(
   pCodPlataforma: Integer;
   pAplicativo: WideString;
   pPlataforma: WideString;
+  pCodCliente: Integer;
   pTipoCliente: WideString;
   pCodUserPlatafoma: WideString;
   pIdentificacaoBot: WideString;
@@ -98,6 +100,7 @@ begin
               pAplicativo,
               pCodPlataforma,
               pPlataforma,
+              pCodCliente,
               pTipoCliente,
               pCodUserPlatafoma,
               pIdentificacaoBot,
@@ -124,6 +127,7 @@ begin
               pAplicativo,
               pCodPlataforma,
               pPlataforma,
+              pCodCliente,
               pTipoCliente,
               pCodUserPlatafoma,
               pIdentificacaoBot,
@@ -150,6 +154,7 @@ begin
               pAplicativo,
               pCodPlataforma,
               pPlataforma,
+              pCodCliente,
               pTipoCliente,
               pCodUserPlatafoma,
               pIdentificacaoBot,
@@ -174,6 +179,7 @@ begin
               pAplicativo,
               pCodPlataforma,
               pPlataforma,
+              pCodCliente,
               pTipoCliente,
               pCodUserPlatafoma,
               pIdentificacaoBot);

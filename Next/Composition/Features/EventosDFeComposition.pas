@@ -73,11 +73,12 @@ begin
 
   View := TfrmEventosDFe.CreateParented(AParent);
   try
-    Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TEventoDFeSelecionado>>;
+    // A definição pertence à tela; a empresa e a lixeira são lidas a cada pesquisa, não na abertura.
+    Definition := TEventosDFeQueryDefinition.Create(NextSetupInstance.Resolve<ISqlDataSetReaderFactory>,
+      NextSetupInstance.Resolve<IDataSetResultOperations>, NextSetupInstance.Resolve<IColumnLayoutPreferences>,
+      NextSetupInstance.SessionContext, View.IsLixeiraSearch);
 
     Presenter := TEventosDFePresenter.Create(View, Definition, NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ObterEventoDFe112150PorIdUseCase>,
-      NextSetupInstance.Resolve<ObterEventoDFe211130PorIdUseCase>,
       NextSetupInstance.Resolve<IRemoverEventoDFeUseCase>,
       NextSetupInstance.Resolve<TransmitirEventoDFeUseCase>,
       NextSetupInstance.Resolve<ConsultarSituacaoEventoDFeUseCase>);
@@ -115,6 +116,7 @@ begin
   try
     Presenter := TEventoDFe112150CadastroPresenter.Create(Frame,
       NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<ObterEventoDFe112150PorIdUseCase>,
       NextSetupInstance.Resolve<ISalvarEventoDFe112150UseCase>,
       NextSetupInstance.Resolve<IObterProximoSeqIdEventoDFeUseCase>);
     Frame.ConfigurarPresenter(Presenter);
@@ -147,6 +149,7 @@ begin
 
     Presenter := TEventoDFe211130CadastroPresenter.Create(Frame,
       NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<ObterEventoDFe211130PorIdUseCase>,
       NextSetupInstance.Resolve<ISalvarEventoDFe211130UseCase>,
       NextSetupInstance.Resolve<IObterProximoSeqIdEventoDFeUseCase>);
     Frame.ConfigurarPresenter(Presenter);

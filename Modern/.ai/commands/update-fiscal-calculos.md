@@ -46,8 +46,8 @@ nearby interval, or invent a missing tag. When resuming, read only the exact
 2. Start or resume `workflow-orchestrator` through
    `../.ai/agents/orchestration-protocol.md`.
 3. Follow the Workflow from `RECEIVED` and explicitly invoke each named Specialist
-   Agent using the delegation mode selected under the protocol.
-4. Follow the protocol's failure handling and supervised manual mode.
+   Agent through the active tool's native delegation mechanism.
+4. Use supervised manual mode when a required role cannot be invoked.
 5. Communicate all developer-visible progress, questions, gates, blockers, errors,
    and handoffs in Brazilian Portuguese unless the developer explicitly requests
    another language.

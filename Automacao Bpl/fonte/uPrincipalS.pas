@@ -7,7 +7,7 @@ uses
   Dialogs, ComCtrls, ExtCtrls, Menus, Buttons, XPMan, DBClient, Provider, DB,
   IBCustomDataSet, IBQuery, IBDatabase, StdCtrls, Grids, DBGrids,
   CategoryButtons, ImgList, EnterantHw, FileCtrl, uClassesPedVenda, ExtDlgs,
-  OleCtrls, SHDocVw, funcoes, uProcessamentosEmSegundoPlano, Query_OOP,
+  OleCtrls, SHDocVw, funcoes, uProcessamentosEmSegundoPlano, Query_OOP, 
   uDtmPedVenda;
 
 const
@@ -50,13 +50,10 @@ type
     ImageList1: TImageList;
     ScrollBox1: TScrollBox;
     cbAutomacao: TCategoryButtons;
-    FileListBox1: TFileListBox;
-    Memo1: TMemo;
     Panel2: TPanel;
     SpeedButton1: TSpeedButton;
     SpeedButton2: TSpeedButton;
     Panel3: TPanel;
-    BitBtn1: TBitBtn;
     MainMenu1: TMainMenu;
     MenuCadastros: TMenuItem;
     ClientesFornecedor: TMenuItem;
@@ -231,15 +228,6 @@ type
     N4: TMenuItem;
     Sair: TMenuItem;
     N6: TMenuItem;
-    pnAbout: TPanel;
-    Panel5: TPanel;
-    ProgramIcon: TImage;
-    ProductName: TLabel;
-    Version: TLabel;
-    Copyright: TLabel;
-    Comments: TLabel;
-    Memo2: TMemo;
-    BitBtn2: TBitBtn;
     EstoqueeMovimentoVeiculos1: TMenuItem;
     EntradaSaidaVeiculos1: TMenuItem;
     DemonstracoesVeiculos1: TMenuItem;
@@ -253,7 +241,6 @@ type
     Opcionais1: TMenuItem;
     HwService: TMenuItem;
     SuporteRemoto: TMenuItem;
-    Image1: TImage;
     N5: TMenuItem;
     SPED: TMenuItem;
     InformacaoComplementar: TMenuItem;
@@ -262,7 +249,7 @@ type
     Definirplanodefundo011: TMenuItem;
     DefinirPlanodeFundo021: TMenuItem;
     OpenPictureDialog1: TOpenPictureDialog;
-    Timer1: TTimer;
+    timerDiaFinanceiro: TTimer;
     N11: TMenuItem;
     PISCOFINS: TMenuItem;
     DemaisReceitaseouCreditos: TMenuItem;
@@ -271,7 +258,7 @@ type
     BalancoGeral: TMenuItem;
     CreditosDepreciacaoAmortizacaodeBens: TMenuItem;
     CreditosAquisicaodeBens: TMenuItem;
-    Timer2: TTimer;
+    timerAjustePanel1: TTimer;
     CreditosEstoquedeAbertura: TMenuItem;
     N16: TMenuItem;
     Veiculos301: TMenuItem;
@@ -321,11 +308,8 @@ type
     Vendedor1: TMenuItem;
     Almoxarifado1: TMenuItem;
     Alternarentrejanelas1: TMenuItem;
-    TrayIconMensMob: TTrayIcon;
-    Timer3: TTimer;
     LancamentosFiscais: TMenuItem;
     RelatorioApuracaodeICMS: TMenuItem;
-    Label1: TLabel;
     NBS: TMenuItem;
     TiposdeServicosLeiComplementarN116: TMenuItem;
     SuporteOnline: TMenuItem;
@@ -376,7 +360,7 @@ type
     RelatorioDespesasdeVeiculos: TMenuItem;
     RelatorioPendenciasdeVeiculos: TMenuItem;
     ConfigWSReplicacao: TMenuItem;
-    Timer4: TTimer;
+    timerDemonsReserva: TTimer;
     FinanceiroPOSVirtual: TMenuItem;
     FinanceiroPOSVirtualTransacaoAvulsa: TMenuItem;
     FinanceiroPOSVirtualAdministrativo: TMenuItem;
@@ -410,7 +394,6 @@ type
     SugestaoServico: TMenuItem;
     RegrasSugestaoServico: TMenuItem;
     Participantes: TMenuItem;
-    TrayIconLicenca: TTrayIcon;
     ContratosClientes: TMenuItem;
     ManutencaodeInventario1: TMenuItem;
     LiberarAcessos: TMenuItem;
@@ -430,8 +413,6 @@ type
     Categoria: TMenuItem;
     Intermediadores: TMenuItem;
     EmissaodeNotasdeAjustesdeEstoque1: TMenuItem;
-    TrayIconMensEcommerce: TTrayIcon;
-    Timer5: TTimer;
     TimerServiceLess: TTimer;
     TimerCloseApp: TTimer;
     N28: TMenuItem;
@@ -443,8 +424,6 @@ type
     CRMRegrasValeResgateTrocaProgramadefidelidade: TMenuItem;
     CRMCllientes: TMenuItem;
     CRMCartasdeCobranca: TMenuItem;
-    TrayIconEnvNotFinanc: TTrayIcon;
-    Timer6: TTimer;
     NotificacoesEnviadas: TMenuItem;
     RequisicoesOrdensdeServicosEmitidasPorPeriodo: TMenuItem;    DocumentosEmAberto: TMenuItem;
     N29: TMenuItem;
@@ -483,18 +462,25 @@ type
     MontarPedidos: TMenuItem;
     TipoLancamentoConcCartao: TMenuItem;
     cbMenusAbertos: TCategoryButtons;
-    Timer7: TTimer;
-    TrayIconPagOnline: TTrayIcon;
-    Timer8: TTimer;
+    timerAvisoFech: TTimer;
     PedidoCompraClienteNFe1: TMenuItem;
-    cbMensagens: TCategoryButtons;
     ReformaTributariadoConsumoRTC1: TMenuItem;
     RTC_OperaccoesInternas1: TMenuItem;
     RTC_GruposFiscais1: TMenuItem;
     RTC_RegrasFiscaisdoIBSeCBS1: TMenuItem;
-    RTC_OperacoesFiscaisdoIBSeCBS1: TMenuItem;
+    RTC_OperacoesFiscaisdoIBSeCBS1: TMenuItem; 
     NFSeDPS1: TMenuItem;
     GruposResumoFinanceiro: TMenuItem;
+    RTC_CentraldeInformacoesFiscais1: TMenuItem;
+    N31: TMenuItem;
+    RTC_RegrasRedBenefPC1: TMenuItem;
+    RTC_AjustesReduoBenefcioPISCOFINSLC22420251: TMenuItem;
+    Suzuki: TMenuItem;
+    NotasfiscaisSuzuki: TMenuItem;
+    EventosDFe1: TMenuItem;
+    Image1: TImage;
+    Memo1: TMemo;
+    pnAbout: TPanel;
     btOpcoes: TSpeedButton;
     lbInfSeqMin: TLabel;
     lbInfSeqErp: TLabel;
@@ -502,16 +488,34 @@ type
     lbSeqErp: TLabel;
     lbInfSeqMax: TLabel;
     lbSeqMax: TLabel;
-    RTC_CentraldeInformacoesFiscais1: TMenuItem;
-    N31: TMenuItem;
-    RTC_RegrasRedBenefPC1: TMenuItem;
-    RTC_AjustesReduoBenefcioPISCOFINSLC22420251: TMenuItem;
-    Suzuki: TMenuItem;
-    NotasfiscaisSuzuki: TMenuItem;
-    Timer9: TTimer;
-    EventosDFe1: TMenuItem;
+    Panel5: TPanel;
+    ProgramIcon: TImage;
+    ProductName: TLabel;
+    Version: TLabel;
+    Copyright: TLabel;
+    Comments: TLabel;
+    Label1: TLabel;
+    Memo2: TMemo;
+    BitBtn2: TBitBtn;
+    FileListBox1: TFileListBox;
+    BitBtn1: TBitBtn;
+    pnMensagens: TPanel;
+    timerMensagens: TTimer;
+    pnOpcoesMensagens: TPanel;
+    btAnteriorMensagem: TSpeedButton;
+    btProximaMensagem: TSpeedButton;
+    Panel4: TPanel;
+    lbMensagem: TLabel;
+    lbQtde: TLabel;
+    btLerMensagem: TSpeedButton;
+    Panel6: TPanel;
+    lbTarefaPend: TLabel;
     procedure EventosDFe1Click(Sender: TObject);
-    procedure Timer9Timer(Sender: TObject);
+    procedure btLerMensagemClick(Sender: TObject);
+    procedure lbMensagemDblClick(Sender: TObject);
+    procedure btProximaMensagemClick(Sender: TObject);
+    procedure btAnteriorMensagemClick(Sender: TObject);
+    procedure timerMensagensTimer(Sender: TObject);
     procedure NotasfiscaisSuzukiClick(Sender: TObject);
     procedure RTC_AjustesReduoBenefcioPISCOFINSLC22420251Click(Sender: TObject);
     procedure RTC_RegrasRedBenefPC1Click(Sender: TObject);
@@ -527,9 +531,7 @@ type
     procedure RTC_GruposFiscais1Click(Sender: TObject);
     procedure cbMensagensCategories0Items0Click(Sender: TObject);
     procedure PedidoCompraClienteNFe1Click(Sender: TObject);
-    procedure Timer8Timer(Sender: TObject);
-    procedure TrayIconPagOnlineDblClick(Sender: TObject);
-    procedure Timer7Timer(Sender: TObject);
+    procedure timerAvisoFechTimer(Sender: TObject);
     procedure cbMenusAbertosCategoryCollapase(Sender: TObject;
       const Category: TButtonCategory);
     procedure cbMenusAbertosSelectedItemChange(Sender: TObject;
@@ -557,13 +559,9 @@ type
       Sender: TObject);
     procedure NotificacoesEnviadasClick(Sender: TObject);
     procedure ArquivosDiversosProdutos1Click(Sender: TObject);
-    procedure Timer6Timer(Sender: TObject);
-    procedure TrayIconEnvNotFinancDblClick(Sender: TObject);
     procedure CRMCartasdeCobrancaClick(Sender: TObject);
     procedure TimerCloseAppTimer(Sender: TObject);
     procedure TimerServiceLessTimer(Sender: TObject);
-    procedure Timer5Timer(Sender: TObject);
-    procedure TrayIconMensEcommerceDblClick(Sender: TObject);
     procedure IntermediadoresClick(Sender: TObject);
     procedure CategoriaClick(Sender: TObject);
     procedure ConfiguracaoAPIsClick(Sender: TObject);
@@ -582,7 +580,6 @@ type
     procedure DesoneracaodeICMSClick(Sender: TObject);
     procedure LiberarAcessosClick(Sender: TObject);
     procedure ContratosClientesClick(Sender: TObject);
-    procedure TrayIconLicencaDblClick(Sender: TObject);
     procedure ParticipantesClick(Sender: TObject);
     procedure SugestaoServicoClick(Sender: TObject);
     procedure RegrasSugestaoServicoClick(Sender: TObject);
@@ -609,7 +606,7 @@ type
     procedure FinanceiroPOSVirtualHistoricodeTransacoesClick(Sender: TObject);
     procedure FinanceiroPOSVirtualAdministrativoClick(Sender: TObject);
     procedure FinanceiroPOSVirtualTransacaoAvulsaClick(Sender: TObject);
-    procedure Timer4Timer(Sender: TObject);
+    procedure timerDemonsReservaTimer(Sender: TObject);
     procedure ConfigWSReplicacaoClick(Sender: TObject);
     procedure RelatorioPendenciasdeVeiculosClick(Sender: TObject);
     procedure RelatorioDespesasdeVeiculosClick(Sender: TObject);
@@ -662,8 +659,6 @@ type
     procedure Label1Click(Sender: TObject);
     procedure RelatorioApuracaodeICMSClick(Sender: TObject);
     procedure LancamentosFiscaisClick(Sender: TObject);
-    procedure TrayIconMensMobDblClick(Sender: TObject);
-    procedure Timer3Timer(Sender: TObject);
     procedure Alternarentrejanelas1Click(Sender: TObject);
     procedure CRMFollowUpPosAtendimento_PesquisasClick(Sender: TObject);
     procedure CRMFollowUpPosAtendimento_AtendimentosClick(Sender: TObject);
@@ -702,7 +697,7 @@ type
     procedure OrcamentoOficinaClick(Sender: TObject);
     procedure Veiculos301Click(Sender: TObject);
     procedure CreditosEstoquedeAberturaClick(Sender: TObject);
-    procedure Timer2Timer(Sender: TObject);
+    procedure timerAjustePanel1Timer(Sender: TObject);
     procedure CreditosAquisicaodeBensClick(Sender: TObject);
     procedure CreditosDepreciacaoAmortizacaodeBensClick(Sender: TObject);
     procedure ProcessoAdministrativoClick(Sender: TObject);
@@ -710,7 +705,7 @@ type
     procedure DemaisReceitaseouCreditosClick(Sender: TObject);
     procedure BalancoGeralClick(Sender: TObject);
     procedure InventarioClick(Sender: TObject);
-    procedure Timer1Timer(Sender: TObject);
+    procedure timerDiaFinanceiroTimer(Sender: TObject);
     procedure FechamentodeDiaClick(Sender: TObject);
     procedure InformacaoComplementarClick(Sender: TObject);
     procedure NiveldeEndividamentoClick(Sender: TObject);
@@ -852,7 +847,6 @@ type
     procedure BairrosClick(Sender: TObject);
     procedure CidadesClick(Sender: TObject);
     function CloseQuery: Boolean; override;
-    procedure WM_Sys(var Msg: TMessage); message WM_SysCommand;
   strict private
     procedure UsarPlanilhaParaInserirAlterar(ParamsAdicionais: string);
     procedure SetupModern();
@@ -860,17 +854,8 @@ type
     procedure ShutDownApp();
   private
     { Private declarations }
-
-    // Handle menssagem
-    vTituloMensagem: string;
-    vTextoMensagem: string;
-    vIconMensagem: Integer;
-    vTipoMensagem: string;
-    vHandleMensagem: THandle;
-
-    //Variavel notificacao backup
-    vNotificarBackupBD, vNotificarBackupBD_Fixa: Boolean;
-		vVerificarBackupBD: string;
+	 vNotificarBackupBD, vNotificarBackupBD_Fixa: Boolean;
+	 vVerificarBackupBD: string;
     vDataUltimoBackupBD: TDateTime;
     vNotificarAposDias: Integer;
 
@@ -905,7 +890,7 @@ type
     MySubItemsVeic: array[0..99] of TMenuItem; // Odilon
 
     DtmPedVenda: TDtmPedVenda;
-
+    
     vVerificarMensagens: Boolean;
     vProcessamentos: TProcessamentosEmSegundoPlano;
     FtimerChavePeriodica: TTimer;
@@ -963,6 +948,7 @@ type
     procedure ClientesAniversariantesdoDia;
     procedure ContasAReceberVerNaEntrada;
     procedure ContasAPagarVerNaEntrada;
+    procedure LerMensagem;
 
     function GridHandlerNeedQueryOOP(var usuario: string): TQuery_OOP;
     function CloseQueryMainFormMsg(AFormName: string; ADBGrid: TDBGrid; AForm: string; AFechar: Boolean; AExibirPerg: Boolean): Boolean;
@@ -971,8 +957,6 @@ type
     procedure CriarMenu(pForm: TForm);
     procedure DeletarMenu(pForm: TForm);
     function verificaConfiguracoesJanela: string;
-    procedure ShowHintBalloon;
-    procedure HideHintBalloon;
     function FormularioShowModal: Boolean;
     procedure setar_versao_minima(Sender: TObject);
   var
@@ -1082,7 +1066,7 @@ begin
 
   if vDadosIni.vMensagemConsorcio <> 'S' then
     Exit;
-
+  
   if (vDadosIni.VerificarDataAssembleia(cQuery))then
     exit;
 
@@ -1108,7 +1092,7 @@ begin
       begin
         if strtodate(vDadosIni.vdataDemo) <> vDadosIni.getDataBanco(cQuery) then
         begin
-          Timer4.Enabled:=false;
+          timerDemonsReserva.Enabled:=false;
           vDadosIni.vPesquisa := 'EMAIL| S';
           formulario := Funcoes.AbreForm('pkVeiculosCCIA', 'TFrmDemonstracaoVeiculosCCIA', hdTemp);
           try
@@ -1118,7 +1102,7 @@ begin
             formulario.Free;
             unLoadPackage(hdTemp);
           end;
-          Timer4.Enabled:=true;
+          timerDemonsReserva.Enabled:=true;
         end;
       end;
     end;
@@ -1169,7 +1153,7 @@ begin
       begin
 //        if strtodate(vDadosIni.vdatareserva) <> vDadosIni.getDataBanco(cQuery) then
 //        begin
-          Timer4.Enabled:=false;
+          timerDemonsReserva.Enabled:=false;
           vDadosIni.vPesquisa := 'RESERVAVENC|';
           formulario := Funcoes.AbreForm('pkVeiculosCCIA', 'TfrmReservasVencidas', hdTemp);
           try
@@ -1179,7 +1163,7 @@ begin
             formulario.Free;
             unLoadPackage(hdTemp);
           end;
-          Timer4.Enabled:=true;
+          timerDemonsReserva.Enabled:=true;
 //        end;
       end;
     end;
@@ -1650,6 +1634,71 @@ begin
   end;
 end;
 
+procedure TfrmPrincipalS.btAnteriorMensagemClick(Sender: TObject);
+begin
+  try
+    Screen.Cursor := crHourGlass;
+    if vDadosIni.vMens.Count > 0 then
+      if vDadosIni.vMens.fIndex + 1 <= 1 then
+      begin
+        Application.MessageBox(PChar('Início da lista de mensagens!'), 'Atenção', MB_ICONWARNING + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+    if vDadosIni.vMens.Count > 0 then
+    begin
+      vDadosIni.vMens.Previous;
+
+      btAnteriorMensagem.Enabled := (vDadosIni.vMens.fIndex + 1 > 1);
+      btProximaMensagem.Enabled := (vDadosIni.vMens.Count > vDadosIni.vMens.fIndex + 1);
+      btLerMensagem.Enabled := (vDadosIni.vMens.Count > 0);
+
+      lbQtde.Caption := IntToStr(vDadosIni.vMens.fIndex + 1) + '/' + IntToStr(vDadosIni.vMens.Count);
+
+      if (vDadosIni.vMens.ItemSelected.OrigMens = 'A')
+        and ((vDadosIni.vMens.ItemSelected.StatusEnv = 'NO') or (vDadosIni.vMens.ItemSelected.StatusEnv = 'EP'))
+        and ((vDadosIni.vMens.ItemSelected.CodTarefa > 0) or (trim(vDadosIni.vMens.ItemSelected.TipoTarefa) <> '')) then
+      begin
+        if (vDadosIni.getDataHoraBanco(dtmEnt.qrBuscas) > IncSecond(vDadosIni.vMens.ItemSelected.DataTarefaAgendaUlt, vDadosIni.vMens.ItemSelected.SlaSegTarefa)) then
+          lbMensagem.Font.Color := clRed
+        else
+          lbMensagem.Font.Color := clBlue;
+      end
+      else
+        lbMensagem.Font.Color := clWindowText;
+
+      lbMensagem.Caption := 'Mensagens: ' + FormatDateTime('dd/mm/yyyy', vDadosIni.vMens.ItemSelected.DataEnvio) + ' ' + trim(vDadosIni.vMens.ItemSelected.HoraEnvio) +
+        ' (' + trim(vDadosIni.vMens.ItemSelected.Assunto) + ') - ' + trim(vDadosIni.vMens.ItemSelected.Mensagem);
+      lbTarefaPend.Visible := vDadosIni.vQuantMensMens > 0;
+      lbTarefaPend.Caption := vDadosIni.vMensMens;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TfrmPrincipalS.btLerMensagemClick(Sender: TObject);
+var
+  vIndex: Integer;
+begin
+  try
+    Screen.Cursor := crHourGlass;
+
+    btLerMensagem.Enabled := False;
+
+    if vDadosIni.vMens.Count > 0 then
+      if vDadosIni.LerMens(vDadosIni.vMens.ItemSelected.Codigo, vDadosIni.vMens.ItemSelected.Mobile) then
+      begin
+        LerMensagem;
+
+        pnMensagens.Visible := (vDadosIni.vMens.Count > 0);
+      end;
+  finally
+    btLerMensagem.Enabled := True;
+    Screen.Cursor := crDefault;
+  end;
+end;
+
 procedure TfrmPrincipalS.btOpcoesClick(Sender: TObject);
 var
 	MenuItem: TMenuItem;
@@ -1665,6 +1714,50 @@ begin
   pop_menu_opcoes.Items.Add(MenuItem);
 
   pop_menu_opcoes.Popup(Mouse.CursorPos.X, Mouse.CursorPos.Y);
+end;
+
+procedure TfrmPrincipalS.btProximaMensagemClick(Sender: TObject);
+begin
+  try
+    Screen.Cursor := crHourGlass;
+
+    if vDadosIni.vMens.Count > 0 then
+      if vDadosIni.vMens.fIndex + 1 = vDadosIni.vMens.Count then
+      begin
+        Application.MessageBox(PChar('Fim da lista de mensagens!'), 'Atenção', MB_ICONWARNING + MB_DEFBUTTON1);
+        Exit;
+      end;
+
+    if vDadosIni.vMens.Count > 0 then
+    begin
+      vDadosIni.vMens.Next;
+
+      btAnteriorMensagem.Enabled := (vDadosIni.vMens.fIndex + 1 > 1);
+      btProximaMensagem.Enabled := (vDadosIni.vMens.Count > vDadosIni.vMens.fIndex + 1);
+      btLerMensagem.Enabled := (vDadosIni.vMens.Count > 0);
+
+      lbQtde.Caption := IntToStr(vDadosIni.vMens.fIndex + 1) + '/' + IntToStr(vDadosIni.vMens.Count);
+
+      if (vDadosIni.vMens.ItemSelected.OrigMens = 'A')
+        and ((vDadosIni.vMens.ItemSelected.StatusEnv = 'NO') or (vDadosIni.vMens.ItemSelected.StatusEnv = 'EP'))
+        and ((vDadosIni.vMens.ItemSelected.CodTarefa > 0) or (trim(vDadosIni.vMens.ItemSelected.TipoTarefa) <> '')) then
+      begin
+        if (vDadosIni.getDataHoraBanco(dtmEnt.qrBuscas) > IncSecond(vDadosIni.vMens.ItemSelected.DataTarefaAgendaUlt, vDadosIni.vMens.ItemSelected.SlaSegTarefa)) then
+          lbMensagem.Font.Color := clRed
+        else
+          lbMensagem.Font.Color := clBlue;
+      end
+      else
+        lbMensagem.Font.Color := clWindowText;
+
+      lbMensagem.Caption := 'Mensagens: ' + FormatDateTime('dd/mm/yyyy', vDadosIni.vMens.ItemSelected.DataEnvio) + ' ' + trim(vDadosIni.vMens.ItemSelected.HoraEnvio) +
+        ' (' + trim(vDadosIni.vMens.ItemSelected.Assunto) + ') - ' + trim(vDadosIni.vMens.ItemSelected.Mensagem);
+      lbTarefaPend.Visible := vDadosIni.vQuantMensMens > 0;
+      lbTarefaPend.Caption := vDadosIni.vMensMens;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
 end;
 
 procedure TfrmPrincipalS.CadastrosDeClientesFornecedorClick(Sender: TObject);
@@ -1710,7 +1803,7 @@ begin
 end;
 
 procedure TfrmPrincipalS.CadastrosevinculosTray1Click(Sender: TObject);
-begin
+begin                   
   if not vDadosIni.PesqPros('PRO382', 'ABRIR', '', '', '', cQuery, False) then
     Exit;
 
@@ -1820,13 +1913,12 @@ begin
     end;
 
   try
-  	cbMenusAbertos.Enabled := False;
+  	 cbMenusAbertos.Enabled := False;
 
     cbMenusAbertos.Visible  := cbMenusAbertos.Categories[0].Items.Count > 0;
     cbMenusAbertos.Enabled  := cbMenusAbertos.Visible;
 
-    cbMensagens.Top := 0;
-    cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+    cbMenusAbertos.Top := 0;
 
     if cbMenusAbertos.Categories[0].Items.Count <= 1 then
       cbMenusAbertos.Categories[0].Caption := '...'
@@ -2093,7 +2185,7 @@ begin
     Screen.Cursor := crHourGlass;
     if hdMensMobile = 0 then
       CarregaPacote('pkMobile', hdMensMobile);
-    vMensMobile._cadVerMensMobile(0, vTipoMensagem);
+    vMensMobile._cadVerMensMobile(0);
   finally
     Screen.Cursor := crDefault;
   end;
@@ -2368,7 +2460,7 @@ begin
   begin
     MenusReset;
     MenusConfigurarDefaults;
-    MenusDesabilitarQuandoNFCeOffline;;
+    MenusDesabilitarQuandoNFCeOffline;; 
     CategoryButtonsConfigurar;
     MenuConfiguracoes.Visible := False;
   end;
@@ -3418,7 +3510,7 @@ begin
     if Pos('{' + trim(pForm.Name) + '}', trim(cbMenusAbertos.Categories[0].Items[I].Hint)) > 0 then
     begin
       vExisteMenu := True;
-      Break;
+      Break;                                       
     end;
 
   if not vExisteMenu then
@@ -3568,13 +3660,12 @@ begin
   end;
 
   try
-  	cbMenusAbertos.Enabled := False;
+  	 cbMenusAbertos.Enabled := False;
 
     cbMenusAbertos.Visible  := cbMenusAbertos.Categories[0].Items.Count > 0;
     cbMenusAbertos.Enabled  := cbMenusAbertos.Visible;
 
-    cbMensagens.Top := 0;
-    cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+    cbMenusAbertos.Top := 0;
 
     if cbMenusAbertos.Categories[0].Items.Count <= 1 then
       cbMenusAbertos.Categories[0].Caption := '...'
@@ -3677,7 +3768,7 @@ begin
         //    i * 10;
   //      MainMenu1.Items[3].Add(MySubItems[2]);
         vsubitem := MySubItems[2];
-      end;
+      end;  
 
       for i := 0 to FileListBox1.Items.Count - 1 do
       begin
@@ -3742,7 +3833,7 @@ begin
       FileListBox1.Directory := ExtractFilePath(Application.Exename);
       FileListBox1.Refresh;
     end;
-
+    
     if DirectoryExists(vDadosIni.VpastaRel+ '\Veic4') then
     begin
       // Relatorios do Veículos
@@ -4075,38 +4166,23 @@ begin
 
           if vNotificarChavePeriodica then
           begin
-            if not vDadosIni.ExistBallonTipFixed(vHandleMensagem) then
-            begin
-              vNotificarChavePeriodica      := False;
-              vNotificarChavePeriodica_Fixa := False;
-							Exit;
-            end;
-
             if not FormularioShowModal then
             begin
               vNotificarChavePeriodica_Fixa := True;
 
-            	cbMensagens.Enabled := True;
-            	cbMensagens.Visible := True;
+    			  cbMenusAbertos.Top := 0;
 
-              cbMensagens.Top := 0;
-    					cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+              lbQtde.Caption := '1/1';
+              lbMensagem.Font.Color := clBlue;
+				  lbMensagem.Caption := 'Chave periódica expirando - ' + IntToStr(Trunc(vDiasVencimentoChavePeriodica)) + ' dia' + IfThen(Trunc(vDiasVencimentoChavePeriodica) > 1, 's')  +  ' para nova consulta';
+              lbTarefaPend.Visible := False;
 
-              vTituloMensagem := 'Chave periódica expirando';
-              vTextoMensagem  := IntToStr(Trunc(vDiasVencimentoChavePeriodica)) + ' dia' + IfThen(Trunc(vDiasVencimentoChavePeriodica) > 1, 's')  +  ' para nova consulta';
-              vIconMensagem   := 2;
-              vTipoMensagem   := '';
-              ShowHintBalloon;
+              btAnteriorMensagem.Enabled := False;
+              btProximaMensagem.Enabled := False;
+              btLerMensagem.Enabled := False;
+              pnMensagens.Visible := True;
             end;
           end;
-
-//          TrayIconLicenca.BalloonTitle := 'Chave periódica expirando';
-//          TrayIconLicenca.BalloonFlags := bfWarning;//bfInfo;
-//          TrayIconLicenca.BalloonHint := IntToStr(Trunc(vDiasVencimento)) + ' dia' + IfThen( Trunc(vDiasVencimento) > 1, 's')  +  ' para nova consulta';
-//          TrayIconLicenca.BalloonTimeout :=  30000;
-//          //TrayIconLicenca.Animate := True;
-//          TrayIconLicenca.Visible := True;
-//          TrayIconLicenca.ShowBalloonHint;
 
           FtimerChavePeriodica := TTimer.Create(Self);
           FtimerChavePeriodica.Interval := 10000;
@@ -4679,10 +4755,6 @@ procedure TfrmPrincipalS.FormResize(Sender: TObject);
 begin
   if SpeedButton1.Tag = 2 then
     Panel1.Height := Self.Height - 77;
-
-  if vVerificarMensagens then
-    if not FormularioShowModal then
-      ShowHintBalloon;
 end;
 
 procedure TfrmPrincipalS.FormShow(Sender: TObject);
@@ -4901,7 +4973,7 @@ begin
       Panel3.Visible := true;
       Panel1.Left := -162;
       _carregarImagemFundo;
-      Timer2.Enabled := true;
+      timerAjustePanel1.Enabled := true;
     end
     else
     begin
@@ -5134,7 +5206,7 @@ begin
     end;
     }
 
-    if IniConf.ReadStr('MD', 'Nws', '') <> 'N' then
+    if IniConf.ReadStr('MD', 'Nws', '') <> 'N' then    
     if _exiteNews(pchar(vDadosIni.vNomeUsuario), pchar(vDadosIni.vBancoHW)) then
       if vDadosIni.vAbrirNews <> 'N' then
         NoticiasHW.Click
@@ -5244,16 +5316,11 @@ begin
     vNotificarHw_Fixa             := False;
   finally
     FTimeExibirMensagemChavePeriodica := Time + EncodeTime(0, 1, 0, 0);
-    Timer1.Enabled := True;
-    Timer3.Enabled := True;
-    Timer4.Enabled := True;
-    Timer5.Enabled := True;
-    Timer6.Enabled := True;
-    Timer7.Enabled := True;
-    Timer8.Enabled := (vDadosIni.vCodPerfilHorasTrab > 0) and (not vDadosIni.vLoginPosHorarioTrab);
-//    Timer9.Enabled := (trim(vDadosIni.retornaDadosHwCloudIA(dtmEnt.qrBuscas, False)) <> '') and (vDadosIni.vHwCloudIA.vUsarServMensageria = 'S');
+    timerDiaFinanceiro.Enabled := True;
+    timerDemonsReserva.Enabled := True;
+    timerAvisoFech.Enabled := (vDadosIni.vCodPerfilHorasTrab > 0) and (not vDadosIni.vLoginPosHorarioTrab);
+    timerMensagens.Enabled := True;
     timerProcessamentos.Enabled := True;
-//    TimerServiceLess.Enabled  := True;
 
     {$REGION 'ModoHomologacaoTesteTimersLog habilitar Memo para o log de comunicação com as APIs'}
     if (vDadosIni.GetIni('MD', 'MHTTL', 'N') = 'S') or (vDadosIni.GetIni('MD', 'MHTTCAL', 'N') = 'S') then //ModoHomologacaoTesteTimersLog
@@ -5505,13 +5572,6 @@ begin
   end;
 end;
 
-procedure TfrmPrincipalS.HideHintBalloon;
-begin
-  Exit;
-	if (vHandleMensagem <> 0) then
-  	vDadosIni.HideBalloonTipFixed(vHandleMensagem);
-end;
-
 procedure TfrmPrincipalS.HwServiceClick(Sender: TObject);
 var
   vHwService: TConfigServiceHw;
@@ -5717,109 +5777,49 @@ begin
   end;
 end;
 
-procedure TfrmPrincipalS.Timer1Timer(Sender: TObject);
+procedure TfrmPrincipalS.timerDiaFinanceiroTimer(Sender: TObject);
 begin
  try
- Timer1.Enabled := False;
+   timerDiaFinanceiro.Enabled := False;
 
- ExibirMensagemChavePeriodica;
+   ExibirMensagemChavePeriodica;
 
- VerificarLogNBackup;
+   VerificarLogNBackup;
 
- if vDadosIni.vEmp.vFinanceiroUnificado then
-   if vDadosIni.vEmp.vCodigoUnificadora <> StrToInt(vDadosIni.codEmpresa) then
+   if vDadosIni.vEmp.vFinanceiroUnificado then
+     if vDadosIni.vEmp.vCodigoUnificadora <> StrToInt(vDadosIni.codEmpresa) then
+     begin
+       StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
+       StatusBar1.Panels[3].Text := 'Dia Financeiro: 00/00/0000';
+       exit;
+     end;
+
+   if vDadosIni.vRegistro.vSisCaixaGeral then
    begin
-     StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
-     StatusBar1.Panels[3].Text := 'Dia Financeiro: 00/00/0000';
-     exit;
+     if vDadosIni.vSistemasUsuario.vSisCaixaGeral then
+     begin
+       vDadosIni.definirDiaFinanceiroFechado(cQuery);
+       StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
+       StatusBar1.Panels[3].Text := 'Dia Financeiro: ' + datetostr(vDadosIni.diaFFinanceiro+1);
+     end
+     else
+     begin
+       StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
+       StatusBar1.Panels[3].Text := 'Dia Financeiro: 00/00/0000';
+     end;
    end;
-
- if vDadosIni.vRegistro.vSisCaixaGeral then
- begin
-   if vDadosIni.vSistemasUsuario.vSisCaixaGeral then
-   begin
-     vDadosIni.definirDiaFinanceiroFechado(cQuery);
-     StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
-     StatusBar1.Panels[3].Text := 'Dia Financeiro: ' + datetostr(vDadosIni.diaFFinanceiro+1);
-   end
-   else
-   begin
-     StatusBar1.Panels[2].Text := 'Nível: ' + IntToStr(vDadosIni.vNivel);
-     StatusBar1.Panels[3].Text := 'Dia Financeiro: 00/00/0000';
-   end;
- end;
  finally
-   Timer1.Enabled := True;
+   timerDiaFinanceiro.Enabled := True;
  end;
 end;
 
-procedure TfrmPrincipalS.Timer2Timer(Sender: TObject);
+procedure TfrmPrincipalS.timerAjustePanel1Timer(Sender: TObject);
 begin
-  Timer2.Enabled := False;
+  timerAjustePanel1.Enabled := False;
   Panel1.Height := Self.Height - 77;
 end;
 
-procedure TfrmPrincipalS.Timer3Timer(Sender: TObject);
-begin
-  if not vVerificarMensagens then
-    Exit;
-
-  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
-  begin
-    if vDadosIni.vEmp.vInterMensagem > 0 then
-      if (vDadosIni.VerificarMensMobile(cQuery))then
-      begin
-        if not FormularioShowModal then
-        begin
-        	cbMensagens.Enabled := True;
-        	cbMensagens.Visible := True;
-
-          cbMensagens.Top := 0;
-    			cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-          vTituloMensagem := 'Mensagens Mobile: (' + IntToStr(vDadosIni.vQuantMensMob) + ')          ';
-          vTextoMensagem  := vDadosIni.vMensMob;
-          vIconMensagem   := 1;
-          vTipoMensagem   := 'M';
-          ShowHintBalloon;
-        end;
-//       TrayIconMensMob.Animate := True;
-//       TrayIconMensMob.Visible := True;
-//       TrayIconMensMob.BalloonTitle := 'Mensagens recebidas: ('+ IntToStr(vDadosIni.vQuantMensMob)+')';
-//       TrayIconMensMob.BalloonFlags := bfWarning;//bfInfo;
-//       TrayIconMensMob.BalloonHint := vDadosIni.vMensMob;
-//       TrayIconMensMob.BalloonTimeout :=  60000 * (vDadosIni.vEmp.vInterMensagem);
-//       TrayIconMensMob.ShowBalloonHint;
-
-        Timer3.Interval :=  60000 * (vDadosIni.vEmp.vInterMensagem);
-      end
-      else if (not vNotificarBackupBD_Fixa)
-      	and (not vNotificarChavePeriodica_Fixa)
-        and (not vNotificarDocAberto_Fixa)
-        and (not vNotificarHw_Fixa) then
-      begin
-      	cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-    		cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-      	HideHintBalloon;
-//        TrayIconMensMob.Animate := false;
-//        TrayIconMensMob.Visible := false;
-//        TrayIconMensMob.BalloonTimeout :=  60000 * (vDadosIni.vEmp.vInterMensagem);
-
-        Timer3.Interval :=  60000 * (vDadosIni.vEmp.vInterMensagem);
-      end;
-  end;
-end;
-
-procedure TfrmPrincipalS.Timer4Timer(Sender: TObject);
+procedure TfrmPrincipalS.timerDemonsReservaTimer(Sender: TObject);
 begin
   abreFormVeiculosEmDemonstracao;
   if timetostr(time) = '00:01:00' then
@@ -5828,200 +5828,20 @@ begin
   end;
 end;
 
-procedure TfrmPrincipalS.Timer5Timer(Sender: TObject);
-begin
-  if not vVerificarMensagens then
-    Exit;
-
-  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
-  begin
-    if vDadosIni.vEcommerce.vInterMensagemEC > 0 then
-      if (vDadosIni.VerificarMensEcommerce(cQuery))then
-      begin
-        if not FormularioShowModal then
-        begin
-        	cbMensagens.Enabled := True;
-        	cbMensagens.Visible := True;
-
-          cbMensagens.Top := 0;
-    			cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-          vTituloMensagem := 'Mensagens E-commerce: (' + IntToStr(vDadosIni.vQuantMensEC) + ')    ';
-          vTextoMensagem  := vDadosIni.vMensEC;
-          vIconMensagem   := 1;
-          vTipoMensagem   := 'E';
-          ShowHintBalloon;
-        end;
-//        TrayIconMensEcommerce.Animate := True;
-//        TrayIconMensEcommerce.Visible := True;
-//        TrayIconMensEcommerce.BalloonTitle := 'Mensagens E-commerce: ('+ IntToStr(vDadosIni.vQuantMensEC)+')';
-//        TrayIconMensEcommerce.BalloonFlags := bfWarning;//bfInfo;
-//        TrayIconMensEcommerce.BalloonHint := vDadosIni.vMensEC;
-//        TrayIconMensEcommerce.BalloonTimeout :=  60000 * (vDadosIni.vEcommerce.vInterMensagemEC);
-//        TrayIconMensEcommerce.ShowBalloonHint;
-
-        Timer5.Interval :=  60000 * (vDadosIni.vEcommerce.vInterMensagemEC);
-      end
-      else if (not vNotificarBackupBD_Fixa)
-      	and (not vNotificarChavePeriodica_Fixa)
-        and (not vNotificarDocAberto_Fixa)
-        and (not vNotificarHw_Fixa) then
-      begin
-      	cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-    		cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-      	HideHintBalloon;
-//        TrayIconMensEcommerce.Animate := false;
-//        TrayIconMensEcommerce.Visible := false;
-//        TrayIconMensEcommerce.BalloonTimeout :=  60000 * (vDadosIni.vEcommerce.vInterMensagemEC);
-
-        Timer5.Interval :=  60000 * (vDadosIni.vEcommerce.vInterMensagemEC);
-      end;
-  end;
-end;
-
-procedure TfrmPrincipalS.Timer6Timer(Sender: TObject);
-begin
-  if not vVerificarMensagens then
-    Exit;
-
-  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
-  begin
-    if vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc > 0 then
-      if (vDadosIni.VerificarMensServicoEnvNot(cQuery))then
-      begin
-        if not FormularioShowModal then
-        begin
-        	cbMensagens.Enabled := True;
-        	cbMensagens.Visible := True;
-
-          cbMensagens.Top := 0;
-    			cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-          vTituloMensagem := 'Notificações Financeiro: (' + IntToStr(vDadosIni.vQuantMensFinanc) + ')    ';
-          vTextoMensagem  := vDadosIni.vMensFinanc;
-          vIconMensagem   := 1;
-          vTipoMensagem   := 'F';
-          ShowHintBalloon;
-        end;
-//        TrayIconEnvNotFinanc.Animate := True;
-//        TrayIconEnvNotFinanc.Visible := True;
-//        TrayIconEnvNotFinanc.BalloonTitle := 'Notificações Financeiro: ('+ IntToStr(vDadosIni.vQuantMensFinanc)+')';
-//        TrayIconEnvNotFinanc.BalloonFlags := bfWarning;//bfInfo;
-//        TrayIconEnvNotFinanc.BalloonHint := vDadosIni.vMensFinanc;
-//        TrayIconEnvNotFinanc.BalloonTimeout :=  60000 * (vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc);
-//        TrayIconEnvNotFinanc.ShowBalloonHint;
-
-        Timer6.Interval :=  60000 * (vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc);
-      end
-      else if (not vNotificarBackupBD_Fixa)
-      	and (not vNotificarChavePeriodica_Fixa)
-        and (not vNotificarDocAberto_Fixa)
-        and (not vNotificarHw_Fixa) then
-      begin
-      	cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-    		cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-      	HideHintBalloon;
-//        TrayIconEnvNotFinanc.Animate := false;
-//        TrayIconEnvNotFinanc.Visible := false;
-//        TrayIconEnvNotFinanc.BalloonTimeout :=  60000 * (vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc);
-
-        Timer6.Interval :=  60000 * (vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc);
-      end;
-    end;
-end;
-
-procedure TfrmPrincipalS.Timer7Timer(Sender: TObject);
-begin
-  if not vVerificarMensagens then
-    Exit;
-
-  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
-  begin
-    if vDadosIni.vPagOnline.vInterMensagemPagOnline > 0 then
-      if (vDadosIni.VerificarMensPagOnline(cQuery))then
-      begin
-        if not FormularioShowModal then
-        begin
-        	cbMensagens.Enabled := True;
-        	cbMensagens.Visible := True;
-
-          cbMensagens.Top := 0;
-    			cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-          vTituloMensagem := 'Mensagens Pag Online: (' + IntToStr(vDadosIni.vQuantMensPagOnline) + ')';
-          vTextoMensagem  := vDadosIni.vMensPagOnline;
-          vIconMensagem   := 1;
-          vTipoMensagem   := 'P';
-          ShowHintBalloon;
-        end;
-//        TrayIconPagOnline.Animate := True;
-//        TrayIconPagOnline.Visible := True;
-//        TrayIconPagOnline.BalloonTitle := 'Notificações Financeiro: ('+ IntToStr(vDadosIni.vQuantMensPagOnline)+')';
-//        TrayIconPagOnline.BalloonFlags := bfWarning;//bfInfo;
-//        TrayIconPagOnline.BalloonHint := vDadosIni.vMensPagOnline;
-//        TrayIconPagOnline.BalloonTimeout :=  60000 * (vDadosIni.vPagOnline.vInterMensagemPagOnline);
-//        TrayIconPagOnline.ShowBalloonHint;
-
-        Timer7.Interval :=  60000 * (vDadosIni.vPagOnline.vInterMensagemPagOnline);
-      end
-      else if (not vNotificarBackupBD_Fixa)
-      	and (not vNotificarChavePeriodica_Fixa)
-        and (not vNotificarDocAberto_Fixa)
-        and (not vNotificarHw_Fixa) then
-      begin
-      	cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-    		cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-        HideHintBalloon;
-//        TrayIconPagOnline.Animate := false;
-//        TrayIconPagOnline.Visible := false;
-//        TrayIconPagOnline.BalloonTimeout :=  60000 * (vDadosIni.vPagOnline.vInterMensagemPagOnline);
-
-        Timer7.Interval :=  60000 * (vDadosIni.vPagOnline.vInterMensagemPagOnline);
-      end;
-   end;
-end;
-
-procedure TfrmPrincipalS.Timer8Timer(Sender: TObject);
+procedure TfrmPrincipalS.timerAvisoFechTimer(Sender: TObject);
 var
 	vAvisoFechaHorasTrab: boolean;
 begin
-	if Self.Tag = 99 then
-  	Exit;
+  if Self.Tag = 99 then
+  	 Exit;
 
-	if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
+  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
   begin
     vAvisoFechaHorasTrab := vDadosIni.vAvisoFechaHorasTrab;
-    if Timer8.Interval = 60000 * (5) then
+    if timerAvisoFech.Interval = 60000 * (5) then
     begin
       if vDadosIni.verificarFechamentoSistema(cQuery) then
-        Timer8.Enabled  := False
+        timerAvisoFech.Enabled  := False
       else if (vAvisoFechaHorasTrab) and (vDadosIni.vFecharSistema) then
       begin
       	Self.Tag := 99;
@@ -6029,46 +5849,8 @@ begin
       end;
     end;
 
-    Timer8.Interval := 60000 * (5);
+    timerAvisoFech.Interval := 60000 * (5);
   end;
-end;
-
-procedure TfrmPrincipalS.Timer9Timer(Sender: TObject);
-begin
-//	if Self.Tag = 99 then
-//  begin
-//  	Timer9.Enabled := False;
-//  	Exit;
-//  end;
-//
-//  if vDadosIni.GetIni('MD', 'MHTT', 'N') = 'S' then
-//  begin
-//  	Timer9.Enabled := False;
-//  	Exit;
-//  end;
-//
-//  if vDadosIni.vHwCloudIA.vUsarServMensageria <> 'S' then
-//  begin
-//  	Timer9.Enabled := False;
-//  	Exit;
-//  end;
-//
-//  if trim(vDadosIni.retornaDadosHwCloudIA(cQuery, False)) = '' then
-//  begin
-//  	Timer9.Enabled := False;
-//    Exit;
-//  end;
-//
-//  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
-//  begin
-//  	try
-//    	Timer9.Enabled := False;
-//  		vDadosIni.VerificarMensMensageria(cQuery);
-//    finally
-//      Timer9.Interval := 60000 * (vDadosIni.vHwCloudIA.vTimerConsultaMensagem);
-//      Timer9.Enabled := True;
-//    end;
-//  end;
 end;
 
 procedure TfrmPrincipalS.TimerCloseAppTimer(Sender: TObject);
@@ -6157,35 +5939,22 @@ begin
     begin
     	if vNotificarDocAberto then
       begin
-        if not vDadosIni.ExistBallonTipFixed(vHandleMensagem) then
-        begin
-          vNotificarDocAberto      := False;
-          vNotificarDocAberto_Fixa := False;
-          Exit;
-        end;
-
         if not FormularioShowModal then
         begin
           vNotificarDocAberto_Fixa := True;
 
-          cbMensagens.Enabled := True;
-          cbMensagens.Visible := True;
+          cbMenusAbertos.Top := 0;
 
-          cbMensagens.Top := 0;
-    		  cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+          lbQtde.Caption := '1/1';
+          lbMensagem.Font.Color := clBlue;
+          lbMensagem.Caption := trim(titulo) + ' - ' + trim(mensagem);
 
-          vTituloMensagem := titulo;
-          vTextoMensagem  := mensagem;
-          vIconMensagem   := 1;
-          vTipoMensagem   := '';
-          ShowHintBalloon;
+          btAnteriorMensagem.Enabled := False;
+          btProximaMensagem.Enabled := False;
+          btLerMensagem.Enabled := False;
+          pnMensagens.Visible := True;
         end;
       end;
-//      TrayIconDocumentosAbertos.Visible      := True;
-//      TrayIconDocumentosAbertos.BalloonTitle := titulo;
-//      TrayIconDocumentosAbertos.BalloonFlags := bfInfo;
-//      TrayIconDocumentosAbertos.BalloonHint  := Mensagem;
-//      TrayIconDocumentosAbertos.ShowBalloonHint;
     end;
 
   finally
@@ -6209,33 +5978,26 @@ begin
 
 //	TimerNotificarBackup.Enabled := False;
   try
-   	if (vDadosIni.vVerificarBackup <> 'N') and (vDadosIni.vTsPlus <> 'S') and (trim(vDadosIni.vEmp.vCNPJ) <> '03530705000109') then
+    if (vDadosIni.vVerificarBackup <> 'N') and (vDadosIni.vTsPlus <> 'S') and (trim(vDadosIni.vEmp.vCNPJ) <> '03530705000109') then
     	if vDadosIni.dataVerificacaoNotificacaoBackup(dtmEnt.qrBuscas, vVerificarBackupBD, vNotificarAposDias, vNotificarBackupBD, vDataUltimoBackupBD) then
     	begin
-      	if vNotificarBackupBD then
+        if vNotificarBackupBD then
         begin
-          if not vDadosIni.ExistBallonTipFixed(vHandleMensagem) then
-          begin
-          	vNotificarBackupBD      := False;
-            vNotificarBackupBD_Fixa := False;
-            Exit;
-          end;
-
           if not FormularioShowModal then
-        	begin
+        	 begin
             vNotificarBackupBD_Fixa := True;
 
-            cbMensagens.Enabled := True;
-            cbMensagens.Visible := True;
+            cbMenusAbertos.Top := 0;
 
-            cbMensagens.Top := 0;
-    				cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+            lbQtde.Caption := '1/1';
+            lbMensagem.Font.Color := clRed;
+            lbMensagem.Caption := 'Backup não realizado há ' + IntToStr(Trunc(vDadosIni.getDataBanco(cQuery)) - Trunc(vDataUltimoBackupBD)) + ' dias - ' + 'Data último backup: ' + FormatDateTime('dd/mm/yyyy', vDataUltimoBackupBD);
+            lbTarefaPend.Visible := False;
 
-            vTituloMensagem := 'Backup não realizado há ' + IntToStr(Trunc(vDadosIni.getDataBanco(cQuery)) - Trunc(vDataUltimoBackupBD)) + ' dias ';
-            vTextoMensagem  := 'Data último backup: ' + FormatDateTime('dd/mm/yyyy', vDataUltimoBackupBD);
-            vIconMensagem   := 3;
-            vTipoMensagem   := '';
-            ShowHintBalloon;
+            btAnteriorMensagem.Enabled := False;
+          	btProximaMensagem.Enabled := False;
+            btLerMensagem.Enabled := False;
+            pnMensagens.Visible := True;
           end;
         end;
 
@@ -6263,19 +6025,19 @@ begin
             IfThen(DayOfWeek(vDadosIni.vDataBanco) = 1, 4,
               IfThen(DayOfWeek(vDadosIni.vDataBanco) = 7, 3, 2))) then
         begin
-        	if not FormularioShowModal then
-        	begin
-            cbMensagens.Enabled := True;
-            cbMensagens.Visible := True;
+        	 if not FormularioShowModal then
+        	 begin
+            cbMenusAbertos.Top := 0;
 
-            cbMensagens.Top := 0;
-    				cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+            lbQtde.Caption := '1/1';
+            lbMensagem.Font.Color := clRed;
+            lbMensagem.Caption := 'Backup não realizado há ' + IntToStr(Trunc(vDadosIni.getDataBanco(cQuery)) - Trunc(vDataUltimoBackupBD)) + ' dias - ' + 'Data último backup: ' + FormatDateTime('dd/mm/yyyy', vDataUltimoBackupBD);
+            lbTarefaPend.Visible := False;
 
-            vTituloMensagem := 'Backup não realizado há ' + IntToStr(Trunc(vDadosIni.getDataBanco(cQuery)) - Trunc(vDataUltimoBackupBD)) + ' dias ';
-            vTextoMensagem  := 'Data último backup: ' + FormatDateTime('dd/mm/yyyy', vDataUltimoBackupBD);
-            vIconMensagem   := 2;
-            vTipoMensagem   := '';
-            ShowHintBalloon;
+            btAnteriorMensagem.Enabled := False;
+          	btProximaMensagem.Enabled := False;
+            btLerMensagem.Enabled := False;
+            pnMensagens.Visible := True;
           end;
 
           if not Assigned(TimerMensagemBackup) then
@@ -6401,28 +6163,21 @@ begin
     begin
     	if vNotificarHw then
       begin
-        if not vDadosIni.ExistBallonTipFixed(vHandleMensagem) then
-        begin
-          vNotificarHw      := False;
-          vNotificarHw_Fixa := False;
-          Exit;
-        end;
-
         if not FormularioShowModal then
         begin
-        	vNotificarHw_Fixa := True;
+        	 vNotificarHw_Fixa := True;
 
-          cbMensagens.Enabled := True;
-          cbMensagens.Visible := True;
+          cbMenusAbertos.Top := 0;
 
-          cbMensagens.Top := 0;
-    			cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
+          lbQtde.Caption := '1/1';
+          lbMensagem.Font.Color := clBlue;
+          lbMensagem.Caption := 'Notificações Hw Sistemas - ' + trim(mensagem);
+          lbTarefaPend.Visible := False;
 
-          vTituloMensagem := 'Notificações Hw Sistemas';
-          vTextoMensagem  := mensagem;
-          vIconMensagem   := vDadosIni.IfThen(vencidos > 0, 2, 1);
-          vTipoMensagem   := '';
-          ShowHintBalloon;
+          btAnteriorMensagem.Enabled := False;
+          btProximaMensagem.Enabled := False;
+          btLerMensagem.Enabled := False;
+          pnMensagens.Visible := True;
 
           vNotificarHw := False;
           vNotificarHw_Fixa := False;
@@ -6458,27 +6213,47 @@ begin
   try
     if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
     begin
-			if (not vNotificarBackupBD_Fixa)
-      	and (not vNotificarChavePeriodica_Fixa)
+		if (not vNotificarBackupBD_Fixa)
+        and (not vNotificarChavePeriodica_Fixa)
         and (not vNotificarDocAberto_Fixa)
         and (not vNotificarHw_Fixa) then
       begin
-        cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-    		cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-        HideHintBalloon;
+        cbMenusAbertos.Top := 0;
       end;
     end;
   finally
     TimerMensagemBackup.Enabled := False;
+  end;
+end;
+
+procedure TfrmPrincipalS.timerMensagensTimer(Sender: TObject);
+var
+  vTimer: Integer;	
+begin
+  if not vVerificarMensagens then
+    Exit;
+
+  if ((vDadosIni.vCodUsuario > 0) and (vDadosIni.codEmpresa <> '')) then
+  begin
+    vTimer := 0;
+    if ((vTimer > vDadosIni.vEmp.vInterMensagem) and (vDadosIni.vEmp.vInterMensagem > 0)) or (vTimer <= 0) then
+    	vTimer := vDadosIni.vEmp.vInterMensagem;
+    if ((vTimer > vDadosIni.vEcommerce.vInterMensagemEC) and (vDadosIni.vEcommerce.vInterMensagemEC > 0)) or (vTimer <= 0) then
+      vTimer := vDadosIni.vEcommerce.vInterMensagemEC;
+    if ((vTimer > vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc) and (vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc > 0)) or (vTimer <= 0) then
+      vTimer := vDadosIni.vEnvNotFinanc.vInterMensagemEnvNotFinanc;
+    if ((vTimer > vDadosIni.vPagOnline.vInterMensagemPagOnline) and (vDadosIni.vPagOnline.vInterMensagemPagOnline > 0)) or (vTimer <= 0) then
+      vTimer := vDadosIni.vPagOnline.vInterMensagemPagOnline;
+    if ((vTimer > vDadosIni.vHwCloudIA.vTimerConsultaMensagem) and (vDadosIni.vHwCloudIA.vTimerConsultaMensagem > 0)) or (vTimer <= 0) then
+      vTimer := vDadosIni.vHwCloudIA.vTimerConsultaMensagem;
+
+    if vTimer > 0 then
+    begin
+      timerMensagens.Interval := 60000 * (vTimer);
+      LerMensagem;
+  	 end
+    else
+      timerMensagens.Enabled := False;
   end;
 end;
 
@@ -6631,6 +6406,56 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
+end;
+
+procedure TfrmPrincipalS.lbMensagemDblClick(Sender: TObject);
+var
+  vMensMobile: TMensMobile;
+begin
+  try
+    Screen.Cursor := crHourGlass;
+    if hdMensMobile = 0 then
+      CarregaPacote('pkMobile', hdMensMobile);
+    vMensMobile._cadVerMensMobile(0, '');
+  finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TfrmPrincipalS.LerMensagem;
+begin
+  if (vDadosIni.VerificarMens(cQuery))then
+  begin
+    if not FormularioShowModal then
+    begin
+      lbQtde.Caption := IntToStr(vDadosIni.vMens.fIndex + 1) + '/' + IntToStr(vDadosIni.vMens.Count);
+
+      if (vDadosIni.vMens.ItemSelected.OrigMens = 'A')
+        and ((vDadosIni.vMens.ItemSelected.StatusEnv = 'NO') or (vDadosIni.vMens.ItemSelected.StatusEnv = 'EP'))
+        and ((vDadosIni.vMens.ItemSelected.CodTarefa > 0) or (trim(vDadosIni.vMens.ItemSelected.TipoTarefa) <> '')) then
+      begin
+        if (vDadosIni.getDataHoraBanco(dtmEnt.qrBuscas) > IncSecond(vDadosIni.vMens.ItemSelected.DataTarefaAgendaUlt, vDadosIni.vMens.ItemSelected.SlaSegTarefa)) then
+          lbMensagem.Font.Color := clRed
+        else
+          lbMensagem.Font.Color := clBlue;
+      end
+      else
+        lbMensagem.Font.Color := clWindowText;
+
+      lbMensagem.Caption := 'Mensagem: ' + FormatDateTime('dd/mm/yyyy', vDadosIni.vMens.ItemSelected.DataEnvio) + ' ' + trim(vDadosIni.vMens.ItemSelected.HoraEnvio) +
+        ' (' + trim(vDadosIni.vMens.ItemSelected.Assunto) + ') - ' + trim(vDadosIni.vMens.ItemSelected.Mensagem);
+      lbTarefaPend.Visible := vDadosIni.vQuantMensMens > 0;
+      lbTarefaPend.Caption := vDadosIni.vMensMens;
+
+      btAnteriorMensagem.Enabled := (vDadosIni.vMens.fIndex + 1 > 1);
+      btProximaMensagem.Enabled := (vDadosIni.vMens.Count > vDadosIni.vMens.fIndex + 1);
+      btLerMensagem.Enabled := (vDadosIni.vMens.Count > 0);
+
+      pnMensagens.Visible := (vDadosIni.vMens.Count > 0);
+    end;
+  end
+  else
+    pnMensagens.Visible := False;
 end;
 
 procedure TfrmPrincipalS.LiberarAcessosClick(Sender: TObject);
@@ -7007,7 +6832,7 @@ begin
     Outros.Visible := False;
     RelatoriosEstoque.Visible := False;
     MenuOficina.Visible := False;
-
+    
     MenuPAFECF.Visible := False;
     MenuECommerce.Visible := False;
     MenuComercioAberto.Visible := False;
@@ -7181,16 +7006,12 @@ begin
     vVerificarMensagens := False;
     vDadosIni.abreStatusProcessamento('','Mudando Usuário');
 
-    Timer1.Enabled := False;
-    Timer3.Enabled := False;
-    Timer4.Enabled := False;
-    Timer5.Enabled := False;
-    Timer6.Enabled := False;
-    Timer7.Enabled := False;
-    Timer8.Enabled := False;
-//    Timer9.Enabled := False;
+    timerDiaFinanceiro.Enabled := False;
+    timerDemonsReserva.Enabled := False;
+    timerAvisoFech.Enabled := False;
     timerProcessamentos.Enabled := False;
 //    TimerServiceLess.Enabled := False;
+	 timerMensagens.Enabled := False;
     InicializarTimers;
 
     with vDadosIni do if GetIni('MD', 'SLA', 'N') = 'S' then //SALVAR LOGIN AUTOMATICAMENTE
@@ -7209,7 +7030,7 @@ begin
     end;
     vDadosIni.abreStatusProcessamento('','Configurando menus');
     vDadosIni.setSistemasRregistrados(sistemasRegistrados(vDadosIni.vEmp.vCNPJ));
-
+                     
     if not ChaveMensalValida() then
     begin
       //Application.Terminate;
@@ -7456,19 +7277,14 @@ begin
     vVerificarMensagens := True;
 
   finally
-    Timer1.Enabled := True;
-    Timer3.Enabled := True;
-    Timer4.Enabled := True;
-    Timer5.Enabled := True;
-    Timer6.Enabled := True;
-    Timer7.Enabled := True;
-    Timer8.Enabled := (vDadosIni.vCodPerfilHorasTrab > 0) and (not vDadosIni.vLoginPosHorarioTrab);
-//    Timer9.Enabled := (trim(vDadosIni.retornaDadosHwCloudIA(dtmEnt.qrBuscas, False)) <> '') and (vDadosIni.vHwCloudIA.vUsarServMensageria = 'S');
+    timerDiaFinanceiro.Enabled := True;
+    timerDemonsReserva.Enabled := True;
+    timerAvisoFech.Enabled := (vDadosIni.vCodPerfilHorasTrab > 0) and (not vDadosIni.vLoginPosHorarioTrab);
     timerProcessamentos.Enabled := True;
-//    TimerServiceLess.Enabled := True;
-  	TimerNotificarBackup.Enabled := True;
+  	 TimerNotificarBackup.Enabled := True;
     if (not vDadosIni.vEmp.vFinanceiroUnificado) or (vDadosIni.vEmp.vCodigoUnificadora = vDadosIni.cod_empresa)  then
       TimerContasEmAbertoConsultaDiaria.Enabled := True;
+    timerMensagens.Enabled := True;
     Screen.Cursor := crDefault;
     vDadosIni.fechaStatusProcessamento;
   end;
@@ -7512,7 +7328,7 @@ end;
 procedure TfrmPrincipalS.NBackupExecutarClick(Sender: TObject);
 var
   str: string;
-begin
+begin                
   if not vDadosIni.PesqPros('CFG055', 'ABRIR', '', '', '', cQuery, False) then
     Exit;
 
@@ -8272,85 +8088,6 @@ begin
   end;
 end;
 
-procedure TfrmPrincipalS.TrayIconEnvNotFinancDblClick(Sender: TObject);
-var
-  vMensMobile: TMensMobile;
-begin
-  try
-    if vDadosIni.vQuantMensFinanc <= 0 then
-   	  exit;
-
-    Screen.Cursor := crHourGlass;
-    if hdMensMobile = 0 then
-      CarregaPacote('pkMobile', hdMensMobile);
-    vMensMobile._cadVerMensMobile(0, 'F');
-  finally
-    Screen.Cursor := crDefault;
-  end;
-end;
-
-procedure TfrmPrincipalS.TrayIconLicencaDblClick(Sender: TObject);
-begin
-//  try
-//  	Screen.Cursor := crHourGlass;
-//    TrayIconLicenca.Animate := false;
-//    TrayIconLicenca.Visible:= false;
-//  finally
-//    Screen.Cursor := crDefault;
-//  end;
-end;
-
-procedure TfrmPrincipalS.TrayIconMensEcommerceDblClick(Sender: TObject);
-//var
-//  vMensMobile: TMensMobile;
-begin
-//  try
-//    if vDadosIni.vQuantMensEC <= 0 then
-//	    exit;
-//
-//    Screen.Cursor := crHourGlass;
-//    if hdMensMobile = 0 then
-//      CarregaPacote('pkMobile', hdMensMobile);
-//    vMensMobile._cadVerMensMobile(0, 'E');
-//  finally
-//    Screen.Cursor := crDefault;
-//  end;
-end;
-
-procedure TfrmPrincipalS.TrayIconMensMobDblClick(Sender: TObject);
-//var
-//  vMensMobile: TMensMobile;
-begin
-//  try
-//    if vDadosIni.vQuantMensMob <= 0 then
-//      exit;
-//
-//    Screen.Cursor := crHourGlass;
-//    if hdMensMobile = 0 then
-//      CarregaPacote('pkMobile', hdMensMobile);
-//    vMensMobile._cadVerMensMobile(0, 'M');
-//  finally
-//    Screen.Cursor := crDefault;
-//  end;
-end;
-
-procedure TfrmPrincipalS.TrayIconPagOnlineDblClick(Sender: TObject);
-//var
-//  vMensMobile: TMensMobile;
-begin
-//  try
-//    if vDadosIni.vQuantMensFinanc <= 0 then
-//   	  exit;
-//
-//    Screen.Cursor := crHourGlass;
-//    if hdMensMobile = 0 then
-//      CarregaPacote('pkMobile', hdMensMobile);
-//    vMensMobile._cadVerMensMobile(0, 'P');
-//  finally
-//    Screen.Cursor := crDefault;
-//  end;
-end;
-
 procedure TfrmPrincipalS.UsarPlanilhaParaInserirAlterar(
   ParamsAdicionais: string);
 type
@@ -8834,11 +8571,11 @@ end;
 
 procedure TfrmPrincipalS.RTC_RegrasFiscaisdoIBSeCBS1Click(Sender: TObject);
 var
-  Options: THwNextOpenOptions;
+  ShowModelExecute: TShowForm;
 begin
-  Options := NextQueryOptions();
-  Options.DisplayTitle := 'Regras Fiscais da RTC';
-  OpenNextView(Self, 'regras.fiscais.rtc', Options);
+  @ShowModelExecute := GetProcAddress(vDadosIni.vModern.AHandle, 'ShowRegrasFiscaisIbsCbs');
+  if Assigned(ShowModelExecute) then
+    ShowModelExecute( False );
 end;
 
 procedure TfrmPrincipalS.RTC_RegrasRedBenefPC1Click(Sender: TObject);
@@ -8973,40 +8710,6 @@ begin
       end;
 
   Result := True;
-end;
-
-procedure TfrmPrincipalS.ShowHintBalloon;
-var
-	P: TPoint;
-begin
-  Exit;
-  if (vHandleMensagem <> 0) then
-  	vDadosIni.HideBalloonTipFixed(vHandleMensagem);
-
-  if not Application.Active then
-    Exit;
-
-  if Self.WindowState <> wsMaximized then
-  	Exit;
-
-  if (vHandleMensagem = 0) and (trim(vTituloMensagem) <> '') then
-  begin
-  	P.X := vDadosIni.IfThen(SpeedButton1.Tag = 1, cbMensagens.Left + 10, 0);
-    P.Y := cbMensagens.Top + 10;// + (cbMensagens.Height * 2);
-    P := cbMensagens.Parent.ClientToScreen(P);
-
-    vDadosIni.ShowBalloonTipFixed(
-      cbMensagens,
-      vIconMensagem,
-      vTituloMensagem,
-      vTextoMensagem,
-      True,
-      False,
-      P.X,
-      P.Y,
-      vHandleMensagem
-    );
-  end;
 end;
 
 function TfrmPrincipalS.ShowModalFormMainForm(AFormName: string; AForm: string): Boolean;
@@ -9215,10 +8918,6 @@ begin
     Panel1.Align := alLeft;
     _carregarImagemFundo;
   end;
-
- 	if vVerificarMensagens then
-    if not FormularioShowModal then
-      ShowHintBalloon;
 end;
 
 procedure TfrmPrincipalS.SubGruposClick(Sender: TObject);
@@ -9377,7 +9076,7 @@ begin
   end;
 end;
 
-procedure TfrmPrincipalS.VendaEstoqueASSOHONDA1Click(Sender: TObject);
+procedure TfrmPrincipalS.VendaEstoqueASSOHONDA1Click(Sender: TObject);                                            
 var
 // cadintegraFab: TIntegraFab;
   hdTemp: THandle;
@@ -9539,33 +9238,6 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
-end;
-
-procedure TfrmPrincipalS.WM_Sys(var Msg: TMessage);
-begin
- 	if (Msg.WParam = SC_MINIMIZE) or (Msg.WParam = SC_RESTORE) then
-  begin
-    if vVerificarMensagens then
-    begin
-      if (vHandleMensagem <> 0) then
-      begin
-        cbMensagens.Enabled := False;
-        cbMensagens.Visible := False;
-
-        cbMensagens.Top := 0;
-        cbMenusAbertos.Top := vDadosIni.IfThen((cbMenusAbertos.Enabled) and (cbMensagens.Visible), cbMensagens.Height, 0);
-
-        vTituloMensagem := '';
-        vTextoMensagem  := '';
-        vIconMensagem   := 0;
-        vTipoMensagem   := '';
-
-        HideHintBalloon;
-      end;
-    end;
-  end;
-
-  inherited;
 end;
 
 procedure TfrmPrincipalS._abreHwUpdate(pForcaAtualizacao: Boolean = False);

@@ -5,19 +5,18 @@ interface
 uses
   System.SysUtils,
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm, PresenterConsultaBase,
-  GruposFiscaisPresenter, GruposFiscaisView, GruposFiscaisQueryDefinition,
-  NextDatasetDefinition, FilterCriterion, LocalPreferences,
-  GrupoFiscalCadastroFrame, GrupoFiscalEtdUnit, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
+  GruposFiscaisPresenter, GruposFiscaisView, NextDatasetDefinition,
+  LocalPreferences,
+  GruposFiscaisQueryDefinition, GrupoFiscalCadastroFrame, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
   DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
 
 type
   TfrmGruposFiscais = class(TfrmConsultaBase, IGruposFiscaisView)
-    chkLixeira: TCheckBox;
     procedure btnNovoAcoesClick(Sender: TObject);
     procedure btnAlterarClick(Sender: TObject);
     procedure btnExcluirClick(Sender: TObject);
   public
-    function AbrirEdicao(const AGrupo: GrupoFiscalEtd): Boolean;
+    function AbrirEdicao(const ASelecao: TGrupoSelecionado): Boolean;
     function AbrirInclusao: Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinitionBase;
       const APresenter: TGruposFiscaisPresenter; const APreferences: ILocalPreferences;
@@ -39,11 +38,6 @@ begin
 
   // As validacoes precisam acontecer antes da posse. a sequencia preserva o resultado esperado
   Attach(ADefinition, 'Grupos Fiscais');
-  AssociarCriteriosAdicionais(
-    function: TFilterCriteria
-    begin
-      Result := TGruposFiscaisQueryDefinition.CriterioAdicional(chkLixeira.Checked);
-    end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
   AssociarPresenter(APresenter);
@@ -75,32 +69,31 @@ begin
   TGruposFiscaisPresenter(PresenterConsulta).SolicitarInclusao;
 end;
 
-function TfrmGruposFiscais.AbrirEdicao(const AGrupo: GrupoFiscalEtd): Boolean;
+function TfrmGruposFiscais.AbrirEdicao(const ASelecao: TGrupoSelecionado): Boolean;
 var
   Id: string;
   PreparacaoFalhou: Boolean;
 begin
   Result := False;
-  Id := Trim(AGrupo.Id);
+  Id := Trim(ASelecao.Id);
   if Id = '' then
     Exit;
 
   PreparacaoFalhou := False;
-  Result := AbrirAbaPreparada(Id, 'Alterar - ' + AGrupo.Descricao,
-    function(AEditor: TWinControl): Boolean
+  Result := AbrirAba(Id, 'Alterar - ' + ASelecao.Descricao,
+    procedure(AEditor: TWinControl)
     begin
-      Result := TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAlteracao(AGrupo);
-      if not Result then
-        PreparacaoFalhou := True;
+      if TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAbaAlteracao(Id) then
+        Exit;
+      PreparacaoFalhou := True;
+      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
+      Abort;
     end);
 
-  if Result then
+  if Result or PreparacaoFalhou then
     Exit;
 
-  if PreparacaoFalhou then
-    ShowWarning('Não foi possível carregar as empresas para a alteração.')
-  else
-    ShowError('Não foi possível iniciar a alteração do grupo fiscal.');
+  ShowError('Não foi possível iniciar a alteração do grupo fiscal.');
 end;
 
 function TfrmGruposFiscais.AbrirInclusao: Boolean;
@@ -108,21 +101,20 @@ var
   PreparacaoFalhou: Boolean;
 begin
   PreparacaoFalhou := False;
-  Result := AbrirAbaPreparada(ChaveAbaInclusao, 'Inclusão',
-    function(AEditor: TWinControl): Boolean
+  Result := AbrirAba(ChaveAbaInclusao, 'Inclusão',
+    procedure(AEditor: TWinControl)
     begin
-      Result := TfrmGrupoFiscalCadastroFrame(AEditor).PrepararInclusao;
-      if not Result then
-        PreparacaoFalhou := True;
+      if TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAbaInclusao then
+        Exit;
+      PreparacaoFalhou := True;
+      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
+      Abort;
     end);
 
-  if Result then
+  if Result or PreparacaoFalhou then
     Exit;
 
-  if PreparacaoFalhou then
-    ShowWarning('Não foi possível carregar as empresas para a inclusão.')
-  else
-    ShowError('Não foi possível iniciar a inclusão do grupo fiscal.');
+  ShowError('Não foi possível iniciar a inclusão do grupo fiscal.');
 end;
 
 end.

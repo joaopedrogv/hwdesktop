@@ -9,7 +9,7 @@ os diretórios gerados não são fontes de manutenção manual.
 - agents.json: nomes locais, papéis, perfis de capacidade e participação por cliente.
 - shared/: pontes e wrappers de descoberta.
 - shared/markdown/: sete perfis e três comandos gerados para Kilo e OpenCode.
-- tools/: manifestos de Kilo, OpenCode, Codex, Claude e Antigravity e prompts específicos do Codex.
+- tools/: manifestos de Kilo, OpenCode e Codex e prompts específicos do Codex.
 - Configurações individuais ficam em _automation/config/ai-models.local.json.
 - O exemplo versionado é [ai-models.exemplo.json](../../config/ai-models.exemplo.json).
 
@@ -65,12 +65,6 @@ em `executionProfiles`.
 Kilo e OpenCode geram coordinator, planner, researcher, researcher-critical, implementer,
 implementer-fast e reviewer. implementer atende balanced-work e quality-critical;
 a escolha do modelo deve satisfazer a capacidade exigida pela atribuição.
-
-Codex, Claude Code e Antigravity geram sete especialistas, incluindo
-`implementer-critical`. O agente principal assume a coordenação. Claude Code usa
-`.claude/agents/` e `.claude/skills/`. Antigravity usa `.agents/agents/` com
-os wrappers de Shared em `.agents/skills/`. O Antigravity tem seu próprio
-state de instalação para preservar os arquivos de Shared na mesma raiz.
 
 Os papéis canônicos conservam seus nomes e contratos. O planner grava somente os
 documentos atribuídos; o coordenador controla state.json e os gates; pesquisa e

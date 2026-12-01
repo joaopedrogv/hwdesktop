@@ -1,6 +1,6 @@
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(
-    [ValidateSet('Kilo', 'OpenCode', 'Codex', 'Claude', 'Antigravity', 'Shared', 'All')]
+    [ValidateSet('Kilo', 'OpenCode', 'Codex', 'Shared', 'All')]
     [string]$Tool = 'All',
 
     [ValidateSet('Plan', 'Apply', 'Check', 'Remove', 'Switch')]
@@ -22,7 +22,6 @@ $script:RepositoryRoot = [IO.Path]::GetFullPath(
 $script:SetupSourceRoot = Join-Path $PSScriptRoot 'tool-setup'
 $script:Utf8NoBom = New-Object Text.UTF8Encoding($false)
 $script:HadDrift = $false
-$script:ClientTools = @('Kilo', 'OpenCode', 'Codex', 'Claude', 'Antigravity')
 
 function Read-JsonFile {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -118,8 +117,6 @@ function Get-ToolSetupPath {
         'Kilo' { return 'tools/kilo/setup.json' }
         'OpenCode' { return 'tools/opencode/setup.json' }
         'Codex' { return 'tools/codex/setup.json' }
-        'Claude' { return 'tools/claude/setup.json' }
-        'Antigravity' { return 'tools/antigravity/setup.json' }
         'Shared' { return 'shared/setup.json' }
         default { throw "Unsupported setup tool: $ToolName" }
     }
@@ -132,8 +129,6 @@ function Get-ToolPackageRelativeRoot {
         'Kilo' { return 'shared/markdown' }
         'OpenCode' { return 'shared/markdown' }
         'Codex' { return 'tools/codex' }
-        'Claude' { return 'tools/claude' }
-        'Antigravity' { return 'tools/antigravity' }
         'Shared' { return 'shared' }
         default { throw "Unsupported setup tool: $ToolName" }
     }
@@ -450,7 +445,7 @@ function Add-MarkdownAgents {
     $isKilo = $Definition.tool -eq 'Kilo'
     $settingsKey = if ($isKilo) { 'kiloAgents' } else { 'opencodeAgents' }
     $toolLabel = if ($isKilo) { 'Kilo Code' } else { 'OpenCode' }
-    $taskHint = if ($isKilo) { "`nPara delegação nativa, use a ferramenta Task do perfil atual." } else { '' }
+    $taskHint = if ($isKilo) { "`nUse a ferramenta Task disponível no perfil atual." } else { '' }
     $localAgents = $Models.PSObject.Properties[$settingsKey]
 
     if ($null -ne $localAgents) {
@@ -585,37 +580,6 @@ function Add-CodexAgents {
     }
 }
 
-function Add-NativeMarkdownAgents {
-    param(
-        [Parameter(Mandatory = $true)]$Definition,
-        [Parameter(Mandatory = $true)]$Agents,
-        [Parameter(Mandatory = $true)][hashtable]$Files
-    )
-
-    $specialistSettings = if ($Definition.tool -eq 'Claude') { 'model: inherit' } else {
-        "subagent: true`nmainAgent: false"
-    }
-    $templatePath = Resolve-SafeSourcePath 'shared/templates/native-agent.md.tpl'
-    $template = Get-Content -LiteralPath $templatePath -Raw
-
-    foreach ($agent in @($Agents.agents)) {
-        if ($agent.canonicalRole -eq 'workflow-orchestrator') { continue }
-
-        $rolePath = ".ai/agents/$($agent.canonicalRole).md"
-        $frontmatter = Get-CanonicalSkillFrontmatter (Resolve-SafeRepositoryPath $rolePath)
-        $description = [regex]::Match($frontmatter, '(?m)^description: (.+)$')
-        if (-not $description.Success) { throw "Missing description in canonical role '$rolePath'." }
-
-        $content = $template.Replace('{{agentName}}', $agent.name).
-            Replace('{{description}}', (ConvertTo-Json $description.Groups[1].Value -Compress)).
-            Replace('{{specialistSettings}}', $specialistSettings).
-            Replace('{{canonicalRolePath}}', $rolePath).
-            Replace('{{executionProfile}}', $agent.executionProfile)
-        if ($content -match '{{[^}]+}}') { throw "Unresolved Agent wrapper token: $($agent.name)" }
-        Add-ExpectedFile -Files $Files -Destination "$($Definition.agentDestination)/$($agent.name).md" -Content $content
-    }
-}
-
 function Get-ExpectedSetup {
     param(
         [Parameter(Mandatory = $true)][string]$ToolName,
@@ -633,9 +597,6 @@ function Get-ExpectedSetup {
         }
         'codex-agents' {
             Add-CodexAgents -Definition $definition -Agents $Agents -Models $Models -Files $files
-        }
-        'native-markdown-agents' {
-            Add-NativeMarkdownAgents -Definition $definition -Agents $Agents -Files $files
         }
         'shared' { }
         default { throw "Unsupported renderer '$($definition.renderer)' for $ToolName." }
@@ -867,7 +828,7 @@ function Get-OtherOwners {
     )
 
     $owners = New-Object Collections.Generic.List[string]
-    foreach ($candidate in @($script:ClientTools + 'Shared')) {
+    foreach ($candidate in @('Kilo', 'OpenCode', 'Codex', 'Shared')) {
         if ($candidate -eq $ExcludingTool) { continue }
         $state = Get-InstalledState $candidate
         if ($null -ne $state -and (Get-StatePaths $state) -contains $RelativePath) {
@@ -1021,7 +982,7 @@ function Remove-Setup {
     param([Parameter(Mandatory = $true)][string]$ToolName)
 
     if ($ToolName -eq 'Shared') {
-        $dependents = @($script:ClientTools | Where-Object {
+        $dependents = @(@('Kilo', 'OpenCode', 'Codex') | Where-Object {
             $null -ne (Get-InstalledState $_)
         })
         if ($dependents.Count -gt 0) {
@@ -1071,9 +1032,9 @@ function Get-RequestedTools {
     param([Parameter(Mandatory = $true)][string]$RequestedTool)
 
     if ($RequestedTool -eq 'All') {
-        return @('Shared') + $script:ClientTools
+        return @('Shared', 'Kilo', 'OpenCode', 'Codex')
     }
-    if ($RequestedTool -in $script:ClientTools) {
+    if ($RequestedTool -in @('Kilo', 'OpenCode', 'Codex')) {
         return @('Shared', $RequestedTool)
     }
     return @('Shared')
@@ -1087,8 +1048,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $script:RepositoryRoot 'AGENTS.md') 
 $agents = Get-AgentsConfiguration
 $models = Get-ModelConfiguration
 
-if ($Action -eq 'Switch' -and $Tool -notin $script:ClientTools) {
-    throw "Switch requires one of: $($script:ClientTools -join ', ')."
+if ($Action -eq 'Switch' -and $Tool -notin @('Kilo', 'OpenCode', 'Codex')) {
+    throw 'Switch requires -Tool Kilo, OpenCode, or Codex.'
 }
 
 switch ($Action) {
@@ -1126,7 +1087,7 @@ switch ($Action) {
     }
     'Remove' {
         if ($Tool -eq 'All') {
-            foreach ($toolName in @($script:ClientTools + 'Shared')) {
+            foreach ($toolName in @('Kilo', 'OpenCode', 'Codex', 'Shared')) {
                 Remove-Setup $toolName
             }
         }
@@ -1139,7 +1100,7 @@ switch ($Action) {
             $expected = Get-ExpectedSetup -ToolName $toolName -Agents $agents -Models $models
             Apply-Setup $expected
         }
-        foreach ($otherTool in $script:ClientTools) {
+        foreach ($otherTool in @('Kilo', 'OpenCode', 'Codex')) {
             if ($otherTool -ne $Tool -and $null -ne (Get-InstalledState $otherTool)) {
                 Remove-Setup $otherTool
             }

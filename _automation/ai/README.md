@@ -12,9 +12,6 @@ Kilo e do OpenCode pelo script Sync-AIProfiles.ps1.
 ./_automation/ai/Sync-AIProfiles.ps1 -Tool OpenCode -Action Plan
 ./_automation/ai/Sync-AIProfiles.ps1 -Tool OpenCode -Action Apply
 ./_automation/ai/Sync-AIProfiles.ps1 -Tool OpenCode -Action Check
-./_automation/ai/Sync-AIProfiles.ps1 -Tool Claude -Action Plan
-./_automation/ai/Sync-AIProfiles.ps1 -Tool Codex -Action Plan
-./_automation/ai/Sync-AIProfiles.ps1 -Tool Antigravity -Action Plan
 ```
 
 PowerShell 7 ou superior; o menu mantém o requisito já definido de 7.5.
@@ -46,7 +43,7 @@ e depois Modern/docs/ia-assistida/setups-de-ferramentas/models.local.json.
 Ele não move nem regrava arquivos pessoais. -ModelConfig explícito tem prioridade.
 O OpenCode usa `opencodeAgents` para escolhas opcionais por agente, incluindo
 `provider/model#variant` no OpenCode V2. O Codex usa os próprios mapeamentos em
-`executionProfiles`. Claude Code e Antigravity usam o modelo configurado na sessão.
+`executionProfiles`.
 
 ## Fontes e perfis
 
@@ -67,7 +64,7 @@ recusa nomes duplicados. A raiz deriva da localização do script.
 
 coordinator evita a colisão com o Orchestrator nativo depreciado do Kilo.
 O papel canônico continua sendo workflow-orchestrator.
-`Apply` instala Shared e a ferramenta selecionada. Os setups podem coexistir.
+`Apply` instala Shared e a ferramenta selecionada. Kilo e OpenCode podem coexistir.
 
 ## Limites de passos
 
@@ -102,30 +99,9 @@ retorno inicial não significa conclusão. Sem essa capacidade, a execução seg
 sequencial. Somente o coordenador atualiza state.json, registrando os resultados
 um por vez e preservando as atribuições ainda ativas.
 
-### Preferências por papel
-
-Crie `.ai/local/orchestration.md` no clone que coordena o trabalho. O Git ignora
-esse arquivo. O coordenador o consulta ao delegar, então mudar as preferências
-dispensa reaplicar os adaptadores.
-
-```markdown
-- Para implementação (`increment-implementer`), use Claude Code (`claude`).
-- Para revisão independente (`increment-reviewer`), use Codex (`codex`).
-```
-
-Escreva as preferências em linguagem natural. Você pode incluir condições por
-tipo de tarefa, o ID de um modelo e outros ajustes que a ferramenta aceite.
-Por exemplo, pode escolher um modelo específico apenas nas revisões fiscais.
-
-O pedido na conversa tem prioridade. Por exemplo, “neste Workflow, use delegação
-nativa” prevalece sobre o arquivo. Sem preferência, a sessão usa a delegação
-nativa. Orca executa as atribuições em outra ferramenta e as que pedem um modelo
-específico. O [protocolo](../../.ai/agents/orchestration-protocol.md#orchestrated-mode)
-define como o coordenador decide.
-
 ## Preservação e validação
 
-Os destinos .kilo/, .opencode/, .codex/, .claude/ e .agents/ e os novos runs .ai-runs/ ficam na raiz,
+Os destinos .kilo/, .opencode/ e .agents/ e os novos runs .ai-runs/ ficam na raiz,
 ignorados. O setup adota arquivos existentes com conteúdo idêntico. Diferenças em
 arquivos ainda não gerenciados aparecem como conflitos no plano.
 O state conserva .modern-ai-setup.json para reconhecer instalações anteriores.
@@ -133,8 +109,7 @@ Adapters obsoletos registrados podem ser removidos; arquivos desconhecidos e
 kilo.jsonc são preservados. Nomes antigos nas configurações são aceitos como aliases;
 preferências conflitantes para o mesmo perfil final interrompem a aplicação.
 
-Abra uma nova sessão após aplicar. No Kilo e OpenCode, selecione **coordinator**.
-Check valida os arquivos;
+Reinicie o Kilo e selecione **coordinator** após aplicar. Check valida os arquivos;
 a descoberta e delegação real são verificadas no uso. O setup não autoriza
 implementação, build, testes, SQL ou publicação.
 

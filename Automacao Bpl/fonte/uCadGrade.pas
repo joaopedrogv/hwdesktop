@@ -1056,6 +1056,11 @@ begin
       ActiveControl := BitBtn5;
       BitBtn5Click(Sender);
     end;
+  end
+  else if Key = VK_F6 then
+  begin
+    if (ckLixeira.visible) and (ckLixeira.Enabled) and (PageControl1.ActivePage = TabSheet2) then
+      ckLixeira.Checked := not ckLixeira.Checked;
   end;
 end;
 
@@ -1288,6 +1293,11 @@ begin
         ckLixeira.Checked := true;
         ckLixeira.Enabled := true;
       end;
+
+      if ckLixeira.Checked then
+        frmCadGrade.Caption := 'Grades de Estoque (Lixeira)'
+      else
+        frmCadGrade.Caption := 'Grades de Estoque';
       obGrade.ultimasql := obGrade.dataSet.CommandText;
     finally
       Screen.Cursor := crDefault;

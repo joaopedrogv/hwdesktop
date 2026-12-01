@@ -10,8 +10,8 @@ type
   // os campos e operadores permitidos.
   TQueryFilterSqlBuilder = class
   public
-    class function Build(const ABaseSql, AInsertionPoint: string; const ADefinition: TFilterDefinition;
-      const ACriteria: TFilterCriteria; const AParameters: ParametersValues = []): TNextSegmentQueryDefinition; static;
+    class function Build(const ABaseSql, AInsertionPoint: string; const AParameters: ParametersValues;
+      const ADefinition: TFilterDefinition; const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition; static;
   end;
 
 implementation
@@ -269,9 +269,9 @@ begin
   end;
 end;
 
-class function TQueryFilterSqlBuilder.Build(
-  const ABaseSql, AInsertionPoint: string; const ADefinition: TFilterDefinition;
-  const ACriteria: TFilterCriteria; const AParameters: ParametersValues): TNextSegmentQueryDefinition;
+class function TQueryFilterSqlBuilder.Build(const ABaseSql,
+  AInsertionPoint: string; const AParameters: ParametersValues;
+  const ADefinition: TFilterDefinition; const ACriteria: TFilterCriteria): TNextSegmentQueryDefinition;
 var
   Builder: IParametersBuilder;
   Conditions: string;

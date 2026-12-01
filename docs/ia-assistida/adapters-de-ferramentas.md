@@ -12,7 +12,7 @@ separado por ferramenta:
 
 - [OpenCode](ferramentas/opencode.md)
 - [Codex](ferramentas/codex.md)
-- [Antigravity](ferramentas/antigravity.md)
+- [Antigravity IDE](ferramentas/antigravity.md)
 - [Kilo Code](ferramentas/kilo-code.md)
 
 ## Escopo das fontes
@@ -28,8 +28,7 @@ Modern ao legado automaticamente.
 |---|---|---|---|---|
 | OpenCode | `AGENTS.md` | wrappers em `.agents/skills/` | `.opencode/commands/` gerado | `.opencode/agents/` gerado |
 | Codex | `AGENTS.md` | wrappers gerados em `.agents/skills/` | Skill de despacho ou linguagem natural | agente principal como Orchestrator e sete Specialists em `.codex/agents/` |
-| Claude Code | `AGENTS.md` quando habilitado | `.claude/skills/` | Skill de despacho ou linguagem natural | `.claude/agents/` gerado |
-| Antigravity | `AGENTS.md` e Rule de roteamento | `.agents/skills/` | Skill de despacho ou linguagem natural | `.agents/agents/` gerado para sessões com Custom Agents |
+| Antigravity IDE | ponte em `.agents/rules/` | wrappers em `.agents/skills/` | `.agents/workflows/` | configuração da ferramenta |
 | Kilo Code | `AGENTS.md` | wrappers gerados em `.agents/skills/` | `.kilo/commands/` gerado | sete adapters gerados em `.kilo/agents/` |
 
 Esse quadro indica integração, não autoridade. Um adapter deve sempre encaminhar ao
@@ -37,23 +36,21 @@ artefato canônico correspondente e nunca manter uma cópia independente de regr
 conhecimento ou procedimentos.
 
 Os cinco papéis canônicos são compartilhados. Kilo e OpenCode usam o perfil
-`coordinator` como agente principal. Codex, Claude Code e Antigravity usam o
-agente principal como orquestrador e geram sete especialistas.
+`coordinator` como agente principal, com delegação nativa. O Codex usa o agente
+principal como orquestrador e gera sete Custom Agents especialistas.
 
-O script `_automation/ai/Sync-AIProfiles.ps1` instala os adapters locais a partir
-de `_automation/ai/tool-setup/`. Shared gerencia as pontes em `.agents/`.
-O Antigravity gera seus agentes na mesma raiz, com ownership separado.
+As fontes dos adapters de Kilo, OpenCode e Codex ficam em
+`_automation/ai/tool-setup/`. A automação `_automation/ai/Sync-AIProfiles.ps1`
+instala esses adapters. O
+componente Shared mantém `.agents/` separado porque também atende outras
+ferramentas. Os diretórios gerados não são fontes de manutenção manual.
 
-O orquestrador despacha cada tentativa pelo mecanismo escolhido para a atribuição.
-As [preferências locais](../../_automation/ai/README.md#preferências-por-papel)
-podem encaminhar a revisão independente ao Codex e a implementação ao Claude Code.
-A aceitação do resultado continua no mesmo Workflow.
-
-Para aplicar ou conferir o setup de Claude Code, use `-Tool Claude` no script de
-setup. Os wrappers encaminham para `AGENTS.md` e as fontes canônicas. Se a sessão
-usar `CLAUDE.md`, configure a leitura conjunta de `AGENTS.md` na ferramenta ou
-importe o arquivo nele. O setup preserva as instruções locais.
-[Instruções de projeto no Claude Code](https://code.claude.com/docs/en/memory).
+Delegar exige uma chamada observável ao mecanismo nativo da ferramenta. Para cada
+tentativa de atribuição, o orquestrador invoca exatamente uma vez o Agent nomeado e
+aguarda o resultado; instruir o próprio orquestrador a “agir como” o worker ou
+apenas carregar sua Skill não satisfaz o protocolo. No Codex, o orquestrador é o
+agente principal. Kilo e OpenCode selecionam o perfil de orquestração como principal
+na conversa. As operações determinísticas prescritas são executadas diretamente.
 
 ## Uso portátil
 
@@ -97,7 +94,8 @@ reavaliados com tarefas representativas antes de se tornarem definitivos.
 - Templates, manifestos e mapeamentos aprovados são versionados no pacote de setup;
   destinos gerados, overrides locais, credenciais, tokens e configurações pessoais
   não são versionados.
-- `.kilo/`, `.opencode/`, `.codex/`, `.claude/` e `.agents/` são ignorados pelo Git.
+- `.kilo/`, `.opencode/` e `.codex/` são integralmente ignorados; material ainda não
+  reconciliado pertence à área de pendências, não à raiz operacional.
 - Confirmações técnicas da ferramenta não substituem autorização do desenvolvedor
   para build, testes ou outras operações protegidas.
 - Procedimentos mudam primeiro em `.ai/`; adapters só são atualizados quando o

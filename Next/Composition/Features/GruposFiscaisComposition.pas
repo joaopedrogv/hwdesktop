@@ -34,11 +34,9 @@ begin
 
   View := TfrmGruposFiscais.CreateParented(AParent);
   try
-    // A definicao e transiente: cada tela resolve a propria instancia e a compartilha com o apresentador.
     Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TGrupoSelecionado>>;
 
     Presenter := TGruposFiscaisPresenter.Create(View, Definition, NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ObterGrupoFiscalPorIdUseCase>,
       NextSetupInstance.Resolve<IRemoverGrupoFiscalUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
@@ -71,7 +69,7 @@ begin
     Frame.fraEmpresas.ConfigurarCarregamento(CarregarEmpresas);
 
     Presenter := TGruposFiscaisCadastroPresenter.Create(Frame, NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ISalvarGrupoFiscalUseCase>);
+      NextSetupInstance.Resolve<ObterGrupoFiscalPorIdUseCase>, NextSetupInstance.Resolve<ISalvarGrupoFiscalUseCase>);
     Frame.ConfigurarPresenter(Presenter);
     Result := Frame;
   except

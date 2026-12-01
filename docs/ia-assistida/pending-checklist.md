@@ -45,16 +45,14 @@ Retomar esta seção depois da entrega do Caso Gold.
   não essas preferências opcionais de provider.
 - [x] Integrar o OpenCode a `Sync-AIProfiles.ps1`, compartilhando os sete perfis
   e os três comandos do Kilo.
-- [ ] Conferir a descoberta e a delegação nativa dos especialistas nos setups
-  de Claude Code e Antigravity.
-- [ ] Executar uma atribuição entre ferramentas pelo Orca e conferir a retomada
-  do Workflow pelo coordenador após o resultado.
+- [ ] Reconciliar os adapters do Antigravity IDE com os papéis canônicos e avaliar
+  sua incorporação a `Sync-AIProfiles.ps1`.
 - [ ] Executar no Codex um piloto controlado de um Workflow completo, confirmando a
   descoberta das Commands como Skills, a invocação explícita de cada Custom Agent,
   a herança do sandbox da sessão principal, o ownership dos perfis, a gravação pelo
   planner, os gates humanos e o estado persistente.
-- [ ] Conferir se a versão em uso da IDE Antigravity reconhece Custom Agents
-  de workspace.
+- [ ] Reavaliar adapters estáticos para o Antigravity IDE quando a ferramenta
+  disponibilizar Custom Agents de workspace adequados ao protocolo.
 
 ## 3. Outras melhorias não impeditivas
 
@@ -100,13 +98,6 @@ leitura descritos no histórico.
 - [x] Preservar a restrição de uso de SQLite, as regras de população das tabelas
   espelho e a pendência sobre compatibilidade de fontes externas. A existência de
   componentes de versão da API não resolve, por si só, essa estratégia.
-
-### Adapters de Claude Code e Antigravity
-
-- [x] Incorporar Claude Code e Antigravity a `Sync-AIProfiles.ps1` e testar a
-  geração e o ownership em ambiente isolado.
-- [x] Definir a delegação por Orca no protocolo canônico e encaminhar os wrappers
-  disponíveis ao mesmo procedimento.
 
 ### Integração ativa do Codex
 

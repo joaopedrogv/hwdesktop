@@ -15,7 +15,8 @@ type
       pUuid: WideString;
       pOrigem: WideString;
       pCodTarefa: Integer;
-      pTipoTarefa: WideString): Boolean;
+      pTipoTarefa: WideString;
+      Acod_usuario: Integer): Boolean;
   end;
 
 implementation
@@ -46,13 +47,18 @@ function TUseCaseCadAtribuicaoProf.Run(
   pUuid: WideString;
   pOrigem: WideString;
   pCodTarefa: Integer;
-  pTipoTarefa: WideString): Boolean;
+  pTipoTarefa: WideString;
+  Acod_usuario: Integer): Boolean;
 var
   buscarTipoTarefaPessoa: TBuscarTipoTarefaPessoa;
   dadoTipoTarefaPessoa: TDadosTipoTarefaPessoa;
   vDtSetProf: TClientDataSet;
   vDataSourceProf: TDataSource;
   vNomeVendedor, vCpfVendedor: string;
+  vDataEnvio: string;
+  vHoraEnvio: string;
+  vAssunto: string;
+  vMensagem: string;
   I: Integer;
 begin
   Result := False;
@@ -67,6 +73,8 @@ begin
     if conf.empresaId <= 0 then
       if not silent then
         raise Exception.Create('Configuração para hwcloud não encontrada no Cadastro de API');
+
+    repo.ConsultaMensagem(pCodMens, vDataEnvio, vHoraEnvio, vAssunto, vMensagem);
 
     try
       buscarTipoTarefaPessoa := TBuscarTipoTarefaPessoa.Create;
@@ -149,6 +157,13 @@ begin
 
               try
                 Application.CreateForm(TfrmAtribuirProf, frmAtribuirProf);
+                frmAtribuirProf.lbInfCodigo.Caption := IntToStr(pCodMens);
+                frmAtribuirProf.lbInfDataEnvio.Caption := vDataEnvio;
+                frmAtribuirProf.lbInfHoraEnvio.Caption := vHoraEnvio;
+                frmAtribuirProf.lbInfAssunto.Caption := vAssunto;
+                frmAtribuirProf.lbInfMensagem.Caption := vMensagem;
+                frmAtribuirProf.lbInfCodTarefa.Caption := IntToStr(pCodTarefa);
+                frmAtribuirProf.lbInfTipoTarefa.Caption := pTipoTarefa;
                 frmAtribuirProf.DBGrid1.DataSource := vDataSourceProf;
                 if frmAtribuirProf.ShowModal = IDOK then
                 begin
@@ -159,7 +174,8 @@ begin
                     pOrigem,
                     IntToStr(frmAtribuirProf.DBGrid1.DataSource.DataSet.FieldByName('COD_VENDEDOR').AsInteger),
                     trim(frmAtribuirProf.DBGrid1.DataSource.DataSet.FieldByName('PLATAFORMA').AsString),
-                    trim(frmAtribuirProf.DBGrid1.DataSource.DataSet.FieldByName('IDENTIFICADOR').AsString))
+                    trim(frmAtribuirProf.DBGrid1.DataSource.DataSet.FieldByName('IDENTIFICADOR').AsString),
+                    Acod_usuario)
                 end;
               finally
                 FreeAndNil(frmAtribuirProf);

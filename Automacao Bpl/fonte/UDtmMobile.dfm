@@ -107,39 +107,74 @@ object dtmMobile: TdtmMobile
     Database = dtmAtivo.bancoHw
     Transaction = transacao
     SQL.Strings = (
-      'select mb.*, '
-      'm.descricao_mob, '
-      'c.nome_vendedor as usuario_leu, '
-      'f.nome_vendedor as usuario_envio, '
-      'a.aplicativo, '
-      'p.plataforma, '
-      'r.nome_vendedor as prof_resp, '
-      'ar.aplicativo as aplicativo_resp, '
-      'pr.plataforma as plataforma_resp'
-      'from mensagem_mob mb '
+      'select '
+      'mensagem_mob.*, '
+      'mobile.descricao_mob, '
       
-        'left join mobile m on m.idmobile = mb.idmobile and m.cod_empresa' +
-        ' = mb.cod_empresa '
+        'case when (mensagem_mob.cod_prof_resp > 0) then usuario_envio_re' +
+        'sp.nome_vendedor when (mensagem_mob.tipo_us_dest = '#39#39'CI'#39#39') then ' +
+        'colaborador_dest.nome_vendedor when (mensagem_mob.tipo_us_dest =' +
+        ' '#39#39'CE'#39#39') then clientes_dest.nome_cliente else mensagem_mob.us_de' +
+        'st end para,'
+      'usuario_envio.nome_vendedor as usuario_envio, '
+      'usuario_leu.nome_vendedor as usuario_leu, '
+      'msg_aplicativo.aplicativo, '
+      'msg_plataforma.plataforma, '
       
-        'left join colaborador c on c.cod_vendedor = mb.cod_us_leu and c.' +
-        'cod_empresa = mb.cod_empresa '
+        'case when (mensagem_mob.tipo_us_dest = '#39'CI'#39') then colaborador_de' +
+        'st.nome_vendedor when (mensagem_mob.tipo_us_dest = '#39'CE'#39') then cl' +
+        'ientes_dest.nome_cliente else null end pessoa_dest,'
+      'usuario_envio_resp.nome_vendedor as prof_resp, '
+      'msg_aplicativo_resp.aplicativo as aplicativo_resp, '
+      'msg_plataforma_resp.plataforma as plataforma_resp, '
+      'msg_tipo_tarefa.sla_seg_tarefa '
+      'from mensagem_mob '
       
-        'left join colaborador f on f.cod_vendedor = mb.us_envio and f.co' +
-        'd_empresa = mb.cod_empresa '
+        'left join mobile on mobile.idmobile = mensagem_mob.idmobile and ' +
+        'mobile.cod_empresa = mensagem_mob.cod_empresa '
       
-        'left join colaborador r on r.cod_vendedor = mb.cod_prof_resp and' +
-        ' r.cod_empresa = mb.cod_empresa'
-      'left join msg_aplicativo a on a.id = mb.id_msg_aplicativo'
+        'left join colaborador usuario_envio on usuario_envio.cod_vendedo' +
+        'r = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensag' +
+        'em_mob.cod_empresa '
       
-        'left join msg_plataforma p on p.id = mb.id_msg_plataforma and p.' +
-        'cod_empresa = mb.cod_empresa '
-      'left join msg_aplicativo ar on ar.id = mb.id_msg_aplicativo_resp'
+        'left join colaborador usuario_leu on usuario_leu.cod_vendedor = ' +
+        'mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_m' +
+        'ob.cod_empresa '
       
-        'left join msg_plataforma pr on pr.id = mb.id_msg_plataforma_resp' +
-        ' and pr.cod_empresa = mb.id_msg_plataforma_resp'
+        'left join colaborador colaborador_dest on colaborador_dest.cod_v' +
+        'endedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empr' +
+        'esa = mensagem_mob.cod_empresa '
       
-        'where mb.idseqm = 0 and mb.cod_empresa = 0 and m.ativo = 0 and c' +
-        '.ativo = 0')
+        'left join clientes clientes_dest on clientes_dest.cod_cliente = ' +
+        'mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensage' +
+        'm_mob.cod_empresa '
+      
+        'left join msg_aplicativo on msg_aplicativo.id = mensagem_mob.id_' +
+        'msg_aplicativo '
+      
+        'left join msg_plataforma on msg_plataforma.id = mensagem_mob.id_' +
+        'msg_plataforma and msg_plataforma.cod_empresa = mensagem_mob.cod' +
+        '_empresa          '
+      
+        'left join colaborador colaborador_dest on colaborador_dest.cod_v' +
+        'endedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empr' +
+        'esa = mensagem_mob.cod_empresa '
+      
+        'left join colaborador usuario_envio_resp on usuario_envio_resp.c' +
+        'od_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.' +
+        'cod_empresa = mensagem_mob.cod_empresa'
+      
+        'left join msg_aplicativo msg_aplicativo_resp on msg_aplicativo_r' +
+        'esp.id = mensagem_mob.id_msg_aplicativo_resp '
+      
+        'left join msg_plataforma msg_plataforma_resp on msg_plataforma_r' +
+        'esp.id = mensagem_mob.id_msg_plataforma_resp and msg_plataforma_' +
+        'resp.cod_empresa = mensagem_mob.cod_empresa '
+      
+        'left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.i' +
+        'd_msg_tipo_tarefa '
+      'where mensagem_mob.idseqm = 0 '
+      'and mensagem_mob.cod_empresa = 0 ')
     Left = 103
     Top = 73
   end
@@ -278,7 +313,7 @@ object dtmMobile: TdtmMobile
     end
     object cdsMensMobileUS_DEST: TStringField
       Tag = 2
-      DisplayLabel = 'Para'
+      DisplayLabel = 'Usuario Destino'
       DisplayWidth = 60
       FieldName = 'US_DEST'
       FixedChar = True
@@ -296,6 +331,25 @@ object dtmMobile: TdtmMobile
       FixedChar = True
       Size = 1
     end
+    object cdsMensMobilePARA: TStringField
+      DisplayLabel = 'Para'
+      FieldName = 'PARA'
+      Size = 35
+    end
+    object cdsMensMobileCOD_US_DEST: TIntegerField
+      DisplayLabel = 'Cod Pessoa'
+      FieldName = 'COD_US_DEST'
+    end
+    object cdsMensMobileTIPO_US_DEST: TStringField
+      DisplayLabel = 'Tipo Pessoa'
+      FieldName = 'TIPO_US_DEST'
+      Size = 2
+    end
+    object cdsMensMobilePESSOA_DEST: TStringField
+      DisplayLabel = 'Pessoa'
+      FieldName = 'PESSOA_DEST'
+      Size = 35
+    end
     object cdsMensMobileAPLICATIVO: TStringField
       DisplayLabel = 'Aplicativo'
       FieldName = 'APLICATIVO'
@@ -305,6 +359,11 @@ object dtmMobile: TdtmMobile
       DisplayLabel = 'Plataforma'
       FieldName = 'PLATAFORMA'
       Size = 50
+    end
+    object cdsMensMobileIDENTIFICADOR: TStringField
+      DisplayLabel = 'Identificador'
+      FieldName = 'IDENTIFICADOR'
+      Size = 60
     end
     object cdsMensMobileSTATUS_ENV: TStringField
       DisplayLabel = 'Status Env'
@@ -322,16 +381,6 @@ object dtmMobile: TdtmMobile
       DisplayLabel = 'Guid'
       FieldName = 'UUID'
       Size = 50
-    end
-    object cdsMensMobileID_MSG_APLICATIVO: TIntegerField
-      Tag = 1
-      DisplayLabel = 'Id Aplicativo'
-      FieldName = 'ID_MSG_APLICATIVO'
-    end
-    object cdsMensMobileID_MSG_PLATAFORMA: TIntegerField
-      Tag = 1
-      DisplayLabel = 'Id Plataforma'
-      FieldName = 'ID_MSG_PLATAFORMA'
     end
     object cdsMensMobileCOD_CARTA: TIntegerField
       DisplayLabel = 'Cod Carta'
@@ -382,16 +431,6 @@ object dtmMobile: TdtmMobile
       DisplayLabel = 'Cod Prof Resp'
       FieldName = 'COD_PROF_RESP'
     end
-    object cdsMensMobileID_MSG_APLICATIVO_RESP: TIntegerField
-      Tag = 1
-      DisplayLabel = 'Id Aplicativo Resp'
-      FieldName = 'ID_MSG_APLICATIVO_RESP'
-    end
-    object cdsMensMobileID_MSG_PLATAFORMA_RESP: TIntegerField
-      Tag = 1
-      DisplayLabel = 'Id Plataforma Resp'
-      FieldName = 'ID_MSG_PLATAFORMA_RESP'
-    end
     object cdsMensMobilePROF_RESP: TStringField
       DisplayLabel = 'Prof Resp'
       FieldName = 'PROF_RESP'
@@ -411,6 +450,26 @@ object dtmMobile: TdtmMobile
       DisplayLabel = 'Identificador Resp'
       FieldName = 'IDENTIFICADOR_RESP'
       Size = 60
+    end
+    object cdsMensMobileID_MSG_APLICATIVO: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Id Aplicativo'
+      FieldName = 'ID_MSG_APLICATIVO'
+    end
+    object cdsMensMobileID_MSG_PLATAFORMA: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Id Plataforma'
+      FieldName = 'ID_MSG_PLATAFORMA'
+    end
+    object cdsMensMobileID_MSG_APLICATIVO_RESP: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Id Aplicativo Resp'
+      FieldName = 'ID_MSG_APLICATIVO_RESP'
+    end
+    object cdsMensMobileID_MSG_PLATAFORMA_RESP: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Id Plataforma Resp'
+      FieldName = 'ID_MSG_PLATAFORMA_RESP'
     end
   end
   object dsMensMobile: TDataSource

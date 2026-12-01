@@ -21,9 +21,6 @@ type
   TCarregarRegraFiscalSelecao = reference to function(const AIdAtual: string;
     out AOpcoes: TRegraFiscalSelecaoOptions): Boolean;
 
-  // A consulta devolve o texto dos detalhes do registro selecionado; vazio quando ele nao existe.
-  TConsultarDetalhesRegraFiscal = reference to function(const AId: string): string;
-
 implementation
 
 end.

@@ -19,6 +19,7 @@ type
       pAplicativo: WideString;
       pCodPlataforma: Integer;
       pPlataforma: WideString;
+      pCodCliente: Integer;
       pTipoCliente: WideString;
       pCodUserPlatafoma: WideString;
       pIdentificacaoBot: WideString;
@@ -62,6 +63,7 @@ function TUseCaseCadMensageriaComTemplateComAnexo.Run(
   pAplicativo: WideString;
   pCodPlataforma: Integer;
   pPlataforma: WideString;
+  pCodCliente: Integer;
   pTipoCliente: WideString;
   pCodUserPlatafoma: WideString;
   pIdentificacaoBot: WideString;
@@ -136,7 +138,7 @@ begin
         if not silent then
           raise Exception.Create(useCase.resposta.Trim());
 
-      Result := repo.CadMensagem(pCodUsuario, pCodCarta, pCodAplicativo, pCodPlataforma, pAssunto, pMensagem, cadMensageria, useCase);
+      Result := repo.CadMensagem(pCodUsuario, pCodCliente, pCodCarta, pCodAplicativo, pCodPlataforma, pAssunto, pMensagem, cadMensageria, useCase);
     finally
       if Assigned(item) then
         FreeAndNil(item);

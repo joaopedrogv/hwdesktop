@@ -1,25 +1,44 @@
 inherited frmCadMensMob: TfrmCadMensMob
   Caption = 'Mensagens'
+  ClientWidth = 831
   Scaled = False
-  ExplicitWidth = 814
+  ExplicitWidth = 847
   ExplicitHeight = 603
   PixelsPerInch = 96
   TextHeight = 13
   inherited PanelFundo: TPanel
+    Width = 831
+    ExplicitWidth = 831
     inherited PanelLeft: TPanel
+      Width = 826
+      ExplicitWidth = 826
       inherited PageControl1: TPageControl
+        Width = 824
+        ExplicitWidth = 824
         inherited TabSheet1: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 783
+          ExplicitWidth = 816
           ExplicitHeight = 510
           inherited ScrollBox1: TScrollBox
+            Width = 816
+            ExplicitWidth = 816
             inherited PageControl3: TPageControl
+              Width = 816
+              ExplicitWidth = 816
               inherited TabSheet3: TTabSheet
                 ExplicitLeft = 4
                 ExplicitTop = 27
-                ExplicitWidth = 775
+                ExplicitWidth = 808
                 ExplicitHeight = 431
+                inherited ScrollBox3: TScrollBox
+                  Width = 808
+                  ExplicitWidth = 808
+                  inherited GroupBox1: TGroupBox
+                    Width = 804
+                    ExplicitWidth = 804
+                  end
+                end
               end
               object tsCadastro: TTabSheet
                 Caption = 'tsCadastro'
@@ -27,7 +46,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                 object GroupBox4: TGroupBox
                   Left = 0
                   Top = 0
-                  Width = 775
+                  Width = 808
                   Height = 431
                   Align = alClient
                   Caption = 'Mensagens'
@@ -36,7 +55,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                   object pnCodigo: TPanel
                     Left = 2
                     Top = 15
-                    Width = 771
+                    Width = 804
                     Height = 98
                     Align = alTop
                     BevelOuter = bvNone
@@ -122,7 +141,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                   object pnMensagem: TPanel
                     Left = 2
                     Top = 113
-                    Width = 771
+                    Width = 804
                     Height = 120
                     Align = alClient
                     BevelOuter = bvNone
@@ -146,7 +165,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                     object Panel7: TPanel
                       Left = 179
                       Top = 0
-                      Width = 592
+                      Width = 625
                       Height = 120
                       Align = alClient
                       BevelOuter = bvNone
@@ -154,7 +173,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                       object DBMemo1: TDBMemo
                         Left = 0
                         Top = 0
-                        Width = 592
+                        Width = 625
                         Height = 120
                         Align = alClient
                         DataField = 'HTML'
@@ -166,7 +185,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                   object pnMobileUsuario: TPanel
                     Left = 2
                     Top = 233
-                    Width = 771
+                    Width = 804
                     Height = 196
                     Align = alBottom
                     BevelOuter = bvNone
@@ -190,13 +209,13 @@ inherited frmCadMensMob: TfrmCadMensMob
                     object Panel8: TPanel
                       Left = 179
                       Top = 0
-                      Width = 592
+                      Width = 625
                       Height = 196
                       Align = alClient
                       BevelOuter = bvNone
                       TabOrder = 1
                       object Panel9: TPanel
-                        Left = 532
+                        Left = 565
                         Top = 0
                         Width = 60
                         Height = 196
@@ -260,7 +279,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                       object PageControl2: TPageControl
                         Left = 0
                         Top = 0
-                        Width = 532
+                        Width = 565
                         Height = 196
                         ActivePage = TabSheetSenhas
                         Align = alClient
@@ -270,7 +289,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                           object DBGrid2: TDBGrid
                             Left = 0
                             Top = 0
-                            Width = 524
+                            Width = 557
                             Height = 168
                             Align = alClient
                             DataSource = dtmMobile.dsMobileCons
@@ -314,7 +333,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                           object DBGrid3: TDBGrid
                             Left = 0
                             Top = 0
-                            Width = 524
+                            Width = 557
                             Height = 168
                             Align = alClient
                             DataSource = dtmMobile.dsSenhasCons
@@ -357,6 +376,8 @@ inherited frmCadMensMob: TfrmCadMensMob
               end
             end
             inherited Panel3: TPanel
+              Width = 816
+              ExplicitWidth = 816
               inherited BitBtn4: TBitBtn
                 Hint = 'Salvar Registro - [MOB018]'
               end
@@ -414,13 +435,17 @@ inherited frmCadMensMob: TfrmCadMensMob
         inherited TabSheet2: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 783
+          ExplicitWidth = 816
           ExplicitHeight = 510
           inherited GroupBox3: TGroupBox
+            Width = 816
             Height = 195
+            ExplicitWidth = 816
             ExplicitHeight = 195
             inherited imgInformation: TImage
+              Left = 790
               Height = 178
+              ExplicitLeft = 790
               ExplicitHeight = 178
             end
             object SpeedButton9: TSpeedButton [6]
@@ -520,13 +545,13 @@ inherited frmCadMensMob: TfrmCadMensMob
               TabOrder = 7
             end
             object pnMensagemNaoLidas: TPanel
-              Left = 257
-              Top = 40
+              Left = 682
+              Top = 8
               Width = 112
               Height = 13
               BevelOuter = bvNone
-              Caption = 'N'#227'o lida / Aberta '
-              Color = 12320767
+              Caption = 'N'#227'o lida'
+              Color = 15263976
               Font.Charset = DEFAULT_CHARSET
               Font.Color = clBlack
               Font.Height = -11
@@ -536,13 +561,13 @@ inherited frmCadMensMob: TfrmCadMensMob
               ParentFont = False
               TabOrder = 14
             end
-            object CheckBox2: TCheckBox
-              Left = 666
-              Top = 47
+            object ckNaoLida: TCheckBox
+              Left = 694
+              Top = 55
               Width = 90
               Height = 17
               Hint = 'N'#227'o Lidas'
-              Caption = 'N'#227'o Lidas (F9)'
+              Caption = 'N'#227'o Lidas (F4)'
               ParentShowHint = False
               ShowHint = True
               TabOrder = 10
@@ -550,7 +575,7 @@ inherited frmCadMensMob: TfrmCadMensMob
             object GroupBoxAvancado: TGroupBox
               Left = 3
               Top = 69
-              Width = 349
+              Width = 512
               Height = 124
               Caption = 'Op'#231#245'es Avan'#231'adas'
               TabOrder = 0
@@ -558,9 +583,9 @@ inherited frmCadMensMob: TfrmCadMensMob
               object GroupBox5: TGroupBox
                 Left = 2
                 Top = 15
-                Width = 87
+                Width = 90
                 Height = 107
-                Align = alClient
+                Align = alLeft
                 Caption = 'Natureza'
                 TabOrder = 0
                 object ckMobile: TCheckBox
@@ -605,11 +630,11 @@ inherited frmCadMensMob: TfrmCadMensMob
                 end
               end
               object GroupBox6: TGroupBox
-                Left = 89
+                Left = 92
                 Top = 15
-                Width = 142
+                Width = 141
                 Height = 107
-                Align = alRight
+                Align = alLeft
                 Caption = 'Status Envio'
                 TabOrder = 1
                 object ckStatusNO: TCheckBox
@@ -653,135 +678,158 @@ inherited frmCadMensMob: TfrmCadMensMob
                   TabOrder = 4
                 end
               end
-              object Panel4: TPanel
-                Left = 231
+              object GroupBox7: TGroupBox
+                Left = 340
                 Top = 15
-                Width = 116
+                Width = 170
                 Height = 107
-                Align = alRight
-                BevelOuter = bvNone
-                TabOrder = 2
-                object GroupBox7: TGroupBox
-                  Left = 0
-                  Top = 0
-                  Width = 116
-                  Height = 36
-                  Align = alTop
-                  Caption = 'Tipo'
+                Align = alClient
+                Caption = 'Tipo'
+                TabOrder = 3
+                object ckTarefa: TCheckBox
+                  Left = 3
+                  Top = 56
+                  Width = 52
+                  Height = 17
+                  Caption = 'Tarefa'
                   TabOrder = 0
-                  object ckTarefa: TCheckBox
-                    Left = 61
-                    Top = 16
-                    Width = 52
-                    Height = 17
-                    Caption = 'tarefa'
-                    TabOrder = 0
-                  end
-                  object ckMensagem: TCheckBox
-                    Left = 3
-                    Top = 16
-                    Width = 52
-                    Height = 17
-                    Caption = 'mens'
-                    TabOrder = 1
-                  end
+                  OnClick = ckTarefaClick
                 end
-                object GroupBox8: TGroupBox
-                  Left = 0
-                  Top = 36
-                  Width = 116
-                  Height = 71
-                  Align = alClient
+                object ckMensagem: TCheckBox
+                  Left = 3
+                  Top = 17
+                  Width = 86
+                  Height = 17
+                  Caption = 'Mensagem'
                   TabOrder = 1
-                  object Label8: TLabel
-                    Left = 3
-                    Top = 6
-                    Width = 34
-                    Height = 13
-                    Alignment = taCenter
-                    Caption = 'Origem'
-                  end
-                  object Label12: TLabel
-                    Left = 3
-                    Top = 40
-                    Width = 36
-                    Height = 13
-                    Alignment = taCenter
-                    Caption = 'Destino'
-                  end
-                  object ckOrigemErp: TCheckBox
-                    Left = 3
-                    Top = 19
-                    Width = 42
-                    Height = 17
-                    Caption = 'erp'
-                    TabOrder = 0
-                  end
-                  object ckOrigemBot: TCheckBox
-                    Left = 61
-                    Top = 19
-                    Width = 42
-                    Height = 17
-                    Caption = 'bot'
-                    TabOrder = 1
-                  end
-                  object ckDestinoErp: TCheckBox
-                    Left = 3
-                    Top = 52
-                    Width = 42
-                    Height = 17
-                    Caption = 'erp'
-                    TabOrder = 2
-                  end
-                  object ckDestinoBot: TCheckBox
-                    Left = 61
-                    Top = 52
-                    Width = 42
-                    Height = 17
-                    Caption = 'bot'
-                    TabOrder = 3
-                  end
+                  OnClick = ckMensagemClick
+                end
+                object ckMensagemProflLog: TCheckBox
+                  Left = 11
+                  Top = 35
+                  Width = 118
+                  Height = 17
+                  Caption = 'Profissional logado'
+                  TabOrder = 2
+                end
+                object ckTarefaSemProf: TCheckBox
+                  Left = 11
+                  Top = 88
+                  Width = 156
+                  Height = 17
+                  Caption = 'Sem profissional respos'#225'vel'
+                  TabOrder = 3
+                end
+                object ckTarefaProflLog: TCheckBox
+                  Left = 11
+                  Top = 73
+                  Width = 118
+                  Height = 17
+                  Caption = 'Profissional logado'
+                  TabOrder = 4
+                end
+              end
+              object GroupBox8: TGroupBox
+                Left = 233
+                Top = 15
+                Width = 107
+                Height = 107
+                Align = alLeft
+                TabOrder = 2
+                object Label8: TLabel
+                  Left = 3
+                  Top = 6
+                  Width = 34
+                  Height = 13
+                  Alignment = taCenter
+                  Caption = 'Origem'
+                end
+                object Label12: TLabel
+                  Left = 3
+                  Top = 40
+                  Width = 36
+                  Height = 13
+                  Alignment = taCenter
+                  Caption = 'Destino'
+                end
+                object ckOrigemErp: TCheckBox
+                  Left = 3
+                  Top = 19
+                  Width = 42
+                  Height = 17
+                  Caption = 'erp'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                  TabOrder = 0
+                end
+                object ckOrigemBot: TCheckBox
+                  Left = 61
+                  Top = 19
+                  Width = 42
+                  Height = 17
+                  Caption = 'bot'
+                  TabOrder = 1
+                end
+                object ckDestinoErp: TCheckBox
+                  Left = 3
+                  Top = 52
+                  Width = 42
+                  Height = 17
+                  Caption = 'erp'
+                  TabOrder = 2
+                end
+                object ckDestinoBot: TCheckBox
+                  Left = 61
+                  Top = 52
+                  Width = 42
+                  Height = 17
+                  Caption = 'bot'
+                  TabOrder = 3
                 end
               end
             end
             object groupAdicional: TGroupBox
-              Left = 354
+              Left = 521
               Top = 69
-              Width = 397
+              Width = 263
               Height = 124
               Caption = 'Pesquisa Adicional'
               TabOrder = 1
               Visible = False
               object Label13: TLabel
-                Left = 4
-                Top = 66
+                Left = 10
+                Top = 94
                 Width = 51
                 Height = 13
                 Caption = 'Conte'#250'do:'
               end
               object Label14: TLabel
-                Left = 18
+                Left = 26
                 Top = 40
                 Width = 37
                 Height = 13
                 Caption = 'Campo:'
               end
               object Label19: TLabel
-                Left = 154
-                Top = 66
+                Left = 160
+                Top = 94
                 Width = 16
                 Height = 13
                 Caption = 'at'#233
               end
               object Label21: TLabel
-                Left = 212
-                Top = 40
+                Left = 13
+                Top = 68
                 Width = 48
                 Height = 13
                 Caption = 'Condi'#231#227'o:'
               end
               object ComboBox11: TComboBox
-                Left = 61
+                Left = 69
                 Top = 31
                 Width = 145
                 Height = 21
@@ -793,16 +841,16 @@ inherited frmCadMensMob: TfrmCadMensMob
                 OnExit = ComboBox11Exit
               end
               object MaskEdit7: TMaskEdit
-                Left = 61
-                Top = 58
+                Left = 67
+                Top = 86
                 Width = 187
                 Height = 21
                 CharCase = ecUpperCase
                 TabOrder = 1
               end
               object MaskEdit8: TMaskEdit
-                Left = 173
-                Top = 58
+                Left = 179
+                Top = 86
                 Width = 75
                 Height = 21
                 EditMask = '!99/99/0000;1;_'
@@ -812,8 +860,8 @@ inherited frmCadMensMob: TfrmCadMensMob
                 Visible = False
               end
               object MaskEdit9: TMaskEdit
-                Left = 61
-                Top = 58
+                Left = 67
+                Top = 86
                 Width = 72
                 Height = 21
                 EditMask = '!99/99/0000;1;_'
@@ -823,9 +871,9 @@ inherited frmCadMensMob: TfrmCadMensMob
                 Visible = False
               end
               object ComboBox12: TComboBox
-                Left = 266
-                Top = 31
-                Width = 133
+                Left = 67
+                Top = 59
+                Width = 125
                 Height = 21
                 ItemHeight = 13
                 ItemIndex = 0
@@ -859,17 +907,60 @@ inherited frmCadMensMob: TfrmCadMensMob
               ParentFont = False
               TabOrder = 15
             end
+            object ckLida: TCheckBox
+              Left = 694
+              Top = 40
+              Width = 90
+              Height = 17
+              Hint = 'Lidas'
+              Caption = 'Lidas (F2)'
+              ParentShowHint = False
+              ShowHint = True
+              TabOrder = 16
+            end
+            object pnTarefaNoPrazo: TPanel
+              Left = 257
+              Top = 40
+              Width = 112
+              Height = 14
+              BevelOuter = bvNone
+              Caption = 'No Prazo'
+              Color = 16756398
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlack
+              Font.Height = -11
+              Font.Name = 'Tahoma'
+              Font.Style = [fsBold]
+              ParentBackground = False
+              ParentFont = False
+              TabOrder = 17
+            end
+            object ckLixeira: TCheckBox
+              Left = 694
+              Top = 23
+              Width = 76
+              Height = 17
+              Hint = 'Lixeira'
+              Caption = 'Lixeira (F6)'
+              ParentShowHint = False
+              ShowHint = True
+              TabOrder = 18
+              OnClick = ckLixeiraClick
+            end
           end
           inherited Panel1: TPanel
             Top = 195
+            Width = 816
             Height = 315
             ExplicitTop = 195
+            ExplicitWidth = 816
             ExplicitHeight = 315
             inherited Splitter1: TSplitter
               Height = 254
               ExplicitHeight = 376
             end
             inherited DBGrid1: TDBGrid
+              Width = 523
               Height = 254
               Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
               OnCellClick = DBGrid1CellClick
@@ -877,6 +968,8 @@ inherited frmCadMensMob: TfrmCadMensMob
               OnKeyDown = DBGrid1KeyDown
             end
             inherited Panel2: TPanel
+              Width = 812
+              ExplicitWidth = 812
               inherited SpeedButton1: TSpeedButton
                 Hint = 'Ler Mensagem - [MOB014]'
               end
@@ -896,7 +989,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                 OnClick = SpeedButton5Click
               end
               inherited SpeedButton6: TSpeedButton
-                Hint = 'Ler v'#225'rias mensagens - [MOB014]'
+                Hint = 'Marcar mensagens como lida - [MOB014]'
                 Glyph.Data = {
                   76060000424D7606000000000000360400002800000018000000180000000100
                   08000000000040020000130F0000130F00000001000000010000392918003131
@@ -1075,7 +1168,7 @@ inherited frmCadMensMob: TfrmCadMensMob
                 OnClick = SpeedButton8Click
               end
               inherited SpeedButton11: TSpeedButton
-                Hint = 'Finalizar tarefa - [MOB022]'
+                Hint = 'Finalizar mensagem / tarefa - [MOB022]'
                 Glyph.Data = {
                   F6060000424DF606000000000000360000002800000018000000180000000100
                   180000000000C0060000120B0000120B00000000000000000000FFFFFFFFFFFF
@@ -1167,7 +1260,7 @@ inherited frmCadMensMob: TfrmCadMensMob
         inherited tsMemo: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 783
+          ExplicitWidth = 816
           ExplicitHeight = 510
         end
         object TabSheet4: TTabSheet
@@ -1986,6 +2079,10 @@ inherited frmCadMensMob: TfrmCadMensMob
       ExplicitLeft = 512
       ExplicitTop = 439
     end
+  end
+  inherited StatusBar1: TStatusBar
+    Width = 831
+    ExplicitWidth = 831
   end
   inherited pnStatusProcessamento: TPanel
     inherited lbTextoProcessamento: TLabel

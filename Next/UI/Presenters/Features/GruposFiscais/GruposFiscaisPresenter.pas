@@ -4,23 +4,20 @@ interface
 
 uses
   AuthorizationService, RemoverGrupoFiscalUseCaseUnit, GruposFiscaisView,
-  ObterGruposFiscaisUseCaseUnit, NextDatasetDefinition, GruposFiscaisQueryDefinition,
-  PresenterConsultaBase;
+  NextDatasetDefinition, GruposFiscaisQueryDefinition, PresenterConsultaBase;
 
 type
-  // A consulta autoriza, carrega e abre a aba; a gravacao e a validacao pertencem ao apresentador do cadastro.
+  // A preparacao, o carregamento e a gravacao do registro pertencem ao apresentador do cadastro.
   TGruposFiscaisPresenter = class(TPresenterConsultaBase)
   private
     // A view pertence a tela e as demais dependencias ao container de composicao: o apresentador apenas as utiliza e
     // nunca as libera.
     FView: IGruposFiscaisView;
     FQueryDefinition: INextDatasetDefinition<TGrupoSelecionado>;
-    FObterGrupoFiscal: ObterGrupoFiscalPorIdUseCase;
     FRemoverGrupoFiscal: IRemoverGrupoFiscalUseCase;
   public
     constructor Create(AView: IGruposFiscaisView; AQueryDefinition: INextDatasetDefinition<TGrupoSelecionado>;
-      AAuthorization: IAuthorizationService; AObterGrupoFiscal: ObterGrupoFiscalPorIdUseCase;
-      ARemoverGrupoFiscal: IRemoverGrupoFiscalUseCase);
+      AAuthorization: IAuthorizationService; ARemoverGrupoFiscal: IRemoverGrupoFiscalUseCase);
     function EnviarParaLixeira(): Boolean;
     function SolicitarInclusao: Boolean;
     function SolicitarEdicao: Boolean;
@@ -29,7 +26,7 @@ type
 implementation
 
 uses
-  System.SysUtils, EValidacaoNegocioUnit, GrupoFiscalEtdUnit, StatusRegistroEnumUnit;
+  System.SysUtils, EValidacaoNegocioUnit;
 
 const
   // Codigos do cadastro legado usados por esta funcionalidade. O host recebe o processo, a acao e a tabela e nao os
@@ -38,15 +35,13 @@ const
   ProcessoInclusao = 'MOD009';
   ProcessoAlteracao = 'MOD010';
   ProcessoExclusao = 'MOD012';
-  ProcessoRestauracao = 'MOD013';
   TabelaGruposFiscais = 'GRUPOS_FISCAIS';
 
   SelecaoObrigatoriaMessage = 'Selecione um grupo fiscal na grade.';
 
 constructor TGruposFiscaisPresenter.Create(AView: IGruposFiscaisView;
   AQueryDefinition: INextDatasetDefinition<TGrupoSelecionado>;
-  AAuthorization: IAuthorizationService; AObterGrupoFiscal: ObterGrupoFiscalPorIdUseCase;
-  ARemoverGrupoFiscal: IRemoverGrupoFiscalUseCase);
+  AAuthorization: IAuthorizationService; ARemoverGrupoFiscal: IRemoverGrupoFiscalUseCase);
 begin
   // O processo de pesquisa e a tabela padrao ficam na base, que tambem responde pela permissao da consulta.
   inherited Create(AAuthorization, ProcessoConsulta, TabelaGruposFiscais);
@@ -54,14 +49,11 @@ begin
     raise Exception.Create('A view de Grupos Fiscais não foi informada.');
   if AQueryDefinition = nil then
     raise Exception.Create('A consulta de Grupos Fiscais não foi informada.');
-  if AObterGrupoFiscal = nil then
-    raise Exception.Create('O caso de uso de carregamento de Grupos Fiscais não foi informado.');
   if ARemoverGrupoFiscal = nil then
     raise Exception.Create('O caso de uso de remoção de Grupos Fiscais não foi informado.');
 
   FView := AView;
   FQueryDefinition := AQueryDefinition;
-  FObterGrupoFiscal := AObterGrupoFiscal;
   FRemoverGrupoFiscal := ARemoverGrupoFiscal;
 end;
 
@@ -118,7 +110,6 @@ function TGruposFiscaisPresenter.SolicitarEdicao: Boolean;
 var
   Selected: TGrupoSelecionado;
   Id: string;
-  Carregado: GrupoFiscalEtd;
 begin
   Result := False;
 
@@ -141,48 +132,12 @@ begin
     Exit;
   end;
 
+  // A permissao de alteracao e verificada antes de o cadastro carregar o registro.
   if not Autorizar(ProcessoAlteracao, aaAlterar) then
     Exit;
 
-  Carregado := nil;
-  try
-    try
-      Carregado := FObterGrupoFiscal.Executar(Id);
-      if Carregado = nil then
-      begin
-        FView.ShowError('O grupo fiscal selecionado não foi encontrado.');
-        Exit;
-      end;
-
-      if Carregado.Ativo <> saAtivo then
-      begin
-        if not FView.ShowQuestion(Format('O grupo fiscal "%s" está na lixeira. Deseja restaurar o registro?',
-          [Trim(Carregado.Descricao)])) then
-          Exit;
-
-        if not Autorizar(ProcessoRestauracao, aaAlterar, TabelaGruposFiscais, IntToStr(Carregado.SeqId)) then
-          Exit;
-
-        // A restauracao e persistida somente pela gravacao.
-        Carregado.Ativo := saAtivo;
-      end;
-    except
-      on E: EValidacaoNegocio do
-      begin
-        FView.ShowError(E.Message);
-        Exit;
-      end;
-      on E: Exception do
-      begin
-        FView.ShowError('Não foi possível carregar o grupo fiscal para alteração.');
-        Exit;
-      end;
-    end;
-
-    Result := FView.AbrirEdicao(Carregado);
-  finally
-    Carregado.Free;
-  end;
+  Selected.Id := Id;
+  Result := FView.AbrirEdicao(Selected);
 end;
 
 end.

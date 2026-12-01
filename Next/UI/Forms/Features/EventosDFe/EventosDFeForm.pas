@@ -4,9 +4,8 @@ interface
 
 uses
   System.SysUtils, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm,
-  PresenterConsultaBase, NextDatasetDefinition, FilterCriterion, LocalPreferences, EventosDFeView,
-  EventosDFePresenter, EventosDFeQueryDefinition, TipoEventoDFeUnit,
-  EventoDFe112150EtdUnit, EventoDFe211130EtdUnit, EditorCadastro, System.ImageList, Vcl.ImgList,
+  PresenterConsultaBase, NextDatasetDefinition, LocalPreferences, EventosDFeView,
+  EventosDFePresenter, EventosDFeQueryDefinition, TipoEventoDFeUnit, EditorCadastro, System.ImageList, Vcl.ImgList,
   Data.DB, DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes, Vcl.Menus;
 
 type
@@ -23,12 +22,15 @@ type
     procedure btnNovoAcoesClick(Sender: TObject);
     procedure btnAlterarClick(Sender: TObject);
     procedure btnExcluirClick(Sender: TObject);
+  private
+    FDefinicaoSelecao: INextDatasetDefinition<TEventoDFeSelecionado>;
+    function EditorDisponivel(ATipo: TipoEventoDFe): Boolean;
   public
     function SelecionarTipoEvento(out ATipo: TipoEventoDFe): Boolean;
-    function AbrirInclusao(const AChave, ATitulo: string;
-      ATipo: TipoEventoDFe): Boolean;
-    function AbrirEdicao112150(const AEvento: EventoDFe112150Etd): Boolean;
-    function AbrirEdicao211130(const AEvento: EventoDFe211130Etd): Boolean;
+    // Opção lida pela definição em cada pesquisa: vale para a próxima busca e não altera o resultado já apresentado.
+    function IsLixeiraSearch: Boolean;
+    function AbrirInclusao(const AChave, ATitulo: string): Boolean;
+    function AbrirEdicao(const ASelecao: TEventoDFeSelecionado): Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinition<TEventoDFeSelecionado>;
       const APresenter: TEventosDFePresenter; const APreferences: ILocalPreferences;
       const ACriarEditor: TCriarEditorCadastroComandos);
@@ -39,7 +41,7 @@ implementation
 {$R *.dfm}
 
 uses
-  EventoDFe112150CadastroFrame, EventoDFe211130CadastroFrame, SelecaoEventoDFeForm;
+  CadastroEditorFrame, SelecaoEventoDFeForm;
 
 procedure TfrmEventosDFe.ConfigurarTela(const ADefinition: INextDatasetDefinition<TEventoDFeSelecionado>;
   const APresenter: TEventosDFePresenter; const APreferences: ILocalPreferences;
@@ -53,27 +55,29 @@ begin
   // A definição, a fábrica do editor e os filtros precisam existir antes da posse: a primeira abertura de aba já usa a
   // fábrica configurada e o apresentador só passa a pertencer à tela em AssociarPresenter.
   Attach(ADefinition, 'Eventos DFe');
-  AssociarCriteriosAdicionais(
-    function: TFilterCriteria
-    begin
-      Result := TEventosDFeQueryDefinition.CriterioAdicional(ckLixeira.Checked);
-    end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
+  AssociarPresenter(APresenter);
 
   RegistrarAcao(btnNovoAcoes);
   RegistrarAcao(btnAlterar, True);
   RegistrarAcao(btnExcluir, True);
   RegistrarAcao(btnTransmitir, True);
   RegistrarAcao(btnConsultarSituacao, True);
-
-  AssociarPresenter(APresenter);
 end;
 
 procedure TfrmEventosDFe.ckLixeiraClick(Sender: TObject);
 begin
   // A troca de visão vale para uma nova pesquisa; o resultado já apresentado permanece até lá.
   btnPesquisar.Click;
+end;
+
+function TfrmEventosDFe.EditorDisponivel(ATipo: TipoEventoDFe): Boolean;
+begin
+  Result := TipoEventoDFeSuportado(TipoEventoDFeCodigo(ATipo));
+  if not Result then
+    ShowWarning(Format('O editor do evento %d ainda não está disponível.',
+      [TipoEventoDFeCodigo(ATipo)]));
 end;
 
 function TfrmEventosDFe.SelecionarTipoEvento(out ATipo: TipoEventoDFe): Boolean;
@@ -133,77 +137,65 @@ begin
   end;
 end;
 
-function TfrmEventosDFe.AbrirInclusao(const AChave, ATitulo: string;
-  ATipo: TipoEventoDFe): Boolean;
+function TfrmEventosDFe.IsLixeiraSearch: Boolean;
+begin
+  Result := ckLixeira.Checked;
+end;
+
+function TfrmEventosDFe.AbrirInclusao(const AChave, ATitulo: string): Boolean;
+var
+  PreparacaoFalhou: Boolean;
 begin
   Result := False;
   if Trim(AChave) = '' then
     Exit;
 
-  Result := AbrirAbaPreparada(AChave, ATitulo,
-    function(AEditor: TWinControl): Boolean
+  PreparacaoFalhou := False;
+  Result := AbrirAba(AChave, ATitulo,
+    procedure(AEditor: TWinControl)
     begin
-      case ATipo of
-        teAtualizacaoPrevisaoEntrega:
-          Result := TfrmEventoDFe112150CadastroFrame(AEditor).PrepararInclusao;
-        teImobilizacaoItem:
-          Result := TfrmEventoDFe211130CadastroFrame(AEditor).PrepararInclusao;
-      else
-        Result := False;
-      end;
+      if TfrmCadastroEditor(AEditor).PrepararAbaInclusao then
+        Exit;
+      PreparacaoFalhou := True;
+      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
+      Abort;
     end);
 
-  if Result then
+  if Result or PreparacaoFalhou then
     Exit;
 
   ShowError('Não foi possível iniciar a inclusão do evento DF-e.');
 end;
 
-function TfrmEventosDFe.AbrirEdicao112150(
-  const AEvento: EventoDFe112150Etd): Boolean;
+function TfrmEventosDFe.AbrirEdicao(const ASelecao: TEventoDFeSelecionado): Boolean;
 var
   Chave: string;
   Titulo: string;
+  PreparacaoFalhou: Boolean;
 begin
   Result := False;
-  if (AEvento = nil) or (Trim(AEvento.Id) = '') then
+  if Trim(ASelecao.Id) = '' then
     Exit;
 
-  Chave := IntToStr(TipoEventoDFeCodigo(AEvento.TipoEvento)) + ':' + AEvento.Id;
-  Titulo := 'Alterar - ' + TipoEventoDFeDisplay(AEvento.TipoEvento);
+  if not EditorDisponivel(ASelecao.TipoEvento) then
+    Exit;
 
-  Result := AbrirAbaPreparada(Chave, Titulo,
-    function(AEditor: TWinControl): Boolean
+  Chave := IntToStr(TipoEventoDFeCodigo(ASelecao.TipoEvento)) + ':' + ASelecao.Id;
+  Titulo := 'Alterar - ' + TipoEventoDFeDisplay(ASelecao.TipoEvento);
+
+  PreparacaoFalhou := False;
+  Result := AbrirAba(Chave, Titulo,
+    procedure(AEditor: TWinControl)
     begin
-      Result := TfrmEventoDFe112150CadastroFrame(AEditor).PrepararAlteracao(AEvento);
+      if TfrmCadastroEditor(AEditor).PrepararAbaAlteracao(ASelecao.Id) then
+        Exit;
+
+      PreparacaoFalhou := True;
+      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
+      Abort;
     end);
 
-  if Result then
-    Exit;
-
-  ShowError('Não foi possível iniciar a alteração do evento DF-e.');
-end;
-
-function TfrmEventosDFe.AbrirEdicao211130(
-  const AEvento: EventoDFe211130Etd): Boolean;
-var
-  Chave: string;
-  Titulo: string;
-begin
-  Result := False;
-  if (AEvento = nil) or (Trim(AEvento.Id) = '') then
-    Exit;
-
-  Chave := IntToStr(TipoEventoDFeCodigo(AEvento.TipoEvento)) + ':' + AEvento.Id;
-  Titulo := 'Alterar - ' + TipoEventoDFeDisplay(AEvento.TipoEvento);
-
-  Result := AbrirAbaPreparada(Chave, Titulo,
-    function(AEditor: TWinControl): Boolean
-    begin
-      Result := TfrmEventoDFe211130CadastroFrame(AEditor).PrepararAlteracao(AEvento);
-    end);
-
-  if Result then
+  if Result or PreparacaoFalhou then
     Exit;
 
   ShowError('Não foi possível iniciar a alteração do evento DF-e.');

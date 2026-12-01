@@ -11,14 +11,11 @@ uses
   EditorCadastro, ConsultaBaseView, System.ImageList, Vcl.Menus;
 
 type
-  // Prepara o editor recém-criado; False descarta a aba antes de ela ser apresentada.
-  TPrepararAbaCadastro = reference to function(AEditor: TWinControl): Boolean;
+  // Configura o editor recem-criado antes de a aba ser ativada: e o ponto em que o rascunho da funcionalidade nasce.
+  TConfigurarAbaCadastro = reference to procedure(AEditor: TWinControl);
 
   // Intencao registrada no clique: somente a gravacao confirmada reconsulta a grade depois de liberar a aba.
   TIntencaoFechamentoAba = (ifaNenhuma, ifaSalvar, ifaCancelar);
-
-  // Criterios proprios do filho, lidos a cada nova pesquisa e acrescentados aos criterios do frame.
-  TCriteriosAdicionais = reference to function: TFilterCriteria;
 
 const
   // Chave da unica aba de inclusao da janela.
@@ -72,7 +69,6 @@ type
     procedure btnSairClick(Sender: TObject);
   private
     FFiltersConfigured: Boolean;
-    FCriteriosAdicionais: TCriteriosAdicionais;
     FFilterDefinition: TFilterDefinition;
     FDefinition: INextDatasetDefinitionBase;
     FOperations: IDataSetResultOperations;
@@ -105,8 +101,6 @@ type
     function AbaCadastroPorToken(AToken: Integer): TAbaCadastro;
     function AbaDoControle(AControle: TControl): TTabSheet;
     function AbaCadastroDoControle(AOrigem: TObject): TAbaCadastro;
-    function MontarAba(const AChave, ATitulo: string;
-      const APreparar: TPrepararAbaCadastro): Boolean;
     //
     procedure EditorSalvo(const AEditor: TWinControl);
     procedure EditorCancelado(const AEditor: TWinControl);
@@ -129,7 +123,6 @@ type
     procedure ConfigureFilters(
       const ADefinition: TFilterDefinition; const APreferences: ILocalPreferences; const AIdentity: string
     );
-    procedure AssociarCriteriosAdicionais(const ACriterios: TCriteriosAdicionais);
     procedure AssociarPresenter(APresenter: TPresenterConsultaBase);
     function CanPesquisar: Boolean; virtual;
     procedure RegistrarAcao(AControl: TComponent; AExigeSelecao: Boolean = False);
@@ -142,9 +135,7 @@ type
     // Devolve False na negativa de autorizacao e na falha, sem limpar a grade.
     function RefreshResult: Boolean;
     procedure DoInitializeView; override;
-    // Monta a aba, prepara o editor e só a apresenta quando a preparação retorna True.
-    function AbrirAbaPreparada(const AChave, ATitulo: string;
-      const APreparar: TPrepararAbaCadastro): Boolean;
+    function AbrirAba(const AChave, ATitulo: string; AConfigurar: TConfigurarAbaCadastro): Boolean;
     function TryAtivarAba(const AChave: string): Boolean;
     procedure AtivarAba(const AChave: string);
     procedure FecharAba(const AChave: string);
@@ -282,10 +273,6 @@ begin
     if not CanPesquisar then
       Exit;
 
-    // Os criterios do filho entram em toda pesquisa, inclusive quando o frame nao tem filtros (Todos).
-    if Assigned(FCriteriosAdicionais) then
-      Criteria := CloneFilterCriteria(Criteria) + CloneFilterCriteria(FCriteriosAdicionais());
-
     ClearResult;
     try
       // A definicao administra o proprio leitor.
@@ -384,11 +371,6 @@ begin
   tsConsulta.TabVisible := False;
   lbConsulta.Visible := not tsConsulta.TabVisible;
   pcAbas.ActivePage := tsConsulta;
-end;
-
-procedure TfrmConsultaBase.AssociarCriteriosAdicionais(const ACriterios: TCriteriosAdicionais);
-begin
-  FCriteriosAdicionais := ACriterios;
 end;
 
 procedure TfrmConsultaBase.DoInitializeView;
@@ -790,14 +772,7 @@ begin
   Result := FAbasCadastro[AIndice].Editor;
 end;
 
-function TfrmConsultaBase.AbrirAbaPreparada(const AChave, ATitulo: string;
-  const APreparar: TPrepararAbaCadastro): Boolean;
-begin
-  Result := MontarAba(AChave, ATitulo, APreparar);
-end;
-
-function TfrmConsultaBase.MontarAba(const AChave, ATitulo: string;
-  const APreparar: TPrepararAbaCadastro): Boolean;
+function TfrmConsultaBase.AbrirAba(const AChave, ATitulo: string; AConfigurar: TConfigurarAbaCadastro): Boolean;
 var
   Chave: string;
   Descritor: TAbaCadastro;
@@ -820,7 +795,6 @@ begin
 
   Descritor := TAbaCadastro.Create;
   Tela := nil;
-  AbaRecuperada := nil;
   try
     AbaRecuperada := pcAbas.ActivePage;
 
@@ -830,11 +804,6 @@ begin
 
     Descritor.Chave := Chave;
     Descritor.Aba := Tela;
-
-    // A aba nova só é apresentada depois da preparação: oculta, a montagem mantém a página anterior ativa.
-    Tela.TabVisible := False;
-    if AbaRecuperada <> nil then
-      pcAbas.ActivePage := AbaRecuperada;
 
     // A area ocupa o restante da aba e e a dona do editor: libera-la encerra o editor junto.
     Area := TScrollBox.Create(Tela);
@@ -852,19 +821,8 @@ begin
     Editor.Align := alClient;
 
     // O rascunho nasce com o editor, antes de a aba ser ativada.
-    if Assigned(APreparar) then
-      if not APreparar(Editor) then
-      begin
-        FreeAndNil(Descritor);
-        FreeAndNil(Tela);
-
-        if (pcAbas.ActivePage = nil) and (AbaRecuperada <> nil) then
-          pcAbas.ActivePage := AbaRecuperada;
-
-        Exit;
-      end;
-
-    Tela.TabVisible := True;
+    if Assigned(AConfigurar) then
+      AConfigurar(Editor);
 
     Inc(FTokenAbaCadastro);
     Descritor.Token := FTokenAbaCadastro;

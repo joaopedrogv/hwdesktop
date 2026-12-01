@@ -21,6 +21,7 @@ uses
   OperacoesFiscaisIbsCbsPresenter, OperacoesFiscaisSelecoesBuilder,
   OperacaoFiscalIbsCbsCadastroFrame, OperacoesFiscaisIbsCbsCadastroPresenter,
   SelecaoEntidadeOption, RegraFiscalSelecaoOption, EmpresaOption,
+  IDataSetReaderUnit, DatasetResultOperations, ColumnLayoutPreferences,
   AuthorizationService, NextSetup, EmpresaOptionsBuilder,
   ListarOperacoesInternasUseCaseUnit, ListarGruposFiscaisUseCaseUnit,
   ListarRegrasFiscaisUseCaseUnit, ListarEmpresasUseCaseUnit,
@@ -39,13 +40,13 @@ begin
 
   View := TfrmOperacoesFiscaisIbsCbs.CreateParented(AParent);
   try
-    // A definicao e transiente: cada tela resolve a propria instancia e a compartilha com o apresentador.
-    Definition := NextSetupInstance.Resolve<INextDatasetDefinition<TOperacaoFiscalSelecionada>>;
+    // A definicao pertence a tela; o estado do checkbox e lido a cada pesquisa, nao na abertura.
+    Definition := TOperacoesFiscaisIbsCbsQueryDefinition.Create(NextSetupInstance.Resolve<ISqlDataSetReaderFactory>,
+      NextSetupInstance.Resolve<IDataSetResultOperations>, NextSetupInstance.Resolve<IColumnLayoutPreferences>,
+      View.IsLixeiraSearch);
 
     Presenter := TOperacoesFiscaisIbsCbsPresenter.Create(View, Definition,
-      NextSetupInstance.Resolve<IAuthorizationService>,
-      NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
-      NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>);
+      NextSetupInstance.Resolve<IAuthorizationService>, NextSetupInstance.Resolve<RemoverOperacaoFiscalIbsCbsUseCase>);
     try
       // A tela so assume a posse do apresentador no fim de ConfigurarTela; uma falha anterior mantem a posse aqui.
       View.ConfigurarTela(Definition, Presenter, Preferences, TOperacoesFiscaisIbsCbsComposition.CriarEditor);
@@ -89,6 +90,7 @@ begin
 
     Presenter := TOperacoesFiscaisIbsCbsCadastroPresenter.Create(Frame,
       NextSetupInstance.Resolve<IAuthorizationService>,
+      NextSetupInstance.Resolve<ObterOperacaoFiscalIbsCbsPorIdUseCase>,
       NextSetupInstance.Resolve<SalvarOperacaoFiscalIbsCbsUseCase>,
       NextSetupInstance.Resolve<ResolverRegraFiscalIbsCbsUseCase>);
     Frame.ConfigurarPresenter(Presenter);

@@ -15,10 +15,8 @@
 /.kilo/
 /.aider-desk/
 /.codex/
-/.claude/
 /.opencode/
 /.ai-runs/
-/.ai/local/orchestration.md
 /_automation/ai/tool-setup/models.local.json
 
 # Descartáveis dentro das áreas liberadas

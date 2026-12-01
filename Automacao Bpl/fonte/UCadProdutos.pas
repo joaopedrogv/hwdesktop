@@ -23008,90 +23008,101 @@ begin
   if vDadosIni.PesqPros('PRO008', 'ABRIR', '', 'PRODUTOS', '', Produto.buscas, true) then
     //  if vDadosIni.PesqPros('PRO008', '', produto.buscas, true) then
   begin
-    if not vDadosIni.IfThen((TelaCadastro <> 5) and (trim(vDadosIni.vPesquisaChaveNF) <> ''),
-    	Produto.AbrirLixeiraNF(trim(vDadosIni.vPesquisaChaveNF)),
-    	Produto.AbrirLixeira) then
-    begin
-      SpeedButton2.Hint := 'Enviar para Lixeira - [PRO006]';
-      btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRO006]';
-//      BitBtn3.Visible := true;
-      SpeedButton1.Visible := true;
-      SpeedButton5.Visible := false;
-      SpeedButton12.Visible := true;
-      SpeedButton15.Visible := true;
-      SpeedButton22.Visible := true;
-      SpeedButton23.Visible := true;
-      SpeedButton24.Visible := true;
-      SpeedButton26.Visible := true;
-      SpeedButton33.Visible := true;
-      SpeedButton34.Visible := true;
-      SpeedButton35.Visible := true;
+    try
+      Screen.Cursor := crHourGlass;
+      if not vDadosIni.IfThen((TelaCadastro <> 5) and (trim(vDadosIni.vPesquisaChaveNF) <> ''),
+        Produto.AbrirLixeiraNF(trim(vDadosIni.vPesquisaChaveNF)),
+        Produto.AbrirLixeira) then
+      begin
+        SpeedButton2.Hint := 'Enviar para Lixeira - [PRO006]';
+        btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRO006]';
+  //      BitBtn3.Visible := true;
+        SpeedButton1.Visible := true;
+        SpeedButton5.Visible := false;
+        SpeedButton12.Visible := true;
+        SpeedButton15.Visible := true;
+        SpeedButton22.Visible := true;
+        SpeedButton23.Visible := true;
+        SpeedButton24.Visible := true;
+        SpeedButton26.Visible := true;
+        SpeedButton33.Visible := true;
+        SpeedButton34.Visible := true;
+        SpeedButton35.Visible := true;
 
-      SpeedButtonAlterDados.Visible := true;
-      SpeedButtonECommerce.Visible := vDadosIni.vEcommerce.vHabilitarEcommerce;
-      SpeedButtonECommerce2.Visible := vDadosIni.vEcommerce.vHabilitarEcommerce;
-      SpeedButtonComercioAberto.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
-      SpeedButtonComercioAberto2.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
-      SpeedButtonEnvComercioAberto.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
-      SpeedButtonCashback.Visible := vDadosIni.vCashback.vHabilitarCashback;
-      btHistPreco.Visible := true;
+        SpeedButtonAlterDados.Visible := true;
+        SpeedButtonECommerce.Visible := vDadosIni.vEcommerce.vHabilitarEcommerce;
+        SpeedButtonECommerce2.Visible := vDadosIni.vEcommerce.vHabilitarEcommerce;
+        SpeedButtonComercioAberto.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
+        SpeedButtonComercioAberto2.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
+        SpeedButtonEnvComercioAberto.Visible := vDadosIni.vComercioAberto.vHabilitarComercioAberto;
+        SpeedButtonCashback.Visible := vDadosIni.vCashback.vHabilitarCashback;
+        btHistPreco.Visible := true;
 
-      btRestaurarRegistro.Visible := false;
-      SpeedButtonAlterarProduto.Visible := true;
-      SpeedButtonAlterarProduto2.Visible := true;
-      SpeedButtonGradesEstoqueProduto.Visible := true;
-      SpeedButtonAlterarGrupoCodProduto.Visible := true;
-      SpeedButtonSincronizarOutrasEmpECommerce.Visible := true;
+        btRestaurarRegistro.Visible := false;
+        SpeedButtonAlterarProduto.Visible := true;
+        SpeedButtonAlterarProduto2.Visible := true;
+        SpeedButtonGradesEstoqueProduto.Visible := true;
+        SpeedButtonAlterarGrupoCodProduto.Visible := true;
+        SpeedButtonSincronizarOutrasEmpECommerce.Visible := true;
 
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := false;
-      ckLixeira.Enabled := true;
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := false;
+        ckLixeira.Enabled := true;
 
-      ckLixeira2.Enabled := false;
-      ckLixeira2.Checked := false;
-      ckLixeira2.Enabled := true;
-    end
-    else
-    begin
-      SpeedButton2.Hint := 'Excluir registro permanentemente - [PRO005]';
-      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRO005]';
-//      BitBtn3.Visible := false;
-      SpeedButton1.Visible := false;
-      SpeedButton5.Visible := true;
+        ckLixeira2.Enabled := false;
+        ckLixeira2.Checked := false;
+        ckLixeira2.Enabled := true;
+      end
+      else
+      begin
+        SpeedButton2.Hint := 'Excluir registro permanentemente - [PRO005]';
+        btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRO005]';
+  //      BitBtn3.Visible := false;
+        SpeedButton1.Visible := false;
+        SpeedButton5.Visible := true;
 
-      SpeedButton12.Visible := false;
-      SpeedButton15.Visible := false;
-      SpeedButton22.Visible := false;
-      SpeedButton23.Visible := false;
-      SpeedButton24.Visible := false;
-      SpeedButton26.Visible := false;
-      SpeedButton33.Visible := false;
-      SpeedButton34.Visible := false;
-      SpeedButton35.Visible := false;
+        SpeedButton12.Visible := false;
+        SpeedButton15.Visible := false;
+        SpeedButton22.Visible := false;
+        SpeedButton23.Visible := false;
+        SpeedButton24.Visible := false;
+        SpeedButton26.Visible := false;
+        SpeedButton33.Visible := false;
+        SpeedButton34.Visible := false;
+        SpeedButton35.Visible := false;
 
-      SpeedButtonAlterDados.Visible := false;
-      SpeedButtonECommerce.Visible := false;
-      SpeedButtonECommerce2.Visible := false;
-      SpeedButtonComercioAberto.Visible := false;
-      SpeedButtonComercioAberto2.Visible := false;
-      SpeedButtonEnvComercioAberto.Visible := false;
-      SpeedButtonCashback.Visible := false;
-      btHistPreco.Visible := false;
+        SpeedButtonAlterDados.Visible := false;
+        SpeedButtonECommerce.Visible := false;
+        SpeedButtonECommerce2.Visible := false;
+        SpeedButtonComercioAberto.Visible := false;
+        SpeedButtonComercioAberto2.Visible := false;
+        SpeedButtonEnvComercioAberto.Visible := false;
+        SpeedButtonCashback.Visible := false;
+        btHistPreco.Visible := false;
 
-      btRestaurarRegistro.Visible := true;
-      SpeedButtonAlterarProduto.Visible := false;
-      SpeedButtonAlterarProduto2.Visible := false;
-      SpeedButtonGradesEstoqueProduto.Visible := false;
-      SpeedButtonAlterarGrupoCodProduto.Visible := false;
-      SpeedButtonSincronizarOutrasEmpECommerce.Visible := false;
+        btRestaurarRegistro.Visible := true;
+        SpeedButtonAlterarProduto.Visible := false;
+        SpeedButtonAlterarProduto2.Visible := false;
+        SpeedButtonGradesEstoqueProduto.Visible := false;
+        SpeedButtonAlterarGrupoCodProduto.Visible := false;
+        SpeedButtonSincronizarOutrasEmpECommerce.Visible := false;
 
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := true;
-      ckLixeira.Enabled := true;
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := true;
+        ckLixeira.Enabled := true;
 
-      ckLixeira2.Enabled := false;
-      ckLixeira2.Checked := true;
-      ckLixeira2.Enabled := true;
+        ckLixeira2.Enabled := false;
+        ckLixeira2.Checked := true;
+        ckLixeira2.Enabled := true;
+      end;
+
+      if ckLixeira.Checked then
+        FrmCadProdutos.Caption := 'Produtos (Lixeira)'
+      else
+        FrmCadProdutos.Caption := 'Produtos';
+      Produto.ultimasql := Produto.dataSet.CommandText;
+    finally
+      Screen.Cursor := crDefault;
     end;
   end;
 end;
