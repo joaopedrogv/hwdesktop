@@ -1,20 +1,27 @@
 inherited frmOperacoesFiscaisRtc: TfrmOperacoesFiscaisRtc
+  ClientHeight = 600
+  ClientWidth = 800
+  ExplicitWidth = 800
+  ExplicitHeight = 600
   PixelsPerInch = 96
   TextHeight = 13
   inherited pcAbas: TPageControl
-    ExplicitLeft = 3
-    ExplicitTop = 3
-    ExplicitWidth = 754
-    ExplicitHeight = 434
+    Width = 794
+    Height = 594
     inherited tsConsulta: TTabSheet
       ExplicitWidth = 746
       ExplicitHeight = 399
+      inherited lbConsulta: TLabel
+        Width = 781
+      end
       inherited pnFiltros: TPanel
+        Width = 780
         Height = 96
         ExplicitWidth = 740
         ExplicitHeight = 96
         inherited splFiltros: TSplitter
           Height = 96
+          ExplicitHeight = 96
         end
         inherited fraFiltros: TfrmFilterFrame
           Height = 90
@@ -28,8 +35,10 @@ inherited frmOperacoesFiscaisRtc: TfrmOperacoesFiscaisRtc
           end
         end
         inherited pnBotoes: TPanel
+          Width = 351
           Height = 96
-          ExplicitWidth = 311
+          ExplicitLeft = 429
+          ExplicitTop = 0
           ExplicitHeight = 96
         end
         object chkLixeira: TCheckBox
@@ -42,27 +51,28 @@ inherited frmOperacoesFiscaisRtc: TfrmOperacoesFiscaisRtc
         end
       end
       inherited pnAcoesConsulta: TPanel
-        Top = 105
-        ExplicitTop = 105
-        ExplicitWidth = 734
+        Top = 121
+        Width = 774
+        ExplicitTop = 121
         inherited btnExcluir: TSpeedButton
           OnClick = btnExcluirClick
         end
       end
       inherited fraGrid: TfrmDataGridFrame
-        Top = 158
-        Height = 235
-        ExplicitTop = 158
-        ExplicitHeight = 235
+        Top = 174
+        Width = 774
+        Height = 379
+        ExplicitTop = 174
+        ExplicitHeight = 219
         inherited pnComandos: TPanel
-          ExplicitWidth = 734
+          Width = 774
           inherited pnCriterios: TPanel
-            Width = 647
-            ExplicitWidth = 647
+            Width = 687
           end
         end
         inherited dbgDados: TDBGrid
-          Height = 199
+          Width = 774
+          Height = 343
         end
         inherited pmCelula: TPopupMenu
           Images = imgListConsulta
