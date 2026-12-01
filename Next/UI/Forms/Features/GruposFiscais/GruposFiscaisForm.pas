@@ -5,18 +5,19 @@ interface
 uses
   System.SysUtils,
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, ConsultaBaseForm, PresenterConsultaBase,
-  GruposFiscaisPresenter, GruposFiscaisView, NextDatasetDefinition,
-  LocalPreferences,
-  GruposFiscaisQueryDefinition, GrupoFiscalCadastroFrame, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
-  DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
+  GruposFiscaisPresenter, GruposFiscaisView, GruposFiscaisQueryDefinition,
+  NextDatasetDefinition, FilterCriterion, LocalPreferences,
+  GrupoFiscalCadastroFrame, GrupoFiscalEtdUnit, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
+  DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes, Vcl.Menus;
 
 type
   TfrmGruposFiscais = class(TfrmConsultaBase, IGruposFiscaisView)
+    chkLixeira: TCheckBox;
     procedure btnNovoAcoesClick(Sender: TObject);
     procedure btnAlterarClick(Sender: TObject);
     procedure btnExcluirClick(Sender: TObject);
   public
-    function AbrirEdicao(const ASelecao: TGrupoSelecionado): Boolean;
+    function AbrirEdicao(const AGrupo: GrupoFiscalEtd): Boolean;
     function AbrirInclusao: Boolean;
     procedure ConfigurarTela(const ADefinition: INextDatasetDefinitionBase;
       const APresenter: TGruposFiscaisPresenter; const APreferences: ILocalPreferences;
@@ -38,6 +39,11 @@ begin
 
   // As validacoes precisam acontecer antes da posse. a sequencia preserva o resultado esperado
   Attach(ADefinition, 'Grupos Fiscais');
+  AssociarCriteriosAdicionais(
+    function: TFilterCriteria
+    begin
+      Result := TGruposFiscaisQueryDefinition.CriterioAdicional(chkLixeira.Checked);
+    end);
   ConfigurarCriacaoEditorAba(ACriarEditor);
   ConfigureFilters(ADefinition.FiltersDef, APreferences, ADefinition.DatasetId);
   AssociarPresenter(APresenter);
@@ -69,31 +75,32 @@ begin
   TGruposFiscaisPresenter(PresenterConsulta).SolicitarInclusao;
 end;
 
-function TfrmGruposFiscais.AbrirEdicao(const ASelecao: TGrupoSelecionado): Boolean;
+function TfrmGruposFiscais.AbrirEdicao(const AGrupo: GrupoFiscalEtd): Boolean;
 var
   Id: string;
   PreparacaoFalhou: Boolean;
 begin
   Result := False;
-  Id := Trim(ASelecao.Id);
+  Id := Trim(AGrupo.Id);
   if Id = '' then
     Exit;
 
   PreparacaoFalhou := False;
-  Result := AbrirAba(Id, 'Alterar - ' + ASelecao.Descricao,
-    procedure(AEditor: TWinControl)
+  Result := AbrirAbaPreparada(Id, 'Alterar - ' + AGrupo.Descricao,
+    function(AEditor: TWinControl): Boolean
     begin
-      if TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAbaAlteracao(Id) then
-        Exit;
-      PreparacaoFalhou := True;
-      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
-      Abort;
+      Result := TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAlteracao(AGrupo);
+      if not Result then
+        PreparacaoFalhou := True;
     end);
 
-  if Result or PreparacaoFalhou then
+  if Result then
     Exit;
 
-  ShowError('Não foi possível iniciar a alteração do grupo fiscal.');
+  if PreparacaoFalhou then
+    ShowWarning('Não foi possível carregar as empresas para a alteração.')
+  else
+    ShowError('Não foi possível iniciar a alteração do grupo fiscal.');
 end;
 
 function TfrmGruposFiscais.AbrirInclusao: Boolean;
@@ -101,20 +108,21 @@ var
   PreparacaoFalhou: Boolean;
 begin
   PreparacaoFalhou := False;
-  Result := AbrirAba(ChaveAbaInclusao, 'Inclusão',
-    procedure(AEditor: TWinControl)
+  Result := AbrirAbaPreparada(ChaveAbaInclusao, 'Inclusão',
+    function(AEditor: TWinControl): Boolean
     begin
-      if TfrmGrupoFiscalCadastroFrame(AEditor).PrepararAbaInclusao then
-        Exit;
-      PreparacaoFalhou := True;
-      // Abort interrompe a montagem; a base descarta a aba parcial sem mensagem.
-      Abort;
+      Result := TfrmGrupoFiscalCadastroFrame(AEditor).PrepararInclusao;
+      if not Result then
+        PreparacaoFalhou := True;
     end);
 
-  if Result or PreparacaoFalhou then
+  if Result then
     Exit;
 
-  ShowError('Não foi possível iniciar a inclusão do grupo fiscal.');
+  if PreparacaoFalhou then
+    ShowWarning('Não foi possível carregar as empresas para a inclusão.')
+  else
+    ShowError('Não foi possível iniciar a inclusão do grupo fiscal.');
 end;
 
 end.

@@ -14,7 +14,8 @@ type
       pOrigem: WideString;
       pCdpessoaProf: WideString;
       pPlatAtribuidaProf: WideString;
-      pCodUserAtribuidoProf: WideString): Boolean;
+      pCodUserAtribuidoProf: WideString;
+      pCodUsuario: Integer): Boolean;
   end;
 
 implementation
@@ -39,7 +40,8 @@ function TUseCaseUpdateMensageriaAtribuirProf.Run(
   pOrigem: WideString;
   pCdpessoaProf: WideString;
   pPlatAtribuidaProf: WideString;
-  pCodUserAtribuidoProf: WideString): Boolean;
+  pCodUserAtribuidoProf: WideString;
+  pCodUsuario: Integer): Boolean;
 var
   updateMensageriaAtribuirProf: TUpdateMensageriaAtribuirProf;
 begin
@@ -76,7 +78,7 @@ begin
         if not silent then
           raise Exception.Create(useCase.resposta.Trim());
 
-      Result := repo.UpdateMensagemAtribuirProf(pCodMens, pCdpessoaProf, pPlatAtribuidaProf, pCodUserAtribuidoProf, updateMensageriaAtribuirProf, useCase);
+      Result := repo.UpdateMensagemAtribuirProf(pCodMens, pCdpessoaProf, pPlatAtribuidaProf, pCodUserAtribuidoProf, pCodUsuario, updateMensageriaAtribuirProf, useCase);
     finally
       if Assigned(updateMensageriaAtribuirProf) then
         FreeAndNil(updateMensageriaAtribuirProf);

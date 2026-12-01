@@ -26,7 +26,7 @@ type
     ): CompraGovernamentalInput; static;
 
     function IsNull(): Boolean;
-    /// <summary>Os campos tpEnteGov e tpOperGov sao obrigatorios (espelho de @NotNull).</summary>
+    /// <summary>Somente tpEnteGov e obrigatorio (espelho de @NotNull); tpOperGov e opcional.</summary>
     function IsValid(): Boolean;
 
     property TpEnteGov: TipoEnteGovernamental read FTpEnteGov;
@@ -54,7 +54,7 @@ end;
 
 function CompraGovernamentalInput.IsValid: Boolean;
 begin
-  Result := (FTpEnteGov <> tegUnassigned) and (FTpOperGov <> togUnassigned);
+  Result := FTpEnteGov <> tegUnassigned;
 end;
 
 class function CompraGovernamentalInput.NullInstance: CompraGovernamentalInput;

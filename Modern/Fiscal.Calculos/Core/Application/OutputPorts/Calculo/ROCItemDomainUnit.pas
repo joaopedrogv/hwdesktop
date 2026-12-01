@@ -21,6 +21,7 @@ type
   private
     FNObj: Integer;
     FTribCalc: TributosModel;
+    FCalculoSimulado: Boolean;
 
     function GetPossuiImpostoSeletivo: Boolean;
     function GetImpostoSeletivo: ImpostoSeletivoModel;
@@ -47,12 +48,14 @@ type
   public
     constructor Create(
       NObj: Integer;
-      TribCalc: TributosModel
+      TribCalc: TributosModel;
+      ACalculoSimulado: Boolean = False
     );
     destructor Destroy(); override;
 
     property NObj: Integer read FNObj;
     property TribCalc: TributosModel read FTribCalc;
+    property CalculoSimulado: Boolean read FCalculoSimulado;
 
     property ImpostoSeletivoModel: ImpostoSeletivoModel read GetImpostoSeletivo;
     property GCBS: CbsModel read GetGCBS;
@@ -89,11 +92,13 @@ implementation
 
 constructor ROCItemDomain.Create(
   NObj: Integer;
-  TribCalc: TributosModel
+  TribCalc: TributosModel;
+  ACalculoSimulado: Boolean
 );
 begin
   FNObj := NObj;
   FTribCalc := TribCalc;
+  FCalculoSimulado := ACalculoSimulado;
 end;
 
 destructor ROCItemDomain.Destroy;

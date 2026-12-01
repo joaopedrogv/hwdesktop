@@ -26,6 +26,7 @@ uses
   TributoSituacaoTributariaEtdUnit,
   ITratamentoClassificacaoRepositoryUnit,
   TratamentoClassificacaoEtdUnit,
+  AliquotaAdValoremDTOUnit,
   IAliquotaAdValoremProdutoRepositoryUnit,
   IAliquotaAdValoremServicoRepositoryUnit,
   IAliquotaAdRemProdutoRepositoryUnit,
@@ -37,7 +38,8 @@ uses
   TratamentoClassificacaoModelUnit,
   AliquotaAdRemModelUnit,
   CompraGovernamentalInputUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit,
+  BaseCalculoUnificadaServiceUnit;
 
 type
   TFakeMunicipiosRepository = class(IMunicipiosRepository)
@@ -80,6 +82,8 @@ type
   public
     constructor Create(const Aliquota: CurrencyNullable); reintroduce;
     function ObterAliquota(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): CurrencyNullable; override;
+    function ExisteNcmAdValorem(const Ncm: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Ncm: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdValoremServicoRepository = class(IAliquotaAdValoremServicoRepository)
@@ -87,6 +91,8 @@ type
     constructor Create; reintroduce;
     function ObterAliquotaAdValorem(const Nbs: string; TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
     function ObterAliquotaAdValoremPorClassificacaoTributaria(TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
+    function ExisteNbsAdValorem(const Nbs: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Nbs: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdRemProdutoRepository = class(IAliquotaAdRemProdutoRepository)
@@ -95,6 +101,7 @@ type
   public
     constructor Create(const AdRem: AliquotaAdRemModel); reintroduce;
     function ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel; override;
+    function ExisteAliquotaAdRem(const Ncm: string; Data: TDate): Boolean; override;
   end;
 
   TFakeClassificacaoTributariaService = class(TInterfacedObject, IClassificacaoTributariaService)
@@ -107,11 +114,13 @@ type
   TFakeNcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
   public
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
   end;
 
   TFakeNbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
   public
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
   [TestFixture]
@@ -130,7 +139,9 @@ type
     function ContarErrosCodigo(const V: ValidacaoOutput; Codigo: Integer): Integer;
     function CriarDocumento: CalcularTributoInput;
     function CriarItem(const &IS: ImpostoSeletivoInput; BaseCalculo, Quantidade: Single; const Unidade: string): ItemCalculoInput;
-    function CriarIS(BaseCalculo, Quantidade: Double; const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
+    function CriarItemSemBase(const &IS: ImpostoSeletivoInput; Quantidade: Single; const Unidade: string): ItemCalculoInput;
+    function CriarIS(BaseCalculo: Double; const Quantidade: CurrencyNullable;
+      const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
     procedure CriarService;
   public
     [Setup]
@@ -255,6 +266,18 @@ begin
   Result := FAliquota;
 end;
 
+function TFakeAliquotaAdValoremProdutoRepository.ExisteNcmAdValorem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremProdutoRepository.BuscarAliquotaAdValorem(const Ncm: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdValoremServicoRepository }
 
 constructor TFakeAliquotaAdValoremServicoRepository.Create;
@@ -272,6 +295,18 @@ begin
   Result := CurrencyNullable.NullInstance();
 end;
 
+function TFakeAliquotaAdValoremServicoRepository.ExisteNbsAdValorem(const Nbs: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremServicoRepository.BuscarAliquotaAdValorem(const Nbs: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdRemProdutoRepository }
 
 constructor TFakeAliquotaAdRemProdutoRepository.Create(const AdRem: AliquotaAdRemModel);
@@ -283,6 +318,12 @@ end;
 function TFakeAliquotaAdRemProdutoRepository.ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel;
 begin
   Result := FAdRem;
+end;
+
+function TFakeAliquotaAdRemProdutoRepository.ExisteAliquotaAdRem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
 end;
 
 { TFakeClassificacaoTributariaService }
@@ -368,7 +409,9 @@ begin
     FAliqAdValoremServRepo,
     FAliqAdRemProdRepo,
     nil, // IRedutorCompraGovernamentalRepository so e consultado com GCompraGov
-    classTribService
+    classTribService,
+    BaseCalculoUnificadaService.Create(),
+    nil, nil
   );
 end;
 
@@ -387,16 +430,36 @@ begin
     '000',
     &IS,
     TributacaoRegularInput.NullInstance(),
-    BaseCalculo,
-    Quantidade,
+    CurrencyNullable.Create(BaseCalculo),
+    CurrencyNullable.Create(Quantidade),
     Unidade
   );
 end;
 
-function TTest_PreparacaoCalculoService_ValidacaoDigitos.CriarIS(BaseCalculo, Quantidade: Double;
-  const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
+function TTest_PreparacaoCalculoService_ValidacaoDigitos.CriarItemSemBase(const &IS: ImpostoSeletivoInput;
+  Quantidade: Single; const Unidade: string): ItemCalculoInput;
 begin
-  Result := ImpostoSeletivoInput.Create('000', '000000', BaseCalculo, Quantidade, Unidade, ImpostoInformado);
+  // Base ausente isola a validacao de digitos da consistencia legada de CBS e IBS.
+  Result := ItemCalculoInput.Create(
+    1,
+    '',
+    '000001',
+    '000',
+    &IS,
+    TributacaoRegularInput.NullInstance(),
+    CurrencyNullable.NullInstance(),
+    CurrencyNullable.Create(Quantidade),
+    Unidade
+  );
+end;
+
+function TTest_PreparacaoCalculoService_ValidacaoDigitos.CriarIS(BaseCalculo: Double;
+  const Quantidade: CurrencyNullable; const Unidade: string;
+  ImpostoInformado: Double): ImpostoSeletivoInput;
+begin
+  Result := ImpostoSeletivoInput.Create(
+    '000', '000000', CurrencyNullable.Create(BaseCalculo), Quantidade, Unidade,
+    CurrencyNullable.Create(ImpostoInformado));
 end;
 
 function TTest_PreparacaoCalculoService_ValidacaoDigitos.ContarErrosCodigo(const V: ValidacaoOutput; Codigo: Integer): Integer;
@@ -459,7 +522,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345678901234.0, 1.5, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345678901234.0, CurrencyNullable.Create(1.5), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS) > 0,
@@ -473,7 +536,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(1.234, 1.5, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(1.234, CurrencyNullable.Create(1.5), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS) > 0,
@@ -487,7 +550,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345.67, 1.5, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345.67, CurrencyNullable.Create(1.5), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.AreEqual(0, ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS),
@@ -501,7 +564,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345.67, 1.5, 'UN', 1.234), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345.67, CurrencyNullable.Create(1.5), 'UN', 1.234), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS) > 0,
@@ -515,7 +578,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345.67, 1.5, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345.67, CurrencyNullable.Create(1.5), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.AreEqual(0, ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS),
@@ -529,7 +592,7 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345.67, 123456789012.0, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345.67, CurrencyNullable.Create(123456789012.0), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS) > 0,
@@ -543,14 +606,26 @@ var
   resultado: PreparacaoResultado;
 begin
   documento := CriarDocumento;
-  item := CriarItem(CriarIS(12345.67, 12345.6789, 'UN', 12.34), 200, 1, 'UN');
+  item := CriarItemSemBase(CriarIS(12345.67, CurrencyNullable.Create(12345.6789), 'UN', 12.34), 1, 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.AreEqual(0, ContarErrosCodigo(resultado.Validacoes, ECOD_VALIDACAO_DIGITOS),
     'quantidade do IS dentro dos limites nao deve gerar erro de digitos');
 end;
 
+function TFakeNcmAplicavelService.CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
+function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TTest_PreparacaoCalculoService_ValidacaoDigitos);
+
+
 
 end.

@@ -4,13 +4,14 @@ interface
 
 uses
   BaseUseCaseUnit,
+  TipoTributoFiscalEnumUnit,
   GrupoFiscalEtdUnit, IGruposFiscaisRepositoryUnit;
 
 type
   ListarGruposFiscaisUseCaseBase = class(BaseUseCase)
   protected
     FGrupoFiscalRepo: IGruposFiscaisRepository;
-    function Executar(const GrupoAtualId: string): GruposFiscaisEtd; virtual;
+    function Executar(const GrupoAtualId: string; TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd; virtual;
     function ExecutarComAnexoVinculado(): GruposFiscaisEtd;
   public
     constructor Create(const GrupoFiscalRepo: IGruposFiscaisRepository);
@@ -18,7 +19,7 @@ type
 
   IListarAtualeTodosGruposFiscaisUseCase = class(ListarGruposFiscaisUseCaseBase)
   public
-    function Executar(const GrupoAtualId: string): GruposFiscaisEtd; override;
+    function Executar(const GrupoAtualId: string; TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd; override;
   end;
 
   IListarGruposFiscaisComAnexoVinculadoUseCase = class(ListarGruposFiscaisUseCaseBase)
@@ -35,9 +36,10 @@ begin
   FGrupoFiscalRepo := GrupoFiscalRepo;
 end;
 
-function ListarGruposFiscaisUseCaseBase.Executar(const GrupoAtualId: string): GruposFiscaisEtd;
+function ListarGruposFiscaisUseCaseBase.Executar(const GrupoAtualId: string;
+  TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd;
 begin
-  Result := FGrupoFiscalRepo.ListCurrentAndActives(GrupoAtualId);
+  Result := FGrupoFiscalRepo.ListCurrentAndActives(GrupoAtualId, TipoTributo);
 end;
 
 function ListarGruposFiscaisUseCaseBase.ExecutarComAnexoVinculado: GruposFiscaisEtd;
@@ -48,16 +50,16 @@ end;
 { IListarAtualeTodosGruposFiscaisUseCase }
 
 function IListarAtualeTodosGruposFiscaisUseCase.Executar(
-  const GrupoAtualId: string): GruposFiscaisEtd;
+  const GrupoAtualId: string; TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd;
 begin
-  Result := inherited Executar(GrupoAtualId);
+  Result := inherited Executar(GrupoAtualId, TipoTributo);
 end;
 
 { IListarGruposFiscaisComAnexoVinculadoUseCase }
 
 function IListarGruposFiscaisComAnexoVinculadoUseCase.Executar: GruposFiscaisEtd;
 begin
-  Result := ExecutarComAnexoVinculado();  
+  Result := ExecutarComAnexoVinculado();
 end;
 
 end.

@@ -3,7 +3,8 @@ unit ImpostoSeletivoModelUnit;
 interface
 
 uses
-  TipoComunsUnit;
+  TipoComunsUnit,
+  CurrencyNullableUnit;
 
 type
   ImpostoSeletivoModel = record
@@ -13,7 +14,8 @@ type
     FCClassTribIS: string;
     FVBCIS: Currency;
     FPIS: Currency;
-    FPISEspec: Currency;
+    FPISEspec: CurrencyNullable;
+    FAdRemIS: CurrencyNullable;
     FUTrib: string;
     FQTrib: Double;
     FVIS: Currency;
@@ -26,12 +28,24 @@ type
       const CClassTribIS: string;
       VBCIS: Currency;
       PIS: Currency;
+      const PISEspec, AdRemIS: CurrencyNullable;
+      const UTrib: string;
+      QTrib: Double;
+      VIS: Currency;
+      const MemoriaCalculo: string = ''
+    ): ImpostoSeletivoModel; overload; static;
+
+    class function Create(
+      CSTIS: Integer;
+      const CClassTribIS: string;
+      VBCIS: Currency;
+      PIS: Currency;
       PISEspec: Currency;
       const UTrib: string;
       QTrib: Double;
       VIS: Currency;
       const MemoriaCalculo: string = ''
-    ): ImpostoSeletivoModel; static;
+    ): ImpostoSeletivoModel; overload; static;
 
     function IsNull(): Boolean;
 
@@ -41,8 +55,11 @@ type
     property CSTIS: Integer read FCSTIS;
     property CClassTribIS: string read FCClassTribIS;
     property VBCIS: Currency read FVBCIS;
+    // Sentinela 0 quando a aliquota ad valorem esta ausente (o Java publica null).
     property PIS: Currency read FPIS;
-    property PISEspec: Currency read FPISEspec;
+    // Depreciado no Java; mantido como alias de AdRemIS.
+    property PISEspec: CurrencyNullable read FPISEspec;
+    property AdRemIS: CurrencyNullable read FAdRemIS;
     property UTrib: string read FUTrib;
     property QTrib: Double read FQTrib;
     property VIS: Currency read FVIS;
@@ -63,7 +80,7 @@ class function ImpostoSeletivoModel.Create(
   const CClassTribIS: string;
   VBCIS: Currency;
   PIS: Currency;
-  PISEspec: Currency;
+  const PISEspec, AdRemIS: CurrencyNullable;
   const UTrib: string;
   QTrib: Double;
   VIS: Currency;
@@ -75,11 +92,33 @@ begin
   Result.FVBCIS := VBCIS;
   Result.FPIS := PIS;
   Result.FPISEspec := PISEspec;
+  Result.FAdRemIS := AdRemIS;
   Result.FUTrib := UTrib;
   Result.FQTrib := QTrib;
   Result.FVIS := VIS;
   Result.FMemoriaCalculo := MemoriaCalculo;
   Result.FInstance := riNotNull;
+end;
+
+class function ImpostoSeletivoModel.Create(
+  CSTIS: Integer;
+  const CClassTribIS: string;
+  VBCIS: Currency;
+  PIS: Currency;
+  PISEspec: Currency;
+  const UTrib: string;
+  QTrib: Double;
+  VIS: Currency;
+  const MemoriaCalculo: string
+): ImpostoSeletivoModel;
+var
+  AliquotaAdRem: CurrencyNullable;
+begin
+  AliquotaAdRem := CurrencyNullable.Create(PISEspec);
+  Result := ImpostoSeletivoModel.Create(
+    CSTIS, CClassTribIS, VBCIS, PIS, AliquotaAdRem, AliquotaAdRem,
+    UTrib, QTrib, VIS, MemoriaCalculo
+  );
 end;
 
 function ImpostoSeletivoModel.GetValorImpostoSeletivo: Currency;
@@ -95,7 +134,7 @@ end;
 class function ImpostoSeletivoModel.NullInstance: ImpostoSeletivoModel;
 begin
   Result := ImpostoSeletivoModel.Create(
-    0, '', 0, 0, 0, '', 0, 0
+    0, '', 0, 0, CurrencyNullable.NullInstance(), CurrencyNullable.NullInstance(), '', 0, 0
   );
   Result.FInstance := riNull;
 end;

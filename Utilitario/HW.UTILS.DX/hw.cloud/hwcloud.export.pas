@@ -119,6 +119,7 @@ function hwc_cad_mensageria(
   Acodplataforma: Integer;
   Aaplicativo: WideString;
   Aplataforma: WideString;
+  Acodcliente: Integer;
   Atipocliente: WideString;
   Acoduserplataforma: WideString;
   Aidentbot: WideString;
@@ -141,33 +142,13 @@ begin
         Acodplataforma,
         Aaplicativo,
         Aplataforma,
+        Acodcliente,
         Atipocliente,
         Acoduserplataforma,
         Aidentbot,
         Avariaveis,
         Aarquivos,
         Aunicoanexopormens);
-  finally
-    useCase.Free;
-  end;
-end;
-
-
-function hwc_update_mensageria(
-  AparamsList: WideString;
-  Acod_mens: Integer;
-  Auuid: WideString;
-  Aorigem: WideString;
-  Astatus: WideString): Boolean; stdcall;
-begin
-  var useCase := TUseCaseUpdateMensageriaStatus.Create(AparamsList);
-  try
-    Result :=
-      useCase.Run(
-        Acod_mens,
-        Auuid,
-        Aorigem,
-        Astatus);
   finally
     useCase.Free;
   end;
@@ -261,7 +242,8 @@ function hwc_atribuir_prof(
   Auuid: WideString;
   Aorigem: WideString;
   Acod_tarefa: Integer;
-  Atipo_tarefa: WideString): Boolean; stdcall;
+  Atipo_tarefa: WideString;
+  Acod_usuario: Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseCadAtribuicaoProf.Create(AparamsList);
   try
@@ -271,7 +253,30 @@ begin
       Auuid,
       Aorigem,
       Acod_tarefa,
-      Atipo_tarefa);
+      Atipo_tarefa,
+      Acod_usuario);
+  finally
+    useCase.Free;
+  end;
+end;
+
+function hwc_update_mensageria(
+  AparamsList: WideString;
+  Acod_mens: Integer;
+  Auuid: WideString;
+  Aorigem: WideString;
+  Astatus: WideString;
+  Acod_usuario: Integer): Boolean; stdcall;
+begin
+  var useCase := TUseCaseUpdateMensageriaStatus.Create(AparamsList);
+  try
+    Result :=
+      useCase.Run(
+        Acod_mens,
+        Auuid,
+        Aorigem,
+        Astatus,
+        Acod_usuario);
   finally
     useCase.Free;
   end;
@@ -283,11 +288,11 @@ exports
   hwc_cad_usuario_senha,
   hwc_cad_contato,
   hwc_cad_mensageria,
-  hwc_update_mensageria,
   hwc_ler_mensageria,
   hwc_env_mensageria,
   hwc_buscar_config,
   hwc_consultar_custo,
-  hwc_atribuir_prof;
+  hwc_atribuir_prof,
+  hwc_update_mensageria;
 
 end.

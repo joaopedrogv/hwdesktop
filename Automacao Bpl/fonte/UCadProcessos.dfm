@@ -1,28 +1,35 @@
 inherited frmCadProcessos: TfrmCadProcessos
   Caption = 'Cadastro de Processos'
+  ClientWidth = 822
   Scaled = False
-  ExplicitWidth = 806
-  ExplicitHeight = 598
+  ExplicitWidth = 838
+  ExplicitHeight = 603
   PixelsPerInch = 96
   TextHeight = 13
   inherited PanelFundo: TPanel
+    Width = 822
     inherited PanelLeft: TPanel
+      Width = 817
       inherited PageControl1: TPageControl
+        Width = 815
         inherited TabSheet1: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
           ExplicitWidth = 783
           ExplicitHeight = 510
           inherited ScrollBox1: TScrollBox
+            Width = 807
             inherited PageControl3: TPageControl
+              Width = 807
               inherited TabSheet3: TTabSheet
                 ExplicitLeft = 4
                 ExplicitTop = 27
                 ExplicitWidth = 775
                 ExplicitHeight = 431
                 inherited ScrollBox3: TScrollBox
+                  Width = 799
                   inherited GroupBox1: TGroupBox
-                    Width = 754
+                    Width = 778
                     Height = 432
                     Caption = 'Dados do Processo'
                     ExplicitWidth = 754
@@ -131,6 +138,7 @@ inherited frmCadProcessos: TfrmCadProcessos
               end
             end
             inherited Panel3: TPanel
+              Width = 807
               inherited BitBtn4: TBitBtn
                 Hint = 'Confirmar Registro - [PRC003]'
               end
@@ -146,6 +154,10 @@ inherited frmCadProcessos: TfrmCadProcessos
           ExplicitWidth = 783
           ExplicitHeight = 510
           inherited GroupBox3: TGroupBox
+            Width = 807
+            inherited imgInformation: TImage
+              Left = 781
+            end
             object btSelectAll: TSpeedButton [6]
               Left = 604
               Top = 44
@@ -211,13 +223,27 @@ inherited frmCadProcessos: TfrmCadProcessos
             inherited CheckBox1: TCheckBox
               Visible = False
             end
+            object ckLixeira: TCheckBox
+              Left = 692
+              Top = 9
+              Width = 76
+              Height = 17
+              Hint = 'Lixeira'
+              Caption = 'Lixeira (F6)'
+              ParentShowHint = False
+              ShowHint = True
+              TabOrder = 11
+              OnClick = ckLixeiraClick
+            end
           end
           inherited Panel1: TPanel
+            Width = 807
             inherited Splitter1: TSplitter
               ExplicitTop = 57
               ExplicitHeight = 379
             end
             inherited DBGrid1: TDBGrid
+              Width = 514
               DataSource = dtmConfig.dsProcessos
               OnCellClick = DBGrid1CellClick
               OnDrawColumnCell = DBGrid1DrawColumnCell
@@ -231,26 +257,31 @@ inherited frmCadProcessos: TfrmCadProcessos
                 item
                   Expanded = False
                   FieldName = 'COD_EMPRESA'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'NOME_PROCESSO'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'NIVEL_PROCESSO'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'SENHA_GERENTE'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'FORM'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -260,6 +291,7 @@ inherited frmCadProcessos: TfrmCadProcessos
                 end>
             end
             inherited Panel2: TPanel
+              Width = 803
               inherited SpeedButton1: TSpeedButton
                 Hint = 'Editar Registro - [PRC004]'
               end
@@ -414,6 +446,7 @@ inherited frmCadProcessos: TfrmCadProcessos
         object tsEx: TTabSheet
           Caption = 'tsEx'
           ImageIndex = 3
+          ExplicitWidth = 783
           object GroupBox4: TGroupBox
             Left = 0
             Top = 70
@@ -664,7 +697,7 @@ inherited frmCadProcessos: TfrmCadProcessos
           object GroupBox68: TGroupBox
             Left = 0
             Top = 0
-            Width = 783
+            Width = 807
             Height = 73
             Cursor = crMultiDrag
             Align = alTop
@@ -674,6 +707,7 @@ inherited frmCadProcessos: TfrmCadProcessos
             ParentBiDiMode = False
             ParentCtl3D = False
             TabOrder = 1
+            ExplicitWidth = 783
             object DBText27: TDBText
               Left = 8
               Top = 24
@@ -748,6 +782,7 @@ inherited frmCadProcessos: TfrmCadProcessos
         object tsRel: TTabSheet
           Caption = 'tsRel'
           ImageIndex = 2
+          ExplicitWidth = 783
           object QuickRep1: TQuickRep
             Left = 0
             Top = 0
@@ -1296,14 +1331,16 @@ inherited frmCadProcessos: TfrmCadProcessos
         object tsAlterDadosProc: TTabSheet
           Caption = 'tsAlterDadosProc'
           ImageIndex = 5
+          ExplicitWidth = 783
           object Panel52: TPanel
             Left = 0
             Top = 0
-            Width = 783
+            Width = 807
             Height = 76
             Align = alTop
             BevelOuter = bvNone
             TabOrder = 0
+            ExplicitWidth = 783
             object btVoltarDadosProd: TBitBtn
               Left = 604
               Top = 13
@@ -1347,12 +1384,13 @@ inherited frmCadProcessos: TfrmCadProcessos
           object GroupBox79: TGroupBox
             Left = 0
             Top = 76
-            Width = 783
+            Width = 807
             Height = 59
             Align = alTop
             Caption = 'Processo'
             TabOrder = 1
             Visible = False
+            ExplicitWidth = 783
             object DBText56: TDBText
               Left = 8
               Top = 24
@@ -1464,13 +1502,14 @@ inherited frmCadProcessos: TfrmCadProcessos
           object pnCenterAlterDadosProd: TPanel
             Left = 0
             Top = 135
-            Width = 783
+            Width = 807
             Height = 54
             Align = alTop
             BevelKind = bkTile
             BevelOuter = bvNone
             TabOrder = 2
-            object SpeedButtonAlterarProduto: TSpeedButton
+            ExplicitWidth = 783
+            object SpeedButtonAlterarProcesso: TSpeedButton
               Left = 62
               Top = 2
               Width = 51
@@ -1534,7 +1573,7 @@ inherited frmCadProcessos: TfrmCadProcessos
               ShowHint = True
               OnClick = SpeedButton1Click
             end
-            object SpeedButtonAlterarProduto2: TSpeedButton
+            object SpeedButtonAlterarProcesso2: TSpeedButton
               Left = 5
               Top = 2
               Width = 51
@@ -1596,7 +1635,7 @@ inherited frmCadProcessos: TfrmCadProcessos
                 3333333333333333333333333333333333333333333333333333}
               ParentShowHint = False
               ShowHint = True
-              OnClick = SpeedButtonAlterarProduto2Click
+              OnClick = SpeedButtonAlterarProcesso2Click
             end
             object btExcluirRegistro: TSpeedButton
               Left = 121
@@ -1846,31 +1885,35 @@ inherited frmCadProcessos: TfrmCadProcessos
           object Panel128: TPanel
             Left = 0
             Top = 189
-            Width = 783
+            Width = 807
             Height = 321
             Align = alClient
             BevelOuter = bvNone
             TabOrder = 3
+            ExplicitWidth = 783
           end
         end
         object tsAlterDadosLote: TTabSheet
           Caption = 'tsAlterDadosLote'
           ImageIndex = 6
+          ExplicitWidth = 783
           object ScrollBoxAlterDadosLote: TScrollBox
             Left = 0
             Top = 0
-            Width = 783
+            Width = 807
             Height = 481
             Align = alClient
             TabOrder = 0
+            ExplicitWidth = 783
             object GbAlterarProdLote: TGroupBox
               Left = 0
               Top = 0
-              Width = 779
+              Width = 803
               Height = 476
               Align = alTop
               Caption = 'ATUALIZAR INFORMA'#199#213'ES DO PROCESSO'
               TabOrder = 0
+              ExplicitWidth = 779
               object Label473: TLabel
                 Left = 8
                 Top = 13
@@ -2021,12 +2064,13 @@ inherited frmCadProcessos: TfrmCadProcessos
           object Panel119: TPanel
             Left = 0
             Top = 481
-            Width = 783
+            Width = 807
             Height = 29
             Align = alBottom
             BevelKind = bkTile
             BevelOuter = bvNone
             TabOrder = 1
+            ExplicitWidth = 783
             object btSalvarProcLote: TBitBtn
               Left = 312
               Top = 0
@@ -2141,6 +2185,9 @@ inherited frmCadProcessos: TfrmCadProcessos
         end
       end
     end
+  end
+  inherited StatusBar1: TStatusBar
+    Width = 822
   end
   inherited pnStatusProcessamento: TPanel
     inherited lbTextoProcessamento: TLabel

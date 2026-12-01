@@ -65,8 +65,8 @@ type
     Label11: TLabel;
     DBText61: TDBText;
     pnCenterAlterDadosProd: TPanel;
-    SpeedButtonAlterarProduto: TSpeedButton;
-    SpeedButtonAlterarProduto2: TSpeedButton;
+    SpeedButtonAlterarProcesso: TSpeedButton;
+    SpeedButtonAlterarProcesso2: TSpeedButton;
     btExcluirRegistro: TSpeedButton;
     btLixeiraVazia: TSpeedButton;
     btRestaurarRegistro: TSpeedButton;
@@ -97,6 +97,8 @@ type
     ckFormularioProcesso: TCheckBox;
     btSelectAll: TSpeedButton;
     btUnSelectAll: TSpeedButton;
+    ckLixeira: TCheckBox;
+    procedure ckLixeiraClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure btUnSelectAllClick(Sender: TObject);
     procedure btSelectAllClick(Sender: TObject);
@@ -112,7 +114,7 @@ type
     procedure SpeedButton9Click(Sender: TObject);
     procedure btnCancProcLoteClick(Sender: TObject);
     procedure btSalvarProcLoteClick(Sender: TObject);
-    procedure SpeedButtonAlterarProduto2Click(Sender: TObject);
+    procedure SpeedButtonAlterarProcesso2Click(Sender: TObject);
     procedure btVoltarDadosProdClick(Sender: TObject);
     procedure SpeedButton8Click(Sender: TObject);
     procedure QuickRep1Preview(Sender: TObject);
@@ -167,8 +169,8 @@ begin
 	try
   	Screen.Cursor := crHourGlass;
     
-    SpeedButton2.Hint := 'Enviar para Lixeira -  [PRC005]';
-    btExcluirRegistro.Hint := 'Enviar para Lixeira -  [PRC005]';
+    SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+    btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRC005]';
 
     if not vDadosIni.PesqPros('PRC001', 'PESQUISAR', '','TABELA_PROCESSOS','', obProcesso.buscas, true) then
       exit;
@@ -177,24 +179,67 @@ begin
 
     if MaskEdit2.Visible then
     begin
-      if not obProcesso.ConsultaCampos('TABELA_PROCESSOS', ComboBox1.Text,
-        ComboBox2.text, maskedit1.text, maskedit2.text, vDadosIni.codEmpresa) then
-        	if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
-        		combobox1.setfocus;
+      if (ckLixeira.Checked) and (ckLixeira.Visible) then
+    	begin
+        if not obProcesso.ConsultaCamposLixeira('TABELA_PROCESSOS', ComboBox1.Text,
+          ComboBox2.text, maskedit1.text, maskedit2.text, vDadosIni.codEmpresa) then
+           if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
+              combobox1.setfocus;
+      end
+      else
+      begin
+        if not obProcesso.ConsultaCampos('TABELA_PROCESSOS', ComboBox1.Text,
+          ComboBox2.text, maskedit1.text, maskedit2.text, vDadosIni.codEmpresa) then
+           if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
+              combobox1.setfocus;
+      end;
     end
     else
-      if not obProcesso.ConsultaCampos('TABELA_PROCESSOS', MaskEdit3.text, ComboBox1.Text,
-        combobox3.Text, ComboBox2.text, true, vDadosIni.codEmpresa) then
-        	if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
-        		ComboBox1.SetFocus;
+    begin
+      if (ckLixeira.Checked) and (ckLixeira.Visible) then
+    	begin
+        if not obProcesso.ConsultaCamposLixeira('TABELA_PROCESSOS', MaskEdit3.text, ComboBox1.Text,
+          combobox3.Text, ComboBox2.text, true, vDadosIni.codEmpresa) then
+           if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
+              ComboBox1.SetFocus;
+      end
+      else
+      begin
+        if not obProcesso.ConsultaCampos('TABELA_PROCESSOS', MaskEdit3.text, ComboBox1.Text,
+          combobox3.Text, ComboBox2.text, true, vDadosIni.codEmpresa) then
+           if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
+              ComboBox1.SetFocus;
+      end;
+    end;
 
-    SpeedButton1.Visible := true;
-    SpeedButton5.Visible := false;
-    SpeedButton6.Visible := true;
-    SpeedButton8.Visible := true;
-  
-    SpeedButtonAlterarProduto.Visible := true;
-    btRestaurarRegistro.Visible := false;
+    if ckLixeira.Checked then
+  	 begin
+      SpeedButton1.Visible := false;
+      SpeedButton5.Visible := true;
+      SpeedButton6.Visible := false;
+      SpeedButton8.Visible := false;
+
+      SpeedButtonAlterarProcesso2.Visible := false;
+      SpeedButtonAlterarProcesso.Visible := false;
+      btRestaurarRegistro.Visible := true;
+
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [PRC012]';
+    	btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRC012]';
+    end
+    else
+    begin
+      SpeedButton1.Visible := true;
+      SpeedButton5.Visible := false;
+      SpeedButton6.Visible := true;
+      SpeedButton8.Visible := true;
+
+      SpeedButtonAlterarProcesso2.Visible := true;
+      SpeedButtonAlterarProcesso.Visible := true;
+      btRestaurarRegistro.Visible := false;
+
+      SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+    	btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRC005]';
+    end;
 
     if (Self.Enabled) and (Self.Visible) and (DBGrid1.CanFocus) then
       DBGrid1.SetFocus;
@@ -401,6 +446,49 @@ begin
   	EdFormularioProcesso.SetFocus;
 end;
 
+procedure TfrmCadProcessos.ckLixeiraClick(Sender: TObject);
+begin
+  inherited;
+  if not ckLixeira.Visible then
+    exit;
+
+  if not ckLixeira.Enabled then
+  begin
+  	 if ckLixeira.Checked then
+    begin
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [PRC012]';
+      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRC012]';
+    end
+    else
+    begin
+      SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+      btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRC005]';
+    end;
+  	exit;
+  end;
+
+  if ckLixeira.Checked then
+  	 SpeedButton2.Hint := 'Excluir registro permanentemente - [PRC012]'
+  else
+ 	 SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+
+  if (PageControl1.ActivePage = tsAlterDadosProc) then
+  begin
+    if ckLixeira.Checked then
+      frmCadProcessos.Caption := 'Alteração Cadastro de Processos em Lote (Lixeira)'
+    else
+      frmCadProcessos.Caption := 'Alteração Cadastro de Processos em Lote';
+  end
+  else
+  begin
+    if ckLixeira.Checked then
+    	frmCadProcessos.Caption := 'Cadastro de Processos (Lixeira)'
+    else
+      frmCadProcessos.Caption := 'Cadastro de Processos';
+  end;
+  BitBtn1Click(Sender);
+end;
+
 procedure TfrmCadProcessos.ckNivelProcessoClick(Sender: TObject);
 begin
   inherited;
@@ -546,11 +634,24 @@ procedure TfrmCadProcessos.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
   inherited;
-  if Key = VK_ESCAPE then
-    BitBtn5Click(sender);
-
-  if (key = VK_INSERT ) and (PageControl1.ActivePage = TabSheet2)then
-    BitBtn3Click(sender);
+  if key = VK_INSERT then
+  begin
+    if PageControl1.ActivePage = TabSheet2 then
+      BitBtn3Click(Sender);
+  end
+  else if key = VK_ESCAPE then
+  begin
+    if (obProcesso.dataSet.State in [dsEdit, dsInsert]) then
+    begin
+      ActiveControl := BitBtn5;
+      BitBtn5Click(Sender);
+    end;
+  end
+  else if Key = VK_F6 then
+  begin
+    if (ckLixeira.visible) and (ckLixeira.Enabled) and (PageControl1.ActivePage = TabSheet2) then
+      ckLixeira.Checked := not ckLixeira.Checked;
+  end;
 end;
 
 procedure TfrmCadProcessos.FormShow(Sender: TObject);
@@ -566,7 +667,8 @@ begin
     inherited;
     verificarBotaoLixeira;
     setTClientDataSet(vDadosIni.dataSetCol, vDadosIni.vNomeUsuario, vDadosIni.transacaoCol);
-    SpeedButton2.Hint := 'Enviar para Lixeira -  [PRC012]';
+    SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+    btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRC005]';
   end;
   if TelaCadastro = 1 then
     BitBtn3Click(Sender);
@@ -625,30 +727,54 @@ end;
 
 procedure TfrmCadProcessos.SpeedButton25Click(Sender: TObject);
 begin
-  inherited;
   if not vDadosIni.PesqPros('PRC007', 'ACESSAR', '','TABELA_PROCESSOS','', obProcesso.buscas, true) then
     exit;
-  if not obProcesso.abrirLixeira then
-  begin
-    SpeedButton2.Hint := 'Enviar para Lixeira -  [PRC012]';
-    SpeedButton1.Visible := true;
-    SpeedButton5.Visible := false;
-    SpeedButton6.Visible := true;
-    SpeedButton8.Visible := true;
-    
-    SpeedButtonAlterarProduto.Visible := true;
-    btRestaurarRegistro.Visible := false;
-  end
-  else
-  begin
-    SpeedButton2.Hint := 'Excluir registro permanentemente -  [PRC012]';
-    SpeedButton1.Visible := false;
-    SpeedButton5.Visible := true;
-    SpeedButton6.Visible := false;
-    SpeedButton8.Visible := false;
 
-    SpeedButtonAlterarProduto.Visible := false;
-    btRestaurarRegistro.Visible := true;
+  inherited;
+  try
+    Screen.Cursor := crHourGlass;
+    if not obProcesso.abrirLixeira then
+    begin
+      SpeedButton2.Hint := 'Enviar para Lixeira - [PRC005]';
+      btExcluirRegistro.Hint := 'Enviar para Lixeira - [PRC005]';
+      SpeedButton1.Visible := true;
+      SpeedButton5.Visible := false;
+      SpeedButton6.Visible := true;
+      SpeedButton8.Visible := true;
+
+      SpeedButtonAlterarProcesso2.Visible := true;
+      SpeedButtonAlterarProcesso.Visible := true;
+      btRestaurarRegistro.Visible := false;
+
+      ckLixeira.Enabled := false;
+      ckLixeira.Checked := false;
+      ckLixeira.Enabled := true;
+    end
+    else
+    begin
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [PRC012]';
+      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [PRC012]';
+      SpeedButton1.Visible := false;
+      SpeedButton5.Visible := true;
+      SpeedButton6.Visible := false;
+      SpeedButton8.Visible := false;
+
+      SpeedButtonAlterarProcesso2.Visible := false;
+      SpeedButtonAlterarProcesso.Visible := false;
+      btRestaurarRegistro.Visible := true;
+
+      ckLixeira.Enabled := false;
+      ckLixeira.Checked := true;
+      ckLixeira.Enabled := true;
+    end;
+
+    if ckLixeira.Checked then
+      frmCadProcessos.Caption := 'Cadastro de Processos (Lixeira)'
+    else
+      frmCadProcessos.Caption := 'Cadastro de Processos';
+    obProcesso.ultimasql := obProcesso.dataSet.CommandText;
+  finally
+    Screen.Cursor := crDefault;
   end;
 end;
 
@@ -665,17 +791,6 @@ begin
     vStatusLixeira := obProcesso.StatusLixeira;
     btLixeiraCheia.Visible := vStatusLixeira;
     lixeiraVazia(not vStatusLixeira);
-
-    if not vStatusLixeira then
-    begin  
-    	SpeedButton6.Visible := true;
-      
-    	btLixeiraCheia.Visible := false;
-    	btRestaurarRegistro.Visible := false;
-    	SpeedButtonAlterarProduto.Visible := true;
-    end
-    else
-    	btLixeiraCheia.Visible := true;
       
   except
     on E: Exception do
@@ -698,31 +813,19 @@ begin
 end;
 
 procedure TfrmCadProcessos.SpeedButton5Click(Sender: TObject);
+var
+  vStatusLixeira: boolean;
 begin
   inherited;
   if not vDadosIni.PesqPros('PRC008', 'RESTAURAR', '','TABELA_PROCESSOS',obProcesso.dataSet.FieldByName('COD_PROCESSO').AsString, obProcesso.buscas, true) then
     exit;
-  if obProcesso.restaurarLixeira then
-  begin
-    if obProcesso.StatusLixeira then
-    begin
-      lixeiraVazia(false);
 
-      btLixeiraCheia.Visible := true;
-    end
-    else 
-    begin
-      lixeiraVazia(true);
+  if not obProcesso.restaurarLixeira then
+    exit;
 
-      SpeedButton6.Visible := true;
-      
-      btLixeiraCheia.Visible := false;
-    	btRestaurarRegistro.Visible := false;
-      SpeedButtonAlterarProduto.Visible := true;
-
-      obProcesso.montaSelect(obProcesso.ultimasql);
-    end;
-  end;
+  vStatusLixeira := obProcesso.StatusLixeira;
+  btLixeiraCheia.Visible := vStatusLixeira;
+  lixeiraVazia(not vStatusLixeira);
 end;
 
 procedure TfrmCadProcessos.SpeedButton6Click(Sender: TObject);
@@ -768,7 +871,7 @@ begin
   end;
 end;
 
-procedure TfrmCadProcessos.SpeedButtonAlterarProduto2Click(Sender: TObject);
+procedure TfrmCadProcessos.SpeedButtonAlterarProcesso2Click(Sender: TObject);
 begin
   inherited;
   if not vDadosIni.PesqPros('PRC015', 'ALTERAR', '', 'TABELA_PROCESSOS', '', obProcesso.buscas, true) then

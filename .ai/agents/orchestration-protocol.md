@@ -31,26 +31,67 @@ delegated work; they do not expand the role's ownership or developer authorizati
 
 ### Orchestrated mode
 
-Use when the active tool can invoke the required canonical roles. The Workflow
-Orchestrator delegates every specialist responsibility and waits for its result.
+The Workflow Orchestrator delegates every specialist responsibility. Before
+dispatching, consult the optional routing preferences in the coordinating
+checkout at `.ai/local/orchestration.md`. Resolve the assignment using this order:
 
-Delegation is an explicit tool action, not an instruction for the Orchestrator to
-adopt another role. For each assignment attempt, the Orchestrator MUST invoke the
-named configured Agent exactly once through the active tool's native delegation
-mechanism. Accept its result before dependent work or phase advancement. Independent
-ready assignments may be dispatched as a group before waiting under the concurrency
-policy below; waiting does not require serializing that group. Merely naming a role, loading
-its prompt or Skill, or performing its procedure in the Orchestrator's own context
-does not satisfy delegation.
+1. Follow the developer's explicit choices for the assignment, then for the run.
+2. Use the local preferences that apply to the role, assignment and selected
+   harness for choices the developer left open.
+3. If no choice applies, use native delegation with the existing adapter settings.
 
-The tool adapter translates this requirement into its concrete invocation syntax.
-If the native invocation is unavailable, rejected, not observably issued, or does
-not run the named Agent, fail closed and use supervised manual mode. Do not retry
-implicitly or execute the assignment in the Orchestrator context.
+Read this file only for delegation. The developer may describe harness, model
+and supported execution settings in ordinary language, including conditions for
+when they apply. Use the harness settings for details left open and report any
+applicable preference that cannot be honored. An absent file or applicable
+preference leaves the default behavior in place.
+
+An explicit request for native delegation bypasses Orca routing for its scope.
+Otherwise, use Orca for a different harness, a per-assignment model override, or
+an explicit choice of Orca. If the preferred harness is already active and no
+model override or Orca request applies, use its native mechanism. Routing
+preferences leave approval, execution profile and ownership requirements intact.
+
+Invoke the assigned Specialist exactly once per attempt through the selected
+mechanism. Accept its result before dependent work or phase advancement.
+Independent ready assignments may be dispatched as a group under the concurrency
+policy below. Loading a role or Skill into the Orchestrator session does not
+satisfy delegation.
+
+If a required dispatch is unavailable, rejected or assigned to the wrong role,
+follow the fail-closed contract. Use supervised manual mode when the selected
+mechanism cannot run the assignment. If an attempt may have started, confirm it
+has settled before retrying or handing off.
+
+#### Orca delegation
+
+Use the Orca installation available to the coordinating session. Read its current
+guide with `orca skills get orchestration` and follow its placement, dispatch,
+result and recovery instructions. In a local Orca worktree, dispatch with
+`orca orchestration worker-start --environment local --worktree current --agent <harness> --spec-file <assignment> --json`.
+For example, `--agent claude`, `--agent codex` and `--agent antigravity` select
+harnesses. Pass a selected model ID as the separate argument `--model <id>`.
+The assignment identifies the canonical role and execution profile. Check the
+worker's capability before accepting it for the assignment.
+
+Pass a self-contained assignment with the exact checkout and branch, canonical
+role and profile, approved scope, owned paths, validation authority and evidence
+required. Reuse the same HWDESKTOP run. When a separate worktree is needed, account
+for ignored run artifacts and identify their authoritative locations and the
+worker's allowed outputs. Shared worktrees still require exclusive file ownership
+and serialized writes to shared build outputs.
+
+Record the Orca run, task and dispatch identifiers returned for the assignment in
+the HWDESKTOP `state.json`. Only the Orchestrator updates it. A receipt records
+dispatch. Accept the result only after Orca delivers the worker's terminal report
+and the Orchestrator validates its evidence. If Orca resumes the coordinator on
+a later turn, keep issued assignments pending in `state.json` until then. Specialist
+workers return through Orca and follow the same read/write and role boundaries.
+Follow Orca recovery for failed or uncertain dispatches.
 
 ### Supervised manual mode
 
-Use when the active tool cannot invoke the required role. The Workflow Orchestrator
+Use when the selected mechanism cannot invoke the required role. The Workflow Orchestrator
 produces the complete next assignment and stops. The developer invokes that role in
 another session or compatible tool and returns its result before the run resumes.
 
@@ -265,7 +306,9 @@ fails, the Workflow Orchestrator must:
 
 It must not impersonate the unavailable role, silently select a weaker execution
 profile, continue from incomplete evidence, or leave a failed assignment recorded
-as active or merely `issued`.
+as active or merely `issued`. When dispatch or worker liveness is uncertain,
+record that uncertainty as a blocker. Require confirmation that the worker stopped
+before reassigning its write ownership.
 
 ## Developer Intervention and Resumption
 
@@ -345,8 +388,8 @@ conflicting evidence, or a material design change return control to the develope
   still-active assignment. One result does not complete the other assignments.
 - On failure/blocker, apply fail-closed behavior and report remaining in-flight
   work. Do not start overlapping retries, review or dependent writes until the
-  affected writers end or native cancellation is confirmed. Preserve partial work.
-- Use sequential execution when independence or native concurrency is unavailable;
+  affected writers end or their cancellation is confirmed. Preserve partial work.
+- Use sequential execution when independence or concurrent dispatch is unavailable;
   do not invent background tools or claim parallel execution without evidence.
 
 ## Execution-Profile Routing

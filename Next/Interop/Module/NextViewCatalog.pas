@@ -10,8 +10,8 @@ function NextViewCreate(const AIdentifier: string; AParent: HWND): TfrmNextBase;
 implementation
 
 uses
-  NextViewRegistry, OperacoesFiscaisIbsCbsComposition, GruposFiscaisComposition,
-  EventosDFeComposition;
+  NextViewRegistry, OperacoesFiscaisRtcComposition, GruposFiscaisComposition,
+  RegrasFiscaisRtcComposition, EventosDFeComposition;
 
 var
   FRegistry: TNextViewRegistry;
@@ -23,8 +23,9 @@ end;
 
 initialization
   FRegistry := TNextViewRegistry.Create;
-  FRegistry.Register('operacoes.fiscais.ibscbs', TOperacoesFiscaisIbsCbsComposition.CriarConsulta);
+  FRegistry.Register('operacoes.fiscais.ibscbs', TOperacoesFiscaisRtcComposition.CriarConsulta);
   FRegistry.Register('grupos.fiscais', TGruposFiscaisComposition.CriarConsulta);
+  FRegistry.Register('regras.fiscais.rtc', TRegrasFiscaisRtcComposition.CriarConsulta);
   FRegistry.Register('eventos.dfe', TEventosDFeComposition.CriarConsulta);
 
 finalization

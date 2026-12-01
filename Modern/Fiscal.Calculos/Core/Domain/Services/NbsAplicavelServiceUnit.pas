@@ -12,6 +12,7 @@ type
   INbsAplicavelService = interface
     ['{DE57C39A-E41C-4D13-B993-8E6EEA981CB0}']
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
   /// <summary>
@@ -20,6 +21,8 @@ type
   NbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
   private
      FNbsAplicavelRepo: INbsAplicavelRepository;
+     function Criticar(const Nbs: string; ClassificacaoId: Integer; Data: TDate;
+       const Tributos: string; TemClassificacaoTributaria: Boolean): ValidacaoOutput;
   public
     constructor Create(NbsAplicavelRepo: INbsAplicavelRepository);
 
@@ -27,6 +30,7 @@ type
     ///   Metodo Java equivalente: validarNbsAplicavel.
     /// </summary>
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
   end;
 
 implementation
@@ -48,37 +52,50 @@ function NbsAplicavelService.Validar(
   const Tributos: string
 ): ValidacaoOutput;
 var
-  possuiNbsCompleto, temNbsAplicavel, temExcecaoNbsAplicavel, temNbsAplicavelSemExcecao: Boolean;
-  temClassificacaoTributaria: Boolean;
+  possuiNbsCompleto, temClassificacaoTributaria: Boolean;
 begin
-
   possuiNbsCompleto := Length(Trim(Nbs)) = 9;
-
-  temClassificacaoTributaria := FNbsAplicavelRepo.ExistePorClassificacaoId( ClassificacaoId, Data );
+  temClassificacaoTributaria := FNbsAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId, Data);
 
   if temClassificacaoTributaria and not possuiNbsCompleto then
     Result.Add(ValidacaoItemOutput.Create(ECOD_NBS_COMPLETO_NECESSARIO))
-
   else if possuiNbsCompleto then
-  begin
-    /// Java equivalente: repository.temNbsAplicavel, repository.temExcecaoNbsAplicavel e
-    ///  repository.temNbsAplicavelSemExcecao. Cada metodo possui cache propria no
-    ///  repositorio, preservando a mesma logica observavel do NbsAplicavelService Java.
+    Result := Criticar(Nbs, ClassificacaoId, Data, Tributos, temClassificacaoTributaria);
+end;
 
-    temNbsAplicavel := FNbsAplicavelRepo.TemNbsAplicavel( Nbs, ClassificacaoId, Data );
-    temExcecaoNbsAplicavel := FNbsAplicavelRepo.TemExcecaoNbsAplicavel( Nbs, ClassificacaoId, Data );
-    temNbsAplicavelSemExcecao := FNbsAplicavelRepo.TemNbsAplicavelSemExcecao( Nbs, ClassificacaoId, Data );
+function NbsAplicavelService.CriticarNbsContraAnexo(
+  const Nbs: string;
+  ClassificacaoId: Integer;
+  Data: TDate;
+  const Tributos: string
+): ValidacaoOutput;
+begin
+  Result := Criticar(Nbs, ClassificacaoId, Data, Tributos,
+    FNbsAplicavelRepo.ExistePorClassificacaoId(ClassificacaoId, Data));
+end;
 
-    if temNbsAplicavel and temExcecaoNbsAplicavel and not temNbsAplicavelSemExcecao then
-      Result.Add(ValidacaoItemOutput.CreateFmt(
-        ECOD_NBS_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Nbs, ClassificacaoId, Tributos]
-      ));
+// Tabela-verdade do anexo: rejeitar quando nao ha vinculo (A) ou quando a excecao (E)
+// nao tem vinculo livre de excecao (S).
+function NbsAplicavelService.Criticar(
+  const Nbs: string;
+  ClassificacaoId: Integer;
+  Data: TDate;
+  const Tributos: string;
+  TemClassificacaoTributaria: Boolean
+): ValidacaoOutput;
+begin
+  if not TemClassificacaoTributaria then
+    Exit;
 
-    if temClassificacaoTributaria and not temNbsAplicavel and not temExcecaoNbsAplicavel and not temNbsAplicavelSemExcecao then
-      Result.Add(ValidacaoItemOutput.CreateFmt(
-        ECOD_NBS_NAO_VINC_CLASSIFICACAO, 'NCM %S - ClassificacaoId %d - %s', [Nbs, ClassificacaoId, Tributos]
-      ));
-  end;
+  if not FNbsAplicavelRepo.TemNbsAplicavel(Nbs, ClassificacaoId, Data) then
+    Result.Add(ValidacaoItemOutput.CreateFmt(
+      ECOD_NBS_NAO_VINC_CLASSIFICACAO, 'NBS %S - ClassificacaoId %d - %s', [Nbs, ClassificacaoId, Tributos]
+    ))
+  else if FNbsAplicavelRepo.TemExcecaoNbsAplicavel(Nbs, ClassificacaoId, Data) and
+    not FNbsAplicavelRepo.TemNbsAplicavelSemExcecao(Nbs, ClassificacaoId, Data) then
+    Result.Add(ValidacaoItemOutput.CreateFmt(
+      ECOD_NBS_NAO_VINC_CLASSIFICACAO, 'NBS %S - ClassificacaoId %d - %s', [Nbs, ClassificacaoId, Tributos]
+    ));
 end;
 
 end.

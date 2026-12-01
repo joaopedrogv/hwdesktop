@@ -4,7 +4,7 @@ interface
 
 uses
   Contnrs,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   TipoComunsUnit,
   IntegerNullableUnit,
   StringNullableUnit,
@@ -24,7 +24,7 @@ type
     FDataAlteracao: TDateTime;
     FAtivo: StatusRegistroEnum;
     FEmpresasId: TArrayInteger;
-    FCondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+    FCondicoes: OperacaoFiscalCondicaoEtdArray;
     FOperacaoInternaDescricao: string;
     FGrupoFiscalDescricao: string;
     FRegraFiscalDescricao: string;
@@ -53,7 +53,7 @@ type
     property DataAlteracao: TDateTime read FDataAlteracao write FDataAlteracao;
     property Ativo: StatusRegistroEnum read FAtivo write FAtivo;
     property EmpresasId: TArrayInteger read FEmpresasId write FEmpresasId;
-    property Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray read FCondicoes write FCondicoes;
+    property Condicoes: OperacaoFiscalCondicaoEtdArray read FCondicoes write FCondicoes;
     property OperacaoInternaDescricao: string read FOperacaoInternaDescricao write FOperacaoInternaDescricao;
     property GrupoFiscalDescricao: string read FGrupoFiscalDescricao write FGrupoFiscalDescricao;
     property RegraFiscalDescricao: string read FRegraFiscalDescricao write FRegraFiscalDescricao;

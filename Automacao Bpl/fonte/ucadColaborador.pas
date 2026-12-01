@@ -2459,53 +2459,62 @@ procedure TfrmCadcolaborador.SpeedButton25Click(Sender: TObject);
 begin
   if vDadosIni.PesqPros('COL006', 'ABRIR A LIXEIRA', '', 'COLABORADOR', '', obColaborador.buscas, true) then
   begin
-    inherited;
-    if obColaborador.AbrirLixeira then
-    begin
-      SpeedButton2.Hint := 'Excluir registro permanentemente - [COL013]';
-      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [COL013]';
+    try
+      Screen.Cursor := crHourGlass;
+      inherited;
+      if obColaborador.AbrirLixeira then
+      begin
+        SpeedButton2.Hint := 'Excluir registro permanentemente - [COL013]';
+        btExcluirRegistro.Hint := 'Excluir registro permanentemente - [COL013]';
 
-      SpeedButton1.Visible := false;
-      SpeedButton5.Visible := true;
-      SpeedButton6.Visible := false;
-      SpeedButton8.Visible := false;
+        SpeedButton1.Visible := false;
+        SpeedButton5.Visible := true;
+        SpeedButton6.Visible := false;
+        SpeedButton8.Visible := false;
 
-      SpeedButtonColaborador2.Visible := false;
-      SpeedButtonColaborador.Visible := false;
-      btLancarDebCred.Visible := false;
-      btSaldoExtrato.Visible := false;
-      btSincronizarColaborador.Visible := false;
+        SpeedButtonColaborador2.Visible := false;
+        SpeedButtonColaborador.Visible := false;
+        btLancarDebCred.Visible := false;
+        btSaldoExtrato.Visible := false;
+        btSincronizarColaborador.Visible := false;
 
-      btRestaurarRegistro.Visible := true;
+        btRestaurarRegistro.Visible := true;
 
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := true;
-      ckLixeira.Enabled := true;
-    end
-    else
-    begin
-      SpeedButton2.Hint := 'Enviar para Lixeira - [COL004]';
-      btExcluirRegistro.Hint := 'Enviar para Lixeira - [COL004]';
-      
-      SpeedButton1.Visible := true;
-      SpeedButton5.Visible := false;
-      SpeedButton6.Visible := true;
-      SpeedButton8.Visible := true;
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := true;
+        ckLixeira.Enabled := true;
+      end
+      else
+      begin
+        SpeedButton2.Hint := 'Enviar para Lixeira - [COL004]';
+        btExcluirRegistro.Hint := 'Enviar para Lixeira - [COL004]';
 
-      SpeedButtonColaborador2.Visible := true;
-      SpeedButtonColaborador.Visible := true;
-      btLancarDebCred.Visible := true;
-      btSaldoExtrato.Visible := true;
-      btSincronizarColaborador.Visible := true;
+        SpeedButton1.Visible := true;
+        SpeedButton5.Visible := false;
+        SpeedButton6.Visible := true;
+        SpeedButton8.Visible := true;
 
-      btRestaurarRegistro.Visible := false;
+        SpeedButtonColaborador2.Visible := true;
+        SpeedButtonColaborador.Visible := true;
+        btLancarDebCred.Visible := true;
+        btSaldoExtrato.Visible := true;
+        btSincronizarColaborador.Visible := true;
 
-      ckLixeira.Enabled := false;
-      ckLixeira.Checked := false;
-      ckLixeira.Enabled := true;
+        btRestaurarRegistro.Visible := false;
+
+        ckLixeira.Enabled := false;
+        ckLixeira.Checked := false;
+        ckLixeira.Enabled := true;
+      end;
+
+      if ckLixeira.Checked then
+        frmCadcolaborador.Caption := 'Colaboradores (Lixeira)'
+      else
+        frmCadcolaborador.Caption := 'Colaboradores';
+      obColaborador.ultimasql := obColaborador.dataSet.CommandText;
+    finally
+      Screen.Cursor := crDefault;
     end;
-
-    obColaborador.ultimasql := obColaborador.dataSet.CommandText;
   end;
 end;
 

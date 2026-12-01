@@ -66,6 +66,7 @@ type
       codtipocontato: Integer): Boolean;
     function CadMensagem(
       codusuario: Integer;
+      codcliente: Integer;
       codcarta: Integer;
       codaplicativo: Integer;
       codplataforma: Integer;
@@ -75,6 +76,7 @@ type
       res: TMensageriaResponse): Boolean; overload;
     function CadMensagem(
       codusuario: Integer;
+      codcliente: Integer;
       codcarta: Integer;
       codaplicativo: Integer;
       codplataforma: Integer;
@@ -84,6 +86,7 @@ type
       res: TMensageriaResponse): Boolean; overload;
     function CadMensagem(
       codusuario: Integer;
+      codcliente: Integer;
       codcarta: Integer;
       codaplicativo: Integer;
       codplataforma: Integer;
@@ -92,6 +95,7 @@ type
       res: TMensageriaResponse): Boolean; overload;
     function CadMensagem(
       codusuario: Integer;
+      codcliente: Integer;
       codcarta: Integer;
       codaplicativo: Integer;
       codplataforma: Integer;
@@ -102,6 +106,12 @@ type
       codigo: Integer;
       mens: TLerMensageria;
       res: TLerMensageriaResponse): Boolean; overload;
+    function ConsultaMensagem(
+      codigo: Integer;
+      var vDataEnvio: string;
+      var vHoraEnvio: string;
+      var vAssunto: string;
+      var vMensagem: string): Boolean;
     function GetMensagem(
       codigo: Integer;
       statusenv: string;
@@ -109,6 +119,7 @@ type
       documento: string): Boolean;
     function InserirMensagem(
       codusuario: Integer;
+      codcliente: Integer;
       codcarta: Integer;
       codaplicativo: Integer;
       codplataforma: Integer;
@@ -122,6 +133,7 @@ type
     function UpdateMensagemStatus(
       codigo: Integer;
       status: string;
+      codusuario: Integer;
       mens: TUpdateMensageriaStatus;
       res: TMensageriaResponse): Boolean; overload;
     function UpdateMensagemAtribuirProf(
@@ -129,6 +141,7 @@ type
       cdpessoa: string;
       plataforma: string;
       identificacao: string;
+      codusuario: Integer;
       mens: TUpdateMensageriaAtribuirProf;
       res: TMensageriaResponse): Boolean; overload;
     function VerificarModeloNotificacao(
@@ -992,6 +1005,7 @@ end;
 
 function THwCloudRepo.CadMensagem(
   codusuario: Integer;
+  codcliente: Integer;
   codcarta: Integer;
   codaplicativo: Integer;
   codplataforma: Integer;
@@ -1037,6 +1051,7 @@ begin
 
       Result := InserirMensagem(
         codusuario,
+        codcliente,
         codcarta,
         codaplicativo,
         codplataforma,
@@ -1065,6 +1080,7 @@ end;
 
 function THwCloudRepo.CadMensagem(
   codusuario: Integer;
+  codcliente: Integer;
   codcarta: Integer;
   codaplicativo: Integer;
   codplataforma: Integer;
@@ -1094,6 +1110,7 @@ begin
 
       Result := InserirMensagem(
         codusuario,
+        codcliente,
         codcarta,
         codaplicativo,
         codplataforma,
@@ -1122,6 +1139,7 @@ end;
 
 function THwCloudRepo.CadMensagem(
   codusuario: Integer;
+  codcliente: Integer;
   codcarta: Integer;
   codaplicativo: Integer;
   codplataforma: Integer;
@@ -1163,6 +1181,7 @@ begin
 
       Result := InserirMensagem(
         codusuario,
+        codcliente,
         codcarta,
         codaplicativo,
         codplataforma,
@@ -1370,6 +1389,7 @@ end;
 
 function THwCloudRepo.CadMensagem(
   codusuario: Integer;
+  codcliente: Integer;
   codcarta: Integer;
   codaplicativo: Integer;
   codplataforma: Integer;
@@ -1397,6 +1417,7 @@ begin
 
       Result := InserirMensagem(
         codusuario,
+        codcliente,
         codcarta,
         codaplicativo,
         codplataforma,
@@ -1423,8 +1444,46 @@ begin
   end;
 end;
 
+function THwCloudRepo.ConsultaMensagem(
+  codigo: Integer;
+  var vDataEnvio: string;
+  var vHoraEnvio: string;
+  var vAssunto: string;
+  var vMensagem: string): Boolean;
+begin
+  try
+    Result := False;
+
+    var query := QueryHelper.CreateObj(QrAux);
+
+    query.Close;
+    query.SQL(' select data_envio, hora_envio, assunto, html, mensagem from mensagem_mob ' +
+      ' where idseqm = :idseqm and idmobile = :idmobile and cod_empresa = :cod_empresa ');
+    query.ParamValue('idseqm', codigo);
+    query.ParamValue('idmobile', 0);
+    query.ParamValue('cod_empresa', CodEmpresa);
+    query.Open;
+
+    vDataEnvio := FormatDateTime('dd/mm/yyyy', query.fdate('data_envio'));
+    vHoraEnvio := query.fstr('hora_envio');
+    vAssunto := query.fstr('assunto');
+    vMensagem := IfThen(trim(query.fstr('html')) <> '', query.fstr('html'), query.fstr('mensagem'));
+
+    Result := True;
+  except on E: Exception do
+    begin
+      if Transacao.InTransaction then
+        Transacao.Rollback;
+      Result := False;
+      LogApp.Error('THwCloudRepo.UpdateMensagem - %s', [E.Message]);
+      raise Exception.Create(e.Message);
+    end;
+  end;
+end;
+
 function THwCloudRepo.InserirMensagem(
   codusuario: Integer;
+  codcliente: Integer;
   codcarta: Integer;
   codaplicativo: Integer;
   codplataforma: Integer;
@@ -1463,17 +1522,17 @@ begin
       ' (idseqm, idmobile, cod_empresa, ' +
       ' tipo, natureza_mens, ' +
       ' data_envio, hora_envio, assunto, html, ativo, ' +
-      ' cod_us_leu, data_recepcao, hora_recepcao, ' +
-      ' us_envio, us_dest, orig_mens, ' +
+      ' cod_us_leu, cod_us_dest, tipo_us_dest, data_recepcao, hora_recepcao, ' +
+      ' us_envio, orig_mens, ' +
       ' status_env, obs_env, origem, destino, uuid, ' +
-      ' cod_carta, id_msg_aplicativo, id_msg_plataforma) ' +
+      ' cod_carta, id_msg_aplicativo, id_msg_plataforma, identificador) ' +
       ' values (:idseqm, :idmobile, :cod_empresa, ' +
       ' :tipo, :natureza_mens, ' +
       ' current_date, substring(current_time from 1 for 5), :assunto, :html, :ativo, ' +
-      ' :cod_us_leu, :data_recepcao, :hora_recepcao, ' +
-      ' :us_envio, :us_dest, :orig_mens, ' +
+      ' :cod_us_leu, :cod_us_dest, :tipo_us_dest, :data_recepcao, :hora_recepcao, ' +
+      ' :us_envio, :orig_mens, ' +
       ' :status_env, :obs_env, :origem, :destino, :uuid, ' +
-      ' :cod_carta, :id_msg_aplicativo, :id_msg_plataforma); ');
+      ' :cod_carta, :id_msg_aplicativo, :id_msg_plataforma, :identificador); ');
     query.ParamValue('idseqm', codigo);
     query.ParamValue('idmobile', 0);
     query.ParamValue('cod_empresa', CodEmpresa);
@@ -1498,10 +1557,14 @@ begin
     query.ParamValue('hora_recepcao', FormatDateTime('HH:MM', data));
 
     query.ParamValue('us_envio', codusuario);
-    query.ParamValue('us_dest', Copy(trim(identificacao), 1, 60));
+
+    query.ParamValue('cod_us_dest', codcliente);
+    query.ParamValue('tipo_us_dest', 'CE');
+
     query.ParamValue('cod_carta', codcarta);
     query.ParamValue('id_msg_aplicativo', codaplicativo);
     query.ParamValue('id_msg_plataforma', codplataforma);
+    query.ParamValue('identificador', Copy(trim(identificacao), 1, 60));
     query.ExecSQL;
 
     query.Close;
@@ -1711,16 +1774,20 @@ function THwCloudRepo.UpdateMensagemAtribuirProf(
   cdpessoa: string;
   plataforma: string;
   identificacao: string;
+  codusuario: Integer;
   mens: TUpdateMensageriaAtribuirProf; res: TMensageriaResponse): Boolean;
 var
   vIdPlataforma: Integer;
+  vCodUsLeu: Integer;
+  vDataRecepcao: string;
+  vHoraRecepcao: string;
   vCodProfResp: string;
 begin
   try
     var query := QueryHelper.CreateObj(QrAux);
 
     query.Close;
-    query.SQL(' select cod_prof_resp from mensagem_mob ' +
+    query.SQL(' select cod_us_leu, data_recepcao, hora_recepcao, cod_prof_resp from mensagem_mob ' +
       ' where idseqm = :idseqm ' +
       ' and idmobile = :idmobile ' +
       ' and cod_empresa = :cod_empresa ');
@@ -1728,6 +1795,10 @@ begin
     query.ParamValue('idmobile', 0);
     query.ParamValue('cod_empresa', CodEmpresa);
     query.Open;
+
+    vCodUsLeu := query.fint('cod_us_leu');
+    vDataRecepcao := IfThen(not query.fnull('data_recepcao'), '', FormatDateTime('dd/mm/yyyy', query.fdate('data_recepcao')));
+    vHoraRecepcao := query.fstr('hora_recepcao');
     vCodProfResp := query.fstr('cod_prof_resp');
 
     if trim(vCodProfResp) <> '' then
@@ -1792,9 +1863,13 @@ end;
 function THwCloudRepo.UpdateMensagemStatus(
   codigo: Integer;
   status: string;
+  codusuario: Integer;
   mens: TUpdateMensageriaStatus;
   res: TMensageriaResponse): Boolean;
 var
+  vCodUsLeu: Integer;
+  vDataRecepcao: string;
+  vHoraRecepcao: string;
   vStringListBodyResp: TStringList;
 begin
   Result := False;
@@ -1810,6 +1885,20 @@ begin
       var query := QueryHelper.CreateObj(QrAux);
 
       query.Close;
+      query.SQL(' select cod_us_leu, data_recepcao, hora_recepcao, cod_prof_resp from mensagem_mob ' +
+        ' where idseqm = :idseqm ' +
+        ' and idmobile = :idmobile ' +
+        ' and cod_empresa = :cod_empresa ');
+      query.ParamValue('idseqm', codigo);
+      query.ParamValue('idmobile', 0);
+      query.ParamValue('cod_empresa', CodEmpresa);
+      query.Open;
+
+      vCodUsLeu := query.fint('cod_us_leu');
+      vDataRecepcao := IfThen(not query.fnull('data_recepcao'), '', FormatDateTime('dd/mm/yyyy', query.fdate('data_recepcao')));
+      vHoraRecepcao := query.fstr('hora_recepcao');
+
+      query.Close;
       query.SQL(' update mensagem_mob set status_env = :status_env ' +
         ' where idseqm = :idseqm ' +
         ' and idmobile = :idmobile ' +
@@ -1819,6 +1908,27 @@ begin
       query.ParamValue('cod_empresa', CodEmpresa);
       query.ParamValue('status_env', status);
       query.ExecSQL;
+
+      if (trim(vDataRecepcao) = '') or (trim(vHoraRecepcao) = '') then
+      begin
+        query.Close;
+        query.SQL(' update mensagem_mob set ' +
+          ' cod_us_leu = :cod_us_leu, ' +
+          ' data_recepcao = :data_recepcao, ' +
+          ' hora_recepcao = :hora_recepcao ' +
+          ' where idseqm = :idseqm ' +
+          ' and idmobile = :idmobile ' +
+          ' and cod_empresa = :cod_empresa ');
+        query.ParamValue('idseqm', codigo);
+        query.ParamValue('idmobile', 0);
+        query.ParamValue('cod_empresa', CodEmpresa);
+
+        query.ParamValue('cod_us_leu', codusuario);
+        query.ParamValue('data_recepcao', FormatDateTime('dd/mm/yyyy', Date));
+        query.ParamValue('hora_recepcao', FormatDateTime('HH:MM', Date));
+
+        query.ExecSQL;
+      end;
 
       query.Close;
       query.SQL(' insert into doc_eletronico ' +
@@ -1903,8 +2013,9 @@ begin
     query.Close;
     query.SQL(' update mensagem_mob set ' +
       ' status_env = :status_env, obs_env = :obs_env ' +
-      ' where idseqm = :idseqm and cod_empresa = :cod_empresa; ');
+      ' where idseqm = :idseqm and idmobile = :idmobile and cod_empresa = :cod_empresa; ');
     query.ParamValue('idseqm', codigo);
+    query.ParamValue('idmobile', 0);
     query.ParamValue('cod_empresa', CodEmpresa);
     query.ParamValue('status_env', statusenv);
     query.ParamValue('obs_env', obsenv);

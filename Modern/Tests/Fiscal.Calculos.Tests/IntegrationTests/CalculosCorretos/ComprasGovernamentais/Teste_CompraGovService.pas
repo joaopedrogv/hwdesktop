@@ -148,7 +148,7 @@ begin
         Assert.IsFalse(LCompraGov.IsNull(), 'gCompraGov deve estar presente');
         Assert.AreEqual(Integer(tegEstado), Integer(LCompraGov.TpEnteGov), 'tpEnteGov');
         Assert.AreEqual(Integer(togFornecimento), Integer(LCompraGov.TpOperGov), 'tpOperGov');
-        Assert.AreEqual(50.00, LCompraGov.PRedutor, 0.0001, 'pRedutor');
+        Assert.AreEqual(0.00, LCompraGov.PRedutor, 0.0001, 'pRedutor');
 
         // objetos[0]
         Assert.IsNotNull(LResultado.Objetos);
@@ -162,7 +162,7 @@ begin
         Assert.IsFalse(LIs.IsNull(), 'IS deve estar presente');
         Assert.AreEqual(200.00, LIs.VBCIS, 0.0001);
         Assert.AreEqual(14.00, LIs.PIS, 0.0001);
-        Assert.AreEqual(21.30, LIs.PISEspec, 0.0001);
+        Assert.AreEqual(21.30, LIs.AdRemIS.Value, 0.0001);
         Assert.AreEqual(1.0, LIs.QTrib, 0.0001);
         Assert.AreEqual(49.30, LIs.VIS, 0.0001);
 
@@ -200,12 +200,12 @@ begin
         // gTribRegular
         LReg := LGrupo.TributacaoRegular;
         Assert.IsFalse(LReg.IsNull(), 'gTribRegular deve estar presente');
-        Assert.AreEqual(0.54, LReg.PAliqEfetRegIBSUF, 0.0001);
-        Assert.AreEqual(1.35, LReg.VTribRegIBSUF, 0.0001);
+        Assert.AreEqual(1.08, LReg.PAliqEfetRegIBSUF, 0.0001);
+        Assert.AreEqual(2.69, LReg.VTribRegIBSUF, 0.0001);
         Assert.AreEqual(0.00, LReg.PAliqEfetRegIBSMun, 0.0001);
         Assert.AreEqual(0.00, LReg.VTribRegIBSMun, 0.0001);
-        Assert.AreEqual(1.53, LReg.PAliqEfetRegCBS, 0.0001);
-        Assert.AreEqual(3.81, LReg.VTribRegCBS, 0.0001);
+        Assert.AreEqual(3.06, LReg.PAliqEfetRegCBS, 0.0001);
+        Assert.AreEqual(7.63, LReg.VTribRegCBS, 0.0001);
 
         // gTribCompraGov (zerado)
         LTcg := LGrupo.GTribCompraGov;
@@ -279,7 +279,7 @@ begin
       1, '24021000', '000001', '000',
       ImpostoSeletivoInput.NullInstance(),
       TributacaoRegularInput.NullInstance(),
-      0, 0, 'VN');
+      CurrencyNullable.Create(0), CurrencyNullable.Create(0), 'VN');
 
     LOperacao := OperacaoTributacaoModel.Create(
       EncodeDate(2027, 1, 1),

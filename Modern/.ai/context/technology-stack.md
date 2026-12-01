@@ -25,6 +25,12 @@ The `hw.nfe.dx` DLL is compiled with Delphi Rio 10.3.3 and reuses source units f
 language features or dependencies. Rio-specific code must remain inside the
 explicit compatibility boundaries defined by the rule.
 
+`pkModern` is compiled with Delphi 2006 (BDS 4.0). Chaining a record method directly
+on a function result — for example
+`ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(V)).ParaDouble`
+— triggers the internal compiler error `F2084 Internal Error: URW813` in that
+compiler. Assign the intermediate record to a local variable first.
+
 The presentation layer uses VCL and integrates with the legacy ERP. See
 `.ai/context/ui-integration.md` for its project-specific boundary.
 

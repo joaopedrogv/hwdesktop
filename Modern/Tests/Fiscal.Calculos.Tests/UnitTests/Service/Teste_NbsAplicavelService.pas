@@ -71,7 +71,7 @@ type
     procedure teste_ServiceConsomeOsTresMetodosJava_E_NaoUsaDerivacaoAntiga;
 
     [Test]
-    procedure teste_F01_ExcecaoVigenteComLinhaNbsAplicavelForaDeVigencia_NaoGeraNaoVinculada;
+    procedure teste_F01_ExcecaoVigenteComLinhaNbsAplicavelForaDeVigencia_GeraNaoVinculada;
 
     [Test]
     procedure teste_CondicaoA_AplicavelComExcecaoVigenteSemAplicavelSemExcecao_GeraNaoVinculada;
@@ -118,8 +118,9 @@ const
 type
   /// <summary>
   ///   Linha da matriz observavel dos tres metodos equivalentes do Java.
-  ///   GeraNaoVinculada reproduz as duas condicoes do NbsAplicavelService Java que
-  ///   produzem NbsNaoVinculadaException (ECOD_NBS_NAO_VINC_CLASSIFICACAO no Modern).
+  ///   GeraNaoVinculada reproduz a regra v0073 do NbsAplicavelService Java:
+  ///   rejeitar quando !TemNbsAplicavel ou quando
+  ///   (TemExcecaoNbsAplicavel e not TemNbsAplicavelSemExcecao).
   /// </summary>
   TCombinacaoMetodosJava = record
     TemNbsAplicavel: Boolean;
@@ -263,7 +264,7 @@ var
   Repo: TFakeNbsAplicavelRepository;
   Output: ValidacaoOutput;
 begin
-  Repo := TFakeNbsAplicavelRepository.Create(True, True, False, True);
+  Repo := TFakeNbsAplicavelRepository.Create(True, True, True, True);
   try
     Output := ExecutarValidar(Repo, NBS_COMPLETO);
     Assert.IsTrue(Output.IsValid());
@@ -290,30 +291,29 @@ begin
   end;
 end;
 
-procedure TTeste_NbsAplicavelService.teste_F01_ExcecaoVigenteComLinhaNbsAplicavelForaDeVigencia_NaoGeraNaoVinculada;
+procedure TTeste_NbsAplicavelService.teste_F01_ExcecaoVigenteComLinhaNbsAplicavelForaDeVigencia_GeraNaoVinculada;
 var
   Repo: TFakeNbsAplicavelRepository;
   Output: ValidacaoOutput;
 begin
-  // F-01: a classificacao existe e o NBS e completo, mas nao ha NBS_APLICAVEL
-  // vigente na data (TemNbsAplicavel=False). Existe, porem, uma excecao vigente
-  // (TemExcecaoNbsAplicavel=True) vinculada a uma linha NBS_APLICAVEL fora de
-  // vigencia, o que tambem implica TemNbsAplicavelSemExcecao=False.
-  // No Java: a primeira condicao exige temNbsAplicavel (falsa); a segunda exige
-  // !temExcecaoNbsAplicavel (falsa). Logo, nao ha NbsNaoVinculadaException.
+  // F-01 (v0073): a classificacao existe e o NBS e completo, mas nao ha
+  // NBS_APLICAVEL vigente na data (TemNbsAplicavel=False). Existe, porem, uma
+  // excecao vigente (TemExcecaoNbsAplicavel=True) vinculada a uma linha fora de
+  // vigencia. Na regra nova, !TemNbsAplicavel ja rejeita: a excecao vigente nao
+  // restaura o vinculo expirado/futuro.
   Repo := TFakeNbsAplicavelRepository.Create(True, False, True, False);
   try
     Output := ExecutarValidar(Repo, NBS_COMPLETO);
-    Assert.IsTrue(Output.IsValid(),
-      'F-01: excecao vigente deve validar a NBS mesmo com a linha NBS_APLICAVEL fora de vigencia');
-    Assert.AreEqual(0, ContarCodigo(Output, ECOD_NBS_NAO_VINC_CLASSIFICACAO),
-      'F-01: nao deve gerar ECOD_NBS_NAO_VINC_CLASSIFICACAO');
+    Assert.IsFalse(Output.IsValid(),
+      'F-01: sem NBS_APLICAVEL vigente a NBS deve ser rejeitada');
+    Assert.AreEqual(1, ContarCodigo(Output, ECOD_NBS_NAO_VINC_CLASSIFICACAO),
+      'F-01: deve gerar ECOD_NBS_NAO_VINC_CLASSIFICACAO');
     Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavel,
-      'F-01: os tres metodos Java devem ser consultados');
-    Assert.AreEqual(1, Repo.ChamadasTemExcecaoNbsAplicavel,
-      'F-01: os tres metodos Java devem ser consultados');
-    Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavelSemExcecao,
-      'F-01: os tres metodos Java devem ser consultados');
+      'F-01: TemNbsAplicavel deve ser consultado');
+    Assert.AreEqual(0, Repo.ChamadasTemExcecaoNbsAplicavel,
+      'F-01: !TemNbsAplicavel interrompe antes da excecao (curto-circuito do Java)');
+    Assert.AreEqual(0, Repo.ChamadasTemNbsAplicavelSemExcecao,
+      'F-01: !TemNbsAplicavel interrompe antes de TemNbsAplicavelSemExcecao');
   finally
     Repo.Free;
   end;
@@ -379,9 +379,9 @@ procedure TTeste_NbsAplicavelService.teste_MatrizCombinacoesBooleanasDosTresMeto
 const
   COMBINACOES: array[0..7] of TCombinacaoMetodosJava = (
     (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: False; TemNbsAplicavelSemExcecao: False; GeraNaoVinculada: True),
-    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: False; TemNbsAplicavelSemExcecao: True;  GeraNaoVinculada: False),
-    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: True;  TemNbsAplicavelSemExcecao: False; GeraNaoVinculada: False),
-    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: True;  TemNbsAplicavelSemExcecao: True;  GeraNaoVinculada: False),
+    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: False; TemNbsAplicavelSemExcecao: True;  GeraNaoVinculada: True),
+    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: True;  TemNbsAplicavelSemExcecao: False; GeraNaoVinculada: True),
+    (TemNbsAplicavel: False; TemExcecaoNbsAplicavel: True;  TemNbsAplicavelSemExcecao: True;  GeraNaoVinculada: True),
     (TemNbsAplicavel: True;  TemExcecaoNbsAplicavel: False; TemNbsAplicavelSemExcecao: False; GeraNaoVinculada: False),
     (TemNbsAplicavel: True;  TemExcecaoNbsAplicavel: False; TemNbsAplicavelSemExcecao: True;  GeraNaoVinculada: False),
     (TemNbsAplicavel: True;  TemExcecaoNbsAplicavel: True;  TemNbsAplicavelSemExcecao: False; GeraNaoVinculada: True),
@@ -395,10 +395,9 @@ var
   Descricao: string;
 begin
   // Matriz observavel das oito combinacoes dos tres metodos, com classificacao
-  // existente e NBS completo (possuiNbsCompleto=True). As duas condicoes Java que
-  // geram ECOD_NBS_NAO_VINC_CLASSIFICACAO sao:
-  //   A) TemNbsAplicavel && TemExcecaoNbsAplicavel && not TemNbsAplicavelSemExcecao;
-  //   B) TemClassificacao && not TemNbsAplicavel && not TemExcecao && not TemSemExcecao.
+  // existente e NBS completo (possuiNbsCompleto=True). A regra v0073 rejeita
+  // quando !TemNbsAplicavel ou quando
+  // (TemExcecaoNbsAplicavel && not TemNbsAplicavelSemExcecao).
   for I := Low(COMBINACOES) to High(COMBINACOES) do
   begin
     Combinacao := COMBINACOES[I];
@@ -429,10 +428,24 @@ begin
 
       Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavel,
         'Combinacao ' + Descricao + ': TemNbsAplicavel deve ser chamado');
-      Assert.AreEqual(1, Repo.ChamadasTemExcecaoNbsAplicavel,
-        'Combinacao ' + Descricao + ': TemExcecaoNbsAplicavel deve ser chamado');
-      Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavelSemExcecao,
-        'Combinacao ' + Descricao + ': TemNbsAplicavelSemExcecao deve ser chamado');
+      if Combinacao.TemNbsAplicavel then
+      begin
+        Assert.AreEqual(1, Repo.ChamadasTemExcecaoNbsAplicavel,
+          'Combinacao ' + Descricao + ': TemExcecaoNbsAplicavel deve ser chamado');
+        if Combinacao.TemExcecaoNbsAplicavel then
+          Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavelSemExcecao,
+            'Combinacao ' + Descricao + ': TemNbsAplicavelSemExcecao deve ser chamado')
+        else
+          Assert.AreEqual(0, Repo.ChamadasTemNbsAplicavelSemExcecao,
+            'Combinacao ' + Descricao + ': o curto-circuito nao consulta TemNbsAplicavelSemExcecao');
+      end
+      else
+      begin
+        Assert.AreEqual(0, Repo.ChamadasTemExcecaoNbsAplicavel,
+          'Combinacao ' + Descricao + ': !TemNbsAplicavel interrompe antes da excecao');
+        Assert.AreEqual(0, Repo.ChamadasTemNbsAplicavelSemExcecao,
+          'Combinacao ' + Descricao + ': !TemNbsAplicavel interrompe antes de SemExcecao');
+      end;
     finally
       Repo.Free;
     end;
@@ -498,11 +511,11 @@ begin
     Assert.AreEqual(0, ContarCodigo(Output, ECOD_NBS_COMPLETO_NECESSARIO),
       'F-02: espacos externos nao impedem o NBS completo');
     Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavel,
-      'F-02: o Trim deve levar ao ramo completo e consultar os tres metodos');
+      'F-02: o Trim deve levar ao ramo completo');
     Assert.AreEqual(1, Repo.ChamadasTemExcecaoNbsAplicavel,
-      'F-02: o Trim deve levar ao ramo completo e consultar os tres metodos');
-    Assert.AreEqual(1, Repo.ChamadasTemNbsAplicavelSemExcecao,
-      'F-02: o Trim deve levar ao ramo completo e consultar os tres metodos');
+      'F-02: o Trim deve levar ao ramo completo');
+    Assert.AreEqual(0, Repo.ChamadasTemNbsAplicavelSemExcecao,
+      'F-02: sem excecao vigente o curto-circuito nao consulta SemExcecao');
   finally
     Repo.Free;
   end;

@@ -748,10 +748,6 @@ inherited frmCadGrade: TfrmCadGrade
         object tsAlterDadosProc: TTabSheet
           Caption = 'tsAlterDadosProc'
           ImageIndex = 3
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object Panel52: TPanel
             Left = 0
             Top = 0
@@ -1655,10 +1651,6 @@ inherited frmCadGrade: TfrmCadGrade
         object tsAlterDadosLote: TTabSheet
           Caption = 'tsAlterDadosLote'
           ImageIndex = 4
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object pnAlteracaoEmLote: TPanel
             Left = 0
             Top = 0
@@ -1712,7 +1704,7 @@ inherited frmCadGrade: TfrmCadGrade
                   Width = 467
                   Height = 21
                   Style = csDropDownList
-                  ItemHeight = 0
+                  ItemHeight = 13
                   TabOrder = 1
                 end
                 object ckTipo1: TCheckBox
@@ -1744,7 +1736,7 @@ inherited frmCadGrade: TfrmCadGrade
                   Width = 467
                   Height = 21
                   Style = csDropDownList
-                  ItemHeight = 0
+                  ItemHeight = 13
                   TabOrder = 1
                 end
                 object ckTipo2: TCheckBox
@@ -1887,6 +1879,12 @@ inherited frmCadGrade: TfrmCadGrade
     Width = 910
     ExplicitTop = 622
     ExplicitWidth = 910
+  end
+  inherited pnStatusProcessamento: TPanel
+    inherited lbTextoProcessamento: TLabel
+      Width = 477
+      Height = 21
+    end
   end
   inherited PopupMenu1: TPopupMenu
     object MarcarTodasGradesClick: TMenuItem

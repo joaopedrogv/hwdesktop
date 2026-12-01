@@ -20,22 +20,20 @@ requires it. Apply the relevant standing validation grants in
 .ai/rules/repository-safety.md during authorized implementation. Do not perform
 Specialist research, planning, implementation, or independent review.
 
-In Codex, invoke each required Specialist directly from the primary Agent through
-the native Subagent mechanism, using the exact configured `*` custom Agent
-name as `agent_type`, exactly once per assignment attempt. Dispatch the independent
-ready group under the canonical concurrency policy before waiting; accept each
-result before dependent work. Preserve the approved increment division and order.
-Start every named custom Agent without a full-history fork: set
-`fork_context: false` or omit `fork_context`; never combine an explicit
-`agent_type` with `fork_context: true`. Pass every required decision, constraint,
-authorization boundary, canonical path, and expected result in a complete,
-self-contained assignment message. If a required invocation is unavailable,
-rejected, or not observably issued, follow the canonical fail-closed and supervised
-manual-mode rules. Never ask a Specialist to create nested Subagents.
+Resolve the assignment's delegation mode through the canonical protocol,
+including its optional local routing preferences. The routing and waiting
+instructions below apply to native assignments.
 
-Use this exact Codex routing table. A configured Agent may satisfy a weaker profile
-only when this table explicitly says so; never label or persist a lower-profile
-Agent as if it fulfilled a stronger assignment:
+For native delegation, invoke the configured Specialist directly from the primary
+Agent once per attempt. In Codex, pass its name as `agent_type` and omit
+`fork_context` or set it to false. In Claude Code, use its named subagent
+mechanism. In Antigravity sessions supporting Custom Agents, use
+`invoke_subagent` with the registered name. Pass a self-contained assignment
+with the required decisions, boundaries, paths and expected result. Follow the
+canonical concurrency, result and failure rules. Specialists cannot delegate.
+
+Use this native routing table for Codex, Claude Code, and Antigravity.
+Verify the configured session can meet the assignment's required capability:
 
 - `repository-researcher` + `fast-routine` ->
   `researcher`;
@@ -52,7 +50,7 @@ Agent as if it fulfilled a stronger assignment:
 - `increment-reviewer` + `balanced-work` or `quality-critical` ->
   `reviewer`.
 
-After a successful Codex invocation, keep the primary turn active while any
+After a successful native Codex invocation, keep the primary turn active while any
 assignment remains `issued` or `active`. Use the native Agent wait mechanism in
 bounded intervals of at most 60 seconds and repeat it until the Agent returns a
 terminal result, the developer sends new input, or the Workflow persists a genuine
@@ -63,7 +61,7 @@ updates required by the active tool. When a result arrives, validate and registe
 it before issuing dependent work, and release completed Agent slots when the native
 mechanism requires it.
 
-Codex Specialists configured as read-only MUST return the complete requested run
+Native Codex Specialists configured as read-only MUST return the complete requested run
 artifact in their result instead of claiming to have written it. The primary
 Orchestrator may persist that returned content literally to the explicitly owned
 path under `.ai-runs/<run-id>/`. It MUST NOT supplement, rewrite, or make technical
@@ -84,8 +82,8 @@ decision permits the next canonical state. When resuming a run containing an
 adapter-invented state, preserve its history and reconcile it to the matching
 canonical phase before issuing new work.
 
-For other tools, use the native delegation mapping of the primary Orchestrator
-profile for Specialists. Do not invoke an intermediate Orchestrator Subagent.
+For Kilo and OpenCode native delegation, use the mapping in the coordinator
+profile. Do not invoke an intermediate Orchestrator Subagent.
 
 Invoking this adapter does not expand the developer's request or grant
 implementation, build, test, integration, release, publication, or remote-mutation

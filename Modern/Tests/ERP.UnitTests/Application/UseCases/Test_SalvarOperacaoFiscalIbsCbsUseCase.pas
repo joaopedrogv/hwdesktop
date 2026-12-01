@@ -5,7 +5,7 @@ interface
 uses
   DUnitX.TestFramework,
   OperacaoFiscalIbsCbsEtdUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   CreateEntityUseCaseOutputUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   FakeTransactionUnit,
@@ -21,7 +21,7 @@ type
     FRepo: TOperacoesFiscaisIbsCbsRepositoryStub;
     FUseCase: SalvarOperacaoFiscalIbsCbsUseCase;
     function Executar(const AId: string;
-      const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): CreateEntityUseCaseOutPut;
+      const ACondicoes: OperacaoFiscalCondicaoEtdArray): CreateEntityUseCaseOutPut;
   public
     [Setup]
     procedure Setup;
@@ -79,8 +79,8 @@ const
   REGRA_FISCAL_ID = 'REGRA-TESTE';
   CAMPO_CONDICOES = 'Condicoes';
 
-function Condicao(const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  const AValores: array of Integer): OperacaoFiscalIbsCbsCondicaoEtd;
+function Condicao(const AAtributo: OperacaoFiscalCondicaoAtributo;
+  const AValores: array of Integer): OperacaoFiscalCondicaoEtd;
 var
   Valores: TArrayInteger;
   I: Integer;
@@ -89,11 +89,11 @@ begin
   for I := 0 to High(AValores) do
     Valores[I] := AValores[I];
 
-  Result := OperacaoFiscalIbsCbsCondicaoEtd.Create(AAtributo, Valores);
+  Result := OperacaoFiscalCondicaoEtd.Create(AAtributo, Valores);
 end;
 
-function Condicoes(const AItens: array of OperacaoFiscalIbsCbsCondicaoEtd):
-  OperacaoFiscalIbsCbsCondicaoEtdArray;
+function Condicoes(const AItens: array of OperacaoFiscalCondicaoEtd):
+  OperacaoFiscalCondicaoEtdArray;
 var
   I: Integer;
 begin
@@ -159,7 +159,7 @@ begin
 end;
 
 function TTestSalvarOperacaoFiscalIbsCbsUseCase.Executar(const AId: string;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): CreateEntityUseCaseOutPut;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray): CreateEntityUseCaseOutPut;
 var
   Entidade: OperacaoFiscalIbsCbsEtd;
 begin
@@ -193,7 +193,7 @@ begin
     Assert.AreEqual(2, Length(Resultado.Condicoes[0].Valores));
     Assert.AreEqual(1, Resultado.Condicoes[0].Valores[0]);
     Assert.AreEqual(2, Resultado.Condicoes[0].Valores[1]);
-    Assert.IsTrue(OperacaoFiscalIbsCbsCondicoes.EhUniversal(Resultado.Condicoes[0]));
+    Assert.IsTrue(OperacaoFiscalCondicoes.EhUniversal(Resultado.Condicoes[0]));
     Assert.IsTrue(Resultado.Condicoes[1].Atributo = ocaNaturezaEmissao);
   finally
     Saida.Free;

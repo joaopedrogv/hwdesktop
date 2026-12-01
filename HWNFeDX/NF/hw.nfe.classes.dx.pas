@@ -3621,6 +3621,7 @@ begin
     Fdanfe.Fonte.TamanhoFonteEndereco                     := conf.danfe.ReadInteger('DANFE', 'TamanhoFonteEndereco', 8);
     Fdanfe.Fonte.TamanhoFonteInformacoesComplementares    := conf.danfe.ReadInteger('DANFE', 'TamanhoFonteInformacoesComplementares', 6);
     Fdanfe.Fonte.TamanhoFonteDemaisCampos                 := conf.danfe.ReadInteger('DANFE', 'TamanhoFonteDemaisCampos', 8);
+    Fdanfe.LeiauteDANFE := ldReformaTributaria;
 
     if conf.danfe.KesyChanges then
       conf.danfe.SaveConfDB(QrAux).Transaction.Commit;

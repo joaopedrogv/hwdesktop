@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, 
-  Dialogs, StdCtrls, GrupoFiscalEtdUnit;
+  Dialogs, StdCtrls, GrupoFiscalEtdUnit, TipoTributoFiscalEnumUnit;
 
 type
   TComboBoxGruposFiscaisFrameChange = procedure(Sender: TObject; GrupoFiscal: GrupoFiscalEtd) of object;
@@ -114,7 +114,7 @@ begin
     tcgfTodosEAtual:
       with Container.GetInstance().ErpFeaturesFactory.CreateListarAtualeTodosGruposFiscaisUseCase() do
       try
-        FGruposFiscais := Executar( Input.GrupoFiscalId );
+        FGruposFiscais := Executar( Input.GrupoFiscalId, tfIBSCBS );
       finally
         FreeSafe();
       end;

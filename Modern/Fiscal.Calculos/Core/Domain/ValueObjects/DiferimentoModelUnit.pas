@@ -27,17 +27,14 @@ type
 
 implementation
 
-uses
-  NumberServiceUnit;
-
 { DiferimentoModel }
 
 class function DiferimentoModel.Create(PDif: Currency;
   VDif: Currency): DiferimentoModel;
 begin
   Result.FInstance := riNotNull;
-  Result.FPDif := NumberService.RoundHalfUpTo4(PDif);
-  Result.FVDif := NumberService.RoundHalfUpTo2(VDif);
+  Result.FPDif := PDif;
+  Result.FVDif := VDif;
 end;
 
 function DiferimentoModel.IsNull: Boolean;

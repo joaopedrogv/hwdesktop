@@ -3,7 +3,8 @@ unit CalculoCbsIbsServiceUnit;
 interface
 
 uses
-  TipoTributoEnumUnit, TipoComunsUnit, DoubleNullableUnit, ItemCalculoInputUnit, TratamentoClassificacaoModelUnit,
+  TipoTributoEnumUnit, TipoComunsUnit, DoubleNullableUnit, DecimalCalculoUnit, ItemCalculoInputUnit,
+  TratamentoClassificacaoModelUnit,
   ResultadoCbsIbsUnit, IPercentualReducaoRepositoryUnit, IAliquotaReferenciaRepositoryUnit, CurrencyNullableUnit,
   IAliquotaPadraoRepositoryUnit, IAliquotaAdRemProdutoRepositoryUnit, ReducaoAliquotaModelUnit, DiferimentoModelUnit,
   ResultadoTributacaoRegularUnit, ResultadoGrupoMonofasiaUnit, ITratamentosTributariosRepositoryUnit,
@@ -63,31 +64,36 @@ type
     ): Double;
 
     function ObterGrupoReducao(
-      AliquotaEfetiva, PercentualReducao: DoubleNullable; AliquotaDivididaPorCem: Boolean
+      AliquotaEfetiva, PercentualReducao: CurrencyNullable; AliquotaDivididaPorCem: Boolean
     ): ReducaoAliquotaModel;
 
     function ObterGrupoCompraGov(
       TpEnteGov: TipoEnteGovernamental;
       TipoTributo: TipoTributoEnum;
-      Aliquota, Valor: Double
+      Aliquota, Valor: Currency
     ): TributacaoCompraGovernamentalModel;
 
     function ObterGrupoDesoneracao(
       const Cst, cClassTrib: string;
-      BaseCalculo, Aliquota: Double;
-      PercentualReducao: DoubleNullable;
+      BaseCalculo, Aliquota: Currency;
+      PercentualReducao: CurrencyNullable;
       AliquotaDivididaPorCem, PossuiPercentualReducao: Boolean
     ): ResultadoTributacaoRegular;
 
-    function ObterGrupoDiferimento(ValorDiferimento, PercentualDiferimento: DoubleNullable): DiferimentoModel;
+    function ObterGrupoDiferimento(ValorDiferimento, PercentualDiferimento: CurrencyNullable): DiferimentoModel;
 
     function ObterGrupoMonofasia(
       const ClassificacaoTrib: ClassificacaoTributariaCalculoModel;
-      Quantidade: Currency; AliquotaAdRemPrincipal, AliquotaAdRemSecundaria, TributoCalculado, TributoDevido,
-      VariacaoPontoPercentual: DoubleNullable
+      Quantidade: Currency; const Aliquota, AliquotaEfetiva: DecimalCalculo;
+      TributoCalculado, TributoDevido: Currency; VariacaoPontoPercentual: CurrencyNullable
     ): ResultadoGrupoMonofasia;
 
-    function ObterFatorBioCombustivel(): Double;
+    function ObterFatorBioCombustivel(): DecimalCalculo;
+
+    function ObterAliquotaNominal(TipoTributo: TipoTributoEnum; const Item: ItemCalculoInput): CurrencyNullable;
+    class function ExpressaoUsaAliquota(const Expressao: string): Boolean; static;
+    class function PercentualNominalParaFracaoDecimal(const Percentual: Currency): DecimalCalculo; static;
+    class function PercentualNominalParaFracao(const Percentual: Currency): Double; static;
   public
     constructor Create(
       PercentualReducaoRepo: IPercentualReducaoRepository;
@@ -108,7 +114,7 @@ type
       const Item: ItemCalculoInput;
       const Tratamento: TratamentoClassificacaoModel;
       const ValorImpostoSeletivoCalculado: Currency;
-      const TratamentoTribRegular: TratamentoClassificacaoModel; // Paramtro TratamentoTribRegular para geracao correta gred
+      const TratamentoTribRegular: TratamentoClassificacaoModel; // Tratamento regular; usado no recalculo que gera o gRed exigido pelo WS
       TemTributacaoRegular: Boolean;
       Data: TDate;
       TpEnteGov: TipoEnteGovernamental;
@@ -120,7 +126,7 @@ implementation
 
 uses
   SysUtils, StrUtils, Math,
-  TratamentoTributarioEtdUnit, DateTimeServiceUnit, NumberServiceUnit, ArredondamentoUtilsUnit,
+  TratamentoTributarioEtdUnit, DateTimeServiceUnit, NumberServiceUnit, ArredondamentoCalculoUnit,
   ResultadoGrupoEtapaMonofasiaUnit, ResultadoGrupoDiferimentoMonofasiaUnit, TratamentoClassificacaoEtdUnit,
   ClassificacaoTributariaEtdUnit, SituacaoTributariaEtdUnit, StringNullableUnit, AliquotaResultadoModelUnit,
   IntegerNullableUnit;
@@ -134,6 +140,25 @@ const
   CONST_VARIACAO_EAC             = 5;
   CONST_ALIQUOTA_EAC             = 0.1922;
   CONST_ALIQUOTA_GASOLINA_TIPO_A = 0.7925;
+
+function PublicarAliquota(const AFracao: DecimalCalculo): DecimalCalculo;
+var
+  percentual: DecimalCalculo;
+begin
+  percentual := ArredondamentoCalculo.FracaoParaPercentual(AFracao);
+  percentual := ArredondamentoCalculo.AliquotaPublicada(percentual);
+  Result := ArredondamentoCalculo.PercentualParaFracao(percentual);
+end;
+
+// O Java publicaria null sem expressao de aliquota; o grupo monofasico publica zero.
+function FracaoDaAliquota(const AAliquota: CurrencyNullable): DecimalCalculo;
+begin
+  if AAliquota.IsNull then
+    Result := DecimalCalculo.Zero
+  else
+    Result := ArredondamentoCalculo.PercentualParaFracao(
+      DecimalCalculo.DeCurrency(AAliquota.Value));
+end;
 
 { CalculoCbsIbsService }
 
@@ -160,109 +185,151 @@ begin
   FSituacaoTributariaService    := SituacaoTributariaServ;
 end;
 
-function CalculoCbsIbsService.ObterFatorBioCombustivel: Double;
+function CalculoCbsIbsService.ObterFatorBioCombustivel: DecimalCalculo;
+var
+  fator: DecimalCalculo;
 begin
-  Result := ArredondamentoUtils.ArredondarInterno(
-    CONST_PBIO / (100 - CONST_PBIO)
-  );
+  fator := DecimalCalculo.DeInteiro(CONST_PBIO);
+  Result := fator.Dividir(DecimalCalculo.DeInteiro(100 - CONST_PBIO));
 end;
 
 function CalculoCbsIbsService.ObterGrupoDesoneracao(
   const Cst, cClassTrib: string;
-  BaseCalculo, Aliquota: Double;
-  PercentualReducao: DoubleNullable;
+  BaseCalculo, Aliquota: Currency;
+  PercentualReducao: CurrencyNullable;
   AliquotaDivididaPorCem, PossuiPercentualReducao: Boolean
 ): ResultadoTributacaoRegular;
 var
-  aliquotaEfetiva, redutor, tributoDevido: Double;
+  aliquotaEfetiva, tributoDevido, aliquotaPublicada, redutor, um: DecimalCalculo;
+  aliquotaCurrency, tributoCurrency: Currency;
 begin
-
-  aliquotaEfetiva := Aliquota;
+  aliquotaEfetiva := DecimalCalculo.DeCurrency(Aliquota);
+  aliquotaEfetiva := ArredondamentoCalculo.PercentualParaFracao(aliquotaEfetiva);
 
   if PossuiPercentualReducao and not PercentualReducao.IsNull then
   begin
-    redutor := 1 - PercentualReducao.Value;
-    aliquotaEfetiva := Aliquota * redutor;
+    redutor := DecimalCalculo.DeCurrency(PercentualReducao.Value);
+    redutor := ArredondamentoCalculo.PercentualParaFracao(redutor);
+    um := DecimalCalculo.DeInteiro(1);
+    redutor := um.Subtrair(redutor);
+    aliquotaEfetiva := aliquotaEfetiva.Multiplicar(redutor);
   end;
 
-  tributoDevido := BaseCalculo * aliquotaEfetiva;
+  if AliquotaDivididaPorCem then
+    aliquotaEfetiva := PublicarAliquota(aliquotaEfetiva);
+
+  tributoDevido := DecimalCalculo.DeCurrency(BaseCalculo);
+  tributoDevido := tributoDevido.Multiplicar(aliquotaEfetiva);
+  tributoDevido := ArredondamentoCalculo.ValorFiscal(tributoDevido);
 
   if AliquotaDivididaPorCem then
-    aliquotaEfetiva := NumberService.MovePointRight( aliquotaEfetiva, 2);
+    aliquotaPublicada := ArredondamentoCalculo.FracaoParaPercentual(aliquotaEfetiva)
+  else
+    aliquotaPublicada := aliquotaEfetiva;
 
+  aliquotaCurrency := aliquotaPublicada.ParaCurrency;
+  tributoCurrency := tributoDevido.ParaCurrency;
   Result := ResultadoTributacaoRegular.Create(
-    Cst, cClassTrib, BaseCalculo, aliquotaEfetiva, tributoDevido
+    Cst, cClassTrib, BaseCalculo, aliquotaCurrency, tributoCurrency
   );
 end;
 
 function CalculoCbsIbsService.ObterGrupoDiferimento(ValorDiferimento,
-  PercentualDiferimento: DoubleNullable): DiferimentoModel;
+  PercentualDiferimento: CurrencyNullable): DiferimentoModel;
+var
+  percentual, valor: DecimalCalculo;
 begin
   if ValorDiferimento.IsNull or PercentualDiferimento.IsNull then
     Result := DiferimentoModel.NullInstance()
 
   else
-    Result := DiferimentoModel.Create(
-      NumberService.RoundHalfUpTo4( NumberService.MovePointRightCurr(PercentualDiferimento.Value, 2)),
-      NumberService.RoundHalfUpTo2(ValorDiferimento.Value)
-    );
+  begin
+    percentual := DecimalCalculo.DeCurrency(PercentualDiferimento.Value);
+    percentual := ArredondamentoCalculo.AliquotaPublicada(percentual);
+    valor := DecimalCalculo.DeCurrency(ValorDiferimento.Value);
+    valor := ArredondamentoCalculo.ValorFiscal(valor);
+    Result := DiferimentoModel.Create(percentual.ParaCurrency, valor.ParaCurrency);
+  end;
 end;
 
 function CalculoCbsIbsService.ObterGrupoMonofasia(
   const ClassificacaoTrib: ClassificacaoTributariaCalculoModel;
-  Quantidade: Currency; AliquotaAdRemPrincipal, AliquotaAdRemSecundaria, TributoCalculado, TributoDevido,
-  VariacaoPontoPercentual: DoubleNullable
+  Quantidade: Currency; const Aliquota, AliquotaEfetiva: DecimalCalculo;
+  TributoCalculado, TributoDevido: Currency; VariacaoPontoPercentual: CurrencyNullable
 ): ResultadoGrupoMonofasia;
 var
   grupoGMonoPadrao, grupoGMonoReten, grupoGMonoRet: ResultadoGrupoEtapaMonofasia;
   grupoGMonoDiferimento: ResultadoGrupoDiferimentoMonofasia;
-  quantidadeFinal, aliquotaFinal: Double;
+  quantidadePadrao, quantidadeReten, quantidadeRet, aliquotaAdRem,
+  valorDiferimento, percentualDiferimento: DecimalCalculo;
 begin
   if ClassificacaoTrib.InGrupoMonofasiaPadrao then
   begin
-    if not ClassificacaoTrib.InGrupoMonofasiaRet then
+    quantidadePadrao := DecimalCalculo.DeCurrency(Quantidade);
+    if ClassificacaoTrib.InGrupoMonofasiaRet then
     begin
-      quantidadeFinal := Quantidade;
-      aliquotaFinal := AliquotaAdRemPrincipal.Value;
+      quantidadePadrao := quantidadePadrao.Multiplicar(
+        DecimalCalculo.DeCurrency(VariacaoPontoPercentual.Value));
+      quantidadePadrao := ArredondamentoCalculo.PercentualParaFracao(quantidadePadrao);
+      aliquotaAdRem := AliquotaEfetiva;
     end
     else
-    begin
-      quantidadeFinal := (Quantidade * VariacaoPontoPercentual.Value) / 100;
-      aliquotaFinal := AliquotaAdRemSecundaria.Value;
-    end;
+      aliquotaAdRem := Aliquota;
 
+    quantidadePadrao := ArredondamentoCalculo.Aliquota(quantidadePadrao, 4);
+    aliquotaAdRem := ArredondamentoCalculo.AliquotaPublicada(aliquotaAdRem);
     grupoGMonoPadrao := ResultadoGrupoEtapaMonofasia.Create(
-      quantidadeFinal,
-      aliquotaFinal,
-      TributoCalculado.Value
+      quantidadePadrao.ParaCurrency,
+      aliquotaAdRem.ParaCurrency,
+      TributoCalculado
     );
   end
   else
     grupoGMonoPadrao := ResultadoGrupoEtapaMonofasia.NullInstance();
 
   if ClassificacaoTrib.InGrupoMonofasiaReten then
+  begin
+    quantidadeReten := DecimalCalculo.DeCurrency(Quantidade);
+    quantidadeReten := quantidadeReten.Multiplicar(ObterFatorBioCombustivel());
+    quantidadeReten := ArredondamentoCalculo.Aliquota(quantidadeReten, 4);
+    aliquotaAdRem := AliquotaEfetiva;
+    aliquotaAdRem := ArredondamentoCalculo.AliquotaPublicada(aliquotaAdRem);
     grupoGMonoReten := ResultadoGrupoEtapaMonofasia.Create(
-      Quantidade * ObterFatorBioCombustivel(),
-      AliquotaAdRemSecundaria.Value,
-      TributoDevido.Value
-    )
+      quantidadeReten.ParaCurrency,
+      aliquotaAdRem.ParaCurrency,
+      TributoDevido
+    );
+  end
   else
     grupoGMonoReten := ResultadoGrupoEtapaMonofasia.NullInstance();
 
   if ClassificacaoTrib.InGrupoMonofasiaRet then
+  begin
+    quantidadeRet := DecimalCalculo.DeCurrency(Quantidade);
+    quantidadeRet := ArredondamentoCalculo.Aliquota(quantidadeRet, 4);
+    aliquotaAdRem := Aliquota;
+    aliquotaAdRem := ArredondamentoCalculo.AliquotaPublicada(aliquotaAdRem);
     grupoGMonoRet := ResultadoGrupoEtapaMonofasia.Create(
-      Quantidade,
-      AliquotaAdRemPrincipal.Value,
-      TributoDevido.Value
-    )
+      quantidadeRet.ParaCurrency,
+      aliquotaAdRem.ParaCurrency,
+      TributoDevido
+    );
+  end
   else
     grupoGMonoRet := ResultadoGrupoEtapaMonofasia.NullInstance();
 
   if ClassificacaoTrib.InGrupoMonofasiaDiferimento then
+  begin
+    valorDiferimento := DecimalCalculo.DeCurrency(TributoCalculado);
+    valorDiferimento := valorDiferimento.Subtrair(DecimalCalculo.DeCurrency(TributoDevido));
+    percentualDiferimento := ArredondamentoCalculo.FracaoParaPercentual(
+      valorDiferimento.Dividir(DecimalCalculo.DeCurrency(TributoCalculado)));
+    percentualDiferimento := ArredondamentoCalculo.AliquotaPublicada(percentualDiferimento);
     grupoGMonoDiferimento := ResultadoGrupoDiferimentoMonofasia.Create(
-      TributoCalculado.Value - TributoDevido.Value,
-      NumberService.MovePointRightCurr((TributoCalculado.Value - TributoDevido.Value) / TributoCalculado.Value, 2)
-    )
+      valorDiferimento.ParaCurrency,
+      percentualDiferimento.ParaCurrency
+    );
+  end
   else
     grupoGMonoDiferimento := ResultadoGrupoDiferimentoMonofasia.NullInstance();
 
@@ -278,25 +345,29 @@ begin
 end;
 
 function CalculoCbsIbsService.ObterGrupoReducao(
-  AliquotaEfetiva, PercentualReducao: DoubleNullable; AliquotaDivididaPorCem: Boolean
+  AliquotaEfetiva, PercentualReducao: CurrencyNullable; AliquotaDivididaPorCem: Boolean
 ): ReducaoAliquotaModel;
 var
-  aliquotaEfet: Double;
+  pAliqEfet, pRedAliq: Currency;
+  valorDecimal: DecimalCalculo;
 begin
   if AliquotaEfetiva.IsNull or PercentualReducao.IsNull then
     Result := ReducaoAliquotaModel.NullInstance()
 
   else
   begin
-    if not AliquotaEfetiva.IsNull and AliquotaDivididaPorCem then
-      aliquotaEfet := NumberService.MovePointRight(AliquotaEfetiva.Value, 2)
+    if AliquotaDivididaPorCem then
+      pAliqEfet := AliquotaEfetiva.Value
     else
-      aliquotaEfet := AliquotaEfetiva.Value;
+    begin
+      valorDecimal := DecimalCalculo.DeCurrency(AliquotaEfetiva.Value);
+      valorDecimal := ArredondamentoCalculo.PercentualParaFracao(valorDecimal);
+      pAliqEfet := valorDecimal.ParaCurrency;
+    end;
 
-    Result := ReducaoAliquotaModel.Create(
-      NumberService.MovePointRightCurr(PercentualReducao.Value, 2),
-      aliquotaEfet
-    );
+    pRedAliq := PercentualReducao.Value;
+
+    Result := ReducaoAliquotaModel.Create(pRedAliq, pAliqEfet);
   end;
 end;
 
@@ -306,6 +377,7 @@ function CalculoCbsIbsService.BuscarAliquotaPadrao(
 var
   aliquota: AliquotaResultadoModel;
   cMun, cUF: IntegerNullable;
+  aliquotaDecimal: DecimalCalculo;
 begin
   cMun := IntegerNullable.CreateOrNull(CodigoMunicipio);
   cUF := IntegerNullable.CreateOrNull(CodigoUf);
@@ -319,7 +391,8 @@ begin
     );
 
   try
-    Result := ArredondamentoUtils.DividirPorCem( aliquota.ValorAplicavel );
+    aliquotaDecimal := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(aliquota.ValorAplicavel));
+    Result := aliquotaDecimal.ParaDouble;
   finally
     aliquota.Free();
   end;
@@ -328,6 +401,7 @@ end;
 function CalculoCbsIbsService.BuscarAliquotaReferencia(TipoTributo: TipoTributoEnum; Data: TDate): Double;
 var
   aliquota: CurrencyNullable;
+  aliquotaDecimal: DecimalCalculo;
 begin
   aliquota := FAliquotaReferenciaRepo.ObterPorTipoTributo( TipoTributo, Data );
   if aliquota.IsNull then
@@ -336,7 +410,8 @@ begin
       [Ord(TipoTributo), DateToStr(Data) ]
     );
 
-  Result := ArredondamentoUtils.DividirPorCem( aliquota.Value );
+  aliquotaDecimal := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(aliquota.Value));
+  Result := aliquotaDecimal.ParaDouble;
 end;
 
 function CalculoCbsIbsService.BuscarAliquotaUniformeSetorial(
@@ -344,6 +419,7 @@ function CalculoCbsIbsService.BuscarAliquotaUniformeSetorial(
 ): Double;
 var
   aliquotaUniformeSetorial: CurrencyNullable;
+  aliquotaDecimal: DecimalCalculo;
 begin
   aliquotaUniformeSetorial := FAliquotaAdValoremServicoRepo.ObterAliquotaAdValorem(
     CodioNBS, TipoTributo, ClassificacaoTributariaId, Data
@@ -356,7 +432,8 @@ begin
     if aliquotaUniformeSetorial.IsNull then
       raise Exception.CreateFmt('Alíquota uniforme setorial não encontrada em %s', [ DateService.ParseLocal(Data) ]);
   end;
-  Result := ArredondamentoUtils.DividirPorCem( aliquotaUniformeSetorial.Value );
+  aliquotaDecimal := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(aliquotaUniformeSetorial.Value));
+  Result := aliquotaDecimal.ParaDouble;
 end;
 
 function CalculoCbsIbsService.BuscarPercentualReducao(ClassificacaoTributariaId: Integer; TipoTributo: TipoTributoEnum;
@@ -374,6 +451,7 @@ function CalculoCbsIbsService.BuscarAliquotaFixa(
 ): Double;
 var
   aliquotaFixa: CurrencyNullable;
+  aliquotaDecimal: DecimalCalculo;
 begin
   aliquotaFixa := FAliquotaAdValoremServicoRepo.ObterAliquotaAdValoremPorClassificacaoTributaria(
     TipoTributo, ClassificacaoTributariaId, Data
@@ -381,7 +459,8 @@ begin
   if aliquotaFixa.IsNull then
     raise Exception.CreateFmt('Alíquota fixa não encontrada em %s', [ DateService.ParseLocal(Data) ]);
 
-  Result := ArredondamentoUtils.DividirPorCem( aliquotaFixa.Value );
+  aliquotaDecimal := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(aliquotaFixa.Value));
+  Result := aliquotaDecimal.ParaDouble;
 end;
 
 function CalculoCbsIbsService.Calcular(
@@ -406,26 +485,36 @@ var
   tratTribDesoneracao: TratamentoTributarioEtd; // Adicionado para preencher o grupo gRed, ex: 200024
   resultadoCbsIbsRedDeson: ResultadoCbsIbs;
   classificacaoTrib: ClassificacaoTributariaCalculoModel;
+  classificacaoItem: ClassificacaoTributariaCalculoModel;
   situacaoTributaria: SituacaoTributariaEtd;
   percentualReducao: CurrencyNullable;
   //inputExpressao: ExpressaoInput;
   variaveisBuilder: IVariaveisAvaliadorBuilder;
+  variaveis: VariaveisAvaliador;
   grupoReducao: ReducaoAliquotaModel;
   grupoDesoneracao: ResultadoTributacaoRegular;
   compraGovernamental: TributacaoCompraGovernamentalModel;
   //grupoDiferimento: DiferimentoModel;
   cst, cClassTrib: string;
   possuiAjuste, possuiPercentualReducao, aliquotaDivididaPorCem: Boolean;
+  aliquotaInformadaAplicada: Boolean;
+  aliquotaInformada: CurrencyNullable;
   tipoAliquota: TipoAliquotaEnum;
   //TemTributacaoRegular: Boolean;
 
   valorAjuste, valorRedutor, baseCalculoInformada, quantidade, impostoSeletivoInformado,
   valorAliquotaPadraoOuReferencia, valorAliquotaReferencia, valorAliquotaAdValorem, valorAliquotaAdRem,
-  valorAliquotaAdRemPrincipal, valorAliquotaAdRemSecundaria, variacaoPontoPercentual,
-  valorPercentualReducao, valorAliquota, pBio, pDif, resultadoAliquota, resultadoAliquotaEfetiva,
-  resultadoBaseCalculo, resultadoTributoCalculado, resultadoTributoDevido,
-  resultadoPercentualDiferimento, resultadoValorDiferimento: DoubleNullable;
-  aliquotaFinal: Double;
+  valorPercentualReducao, valorAliquota: DoubleNullable;
+  valorAliquotaAdRemPrincipal, valorAliquotaAdRemSecundaria, variacaoPontoPercentual: CurrencyNullable;
+  resultadoAliquota, resultadoAliquotaEfetiva, resultadoBaseCalculo,
+  resultadoTributoCalculado, resultadoTributoDevido,
+  resultadoPercentualDiferimento, resultadoValorDiferimento: CurrencyNullable;
+  resultadoAliquotaDecimal, resultadoAliquotaEfetivaDecimal, resultadoBaseCalculoDecimal,
+  resultadoTributoCalculadoDecimal, resultadoTributoDevidoDecimal,
+  resultadoPercentualDiferimentoDecimal, resultadoValorDiferimentoDecimal,
+  tributoCalculadoExato, percentualDiferimento: DecimalCalculo;
+  fatorPercentual, aliquotaDecimal, aliquotaPublicadaDecimal, pBio, pDif: DecimalCalculo;
+  aliquotaFinal: Currency;
 begin
   cst := '';
   cClassTrib := '';
@@ -468,12 +557,13 @@ begin
   valorPercentualReducao.SetNull();
   valorAjuste.SetNull();
   valorRedutor.SetNull();
+  percentualReducao := CurrencyNullable.NullInstance();
 
-  baseCalculoInformada.SetValue( Item.BaseCalculo );
-  quantidade.SetValue( Item.Quantidade );
+  baseCalculoInformada.SetValue( Item.BaseCalculo.Value );
+  quantidade.SetValue( Item.QuantidadeEfetiva );
   impostoSeletivoInformado.SetNull();
 
-  if not Item.ImpostoSeletivo.IsNull and (NumberService.RoundHalfUpTo2(ValorImpostoSeletivoCalculado) > 0) then
+  if not Item.ImpostoSeletivo.IsNull then
     impostoSeletivoInformado.SetValue( item.ImpostoSeletivo.ValorImpostoSeletivoInformado );
 
   /////////////////////////////////
@@ -486,8 +576,8 @@ begin
   valorAliquotaAdRemPrincipal.SetNull();
   valorAliquotaAdRemSecundaria.SetNull();
   variacaoPontoPercentual.SetNull();
-  pBio.SetNull();
-  pDif.SetNull();
+  pBio := DecimalCalculo.Zero;
+  pDif := DecimalCalculo.Zero;
   /////////////////////////////////
 
   /////////////////////////////
@@ -499,6 +589,8 @@ begin
   resultadoTributoDevido.SetNull();
   resultadoPercentualDiferimento.SetNull();
   resultadoValorDiferimento.SetNull();
+  resultadoAliquotaDecimal := DecimalCalculo.Zero;
+  resultadoAliquotaEfetivaDecimal := DecimalCalculo.Zero;
   /////////////////////////////
 
   if possuiPercentualReducao then
@@ -506,7 +598,8 @@ begin
     percentualReducao := BuscarPercentualReducao(classificacaoTrib.Id, TipoTributo, Data);
 
 
-    valorPercentualReducao.SetValue( ArredondamentoUtils.DividirPorCem( percentualReducao.Value ) );
+    fatorPercentual := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(percentualReducao.Value));
+    valorPercentualReducao.SetValue( fatorPercentual.ParaDouble );
   end;
 
   tipoAliquota := TipoAliquotaEnum( IndexText(classificacaoTrib.TipoAliquota,
@@ -514,17 +607,35 @@ begin
      'Aliquotas Combinadas (Ad Valorem e Ad Rem)']
   ));
 
+  // Ajuste para 510001: o Java forca o tipo "Padrao" (CalculoCbsIbsService.java:209-215).
+  if classificacaoTrib.Codigo = '510001' then
+    tipoAliquota := taPadrao;
+
+  aliquotaInformada := ObterAliquotaNominal(TipoTributo, Item);
+  aliquotaInformadaAplicada := False;
   aliquotaDivididaPorCem := False;
   case tipoAliquota of
     taPadrao:
       begin
-        valorAliquota.SetValue( BuscarAliquotaPadrao( TipoTributo, CodigoUF, CodigoMun, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaPadrao( TipoTributo, CodigoUF, CodigoMun, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
     taUniformeNacional:
       begin
-        valorAliquota.SetValue( BuscarAliquotaReferencia( TipoTributo, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaReferencia( TipoTributo, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
@@ -535,26 +646,47 @@ begin
         begin
           valorAliquotaAdRemPrincipal.SetValue( CONST_ALIQUOTA_GASOLINA_TIPO_A );
           valorAliquotaAdRemSecundaria.SetValue( CONST_ALIQUOTA_EAC );
-          pBio.SetValue( ArredondamentoUtils.DividirPorCem( CONST_PBIO ));
-          pDif.SetValue( ArredondamentoUtils.DividirPorCem( CONST_PDIF ));
-          variacaoPontoPercentual.SetValue( CONST_ALIQUOTA_EAC );
+          pBio := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeInteiro(CONST_PBIO));
+          pDif := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeInteiro(CONST_PDIF));
+          variacaoPontoPercentual.SetValue( CONST_VARIACAO_EAC );
         end
         else
         begin
-          valorAliquota.SetValue( BuscarAliquotaUniformeSetorial( Item.NBS, TipoTributo, classificacaoTrib.Id, Data ));
+          if not aliquotaInformada.IsNull then
+          begin
+            valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+            aliquotaInformadaAplicada := True;
+          end
+          else
+            valorAliquota.SetValue( BuscarAliquotaUniformeSetorial( Item.NBS, TipoTributo, classificacaoTrib.Id, Data ));
           aliquotaDivididaPorCem := True;
         end;
       end;
 
     taFixa:
       begin
-        valorAliquota.SetValue( BuscarAliquotaFixa( TipoTributo, classificacaoTrib.Id, Data ));
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+        end
+        else
+          valorAliquota.SetValue( BuscarAliquotaFixa( TipoTributo, classificacaoTrib.Id, Data ));
         aliquotaDivididaPorCem := True;
       end;
 
     taSemAliquota:
-      // fixar o valor 0 no tratamento tributário, por enquanto
-      valorAliquota.SetValue( ZeroValue );
+      begin
+        if not aliquotaInformada.IsNull then
+        begin
+          valorAliquota.SetValue( PercentualNominalParaFracao(aliquotaInformada.Value) );
+          aliquotaInformadaAplicada := True;
+          aliquotaDivididaPorCem := True;
+        end
+        else
+          // fixar o valor 0 no tratamento tributário, por enquanto
+          valorAliquota.SetValue( ZeroValue );
+      end;
 
     taAliquotaCombinada:
       // para fazer
@@ -578,15 +710,37 @@ begin
     .AliquotaAdRemPrincipal(valorAliquotaAdRemPrincipal.Value)
     .AliquotaAdRemSecundaria(valorAliquotaAdRemSecundaria.Value)
     .VariacaoPontoPercentual(variacaoPontoPercentual.Value)
-    .PBio(pBio.Value)
-    .PercentualDiferimento(pDif.Value);
+    .SetPBio(pBio)
+    // No Java o pDif alimenta a mesma variavel do percentual de diferimento.
+    .SetPercentualDiferimento(pDif);
 
   //putExpressao := exprBuilder.Build();
 
+  // As aliquotas e o pDif publicados internamente ficam em percentual (Currency); os
+  // grupos convertem para fracao apenas as aliquotas ao replicar as formulas do Java.
   {$REGION 'Aliquota'}
-  if not expressaoAliquota.IsNullOrWhiteSpace() then
-    resultadoAliquota.SetValue( FAvaliador.Evaluate( expressaoAliquota.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA ));
-  variaveisBuilder.Aliquota(resultadoAliquota.Value);
+  if aliquotaInformadaAplicada and not ExpressaoUsaAliquota(expressaoAliquota.Value) then
+  begin
+    // A aliquota nominal informada prevalece sobre uma expressao fixa persistida,
+    // como "0" ou "2.08/100".
+    resultadoAliquotaDecimal := PercentualNominalParaFracaoDecimal(aliquotaInformada.Value);
+    if aliquotaDivididaPorCem then
+      resultadoAliquotaDecimal := PublicarAliquota(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.FracaoParaPercentual(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.AliquotaPublicada(aliquotaPublicadaDecimal);
+    resultadoAliquota.SetValue(aliquotaPublicadaDecimal.ParaCurrency);
+  end
+  else if not expressaoAliquota.IsNullOrWhiteSpace() then
+  begin
+    variaveis := variaveisBuilder.Build();
+    resultadoAliquotaDecimal := FAvaliador.Evaluate( expressaoAliquota.Value, variaveis );
+    if aliquotaDivididaPorCem then
+      resultadoAliquotaDecimal := PublicarAliquota(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.FracaoParaPercentual(resultadoAliquotaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.AliquotaPublicada(aliquotaPublicadaDecimal);
+    resultadoAliquota.SetValue(aliquotaPublicadaDecimal.ParaCurrency);
+  end;
+  variaveisBuilder.SetAliquota(resultadoAliquotaDecimal);
   {$ENDREGION}
 
   {$REGION 'AliquotaEfetiva'}
@@ -594,10 +748,16 @@ begin
   // de aliquota efetiva (espelho de CalculoCbsIbsService.java variaveis1).
   variaveisBuilder.PRedutorCompraGov(PRedutorCompraGov);
   if not expressaoAliquotaEfetiva.IsNullOrWhiteSpace() then
-    resultadoAliquotaEfetiva.SetValue(
-      FAvaliador.Evaluate( expressaoAliquotaEfetiva.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA )
-    );
-  variaveisBuilder.AliquotaEfetiva(resultadoAliquotaEfetiva.Value);
+  begin
+    variaveis := variaveisBuilder.Build();
+    resultadoAliquotaEfetivaDecimal := FAvaliador.Evaluate( expressaoAliquotaEfetiva.Value, variaveis );
+    if aliquotaDivididaPorCem then
+      resultadoAliquotaEfetivaDecimal := PublicarAliquota(resultadoAliquotaEfetivaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.FracaoParaPercentual(resultadoAliquotaEfetivaDecimal);
+    aliquotaPublicadaDecimal := ArredondamentoCalculo.AliquotaPublicada(aliquotaPublicadaDecimal);
+    resultadoAliquotaEfetiva.SetValue(aliquotaPublicadaDecimal.ParaCurrency);
+  end;
+  variaveisBuilder.SetAliquotaEfetiva(resultadoAliquotaEfetivaDecimal);
   {$ENDREGION}
 
   {$REGION 'BaseCalculo'}
@@ -606,46 +766,70 @@ begin
     .BaseCalculoInformada(baseCalculoInformada.Value )
     .ImpostoSeletivoCalculado(ValorImpostoSeletivoCalculado);
 
-  resultadoBaseCalculo.SetValue( FAvaliador.Evaluate( expressaoBaseCalculo.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA));
-
-  if NumberService.RoundHalfUpTo2(resultadoBaseCalculo.Value) < ZeroValue then
+  variaveis := variaveisBuilder.Build();
+  resultadoBaseCalculoDecimal := FAvaliador.Evaluate( expressaoBaseCalculo.Value, variaveis);
+  if not tratamentoTrib.InPossuiMonofasia then
+    resultadoBaseCalculoDecimal := ArredondamentoCalculo.ValorFiscal(resultadoBaseCalculoDecimal);
+  if resultadoBaseCalculoDecimal.MenorQue(DecimalCalculo.Zero) then
   begin
-    resultadoBaseCalculo.SetValue( ZeroValue );
+    resultadoBaseCalculoDecimal := DecimalCalculo.Zero;
             // aqui deveria ser lançada uma exceção
             // flexibilidade para a plataforma
   end;
 
-  variaveisBuilder.BaseCalculo(resultadoBaseCalculo.Value);
+  resultadoBaseCalculo.SetValue( resultadoBaseCalculoDecimal.ParaCurrency );
+  variaveisBuilder.SetBaseCalculo(resultadoBaseCalculoDecimal);
   {$ENDREGION}
 
   {$REGION 'TributoCalculado'}
-  resultadoTributoCalculado.SetValue( FAvaliador.Evaluate(
-    expressaoTributoCalculado.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA
-  ));
+  variaveis := variaveisBuilder.Build();
+  tributoCalculadoExato := FAvaliador.Evaluate(expressaoTributoCalculado.Value, variaveis);
+  resultadoTributoCalculadoDecimal := ArredondamentoCalculo.ValorFiscal(tributoCalculadoExato);
+  resultadoTributoCalculado.SetValue( resultadoTributoCalculadoDecimal.ParaCurrency );
 
-  if NumberService.RoundHalfUpTo2(resultadoTributoCalculado.Value) < ZeroValue then
-    resultadoTributoCalculado.SetValue( ZeroValue );
-
-  variaveisBuilder.TributoCalculado(resultadoTributoCalculado.Value);
+  // O tributo devido e a monofasia usam o valor publicado; o diferimento usa o exato.
+  variaveisBuilder.SetTributoCalculado(resultadoTributoCalculadoDecimal);
   {$ENDREGION}
 
   {$REGION 'TributoDevido'}
   if not ExpressaoTributoDevido.IsNullOrWhiteSpace() then
-    resultadoTributoDevido.SetValue(FAvaliador.Evaluate(expressaoTributoDevido.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA));
+  begin
+    variaveis := variaveisBuilder.Build();
+    resultadoTributoDevidoDecimal := FAvaliador.Evaluate(expressaoTributoDevido.Value, variaveis);
+    resultadoTributoDevidoDecimal := ArredondamentoCalculo.ValorFiscal(resultadoTributoDevidoDecimal);
+    resultadoTributoDevido.SetValue(resultadoTributoDevidoDecimal.ParaCurrency);
+  end;
   {$ENDREGION}
 
   {$REGION 'PercentualDiferimento e ValorDiferimento'}
   if not expressaoPercentualDiferimento.IsNullOrWhiteSpace()
     and not expressaoValorDiferimento.IsNullOrWhiteSpace() then
   begin
-    resultadoPercentualDiferimento.SetValue( FAvaliador.Evaluate(
-      ExpressaoPercentualDiferimento.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA
-    ));
-    variaveisBuilder.PercentualDiferimento(resultadoPercentualDiferimento.Value);
+    variaveis := variaveisBuilder.Build();
+    resultadoPercentualDiferimentoDecimal := FAvaliador.Evaluate(
+      ExpressaoPercentualDiferimento.Value, variaveis
+    );
+    resultadoPercentualDiferimentoDecimal := PublicarAliquota(resultadoPercentualDiferimentoDecimal);
+    // O pDif publicado fica em percentual; a expressao de vDif recebe a fracao.
+    percentualDiferimento := ArredondamentoCalculo.FracaoParaPercentual(resultadoPercentualDiferimentoDecimal);
+    percentualDiferimento := ArredondamentoCalculo.AliquotaPublicada(percentualDiferimento);
+    resultadoPercentualDiferimento.SetValue(percentualDiferimento.ParaCurrency);
+    variaveisBuilder.SetPercentualDiferimento(
+      ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(resultadoPercentualDiferimento.Value)));
+    variaveisBuilder.SetTributoCalculado(tributoCalculadoExato);
 
-    resultadoValorDiferimento.SetValue( FAvaliador.Evaluate(
-      expressaoValorDiferimento.Value, variaveisBuilder.Build(), ArredondamentoUtils.PRECISAO_INTERNA
-    ));
+    variaveis := variaveisBuilder.Build();
+    resultadoValorDiferimentoDecimal := FAvaliador.Evaluate(
+      expressaoValorDiferimento.Value, variaveis
+    );
+    resultadoValorDiferimentoDecimal := ArredondamentoCalculo.ValorFiscal(resultadoValorDiferimentoDecimal);
+    resultadoValorDiferimento.SetValue(resultadoValorDiferimentoDecimal.ParaCurrency);
+
+    // O diferimento e descontado uma unica vez do tributo calculado publicado.
+    resultadoTributoDevidoDecimal := resultadoTributoCalculadoDecimal.Subtrair(resultadoValorDiferimentoDecimal);
+    if resultadoTributoDevidoDecimal.MenorQue(DecimalCalculo.Zero) then
+      resultadoTributoDevidoDecimal := DecimalCalculo.Zero;
+    resultadoTributoDevido.SetValue(resultadoTributoDevidoDecimal.ParaCurrency);
   end;
   {$ENDREGION}
 
@@ -659,19 +843,34 @@ begin
   {$REGION 'Grupo Reducao e Grupo Desoneracao'}
   if TemTributacaoRegular then
   begin
-    if classificacaoTrib.InGrupoReducao then
+    // No fluxo do item com desoneracao, o tratamento principal e o regular; o
+    // tratamento do item (200022/200024, por exemplo) chega em TratamentoTribRegular.
+    // O gRed deve considerar a classificacao do ITEM, nao a regular.
+    classificacaoItem := ClassificacaoTributariaCalculoModel.NullInstance();
+    if not TratamentoTribRegular.IsNull then
+      classificacaoItem := FClassificacoesTribRepo.ObterClassificacaoCalculo(
+        TratamentoTribRegular.IdClassificacaoTributaria);
+
+    if classificacaoTrib.InGrupoReducao or
+       ((TpEnteGov = tegUnassigned) and classificacaoItem.InGrupoReducao) then
     begin
       if TpEnteGov <> tegUnassigned then
       begin
         // Compra governamental: nao suprimir o grupo de reducao com tributacao
         // regular + compra gov (espelho de CalculoCbsIbsService.java v0039).
         grupoReducao := ObterGrupoReducao(
-          resultadoAliquotaEfetiva, valorPercentualReducao, aliquotaDivididaPorCem
+          resultadoAliquotaEfetiva, percentualReducao, aliquotaDivididaPorCem
         );
       end
       else
       begin
-        // Codigo adicional a calculadora para gerar o grupo gred com base no CST, ao WS fez essa validacao, v0029 ainda nao resolveu
+        // DIFERENCA DELIBERADA EM RELACAO AO JAVA v0073.
+        // O Java (CalculoCbsIbsService.java:505) devolve grupoReducao = null em
+        // tributacao regular sem ente governamental. O WS da NFe, porem, rejeita a
+        // nota nesse cenario ("Nao informado o grupo de reducao de aliquota
+        // Estadual"), mesmo com o gTribRegular preenchido. Por isso o ERP mantem o
+        // workaround da v0029 abaixo: recalcula o item sem o tratamento regular e
+        // publica o gRed resultante. Nao suprimir sem antes validar o WS.
         resultadoCbsIbsRedDeson :=  Self.Calcular(
           TipoTributo,
           CodigoUF,
@@ -694,7 +893,7 @@ begin
     grupoDesoneracao := ObterGrupoDesoneracao( cst, cClassTrib,
       resultadoBaseCalculo.Value,
       resultadoAliquota.Value,
-      valorPercentualReducao,
+      percentualReducao,
       aliquotaDivididaPorCem,
       possuiPercentualReducao
     );
@@ -702,14 +901,14 @@ begin
   else
   begin
     if classificacaoTrib.InGrupoReducao then
-      grupoReducao := ObterGrupoReducao(resultadoAliquotaEfetiva, valorPercentualReducao, aliquotaDivididaPorCem)
+      grupoReducao := ObterGrupoReducao(resultadoAliquotaEfetiva, percentualReducao, aliquotaDivididaPorCem)
     else
       grupoReducao := ReducaoAliquotaModel.NullInstance();
 
     grupoDesoneracao := ResultadoTributacaoRegular.NullInstance();
   end;
 
-  {$REGION 'Codigo correspondente a calculadora, como nao passa no WS, fica apenas como registro'}
+  {$REGION 'Regra do Java v0073 (CalculoCbsIbsService.java:505) mantida apenas como registro; o WS da NFe exige o gRed e a regra ativa e a do ramo acima'}
   {
   if not classificacaoTrib.InGrupoReducao or TemTributacaoRegular then
     grupoReducao := ReducaoAliquotaModel.NullInstance()
@@ -729,10 +928,14 @@ begin
 
   if TemTributacaoRegular then
     aliquotaFinal := ZeroValue
-  else if aliquotaDivididaPorCem then
-    aliquotaFinal := NumberService.MovePointRightCurr( NumberService.RoundHalfUpTo4( resultadoAliquota.Value ), 2)
   else
-    aliquotaFinal := NumberService.RoundHalfUpTo4( resultadoAliquota.Value );
+  begin
+    aliquotaDecimal := resultadoAliquotaDecimal;
+    if aliquotaDivididaPorCem then
+      aliquotaDecimal := ArredondamentoCalculo.FracaoParaPercentual(aliquotaDecimal);
+    aliquotaDecimal := ArredondamentoCalculo.AliquotaPublicada(aliquotaDecimal);
+    aliquotaFinal := aliquotaDecimal.ParaCurrency;
+  end;
 
   compraGovernamental := ObterGrupoCompraGov(
     TpEnteGov,
@@ -745,29 +948,86 @@ begin
     aliquotaFinal,
     resultadoBaseCalculo,
     quantidade.Value,
-    IfThen(TemTributacaoRegular, ZeroValue, resultadoTributoCalculado.Value),
-    IfThen(TemTributacaoRegular, ZeroValue, resultadoTributoDevido.Value),
+    NumberService.IfThenCurr(TemTributacaoRegular, ZeroValue, resultadoTributoCalculado.Value),
+    NumberService.IfThenCurr(TemTributacaoRegular, ZeroValue, resultadoTributoDevido.Value),
     grupoReducao,
     grupoDesoneracao{e isso mesmo, na calculadora java esta assim},
     compraGovernamental,
     ObterGrupoDiferimento(resultadoValorDiferimento, resultadoPercentualDiferimento),
     ObterGrupoMonofasia(
       classificacaoTrib,
-      quantidade.Value,
-      valorAliquotaAdRemPrincipal,
-      valorAliquotaAdRemSecundaria,
-      resultadoTributoCalculado,
-      resultadoTributoDevido,
+      Item.QuantidadeEfetiva,
+      FracaoDaAliquota(resultadoAliquota),
+      FracaoDaAliquota(resultadoAliquotaEfetiva),
+      resultadoTributoCalculado.Value,
+      resultadoTributoDevido.Value,
       variacaoPontoPercentual
-    ),
-    ''
+    )
   );
+end;
+
+function CalculoCbsIbsService.ObterAliquotaNominal(TipoTributo: TipoTributoEnum;
+  const Item: ItemCalculoInput): CurrencyNullable;
+begin
+  Result := CurrencyNullable.NullInstance();
+
+  if Item.AliquotasNominais.IsNull then
+    Exit;
+
+  case TipoTributo of
+    tbtCBS: Result := Item.AliquotasNominais.Cbs;
+    tbtIBSUF: Result := Item.AliquotasNominais.IbsEstadual;
+    tbtIBSMun: Result := Item.AliquotasNominais.IbsMunicipal;
+    else
+      Result := CurrencyNullable.NullInstance();
+  end;
+end;
+
+class function CalculoCbsIbsService.PercentualNominalParaFracaoDecimal(const Percentual: Currency): DecimalCalculo;
+begin
+  // Percentual (4 casas) -> fracao exata; nao passa por Currency depois da divisao,
+  // para preservar nominais com 3-4 casas percentuais (ex.: 3.285 -> 0.03285).
+  Result := ArredondamentoCalculo.PercentualParaFracao(DecimalCalculo.DeCurrency(Percentual));
+end;
+
+class function CalculoCbsIbsService.PercentualNominalParaFracao(const Percentual: Currency): Double;
+var
+  fracao: DecimalCalculo;
+begin
+  fracao := PercentualNominalParaFracaoDecimal(Percentual);
+  Result := fracao.ParaDouble;
+end;
+
+class function CalculoCbsIbsService.ExpressaoUsaAliquota(const Expressao: string): Boolean;
+var
+  texto: string;
+  i: Integer;
+  c: Char;
+begin
+  Result := False;
+
+  if Trim(Expressao) = '' then
+    Exit;
+
+  // \baliquota\b: troca todo caractere que nao forma palavra por espaco e
+  // procura o token isolado, sem casar com aliquotaEfetiva ou aliquotaAdRem.
+  // Case-sensitive, como o matches do Java.
+  texto := Expressao;
+  for i := 1 to Length(texto) do
+  begin
+    c := texto[i];
+    if not (((c >= 'a') and (c <= 'z')) or ((c >= 'A') and (c <= 'Z'))
+      or ((c >= '0') and (c <= '9')) or (c = '_')) then
+      texto[i] := ' ';
+  end;
+
+  Result := Pos(' aliquota ', ' ' + texto + ' ') > 0;
 end;
 
 function CalculoCbsIbsService.ObterGrupoCompraGov(
   TpEnteGov: TipoEnteGovernamental;
   TipoTributo: TipoTributoEnum;
-  Aliquota, Valor: Double
+  Aliquota, Valor: Currency
 ): TributacaoCompraGovernamentalModel;
 var
   pAliq, vTrib: Currency;
@@ -778,9 +1038,9 @@ begin
     Exit;
   end;
 
-  // A aliquota e armazenada movendo-se a aliquota efetiva duas casas decimais
-  // para a direita (nao divide por 100), conforme CalculoCbsIbsService.java.
-  pAliq := NumberService.MovePointRight(Aliquota, 2);
+  // A aliquota efetiva ja chega publicada em percentual; o Java a obtem com
+  // movePointRight(2) sobre a fracao, sem dividir por 100.
+  pAliq := Aliquota;
   vTrib := Valor;
 
   case TipoTributo of

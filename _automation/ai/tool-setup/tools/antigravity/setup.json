@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "tool": "Antigravity",
+  "toolRoot": ".agents",
+  "stateFile": ".agents/.hwdesktop-antigravity-setup.json",
+  "renderer": "native-markdown-agents",
+  "agentDestination": ".agents/agents",
+  "staticFiles": [],
+  "requiresShared": true
+}

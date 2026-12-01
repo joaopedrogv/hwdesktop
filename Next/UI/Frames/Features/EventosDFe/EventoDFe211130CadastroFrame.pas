@@ -48,9 +48,6 @@ implementation
 
 {$R *.dfm}
 
-uses
-  StatusRegistroEnumUnit;
-
 constructor TfrmEventoDFe211130CadastroFrame.Create(AOwner: TComponent;
   const AHost: IEditorCadastroHost);
 begin
@@ -126,8 +123,6 @@ begin
 
   FreeAndNil(FRascunho);
   FRascunho := EventoDFe211130Etd(AEvento.Clone);
-  // A restauração solicitada na abertura é aplicada somente pela gravação.
-  FRascunho.Ativo := saAtivo;
 
   LimparCampos;
   LimparValidacao;

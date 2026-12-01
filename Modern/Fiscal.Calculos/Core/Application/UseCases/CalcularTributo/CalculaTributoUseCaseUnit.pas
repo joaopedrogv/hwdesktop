@@ -114,7 +114,8 @@ begin
     begin
       item := ROCItemDomain.Create(
         Documento.Itens[I].Numero,
-        Self.ObterImposto(Documento, Documento.Itens[I], Documento.DhFatoGerador)
+        Self.ObterImposto(Documento, Documento.Itens[I], Documento.DhFatoGerador),
+        not Documento.Itens[I].AliquotasNominais.IsNull()
       );
       Result[I] := item;
       Inc(Count);

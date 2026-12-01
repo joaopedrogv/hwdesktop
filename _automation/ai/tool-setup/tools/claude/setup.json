@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "tool": "Claude",
+  "toolRoot": ".claude",
+  "stateFile": ".claude/.modern-ai-setup.json",
+  "renderer": "native-markdown-agents",
+  "agentDestination": ".claude/agents",
+  "staticFiles": [],
+  "requiresShared": true,
+  "skillWrapperDestination": ".claude/skills",
+  "commandSkillWrapperDestination": ".claude/skills"
+}

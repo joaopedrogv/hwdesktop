@@ -58,6 +58,8 @@ function ValidateFilterCriterion(const ACriterion: TFilterCriterion;
   const ADefinition: TFilterDefinition; APath: TFilterPath; out AMessage: string): Boolean;
 function TryParseFilterValue(const AText: string; AValueType: TFilterFieldType; out AValue: TFilterValue): Boolean;
 function FilterValueMatchesFieldType(const AValue: TFilterValue; AValueType: TFilterFieldType): Boolean;
+function CreateCriterion(const AFieldId: string; const AOperator: TFilterOperator;
+  const AValue: TFilterValue): TFilterCriterion;
 
 implementation
 
@@ -485,6 +487,14 @@ begin
   else
     Result := False;
   end;
+end;
+
+function CreateCriterion(const AFieldId: string; const AOperator: TFilterOperator;
+  const AValue: TFilterValue): TFilterCriterion;
+begin
+  Result.FieldId := AFieldId;
+  Result.Operator := AOperator;
+  Result.Values := [AValue];
 end;
 
 end.

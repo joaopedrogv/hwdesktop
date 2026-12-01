@@ -13,6 +13,21 @@ type
     bt_sair: TBitBtn;
     bt_atribuir_prof: TBitBtn;
     DBGrid1: TDBGrid;
+    Panel1: TPanel;
+    lbDataEnvio: TLabel;
+    lbInfDataEnvio: TLabel;
+    lbHoraEnvio: TLabel;
+    lbInfHoraEnvio: TLabel;
+    lbAssunto: TLabel;
+    lbInfAssunto: TLabel;
+    lbCodigo: TLabel;
+    lbInfCodigo: TLabel;
+    lbMensagem: TLabel;
+    lbInfMensagem: TLabel;
+    lbCodTarefa: TLabel;
+    lbInfCodTarefa: TLabel;
+    lbTipoTarefa: TLabel;
+    lbInfTipoTarefa: TLabel;
     procedure bt_sairClick(Sender: TObject);
     procedure bt_atribuir_profClick(Sender: TObject);
   private

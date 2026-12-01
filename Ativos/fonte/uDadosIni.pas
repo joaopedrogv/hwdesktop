@@ -10,7 +10,7 @@ uses
   IdSASLOTP, IdSASLAnonymous, IdSASLExternal, DBCtrls, IBStoredProc, ExtCtrls,
   Forms, Mask, uRecord, Windows, CheckLst, Grids, config_sistema_class, uSetTabelaProcessos, UCrpeClasses, UCrpe32,
   hw_auditoria_class, tabela_processos_class, tabela_processos_usuarios_class, leitura_balanca_peso, EnterantHw, 
-  Buttons, dataset_list, hw_utils, JPEG, MD5, Graphics, Messages, Types;
+  Buttons, dataset_list, hw_utils, JPEG, MD5, Graphics, Messages, Types, Contnrs;
 
 const
   NomeMes: array[1..12] of string = ('Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -798,7 +798,6 @@ type
     vCombProduto: string; // Variavel que indica a empresa está apita a trabalhar com o combustível na Nota Fiscal e Cadastro de Produto.
     vConfGerarBoletoNF: string; // Variavel que ativa a confirmação para gerar o boleto na nota fiscal, caso a variavel seja diferente de S o sistema irá sempre gravar na tabela de boletos
     vInterMensagem: Integer; // Variavel utilizada para checar mensagens de tempo em tempo enviadas pelo HW Força Venda ao sistema Retaguarda
-    vInterMensagemEC: Integer; // Variavel utilizada para checar mensagens de tempo em tempo enviadas pelo E-Commerce ao sistema Retaguarda
     vTipVMob: string; //Variavel utilizada para armazenar o Tipo de Venda padrão do sistema HW Força de Venda
     vVerificaEstMob: string; //Variavel utilizada para Verificar Estoque ao enviar pedidos feitos pelo mobile
     vRepEstoqueMob: string; // Variavel utilizada para Habilitar a repetição do mesmo produto em vendas feitas pelo mobile
@@ -897,6 +896,61 @@ type
     function ReadString(const Section, Ident, Default: string): string; overload;
 
     property Leitor: TStrings read fLeitor write fLeitor;
+  end;
+
+  TMensagem = class
+  private
+    fCodigo: Integer;
+    fMobile: Integer;
+    fDataEnvio: TDateTime;
+    fHoraEnvio: string;
+    fOrigMens: string;
+    fStatusEnv: string;
+    fCodTarefa: Integer;
+    fTipoTarefa: string;
+    fSlaSegTarefa: Integer;
+    fDataTarefaAgendaUlt: TDateTime;
+    fCodPessoa: Integer;
+    fTipoPessoa: string;
+    fCodProfResp: Integer;
+    fAssunto: string;
+    fMensagem: string;
+  public
+    function SetValuesFrom(ADataSet: TDataSet): TMensagem; virtual;
+    property Codigo  : Integer read fCodigo write fCodigo;
+    property DataEnvio: TDateTime read fDataEnvio write fDataEnvio;
+    property HoraEnvio: string read fHoraEnvio write fHoraEnvio;
+    property OrigMens: string read fOrigMens write fOrigMens;
+    property StatusEnv: string read fStatusEnv write fStatusEnv;
+    property CodTarefa: Integer read fCodTarefa write fCodTarefa;
+    property TipoTarefa: string read fTipoTarefa write fTipoTarefa;
+    property SlaSegTarefa: Integer read fSlaSegTarefa write fSlaSegTarefa;
+    property DataTarefaAgendaUlt: TDateTime read fDataTarefaAgendaUlt write fDataTarefaAgendaUlt;
+    property CodPessoa: Integer read fCodPessoa write fCodPessoa;
+    property TipoPessoa: string read fTipoPessoa write fTipoPessoa;
+    property CodProfResp: Integer read fCodProfResp write fCodProfResp;
+    property Mobile  : Integer read fMobile write fMobile;
+    property Assunto : string read fAssunto write fAssunto;
+    property Mensagem: string read fMensagem write fMensagem;
+  end;
+
+  TMensagemList = class(TObjectList)
+  private
+    function GetItem(Index: Integer): TMensagem;
+    procedure SetItem(Index: Integer; const Value: TMensagem);
+  public
+    fIndex: Integer;
+    constructor create;
+    procedure Clear; override;
+    function DeleteR: Boolean;
+    function New: TMensagem;
+    function First: TMensagem;
+    function Last: TMensagem;
+    function Next: TMensagem;
+    function Previous: TMensagem;
+    function ItemSelected: TMensagem;
+    property Items[Index: Integer]: TMensagem read GetItem write SetItem;
+    property ItemIndex: Integer read fIndex;
   end;
 
   TSingleton = class
@@ -1090,12 +1144,14 @@ procedure configuraVisual(DBGrid: TDBGrid; nomeCampo: string);
 procedure DBGridOnTitleClick(DBGrid: TDBGrid; Column: TColumn);
 procedure DBGrid_event_TitleClick(Column: TColumn);
 procedure DBGridOnDrawColumnCell(Sender: TObject; const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+function LerMens(pCodMens: Integer; pIdMobile: Integer): Boolean;
+function VerificarMens(qrBusca: TIBQuery): Boolean;
 function VerificarMensMobile(qrBusca: TIBQuery): Boolean;
 function VerificarMensEcommerce(qrBusca: TIBQuery): Boolean;
 function VerificarMensServicoEnvNot(qrBusca: TIBQuery): Boolean;
 function VerificarMensPagOnline(qrBusca: TIBQuery): Boolean;
-function VerificarDataAssembleia(qrBusca: TIBQuery): Boolean;
 function VerificarMensMensageria(qrBusca: TIBQuery): Boolean;
+function VerificarDataAssembleia(qrBusca: TIBQuery): Boolean;
 function ConsultarMensagemMensageria(pIdMensagem: Integer; pPlataforma: string; pUuid: string): Boolean;
 procedure _GravaConfiguracoesString(NomeVariavel, Valor : string);
 procedure _GravaConfiguracoesDouble(NomeVariavel : string; Valor : Double);
@@ -1199,6 +1255,7 @@ function AtualizarControles(cQuery: TIBQuery; pTipo: tTipoOpControle; cCodContro
 procedure verificarCTP_Pendentes_Unificacao(cQuery: TIBQuery; cCodEmpresa: Integer = 0; cComitar: boolean = true);
 procedure verificarControleCreditos_Pendentes_Unificacao(cQuery: TIBQuery; cCodCred: Integer; cCodEmpresa: Integer; cCodLanc: Integer);
 procedure verificarControleCheque_Pendentes_Unificacao(cQuery: TIBQuery; cCodCheque: Integer; cCodEmpresa: Integer; cCodLanc: Integer);
+procedure apagarMensagensAntigas(cQuery: TIBQuery);
 function ffloat_fb(Adouble: Double): string; 
 function Split(const Str: string; Delimiter: string = '|'; pRemoveFirstLineCaseEmpty: Boolean = True): TStringList;
 function SplitS(const Str: string; Delimiter: string = '|'; pRemoveFirstLineCaseEmpty: Boolean = True): TStrings; overload;
@@ -1722,6 +1779,7 @@ function cod_empresa: Integer;
   property UniqueInstanceName: string read unique_instance;
   property dbComponents: TDbComponents read FdbComponents write FdbComponents;
 var
+      vMens: TMensagemList;
       CodClienteSendEmail: Integer;
       NDocSendEmail: string;
       TipoDocSendEmail: string;
@@ -1915,16 +1973,18 @@ var
       diaFFinanceiro: TDate; //Dia do financeiro fechado
 
       //Variaveis do Sistema HW Força de Venda (Sistema Mobile)
+//      vMens: string; // Texto da Mensagem Consulta pelo sistema Retaguarda
       vMensMob: string; // Texto da Mensagem Mobile Consulta pelo sistema Retaguarda
       vMensEC: string; // Texto da Mensagem E-Commerce Consulta pelo sistema Retaguarda
       vMensFinanc: string; // Texto da Mensagem Financeiro Consulta pelo sistema Retaguarda
       vMensPagOnline: string; // Texto da Mensagem Pag Online Consulta pelo sistema Retaguarda
-      vMensMensageria: string; // Texto da Mensagem Mensageria Consulta pelo sistema Retaguarda
-		vQuantMensMob: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas ao sistema Retaguarda
+      vMensMens: string; // Texto da Mensagem Mensageria Consulta pelo sistema Retaguarda
+//		vQuantMens: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas ao sistema Retaguarda
+      vQuantMensMob: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas ao sistema Retaguarda
       vQuantMensEC: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas ao sistema Retaguarda
       vQuantMensFinanc: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas pelo serviço Notifações do Financeiro
       vQuantMensPagOnline: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas pelo serviço Pag Online
-      vQuantMensMensageria: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas pelo serviço Mensageria 
+      vQuantMensMens: Integer; // Variavel utilizada para armazenar a quantidade de mensagens enviadas pelo serviço Mensageria
       
       //Variaveis do Automacao
       vTipoForm: integer; //Variável para indicar se o formulario será Show(padrão) ou ShowModal(indicado para consulta ou inclusão a partir de um form já aberto)
@@ -2076,7 +2136,7 @@ uses
   CaptionedDockTree, IBCustomDataSet, Printers, SHFolder, IdAttachment,
   IdAttachmentFile, IdAntiFreezeBase, IdAntiFreeze, uPadrao, Clipbrd, WordXP,
   uPOSVirtualDados, StrUtils, uColunasExcelAtivos, uSetConfiguracaoSistema, Menus,
-  Contnrs, uPesqPros_lote, senhas_class, uClasseConexao, solicitacoes_acesso_class,
+  uPesqPros_lote, senhas_class, uClasseConexao, solicitacoes_acesso_class,
   uEscolhaProdutosIni, uEditorHtml, uVisualizarHtml, hw_win_utils,
   hw_boleto_utils, uAlterarChassiPlaca, UVincMateriasPrimas, hw_print_utils,
   hw_pdf_utils, udtmAtivo, TlHelp32, CommCtrl, ProcessosSetupUnit, ShellAPI, uContato, uClasseTagMacro,
@@ -7548,6 +7608,8 @@ begin
   vContador := 0;
 
   vProduto.LeituraPesoBalanca := TLeituraPesoBalanca.Create(nil);
+  vMens := TMensagemList.Create;
+
   vProduto.AHandle := 0;
   vContasAReceber.AHandle := 0;
   vNFConsumidor.AHandle := 0;
@@ -7570,6 +7632,8 @@ begin
     FreeAndNil(ALeituraPesoBalanca);
     vProduto.LeituraPesoBalanca := nil;
   end;
+
+  FreeAndNil(vMens);
 
   FreeAndNil(FdbComponents);
 
@@ -15093,6 +15157,57 @@ begin
 //  end;
 end;
 
+function TSingleton.LerMens(pCodMens: Integer; pIdMobile: Integer): Boolean;
+var
+  Con: TConexao;
+  vDataHoraBanco: TDateTime;
+begin
+  Result := False;
+
+  Con := TConexao.Create(dtmAtivo.bancoHw);
+  try
+    try
+      if not vDadosIni.PesqPros('MOB014', 'ALTERAR', '', 'MENSAGEM_MOB', IntToStr(pCodMens), Con.QrAux, False) then
+        Exit;
+
+      vDataHoraBanco := getDataHoraBanco(Con.QrAux);
+
+      Con.QrAux.Close;
+      Con.QrAux.SQL.Text := ' UPDATE MENSAGEM_MOB SET ' +
+        ' COD_US_LEU = :COD_US_LEU, ' +
+        ' DATA_RECEPCAO = :DATA_RECEPCAO, ' +
+        ' HORA_RECEPCAO = :HORA_RECEPCAO ' +
+        ' WHERE IDSEQM = :IDSEQM ' +
+        ' AND IDMOBILE = :IDMOBILE ' +
+        ' AND COD_EMPRESA = :COD_EMPRESA ';
+      Con.QrAux.ParamByName('idseqm').AsInteger := pCodMens;
+      Con.QrAux.ParamByName('idmobile').AsInteger := pIdMobile;
+      Con.QrAux.ParamByName('cod_empresa').AsInteger := cod_empresa;
+      Con.QrAux.ParamByName('cod_us_leu').AsString := IntToStr(vDadosIni.vCodUsuario);
+      Con.QrAux.ParamByName('data_recepcao').AsString := FormatDateTime('DD/MM/YYYY', vDataHoraBanco);
+      Con.QrAux.ParamByName('hora_recepcao').AsString := FormatDateTime('HH:MM', vDataHoraBanco);
+      Con.QrAux.ExecSQL;
+
+      vDadosIni.GravaAuditoria('MOB014', 'SALVAR', 'SUCESSO', 'MENSAGEM_MOB', IntToStr(pCodMens), Con.QrAux);
+
+      if Con.QrAux.Transaction.InTransaction then
+        Con.QrAux.Transaction.Commit;
+
+      Result := True;
+    except on E: Exception do
+       begin
+         vDadosIni.GravaAuditoria('MOB014', 'SALVAR', 'FALHA', 'MENSAGEM_MOB', IntToStr(pCodMens), Con.QrAux);
+         Application.MessageBox(PChar('Erro ao ler mensagem: ' + pchar(e.Message)), 'Atenção', MB_ICONERROR + MB_OK);
+         registraErro('Erro ao ler mensagem: ' + e.Message);
+         Result := False;
+       end;
+     end;
+  finally
+    if Assigned(Con) then
+    	FreeAndNil(Con);
+  end;
+end;
+
 function TSingleton.verificarLiberacaoPesqPros(vCodLiberacao: Integer; qrBusca: TIBQuery; var vUsuario: string; var vSenha: string): boolean;
 begin
 	Result := False;
@@ -20837,7 +20952,8 @@ function TSingleton.retornaArrayContato(
   pOrigem: TOrigemEnv;
   pTestarMensageria: boolean = True): arraycontato;
 var
-  Con: TConexao;vHabKentro: Boolean;
+  Con: TConexao;
+  vHabKentro: Boolean;
   vTemp: string;
 	vIdentificacao: string;
   vEmail: string;
@@ -27420,7 +27536,139 @@ begin
 
 end;
 
+function TSingleton.VerificarMens(qrBusca: TIBQuery): Boolean;
+var
+  vDataHoraBanco: TDateTime;
+  vDataTarefa: TDateTime;
+  vQtde: Integer;
+begin
+  try
+    result := false;
+
+    vMensMens := '';
+    vQuantMensMens := 0;
+
+    vDataHoraBanco := getDataHoraBanco(qrBusca);
+
+    qrBusca.Close;
+    qrBusca.SQL.Text :=
+      ' select distinct * from ( ' +
+      '   select mensagem_mob.*, ' +
+      '   mobile.descricao_mob, usuario_envio.nome_vendedor as usuario_envio, usuario_leu.nome_vendedor as usuario_leu,  msg_tipo_tarefa.sla_seg_tarefa from mensagem_mob ' +
+      '   left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+		'   left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ' +
+      '   where mensagem_mob.data_recepcao is null ' +
+      '   and mensagem_mob.hora_recepcao is null ' +
+      '   and mensagem_mob.ativo = 1 ' +
+      '   and case when (mensagem_mob.cod_prof_resp > 0) then ' +
+      '              usuario_envio_resp.nome_vendedor ' +
+      '            when (mensagem_mob.tipo_us_dest = ''CI'') then ' +
+      '              colaborador_dest.nome_vendedor ' +
+      '            when (mensagem_mob.tipo_us_dest = ''CE'') then ' +
+      '  	         clientes_dest.nome_cliente ' +
+      '		       else ' +
+      '		    	   mensagem_mob.us_dest ' +
+      '       end = :para ' +
+      '   and mensagem_mob.cod_empresa = :cod_empresa ' +
+      '   and mensagem_mob.data_envio >= :data_envio ' +
+      '   union all ' +
+      '   select mensagem_mob.*, ' +
+      '   mobile.descricao_mob, usuario_envio.nome_vendedor as usuario_envio, usuario_leu.nome_vendedor as usuario_leu,  msg_tipo_tarefa.sla_seg_tarefa from mensagem_mob ' +
+      '   left join mobile on mobile.idmobile = mensagem_mob.idmobile and mobile.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador usuario_envio on usuario_envio.cod_vendedor = mensagem_mob.us_envio and usuario_envio.cod_empresa = mensagem_mob.cod_empresa ' +
+		'   left join colaborador usuario_leu on usuario_leu.cod_vendedor = mensagem_mob.cod_us_leu and usuario_leu.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador colaborador_dest on colaborador_dest.cod_vendedor = mensagem_mob.cod_us_dest and colaborador_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join clientes clientes_dest on clientes_dest.cod_cliente = mensagem_mob.cod_us_dest and clientes_dest.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join colaborador usuario_envio_resp on usuario_envio_resp.cod_vendedor = mensagem_mob.cod_prof_resp and usuario_envio_resp.cod_empresa = mensagem_mob.cod_empresa ' +
+      '   left join msg_tipo_tarefa on msg_tipo_tarefa.id = mensagem_mob.id_msg_tipo_tarefa ' +
+      '   where mensagem_mob.data_recepcao is null ' +
+      '   and mensagem_mob.hora_recepcao is null ' +
+      '   and mensagem_mob.ativo = 1 ' +
+      '   and mensagem_mob.cod_tarefa > 0 ' +
+      '   and mensagem_mob.cod_prof_resp is null ' +
+      '   and mensagem_mob.cod_empresa = :cod_empresa ' +
+      '   and mensagem_mob.data_envio >= :data_envio ' +
+      ' ) ' +
+      ' order by 1 desc ';
+    qrBusca.ParamByName('para').AsString := vNomeFuncionario;
+    qrBusca.ParamByName('cod_empresa').AsInteger := StrToInt(codEmpresa);
+    qrBusca.ParamByName('data_envio').AsDateTime := Date - 30;
+    qrBusca.open;
+    qrBusca.FetchAll;
+
+    ultimasql := qrBusca.SQL.Text;
+
+    if not qrBusca.IsEmpty then
+    begin
+      vMens.Clear;
+      vQtde := vMens.Count;
+
+      qrBusca.First;
+      while not qrBusca.Eof do
+      begin
+        if (qrBusca.FieldByName('ORIG_MENS').AsString = 'A')
+        	and ((qrBusca.FieldByName('STATUS_ENV').AsString = 'NO') or (qrBusca.FieldByName('STATUS_ENV').AsString = 'EP'))
+         and ((qrBusca.FieldByName('COD_TAREFA').AsInteger > 0) or (trim(qrBusca.FieldByName('TIPO_TAREFA').AsString) <> '')) then
+        begin
+          vQuantMensMens := vQuantMensMens + 1;
+        end;
+        
+        vMens.New.SetValuesFrom(TDataSet(qrBusca));
+        
+        qrBusca.Next;
+      end;
+
+      if (vQtde <= 0) and (vMens.Count > 0) then
+        vMens.First;
+
+      if (vQuantMensMens > 0) then
+        vMensMens := 'Tarefas pend: ' + IntToStr(vQuantMensMens);
+
+     result := true;
+    end;
+
+  except
+    on e: exception do
+    begin
+      Result := False;
+      Application.MessageBox(pchar('Erro ao verificar Mensagens. Erro: ' +
+        e.message), 'Atenção', 0 + 64);
+      registraErro('function TSingleton.VerificarMens Erro: ' + e.Message);
+    end;
+  end;
+end;
+
+procedure TSingleton.apagarMensagensAntigas(cQuery: TIBQuery);
+begin
+  try
+    cQuery.Close;
+    cQuery.SQL.Text :=
+      ' delete from mensagem_mob ' +
+      ' where cod_empresa = :cod_empresa ' +
+      ' and data_envio < :data_envio ';
+    cQuery.ParamByName('cod_empresa').AsInteger := StrToInt(codEmpresa);
+    cQuery.ParamByName('data_envio').AsDateTime := Date - 30;
+    cQuery.ExecSQL;
+
+    if cQuery.Transaction.InTransaction then
+      cQuery.Transaction.Commit;
+  except
+    on e: exception do
+    begin
+      Application.MessageBox(pchar('Erro ao Apagar Mensagens Antigas. Erro: ' + e.message), 'Atenção', 0 + 64);
+      registraErro('function TSingleton.apagarMensagensAntigas Erro: ' + e.Message);
+    end;
+  end;
+end;
+
 function TSingleton.VerificarMensEcommerce(qrBusca: TIBQuery): Boolean;
+var
+  vHtml: string;
 begin
   try
     result := false;
@@ -27449,12 +27697,17 @@ begin
 
     if not qrBusca.IsEmpty then
     begin
-      if Length(trim(qrBusca.FieldByName('MENSAGEM').AsString)) >= 190 then
-        vMensEC := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190) + '...'
+      if trim(qrBusca.FieldByName('HTML').AsString) <> '' then
+        vHtml := trim(qrBusca.FieldByName('HTML').AsString)
       else
-        vMensEC := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190);
-      vMensEC := vMensEC + #13 + #13 + 'Para visualizar clique em notificações.';
-//      vMensEC := vMensEC + #13 + #13 + 'Para visualizar as mensagens clique duas vezes neste ícone.';
+        vHtml := trim(qrBusca.FieldByName('MENSAGEM').AsString);
+        
+      if Length(vHtml) >= 190 then
+        vMensEC := Copy(vHtml, 1, 190) + '...'
+      else
+        vMensEC := Copy(vHtml, 1, 190);
+      vMensEC := vMensEC + #13 + ' ' + #13 + 'Para visualizar clique duas na mensagem.';
+
       vQuantMensEC := qrBusca.RecordCount;
       result := true;
     end;
@@ -27471,6 +27724,8 @@ begin
 end;
 
 function TSingleton.VerificarMensMensageria(qrBusca: TIBQuery): Boolean;
+var
+  vHtml: string;
 begin
   try
     result := false;
@@ -27499,13 +27754,18 @@ begin
 
     if not qrBusca.IsEmpty then
     begin
-      if Length(trim(qrBusca.FieldByName('MENSAGEM').AsString)) >= 190 then
-        vMensMensageria := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190) + '...'
+      if trim(qrBusca.FieldByName('HTML').AsString) <> '' then
+        vHtml := trim(qrBusca.FieldByName('HTML').AsString)
       else
-        vMensMensageria := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190);
-      vMensMensageria := vMensMensageria + #13 + #13 + 'Para visualizar clique em notificações.';
-//      vMensPagOnline := vMensPagOnline + #13 + #13 + 'Para visualizar as mensagens clique duas vezes neste ícone.';
-      vQuantMensMensageria := qrBusca.RecordCount;
+        vHtml := trim(qrBusca.FieldByName('MENSAGEM').AsString);
+
+      if Length(vHtml) >= 190 then
+        vMensMens := Copy(vHtml, 1, 190) + '...'
+      else
+        vMensMens := Copy(vHtml, 1, 190);
+      vMensMens := vMensMens + #13 + ' ' + #13 + 'Para visualizar clique duas na mensagem.';
+
+      vQuantMensMens := qrBusca.RecordCount;
       result := true;
     end;
 
@@ -27534,6 +27794,8 @@ begin
 end;
 
 function TSingleton.VerificarMensMobile(qrBusca: TIBQuery): Boolean;
+var
+  vHtml: string;
 begin
   try
     result := false;
@@ -27562,12 +27824,17 @@ begin
 
     if not qrBusca.IsEmpty then
     begin
-      if Length(trim(qrBusca.FieldByName('MENSAGEM').AsString)) >= 190 then
-        vMensMob := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190) + '...'
+      if trim(qrBusca.FieldByName('HTML').AsString) <> '' then
+        vHtml := trim(qrBusca.FieldByName('HTML').AsString)
       else
-        vMensMob := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190);
-      vMensMob := vMensMob + #13 + #13 + 'Para visualizar clique em notificações.';
-//      vMensMob := vMensMob + #13 + #13 + 'Para visualizar as mensagens clique duas vezes neste ícone.';
+        vHtml := trim(qrBusca.FieldByName('MENSAGEM').AsString);
+
+      if Length(vHtml) >= 190 then
+        vMensMob := Copy(vHtml, 1, 190) + '...'
+      else
+        vMensMob := Copy(vHtml, 1, 190);
+      vMensMob := vMensMob + #13 + ' ' + #13 + 'Para visualizar clique duas na mensagem.';
+
       vQuantMensMob := qrBusca.RecordCount;
       result := true;
     end;
@@ -27584,6 +27851,8 @@ begin
 end;
 
 function TSingleton.VerificarMensServicoEnvNot(qrBusca: TIBQuery): Boolean;
+var
+  vHtml: string;
 begin
   try
     result := false;
@@ -27612,12 +27881,17 @@ begin
 
     if not qrBusca.IsEmpty then
     begin
-      if Length(trim(qrBusca.FieldByName('MENSAGEM').AsString)) >= 190 then
-        vMensFinanc := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190) + '...'
+      if trim(qrBusca.FieldByName('HTML').AsString) <> '' then
+        vHtml := trim(qrBusca.FieldByName('HTML').AsString)
       else
-        vMensFinanc := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190);
-      vMensFinanc := vMensFinanc + #13 + #13 + 'Para visualizar clique em notificações.';
-//      vMensFinanc := vMensFinanc + #13 + #13 + 'Para visualizar as mensagens clique duas vezes neste ícone.';
+        vHtml := trim(qrBusca.FieldByName('MENSAGEM').AsString);
+
+      if Length(vHtml) >= 190 then
+        vMensFinanc := Copy(vHtml, 1, 190) + '...'
+      else
+        vMensFinanc := Copy(vHtml, 1, 190);
+      vMensFinanc := vMensFinanc + #13 + ' ' + #13 + 'Para visualizar clique duas na mensagem.';
+
       vQuantMensFinanc := qrBusca.RecordCount;
       result := true;
     end;
@@ -27634,6 +27908,8 @@ begin
 end;
 
 function TSingleton.VerificarMensPagOnline(qrBusca: TIBQuery): Boolean;
+var
+  vHtml: string;
 begin
   try
     result := false;
@@ -27662,12 +27938,17 @@ begin
 
     if not qrBusca.IsEmpty then
     begin
-      if Length(trim(qrBusca.FieldByName('MENSAGEM').AsString)) >= 190 then
-        vMensPagOnline := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190) + '...'
+      if trim(qrBusca.FieldByName('HTML').AsString) <> '' then
+        vHtml := trim(qrBusca.FieldByName('HTML').AsString)
       else
-        vMensPagOnline := Copy(trim(qrBusca.FieldByName('MENSAGEM').AsString), 1, 190);
-      vMensPagOnline := vMensPagOnline + #13 + #13 + 'Para visualizar clique em notificações.';
-//      vMensPagOnline := vMensPagOnline + #13 + #13 + 'Para visualizar as mensagens clique duas vezes neste ícone.';
+        vHtml := trim(qrBusca.FieldByName('MENSAGEM').AsString);
+        
+      if Length(vHtml) >= 190 then
+        vMensPagOnline := Copy(vHtml, 1, 190) + '...'
+      else
+        vMensPagOnline := Copy(vHtml, 1, 190);
+      vMensPagOnline := vMensPagOnline + #13 + ' ' + #13 + 'Para visualizar clique duas na mensagem.';
+
       vQuantMensPagOnline := qrBusca.RecordCount;
       result := true;
     end;
@@ -33474,6 +33755,142 @@ begin
   except
     Self.vExibirAcrescDescPedido := 'Acrescimo, Desconto';
   end;
+end;
+
+{ TMensagemList }
+
+procedure TMensagemList.Clear;
+begin
+  inherited;
+  fIndex := -1;
+end;
+
+constructor TMensagemList.create;
+begin
+  fIndex := -1;
+end;
+
+function TMensagemList.DeleteR: Boolean;
+begin
+  Result := False;
+  if fIndex > -1 then
+  begin
+    Delete(fIndex);
+    if (fIndex - 1) > -1 then
+      fIndex := fIndex - 1;
+    Result := True;
+  end;
+  if Self.Count = 0 then
+    fIndex := -1;
+end;
+
+function TMensagemList.First: TMensagem;
+begin
+  if (Self.Count > 0) then
+  begin
+    fIndex := 0;
+    Result := GetItem(fIndex);
+  end;
+end;
+
+function TMensagemList.GetItem(Index: Integer): TMensagem;
+begin
+  Result := TMensagem(Inherited Items[Index]);
+end;
+
+function TMensagemList.ItemSelected: TMensagem;
+begin
+  Result := GetItem(fIndex);
+end;
+
+function TMensagemList.Last: TMensagem;
+begin
+  if (Self.Count > 0) then
+  begin
+    fIndex := Self.Count - 1;
+    Result := GetItem(fIndex);
+  end;
+end;
+
+function TMensagemList.New: TMensagem;
+begin
+  Result := TMensagem.Create();
+  Add(Result);
+
+  fIndex := Self.Count - 1;
+end;
+
+function TMensagemList.Next: TMensagem;
+begin
+  if (fIndex > -1) and (Self.Count > 0) then
+  begin
+    if (fIndex + 1)  <= (Self.Count -1) then
+      fIndex := fIndex + 1;
+    Result := GetItem(fIndex);
+  end;
+end;
+
+function TMensagemList.Previous: TMensagem;
+begin
+  if (fIndex > -1) and (Self.Count > 0) then
+  begin
+    if (fIndex - 1) >= (0) then
+      fIndex := fIndex - 1;
+    Result := GetItem(fIndex);
+  end;
+end;
+
+procedure TMensagemList.SetItem(Index: Integer; const Value: TMensagem);
+begin
+  Put(Index, Value);
+end;
+
+{ TMensagem }
+
+function TMensagem.SetValuesFrom(ADataSet: TDataSet): TMensagem;
+var
+  vHtml: string;
+begin
+  Result := Self;
+
+  if trim(ADataSet.FieldByName('HTML').AsString) <> '' then
+    vHtml := trim(ADataSet.FieldByName('HTML').AsString)
+  else
+    vHtml := trim(ADataSet.FieldByName('MENSAGEM').AsString);
+
+  fCodigo := ADataSet.FieldByName('IDSEQM').AsInteger;
+  fMobile := ADataSet.FieldByName('IDMOBILE').AsInteger;
+
+  fDataEnvio := ADataSet.FieldByName('DATA_ENVIO').AsDateTime;
+  fHoraEnvio := ADataSet.FieldByName('HORA_ENVIO').AsString;
+
+  fOrigMens := ADataSet.FieldByName('ORIG_MENS').AsString;
+  fStatusEnv := ADataSet.FieldByName('STATUS_ENV').AsString;
+
+  fCodTarefa := ADataSet.FieldByName('COD_TAREFA').AsInteger;
+  fTipoTarefa := ADataSet.FieldByName('TIPO_TAREFA').AsString;
+  fSlaSegTarefa := ADataSet.FieldByName('SLA_SEG_TAREFA').AsInteger;
+
+  if not ADataSet.FieldByName('DATA_AGENDAMENTO').IsNull then
+    fDataTarefaAgendaUlt := ADataSet.FieldByName('DATA_AGENDAMENTO').AsDateTime
+  else if not ADataSet.FieldByName('DATA_ULT_STATUS').IsNull then
+    fDataTarefaAgendaUlt := ADataSet.FieldByName('DATA_ULT_STATUS').AsDateTime
+  else if not ADataSet.FieldByName('DATA_TAREFA').IsNull then
+    fDataTarefaAgendaUlt := ADataSet.FieldByName('DATA_TAREFA').AsDateTime
+  else
+    fDataTarefaAgendaUlt := StrToDate('01/01/2000');
+
+  fCodPessoa := ADataSet.FieldByName('COD_US_DEST').AsInteger;
+  fTipoPessoa := ADataSet.FieldByName('TIPO_US_DEST').AsString;
+
+  fCodProfResp := ADataSet.FieldByName('COD_PROF_RESP').AsInteger;
+
+  fAssunto := ADataSet.FieldByName('ASSUNTO').AsString;
+
+  if Length(vHtml) >= 300 then
+    fMensagem := Copy(vHtml, 1, 300) + '...'
+  else
+    fMensagem := vHtml;
 end;
 
 end.

@@ -9,6 +9,7 @@ inherited frmCadModeloCartas: TfrmCadModeloCartas
   inherited PanelFundo: TPanel
     inherited PanelLeft: TPanel
       inherited PageControl1: TPageControl
+        ActivePage = TabSheet1
         inherited TabSheet1: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
@@ -1250,6 +1251,7 @@ inherited frmCadModeloCartas: TfrmCadModeloCartas
                     Align = alTop
                     BevelOuter = bvNone
                     TabOrder = 3
+                    Visible = False
                     object Label31: TLabel
                       Left = 117
                       Top = 7
@@ -2277,12 +2279,14 @@ inherited frmCadModeloCartas: TfrmCadModeloCartas
                 item
                   Expanded = False
                   FieldName = 'NOME_CTRL'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'ENV_NOTIFICACAO'
                   Title.Caption = 'Enviar Notificacao'
+                  Width = 64
                   Visible = True
                 end>
             end

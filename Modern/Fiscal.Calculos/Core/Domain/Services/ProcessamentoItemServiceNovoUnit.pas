@@ -11,7 +11,9 @@ uses
   IAliquotaAdValoremServicoRepositoryUnit, IAliquotaAdRemProdutoRepositoryUnit, AliquotaImpostoSeletivoModelUnit,
   ICalculoTributoServiceUnit, NcmAplicavelServiceUnit, NbsAplicavelServiceUnit, IClassificacaoTributariaServiceUnit,
   ClassificacaoTributariaModelUnit, TratamentoClassificacaoModelUnit, RedutorCompraGovernamentalServiceUnit,
-  TipoEnteGovernamentalEnumUnit;
+  TipoEnteGovernamentalEnumUnit, IBaseCalculoUnificadaServiceUnit, IntegerNullableUnit, TipoDfeEtdUnit,
+  TipoDfeClassificacaoServiceUnit, ValidacaoNomenclaturaServiceUnit, ModoValidacaoNomenclaturaEnumUnit,
+  AliquotaImpostoSeletivoAnaliseUnit;
 
 type
   ProcessamentoItemService = class(TInterfacedObject, IProcessamentoItemService)
@@ -27,13 +29,21 @@ type
     FAliqAdValoremProdRepo: IAliquotaAdValoremProdutoRepository;
     FAliqAdValoremServRepo: IAliquotaAdValoremServicoRepository;
     FAliqAdRemProdRepo: IAliquotaAdRemProdutoRepository;
+    FAliquotaAnalise: AliquotaImpostoSeletivoAnalise;
     FRedutorCompraGovService: IRedutorCompraGovernamentalService;
     FClassificacaoTributariaService: IClassificacaoTributariaService;
+    FBaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+    FTipoDfeClassificacaoService: TipoDfeClassificacaoService;
+    FValidacaoNomenclaturaService: ValidacaoNomenclaturaService;
     FValidacao: ValidacaoOutput;
     //FClassificacaoRepo: IClassificacaoTributariaRepository;
   private
     procedure ValidarNcmNbs(const Item: ItemCalculoInput; const NCM, NBS: string; Data: TDate);
-    procedure ValidarCST(const Item: ItemCalculoInput; TributoId: TipoTributoEnum; Data: TDate);
+    procedure ValidarCST(const Cst: string; Numero: Integer; TributoId: TipoTributoEnum;
+      Data: TDate); overload;
+    procedure ValidarCST(const Item: ItemCalculoInput; TributoId: TipoTributoEnum;
+      Data: TDate); overload;
+    procedure ValidarAliquotasNominais(const Item: ItemCalculoInput; Data: TDate);
     procedure ValidarQuantidadeEUnidade(const Item: ItemCalculoInput; Aliquota: AliquotaImpostoSeletivoModel);
     procedure ValidarDigitos(const Item: ItemCalculoInput);
     class function DentroLimitesDigitos(const Valor: Double; const MaxInt, MaxFrac: Integer): Boolean; static;
@@ -42,10 +52,17 @@ type
       const TratamentoClass: TratamentoClassificacaoModel; ClassTribId: Integer; Data: TDate
     ): Boolean;
     procedure ValidarClassificacaoTributariaIS(const ClassificacaTrib: ClassificacaoTributariaModel; const cst: string);
+    procedure ValidarVinculoTipoDfe(const TipoDfe: TipoDfeEtd; const Classificacao: ClassificacaoTributariaModel;
+      Data: TDate);
+    procedure ValidarNomenclaturaCbsIbs(const TipoDfe: TipoDfeEtd; const Classificacao: ClassificacaoTributariaModel;
+      const Ncm, Nbs: string; Data: TDate);
   private
-    function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate): TratamentoOperacaoModel;
+    function ObterTratamentoOperacao(const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): TratamentoOperacaoModel;
     function AnalisarAliquotaImpostoSeletivo(const Item: ItemCalculoInput; Data: TDate): AliquotaImpostoSeletivoModel;
     function BuscarValorRedutorFromService(TpEnteGov: TipoEnteGovernamental; const Data: TDate): Currency;
+    function ProcessarItemInterno(const Documento: CalcularTributoInput; const Item: ItemCalculoInput;
+      Data: TDate; const TipoDfe: TipoDfeEtd; const TipoDocumento: IntegerNullable): ProcessamentoItemResult;
   public
     constructor Create(
       ACalculoTributoService: ICalculoTributoService;
@@ -60,9 +77,19 @@ type
       AliqAdValoremServRepo: IAliquotaAdValoremServicoRepository;
       AliqAdRemProdRepo: IAliquotaAdRemProdutoRepository;
       RedutorCompraGovService: IRedutorCompraGovernamentalService;
-      ClassificacaoTributariaService: IClassificacaoTributariaService
+      ClassificacaoTributariaService: IClassificacaoTributariaService;
+      BaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+      TipoDfeClassificacaoService: TipoDfeClassificacaoService;
+      ValidacaoNomenclaturaService: ValidacaoNomenclaturaService
     );
-    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate): ProcessamentoItemResult;
+    destructor Destroy; override;
+    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
+      const TipoDocumento: IntegerNullable): ProcessamentoItemResult; overload;
+    function ProcessarItem(const Documento: CalcularTributoInput; const Item: ItemCalculoInput; Data: TDate;
+      const TipoDfe: TipoDfeEtd): ProcessamentoItemResult; overload;
+    function ValidarBaseCalculoComComponentes(const Documento: CalcularTributoInput;
+      const Item: ItemCalculoInput; const TipoDocumento: IntegerNullable): ItemCalculoInput;
   end;
 
 implementation
@@ -70,54 +97,16 @@ implementation
 uses
   SysUtils, StrUtils, DateUtils,
   CodigosErroValidacao, MunicipioEtdUnit, TributoSituacaoTributariaEtdUnit, OperacaoTributacaoModelUnit,
-  DoubleNullableUnit, NcmEtdUnit, NbsEtdUnit, CurrencyNullableUnit, AliquotaAdRemModelUnit, EValidacaoRTCUnit,
-  EstadosServiceUnit;
+  DoubleNullableUnit, NcmEtdUnit, NbsEtdUnit, CurrencyNullableUnit, EValidacaoRTCUnit,
+  EstadosServiceUnit, ValidacaoBaseCalculoComponentesUnit;
 
 { ProcessamentoItemService }
 
 function ProcessamentoItemService.AnalisarAliquotaImpostoSeletivo(
   const Item: ItemCalculoInput; Data: TDate
 ): AliquotaImpostoSeletivoModel;
-var
-  ncm, nbs, unidadeMedida: string;
-  aliqAdValorem: CurrencyNullable;
-  aliqAdRem: CurrencyNullable;
-  aliquota: AliquotaAdRemModel;
 begin
-  ncm := Trim(Item.NCM);
-  nbs := Trim(Item.NBS);
-  aliqAdRem.SetNull();
-  unidadeMedida := '';
-
-  if Length(ncm) = 8 then
-  begin
-    aliqAdValorem := FAliqAdValoremProdRepo.ObterAliquota(ncm, tbtIS, Data);
-    aliquota := FAliqAdRemProdRepo.ObterAliquotaAdRem(ncm, tbtIS, Data);
-
-    if not aliquota.IsNull() then
-    begin
-      aliqAdRem.SetValue( aliquota.Valor );
-      unidadeMedida := aliquota.UnidadeMedida;
-    end;
-
-    if not aliqAdValorem.IsNull then
-      Result := AliquotaImpostoSeletivoModel.Create(aliqAdValorem, aliqAdRem, unidadeMedida);
-  end
-
-  else if Length(nbs) = 9 then
-  begin
-    aliqAdValorem := FAliqAdValoremServRepo.ObterAliquotaAdValorem(nbs, tbtIS, {null} 0, Data);
-    if not aliqAdValorem.IsNull then
-    begin
-      Result := AliquotaImpostoSeletivoModel.Create(
-        aliqAdValorem, aliqAdRem, ''
-      );
-      Exit;
-    end;
-  end
-
-  else
-    Result := AliquotaImpostoSeletivoModel.NullInstance();
+  Result := FAliquotaAnalise.Analisar(Item, Data);
 end;
 
 function ProcessamentoItemService.BuscarValorRedutorFromService(TpEnteGov: TipoEnteGovernamental;
@@ -149,7 +138,10 @@ constructor ProcessamentoItemService.Create(
   AliqAdValoremServRepo: IAliquotaAdValoremServicoRepository;
   AliqAdRemProdRepo: IAliquotaAdRemProdutoRepository;
   RedutorCompraGovService: IRedutorCompraGovernamentalService;
-  ClassificacaoTributariaService: IClassificacaoTributariaService
+  ClassificacaoTributariaService: IClassificacaoTributariaService;
+  BaseCalculoUnificadaService: IBaseCalculoUnificadaService;
+  TipoDfeClassificacaoService: TipoDfeClassificacaoService;
+  ValidacaoNomenclaturaService: ValidacaoNomenclaturaService
 );
 begin
   FCalculoTributoService := ACalculoTributoService;
@@ -163,14 +155,26 @@ begin
   FAliqAdValoremProdRepo := AliqAdValoremProdRepo;
   FAliqAdValoremServRepo := AliqAdValoremServRepo;
   FAliqAdRemProdRepo := AliqAdRemProdRepo;
+  FAliquotaAnalise := AliquotaImpostoSeletivoAnalise.Create(
+    FAliqAdValoremProdRepo, FAliqAdValoremServRepo, FAliqAdRemProdRepo);
   FRedutorCompraGovService := RedutorCompraGovService;
   FClassificacaoTributariaService := ClassificacaoTributariaService;
+  FBaseCalculoUnificadaService := BaseCalculoUnificadaService;
+  FTipoDfeClassificacaoService := TipoDfeClassificacaoService;
+  FValidacaoNomenclaturaService := ValidacaoNomenclaturaService;
+end;
+
+destructor ProcessamentoItemService.Destroy;
+begin
+  FAliquotaAnalise.Free();
+  FValidacaoNomenclaturaService.Free();
+  FTipoDfeClassificacaoService.Free();
+
+  inherited;
 end;
 
 function ProcessamentoItemService.ValidarClassificacaoTributariaCbsIbs(
   const ClassificacaTrib: ClassificacaoTributariaModel; const cst, ncm, nbs, cClassTrib: string): Boolean;
-var
-  nomeclatura: string;
 begin
   Result := True;
 
@@ -184,58 +188,6 @@ begin
     ));
     Result := False; // Sem cClassTrib nao tem como continuar
     Exit;
-  end;
-
-  nomeclatura := Trim(ClassificacaTrib.Nomeclatura);
-  //cClassTrib := Trim(ClassificacaTrib.Codigo);
-
-  if cClassTrib <> Trim(ClassificacaTrib.Codigo) then
-    FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-      ECOD_CLASSTRIB_INCORRETA, '[cClassTrib %s] incorreta com encontrada [%s]', [ cClassTrib, ClassificacaTrib.Codigo ]
-    ));
-
-  if 'NBS' = nomeclatura then
-  begin
-    if Trim(ncm) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NBS (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'NCM' = nomeclatura then
-  begin
-    if Trim(nbs) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NCM (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'CIB' = nomeclatura then
-  begin
-    if (Trim(ncm) <> '') or (Trim(nbs) <> '') then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de CIB (CBS e IBS)', [cClassTrib]
-      ));
-  end
-  else if 'Nao possui' = nomeclatura then
-  begin
-    if (Trim(ncm) <> '') or (Trim(nbs) <> '') then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s não se aplica a NCM, NBS ou CIB (CBS e IBS)', [cClassTrib]
-      ));
-  end
-  else if 'CIB ou NCM' = nomeclatura then
-  begin
-    if Trim(nbs) <> '' then
-      FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-        ECOD_CLASSTRIB_NAO_SE_APLICA, '%s somente de NCM ou CIB (CBS e IBS)', [cClassTrib]
-      ));
-
-  end
-  else if 'NBS ou NCM' = nomeclatura then
-  else if '' = nomeclatura then
-  else
-  begin
   end;
 
   if ClassificacaTrib.CST <> cst then
@@ -253,21 +205,60 @@ begin
     ));
 end;
 
-procedure ProcessamentoItemService.ValidarCST(const Item: ItemCalculoInput; TributoId: TipoTributoEnum; Data: TDate);
+procedure ProcessamentoItemService.ValidarCST(const Cst: string; Numero: Integer; TributoId: TipoTributoEnum;
+  Data: TDate);
 var
   sitTrib: TributoSituacaoTributariaEtd;
 begin
-  sitTrib := FTributoSituacaoTributariaRepo.Obter(Item.CST, TributoId, Data);
+  sitTrib := FTributoSituacaoTributariaRepo.Obter(Cst, TributoId, Data);
   try
     if (sitTrib = nil) or sitTrib.SituacaoTributaria.IsNull() or (sitTrib.SituacaoTributaria.Codigo = '') then
       FValidacao.Add(
         ValidacaoItemOutput.Create(ECOD_SITUACAO_TRI_NAO_EXISTE,
-          Format('[Item %d]', [Item.Numero])
+          Format('[Item %d]', [Numero])
         )
       );
   finally
     sitTrib.Free();
   end;
+end;
+
+procedure ProcessamentoItemService.ValidarCST(const Item: ItemCalculoInput; TributoId: TipoTributoEnum;
+  Data: TDate);
+begin
+  ValidarCST(Item.CST, Item.Numero, TributoId, Data);
+end;
+
+procedure ProcessamentoItemService.ValidarAliquotasNominais(const Item: ItemCalculoInput; Data: TDate);
+var
+  sitTrib: TributoSituacaoTributariaEtd;
+  cstExigeGrupo: Boolean;
+begin
+  if YearOf(Data) < 2027 then
+  begin
+    if Item.AliquotasNominais.HasAnyValue then
+      raise EValidacaoRTC.Create(CODIGO_ALIQUOTAS_NOMINAIS_INDEVIDAS,
+        'As alíquotas nominais não podem ser informadas para operações com fato gerador anterior a ' +
+        '01/01/2027, pois a calculadora resolve as alíquotas vigentes');
+    Exit;
+  end;
+
+  sitTrib := FTributoSituacaoTributariaRepo.Obter(Item.CST, tbtCBS, Data);
+  try
+    cstExigeGrupo := (sitTrib <> nil) and not sitTrib.SituacaoTributaria.IsNull()
+      and (sitTrib.SituacaoTributaria.Codigo <> '') and sitTrib.SituacaoTributaria.InGrupoIbsCbs;
+  finally
+    sitTrib.Free();
+  end;
+
+  if not cstExigeGrupo then
+    Exit;
+
+  if Item.AliquotasNominais.Cbs.IsNull or Item.AliquotasNominais.IbsEstadual.IsNull
+    or Item.AliquotasNominais.IbsMunicipal.IsNull then
+    raise EValidacaoRTC.Create(CODIGO_ALIQUOTAS_NOMINAIS_NAO_INFORMADAS,
+      'As alíquotas nominais (os três campos cbs, ibsEstadual e ibsMunicipal) devem ser informadas ' +
+      'para operações com fato gerador a partir de 01/01/2027');
 end;
 
 procedure ProcessamentoItemService.ValidarNcmNbs(const Item: ItemCalculoInput;
@@ -310,9 +301,8 @@ procedure ProcessamentoItemService.ValidarQuantidadeEUnidade(const Item: ItemCal
   Aliquota: AliquotaImpostoSeletivoModel);
 begin
   // C08-03: validacao global de quantidade positiva do item (antes restrita ao bloco ad rem).
-  // No Java (processarItem) a quantidade nula recebe default 1 antes desta validacao;
-  // ItemCalculoInput.Quantidade e Single (sem nulo), logo a quantidade informada e usada diretamente.
-  if (Item.Quantidade <= 0) then
+  // No RTC a quantidade ausente assume 1 antes desta validacao (ProcessamentoItemService:96).
+  if not Item.Quantidade.IsNull and (Item.Quantidade.Value <= 0) then
     FValidacao.Add(
       ValidacaoItemOutput.Create( ECOD_VALIDACAO_GENERICA, 'A quantidade do item deve ser maior do que zero')
     );
@@ -321,7 +311,11 @@ begin
   // Imposto Seletivo (espelho de ProcessamentoItemService.validarQuantidadeEUnidade).
   if not Aliquota.IsNull() and Aliquota.AliquotaAdRem.HasValue and not Item.ImpostoSeletivo.IsNull() then
   begin
-    if (Item.ImpostoSeletivo.Quantidade <= 0) then
+    if Item.ImpostoSeletivo.Quantidade.IsNull then
+      FValidacao.Add(
+        ValidacaoItemOutput.Create( ECOD_VALIDACAO_GENERICA, 'A quantidade do Imposto Seletivo deve ser informada para alíquota ad rem')
+      )
+    else if (Item.ImpostoSeletivo.Quantidade.Value <= 0) then
       FValidacao.Add(
         ValidacaoItemOutput.Create( ECOD_VALIDACAO_GENERICA, 'A quantidade do Imposto Seletivo deve ser maior do que zero para alíquota ad rem')
       );
@@ -329,15 +323,6 @@ begin
     if (Trim(Item.ImpostoSeletivo.Unidade) = '') then
       FValidacao.Add(
         ValidacaoItemOutput.Create( ECOD_VALIDACAO_GENERICA, 'A unidade de medida do Imposto Seletivo deve ser informada para alíquota ad rem')
-      );
-
-    if (Trim(Item.ImpostoSeletivo.Unidade) <> Trim(Aliquota.UnidadeMedida)) then
-      FValidacao.Add(
-        ValidacaoItemOutput.CreateFmt(
-          ECOD_VALIDACAO_GENERICA,
-          'A unidade de medida informada %s é diferente da unidade de medida da alíquota %s',
-          [ Item.ImpostoSeletivo.Unidade, Aliquota.UnidadeMedida ]
-        )
       );
   end;
 end;
@@ -378,30 +363,30 @@ end;
 procedure ProcessamentoItemService.ValidarDigitos(const Item: ItemCalculoInput);
 begin
   // C02-01: valores monetarios (13 inteiros / 2 fracionarios).
-  if not DentroLimitesDigitos(Item.BaseCalculo, 13, 2) then
+  if not DentroLimitesDigitos(Item.BaseCalculo.Value, 13, 2) then
     FValidacao.Add(
       ValidacaoItemOutput.Create( ECOD_VALIDACAO_DIGITOS, 'O campo baseCalculo deve ter no máximo 13 dígitos inteiros e 2 decimais')
     );
 
   // C02-02: quantidade (11 inteiros / 4 fracionarios).
-  if not DentroLimitesDigitos(Item.Quantidade, 11, 4) then
+  if not DentroLimitesDigitos(Item.Quantidade.Value, 11, 4) then
     FValidacao.Add(
       ValidacaoItemOutput.Create( ECOD_VALIDACAO_DIGITOS, 'O campo quantidade deve ter no máximo 11 dígitos inteiros e 4 decimais')
     );
 
   if not Item.ImpostoSeletivo.IsNull() then
   begin
-    if not DentroLimitesDigitos(Item.ImpostoSeletivo.BaseCalculo, 13, 2) then
+    if not DentroLimitesDigitos(Item.ImpostoSeletivo.BaseCalculo.Value, 13, 2) then
       FValidacao.Add(
         ValidacaoItemOutput.Create( ECOD_VALIDACAO_DIGITOS, 'O campo baseCalculo do Imposto Seletivo deve ter no máximo 13 dígitos inteiros e 2 decimais')
       );
 
-    if not DentroLimitesDigitos(Item.ImpostoSeletivo.Quantidade, 11, 4) then
+    if not DentroLimitesDigitos(Item.ImpostoSeletivo.Quantidade.Value, 11, 4) then
       FValidacao.Add(
         ValidacaoItemOutput.Create( ECOD_VALIDACAO_DIGITOS, 'O campo quantidade do Imposto Seletivo deve ter no máximo 11 dígitos inteiros e 4 decimais')
       );
 
-    if not DentroLimitesDigitos(Item.ImpostoSeletivo.ImpostoInformado, 13, 2) then
+    if not DentroLimitesDigitos(Item.ImpostoSeletivo.ImpostoInformado.Value, 13, 2) then
       FValidacao.Add(
         ValidacaoItemOutput.Create( ECOD_VALIDACAO_DIGITOS, 'O campo impostoInformado do Imposto Seletivo deve ter no máximo 13 dígitos inteiros e 2 decimais')
       );
@@ -419,9 +404,51 @@ begin
     );
 end;
 
+procedure ProcessamentoItemService.ValidarVinculoTipoDfe(
+  const TipoDfe: TipoDfeEtd;
+  const Classificacao: ClassificacaoTributariaModel;
+  Data: TDate
+);
+begin
+  if TipoDfe.IsNull then
+    Exit;
+
+  FTipoDfeClassificacaoService.ValidarVinculo(
+    TipoDfe, Classificacao.Id, Classificacao.Codigo, 'CBS e IBS', Data);
+end;
+
+procedure ProcessamentoItemService.ValidarNomenclaturaCbsIbs(
+  const TipoDfe: TipoDfeEtd;
+  const Classificacao: ClassificacaoTributariaModel;
+  const Ncm, Nbs: string;
+  Data: TDate
+);
+begin
+  if TipoDfe.IsNull then
+  begin
+    if (Ncm = '') and (Nbs = '') then
+    begin
+      FNcmAplicavelService.Validar(Ncm, Classificacao.Id, Data, 'CBS e IBS');
+      FNbsAplicavelService.Validar(Nbs, Classificacao.Id, Data, 'CBS e IBS');
+    end;
+
+    if Trim(Ncm) <> '' then
+      FNcmAplicavelService.Validar(Ncm, Classificacao.Id, Data, 'CBS e IBS');
+
+    if Trim(Nbs) <> '' then
+      FNbsAplicavelService.Validar(Nbs, Classificacao.Id, Data, 'CBS e IBS');
+
+    Exit;
+  end;
+
+  FValidacaoNomenclaturaService.Validar(
+    TipoDfe.Sigla, Classificacao.Id, Classificacao.Codigo, Ncm, Nbs, 'CBS e IBS', Data, PERMISSIVO);
+end;
+
 function ProcessamentoItemService.ObterTratamentoOperacao(
   const Item: ItemCalculoInput;
-  Data: TDate
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd
 ): TratamentoOperacaoModel;
 var
   {
@@ -432,6 +459,7 @@ var
   tratamentoDeson: TratamentoClassificacaoEtd;
   }
   classificacalCbsIbs: ClassificacaoTributariaModel;
+  classificacaoRegular: ClassificacaoTributariaModel;
   classificacaoIS: ClassificacaoTributariaModel;
   tratamentoCbsIbs: TratamentoClassificacaoModel;
   tratamentoIS: TratamentoClassificacaoModel;
@@ -456,6 +484,8 @@ begin
   classificacalCbsIbs := FClassificacaoTributariaService.ObterClassificacaoTributariaCbsIbs(Item.cClassTrib, Data);
   if not ValidarClassificacaoTributariaCbsIbs(classificacalCbsIbs, cst, ncm, nbs, cClassTrib) then
     Exit;
+
+  ValidarVinculoTipoDfe(TipoDfe, classificacalCbsIbs, Data);
 
   tratamentoCbsIbs := FTratamentoClassRepo.ObterTratamentoClassificacaomodel(classificacalCbsIbs.Id, Data);
   if not ValidarTratamentoClassificacao(tratamentoCbsIbs, classificacalCbsIbs.Id, Data) then
@@ -482,6 +512,8 @@ begin
       if not ValidarClassificacaoTributariaCbsIbs(classificacalCbsIbs, cst, ncm, nbs, cClassTrib) then
         Exit;
 
+      ValidarVinculoTipoDfe(TipoDfe, classificacalCbsIbs, Data);
+
       tratamentoCbsIbs := FTratamentoClassRepo.ObterTratamentoClassificacaomodel(classificacalCbsIbs.Id, Data);
       if not ValidarTratamentoClassificacao(tratamentoCbsIbs, classificacalCbsIbs.Id, Data) then
         Exit;
@@ -500,68 +532,64 @@ begin
   begin
     //if (item.getTributacaoRegular() != null)
         //throw new DesoneracaoInformadaIndevidamenteException(cClassTrib, cst);
+    // O grupo regular nao participa do calculo; seu vinculo e validado quando o tpDoc e informado.
+    if (Item.TributacaoRegular.cClassTrib <> '') and not TipoDfe.IsNull then
+    begin
+      classificacaoRegular := FClassificacaoTributariaService.ObterClassificacaoTributariaCbsIbs(
+        Item.TributacaoRegular.cClassTrib, Data);
+      if not classificacaoRegular.IsNull then
+        ValidarVinculoTipoDfe(TipoDfe, classificacaoRegular, Data);
+    end;
   end;
 
-  if (ncm = '') and (nbs = '') then
+  ValidarNomenclaturaCbsIbs(TipoDfe, classificacalCbsIbs, ncm, nbs, Data);
+
+  if not Item.ImpostoSeletivo.IsNull then
   begin
-    FNcmAplicavelService.Validar(ncm, classificacalCbsIbs.Id, data, 'CBS e IBS');
-    FNbsAplicavelService.Validar(nbs, classificacalCbsIbs.Id, data, 'CBS e IBS');
+    ValidarCST(Item.ImpostoSeletivo.Cst, Item.Numero, tbtIS, Data);
+    classificacaoIS := FClassificacaoTributariaService.ObterClassificacaoTributariaImpostoSeletivo(
+      Item.ImpostoSeletivo.CClassTrib, Data);
+    ValidarClassificacaoTributariaIS(classificacaoIS, Item.ImpostoSeletivo.Cst);
   end;
 
-  if Trim(ncm) <> '' then
-    FNcmAplicavelService.Validar(ncm, classificacalCbsIbs.Id, data, 'CBS e IBS');
+  aliqImpostoSel := AnalisarAliquotaImpostoSeletivo(Item, Data);
 
-  if Trim(nbs) <> '' then
-    FNbsAplicavelService.Validar(nbs, classificacalCbsIbs.Id, data, 'CBS e IBS');
+  if not TipoDfe.IsNull and not TipoDfe.AceitaImpostoSeletivo
+    and not aliqImpostoSel.IsNull then
+    raise EValidacaoRTC.Create(CODIGO_IMPOSTO_SELETIVO_NAO_ADMITIDO_TIPO_DFE, Format(
+      'O tipo de documento fiscal (tpDoc) %d não admite Imposto Seletivo, exigido para %s de código %s',
+      [TipoDfe.Tipo.Value, IfThen(ncm <> '', 'NCM', 'NBS'), IfThen(ncm <> '', ncm, nbs)]
+    ));
 
-  aliqImpostoSel := AnalisarAliquotaImpostoSeletivo( Item, Data );
-
-  if YearOf(Data) >= 2027 then
+  if not aliqImpostoSel.IsNull then
   begin
-    if not aliqImpostoSel.IsNull() then
-    begin
-      if not item.ImpostoSeletivo.IsValid then
-        FValidacao.AddDistinct(ValidacaoItemOutput.CreateFmt(
-          ECOD_IMPOSTO_IS_NAO_INFORMADO, '%s %s - Data %s', [
-            IfThen(ncm <> '', 'NCM', 'NBS'),
-            IfThen(ncm <> '', ncm, nbs),
-            FormatDateTime('dd/MM/yyyy', Data)
-          ]
-        ))
+    if Item.ImpostoSeletivo.IsNull then
+      raise EValidacaoRTC.Create(CODIGO_IMPOSTO_SELETIVO_NAO_INFORMADO, Format(
+        'Dados do Imposto Seletivo devem ser informados para %s %s e data %s',
+        [IfThen(ncm <> '', 'NCM', 'NBS'), IfThen(ncm <> '', ncm, nbs), FormatDateTime('dd/MM/yyyy', Data)]
+      ));
 
-      else
-      begin
-        ValidarQuantidadeEUnidade(item, aliqImpostoSel);
-        ValidarCST( Item, tbtIS, Data );
-        classificacaoIS := FClassificacaoTributariaService.ObterClassificacaoTributariaImpostoSeletivo(
-          Item.ImpostoSeletivo.CClassTrib, Data
-        );
-        ValidarClassificacaoTributariaIS( classificacaoIS, Item.ImpostoSeletivo.Cst );
-        tratamentoIS := FTratamentoClassRepo.ObterTratamentoClassificacaomodel( classificacaoIS.Id, Data );
-        if not ValidarTratamentoClassificacao(tratamentoIS, classificacaoIS.Id, Data) then
-          Exit;
-      end;
-    end
-
-    else if aliqImpostoSel.IsNull() and not Item.ImpostoSeletivo.IsNull() then
+    ValidarQuantidadeEUnidade(Item, aliqImpostoSel);
+    if not classificacaoIS.IsNull then
     begin
-      //throw new ImpostoSeletivoInformadoIndevidamenteException(ncm, data);
+      tratamentoIS := FTratamentoClassRepo.ObterTratamentoClassificacaomodel(classificacaoIS.Id, Data);
+      if not ValidarTratamentoClassificacao(tratamentoIS, classificacaoIS.Id, Data) then
+        Exit;
     end;
-
-    if not aliqImpostoSel.IsNull() and not classificacaoIS.IsNull then // Adicionei o teste "not classificacaoIS.IsNull", pois ta vindo aliquota e nao tem IS ainda
-    begin
-      if (ncm = '') and (nbs = '') then
-      begin
-        FNcmAplicavelService.Validar(ncm, classificacaoIS.Id, data, 'Imposto Seletivo');
-        FNbsAplicavelService.Validar(nbs, classificacaoIS.Id, data, 'Imposto Seletivo');
-      end;
-
-      if Trim(ncm) <> '' then
-        FNcmAplicavelService.Validar(ncm, classificacaoIS.Id, data, 'Imposto Seletivo');
-
-      if Trim(nbs) <> '' then
-        FNbsAplicavelService.Validar(nbs, classificacaoIS.Id, data, 'Imposto Seletivo');
-    end;
+  end
+  else if (YearOf(Data) >= 2027) and FAliquotaAnalise.ExisteIncidencia(ncm, nbs, Data) then
+  begin
+    if Item.ImpostoSeletivo.IsNull then
+      raise EValidacaoRTC.Create(CODIGO_IMPOSTO_SELETIVO_NAO_INFORMADO, Format(
+        'Dados do Imposto Seletivo devem ser informados para %s %s e data %s',
+        [IfThen(ncm <> '', 'NCM', 'NBS'), IfThen(ncm <> '', ncm, nbs), FormatDateTime('dd/MM/yyyy', Data)]
+      ))
+    else
+      raise EValidacaoRTC.Create(CODIGO_ALIQUOTA_IMPOSTO_SELETIVO_NAO_INFORMADA, Format(
+        'A alíquota do Imposto Seletivo deve ser informada em aliquotasNominais.impostoSeletivo para ' +
+        '%s %s e data %s, pois ainda não foi definida em lei',
+        [IfThen(ncm <> '', 'NCM', 'NBS'), IfThen(ncm <> '', ncm, nbs), FormatDateTime('dd/MM/yyyy', Data)]
+      ));
   end;
 
   Result := TratamentoOperacaoModel.Create(
@@ -578,20 +606,71 @@ function ProcessamentoItemService.ProcessarItem(
   const Item: ItemCalculoInput;
   Data: TDate
 ): ProcessamentoItemResult;
+begin
+  Result := ProcessarItem(Documento, Item, Data, Documento.TpDoc);
+end;
+
+function ProcessamentoItemService.ProcessarItem(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd
+): ProcessamentoItemResult;
+var
+  tipoDocumento: IntegerNullable;
+begin
+  tipoDocumento := Documento.TpDoc;
+  if not TipoDfe.IsNull then
+    tipoDocumento := TipoDfe.Tipo;
+
+  Result := ProcessarItemInterno(Documento, Item, Data, TipoDfe, tipoDocumento);
+end;
+
+function ProcessamentoItemService.ProcessarItem(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  Data: TDate;
+  const TipoDocumento: IntegerNullable
+): ProcessamentoItemResult;
+begin
+  Result := ProcessarItemInterno(Documento, Item, Data, TipoDfeEtd.NullInstance(), TipoDocumento);
+end;
+
+function ProcessamentoItemService.ProcessarItemInterno(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  Data: TDate;
+  const TipoDfe: TipoDfeEtd;
+  const TipoDocumento: IntegerNullable
+): ProcessamentoItemResult;
 var
   tratamentoOp: TratamentoOperacaoModel;
   operacao: OperacaoTributacaoModel;
   codigoUF: Integer;
+  itemAjustado: ItemCalculoInput;
 begin
   FValidacao := ValidacaoOutput.Create();
 
   ValidarDigitos( Item );
 
-  ValidarNcmNbs( Item, Item.NCM, Item.NBS, Documento.GetFatoGeradorAplicavel() );
+  itemAjustado := Item;
+  itemAjustado.AjustarNcm(TipoDfe);
 
-  ValidarCST( Item, tbtCBS, Documento.GetFatoGeradorAplicavel() );
+  if itemAjustado.Quantidade.IsNull then
+    itemAjustado.Quantidade := CurrencyNullable.Create(1);
 
-  tratamentoOp := ObterTratamentoOperacao(Item, Documento.GetFatoGeradorAplicavel());
+  if itemAjustado.HasGComponentesBC and itemAjustado.GComponentesBC.PossuiComponentes then
+    itemAjustado := ValidarBaseCalculoComComponentes(Documento, itemAjustado, TipoDocumento)
+  else
+    itemAjustado := ValidacaoBaseCalculoComponentes.AjustarBaseLegado(itemAjustado);
+
+  ValidarNcmNbs( itemAjustado, itemAjustado.NCM, itemAjustado.NBS, Documento.GetFatoGeradorAplicavel() );
+
+  ValidarCST( itemAjustado, tbtCBS, Documento.GetFatoGeradorAplicavel() );
+
+  ValidarAliquotasNominais( itemAjustado, Documento.GetFatoGeradorAplicavel() );
+
+  tratamentoOp := ObterTratamentoOperacao(itemAjustado, Documento.GetFatoGeradorAplicavel(), TipoDfe);
 
   codigoUF := EstadosService.UfToCodigoIBGE(Documento.UF);
 
@@ -599,9 +678,9 @@ begin
       Documento.GetFatoGeradorAplicavel(),
       Documento.Municipio,
       codigoUF,
-      Item.NCM,
-      Item.NBS,
-      Item,
+      itemAjustado.NCM,
+      itemAjustado.NBS,
+      itemAjustado,
       tratamentoOp,
       Documento.GetTpEnteGov(),
       BuscarValorRedutorFromService(Documento.GetTpEnteGov(), Data)
@@ -611,6 +690,16 @@ begin
     FCalculoTributoService.Calcular(operacao),
     FValidacao
   );
+end;
+
+function ProcessamentoItemService.ValidarBaseCalculoComComponentes(
+  const Documento: CalcularTributoInput;
+  const Item: ItemCalculoInput;
+  const TipoDocumento: IntegerNullable
+): ItemCalculoInput;
+begin
+  Result := ValidacaoBaseCalculoComponentes.AjustarItem(
+    Documento, Item, TipoDocumento, FBaseCalculoUnificadaService);
 end;
 
 end.

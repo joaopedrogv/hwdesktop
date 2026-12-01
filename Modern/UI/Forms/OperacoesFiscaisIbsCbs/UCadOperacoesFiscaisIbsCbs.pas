@@ -7,7 +7,7 @@ uses
   Dialogs, ModernCadastroFormUnit, AppEvnts, ExtCtrls, Menus, ComCtrls, StdCtrls,
   Buttons, Grids, DBGrids, Mask, OperacoesFiscaisIbsCbsDataSet,
   OperacoesFiscaisIbsCbsPresenter, OperacoesFiscaisIbsCbsView,
-  OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalIbsCbsEtdUnit, OperacaoFiscalCondicaoEtdUnit,
   TipoComunsUnit, OperacaoInternaEtdUnit, GrupoFiscalEtdUnit,
   CheckLst, RegraFiscalIbsCbsEtdUnit,
   CheckListBoxEmpresasFrameUnit, ComboBoxClassTribFrameUnit,
@@ -66,17 +66,17 @@ type
     procedure CarregarCondicoesDisponiveis();
     procedure CarregarCheckList(
       const ACheckList: TCheckListBox;
-      const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo);
+      const AAtributo: OperacaoFiscalCondicaoAtributo);
     procedure LimparCondicoesDoForm();
-    procedure MarcarCondicaoNoForm(const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd);
+    procedure MarcarCondicaoNoForm(const ACondicao: OperacaoFiscalCondicaoEtd);
     function CheckListDoAtributo(
-      const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TCheckListBox;
+      const AAtributo: OperacaoFiscalCondicaoAtributo): TCheckListBox;
     function ObterCondicaoDoForm(
       const ACheckList: TCheckListBox;
-      const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-      out ACondicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean;
+      const AAtributo: OperacaoFiscalCondicaoAtributo;
+      out ACondicao: OperacaoFiscalCondicaoEtd): Boolean;
     function CriarResumoCondicoes(
-      const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): string;
+      const ACondicoes: OperacaoFiscalCondicaoEtdArray): string;
     procedure AtualizarLabelEscopoCondicoes();
 
     procedure ExibirListas(
@@ -304,17 +304,17 @@ end;
 
 procedure TfrmCadOperacoesFiscaisIbsCbs.CarregarCheckList(
   const ACheckList: TCheckListBox;
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo);
+  const AAtributo: OperacaoFiscalCondicaoAtributo);
 var
   Codigos: TArrayInteger;
   i: Integer;
 begin
   ACheckList.Items.Clear;
 
-  Codigos := OperacaoFiscalIbsCbsCondicoes.ValoresDoDominio(AAtributo);
+  Codigos := OperacaoFiscalCondicoes.ValoresDoDominio(AAtributo);
   for i := 0 to High(Codigos) do
     ACheckList.Items.AddObject(
-      OperacaoFiscalIbsCbsCondicoes.DescricaoValor(AAtributo, Codigos[i]),
+      OperacaoFiscalCondicoes.DescricaoValor(AAtributo, Codigos[i]),
       TObject(Codigos[i]));
 end;
 
@@ -333,7 +333,7 @@ begin
 end;
 
 function TfrmCadOperacoesFiscaisIbsCbs.CheckListDoAtributo(
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): TCheckListBox;
+  const AAtributo: OperacaoFiscalCondicaoAtributo): TCheckListBox;
 begin
   case AAtributo of
     ocaTipoEmissao:
@@ -348,7 +348,7 @@ begin
 end;
 
 procedure TfrmCadOperacoesFiscaisIbsCbs.MarcarCondicaoNoForm(
-  const ACondicao: OperacaoFiscalIbsCbsCondicaoEtd);
+  const ACondicao: OperacaoFiscalCondicaoEtd);
 var
   CheckList: TCheckListBox;
   i: Integer;
@@ -358,15 +358,15 @@ begin
     Exit;
 
   for i := 0 to CheckList.Items.Count - 1 do
-    if OperacaoFiscalIbsCbsCondicoes.Contem(
+    if OperacaoFiscalCondicoes.Contem(
       ACondicao, Integer(CheckList.Items.Objects[i])) then
       CheckList.Checked[i] := True;
 end;
 
 function TfrmCadOperacoesFiscaisIbsCbs.ObterCondicaoDoForm(
   const ACheckList: TCheckListBox;
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  out ACondicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean;
+  const AAtributo: OperacaoFiscalCondicaoAtributo;
+  out ACondicao: OperacaoFiscalCondicaoEtd): Boolean;
 var
   i, Qtd: Integer;
   Valores: TArrayInteger;
@@ -385,17 +385,17 @@ begin
 
   if Qtd > 0 then
   begin
-    ACondicao := OperacaoFiscalIbsCbsCondicaoEtd.Create(AAtributo, Valores);
+    ACondicao := OperacaoFiscalCondicaoEtd.Create(AAtributo, Valores);
     Result := True;
   end;
 end;
 
 function TfrmCadOperacoesFiscaisIbsCbs.CriarResumoCondicoes(
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): string;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray): string;
 var
   i, j: Integer;
   NomeAtributo, Valores: string;
-  Condicao: OperacaoFiscalIbsCbsCondicaoEtd;
+  Condicao: OperacaoFiscalCondicaoEtd;
 begin
   if Length(ACondicoes) = 0 then
   begin
@@ -416,7 +416,7 @@ begin
       ocaTipoOrgaoPublico:
         NomeAtributo := 'Órgão';
     else
-      NomeAtributo := OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(
+      NomeAtributo := OperacaoFiscalCondicoes.DescricaoAtributo(
         Condicao.Atributo);
     end;
 
@@ -425,7 +425,7 @@ begin
     begin
       if Valores <> '' then
         Valores := Valores + ', ';
-      Valores := Valores + OperacaoFiscalIbsCbsCondicoes.DescricaoValor(
+      Valores := Valores + OperacaoFiscalCondicoes.DescricaoValor(
         Condicao.Atributo, Condicao.Valores[j]);
     end;
 
@@ -456,8 +456,8 @@ end;
 
 procedure TfrmCadOperacoesFiscaisIbsCbs.MapFormToState;
 var
-  Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
-  Condicao: OperacaoFiscalIbsCbsCondicaoEtd;
+  Condicoes: OperacaoFiscalCondicaoEtdArray;
+  Condicao: OperacaoFiscalCondicaoEtd;
   Item: TObject;
 begin
   // FState.OperacaoInternaId := ''; // ja atribuido no evento

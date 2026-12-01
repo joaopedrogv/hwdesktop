@@ -72,8 +72,8 @@ var
 begin
   // Espelho do Java: com codigo informado devolve apenas o valor
   // correspondente e converte codigo invalido em CampoInvalidoException; sem
-  // codigo (null no Java) devolve todos os 28 valores, na ordem do enum
-  // (lfLocal1..lfLocal28, sem lfUnassigned).
+  // codigo (null no Java) devolve todos os 29 valores, na ordem do enum
+  // (lfLocal1..lfLocal29, sem lfUnassigned).
   if Codigo.HasValue then
   begin
     try
@@ -90,9 +90,9 @@ begin
   end
   else
   begin
-    SetLength(Result, 28);
+    SetLength(Result, 29);
     i := 0;
-    for tipo := LocalFornecimentoEnumUnit.lfLocal1 to LocalFornecimentoEnumUnit.lfLocal28 do
+    for tipo := LocalFornecimentoEnumUnit.lfLocal1 to LocalFornecimentoEnumUnit.lfLocal29 do
     begin
       Result[i] := NfseCodigoDescricaoOutput.Create(
         LocalFornecimentoEnumUnit.LocalFornecimentoCodigo(tipo),

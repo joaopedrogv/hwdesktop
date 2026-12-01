@@ -20,6 +20,9 @@ type
   public
     function ObterPorNcmeClassificacaoId(NCM: string; ClassificacaoId: Integer; Data: TDate): NcmsAplicaveisEtd; override;
     function ExistePorClassificacaoId(ClassificacaoId: Integer; Data: TDate): Boolean; override;
+    function TemNcmAplicavel(const Ncm: string; ClassificacaoId: Integer; Data: TDate): Boolean; override;
+    function TemExcecaoNcmAplicavel(const Ncm: string; ClassificacaoId: Integer; Data: TDate): Boolean; override;
+    function TemNcmAplicavelSemExcecao(const Ncm: string; ClassificacaoId: Integer; Data: TDate): Boolean; override;
   end;
 
 implementation
@@ -42,6 +45,12 @@ type
     ENCM_INICIO_VIGENCIA: TDate;
     ENCM_FIM_VIGENCIA: DateNullable;
     HasExcecao: Boolean;
+  end;
+
+  // Wrapper usado para cachear resultados booleanos no IObjectCache, seguindo o
+  // padrao TWrapper = class(RecordWrapper) adotado pelos demais repositorios.
+  TResultadoBooleanoCache = class(RecordWrapper)
+    Data: Boolean;
   end;
 
 { NcmAplicavelRepository }
@@ -264,9 +273,11 @@ begin
       'FROM RTC_NCM_APLICAVEL N ' +
       'LEFT JOIN RTC_EXCECAO_NCM_APLICAVEL NE ON 1 = 0 AND NE.ENCM_NCMA_ID = N.NCMA_ID ' +
       'WHERE N.NCMA_CLTR_ID = :IDCLASSIFICACAOTRIBUTARIA ' +
+      'AND :DATA BETWEEN N.NCMA_INICIO_VIGENCIA AND COALESCE(N.NCMA_FIM_VIGENCIA, :DATA) ' +
       'ORDER BY N.NCMA_ID, NE.ENCM_ID',
-      ParametersBuilder.Create()
-        .Add( ClassificacaoId )
+      ParametersBuilder.Create(2)
+        .ByName('IDCLASSIFICACAOTRIBUTARIA', ClassificacaoId)
+        .ByName('DATA', Data)
         .Build()
   );
   try
@@ -276,5 +287,122 @@ begin
   end;
 end;
 
+function NcmAplicavelRepository.TemNcmAplicavel(
+  const Ncm: string; ClassificacaoId: Integer; Data: TDate
+): Boolean;
+var
+  CacheKey: string;
+  W: TResultadoBooleanoCache;
+begin
+  CacheKey := Format('temncmapl_%s_%d_%s', [ Ncm, ClassificacaoId, DateToStr(Data) ]);
+
+  if FCacheObjs.TryGetValue(CacheKey, TObject(W)) then
+  begin
+    Result := W.Data;
+    Exit;
+  end;
+
+  with FConnection.CreateQuery(
+    'SELECT FIRST 1 1 ' +
+    'FROM RTC_NCM_APLICAVEL N ' +
+    'WHERE N.NCMA_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(N.NCMA_NCM_CD)) ' +
+    'AND N.NCMA_CLTR_ID = :IDCLASSIFICACAOTRIBUTARIA ' +
+    'AND :DATA BETWEEN N.NCMA_INICIO_VIGENCIA AND COALESCE(N.NCMA_FIM_VIGENCIA, :DATA)',
+    ParametersBuilder.Create(3)
+      .ByName('NCM', Ncm)
+      .ByName('IDCLASSIFICACAOTRIBUTARIA', ClassificacaoId)
+      .ByName('DATA', Data)
+      .Build()
+  ) do
+  try
+    Result := not IsEmpty;
+  finally
+    FreeQueryResult();
+  end;
+
+  W := TResultadoBooleanoCache.Create;
+  W.Data := Result;
+  FCacheObjs.Add(CacheKey, W);
+end;
+
+function NcmAplicavelRepository.TemExcecaoNcmAplicavel(
+  const Ncm: string; ClassificacaoId: Integer; Data: TDate
+): Boolean;
+var
+  CacheKey: string;
+  W: TResultadoBooleanoCache;
+begin
+  CacheKey := Format('temncmexc_%s_%d_%s', [ Ncm, ClassificacaoId, DateToStr(Data) ]);
+
+  if FCacheObjs.TryGetValue(CacheKey, TObject(W)) then
+  begin
+    Result := W.Data;
+    Exit;
+  end;
+
+  with FConnection.CreateQuery(
+    'SELECT FIRST 1 1 ' +
+    'FROM RTC_EXCECAO_NCM_APLICAVEL E ' +
+    'JOIN RTC_NCM_APLICAVEL N ON N.NCMA_ID = E.ENCM_NCMA_ID ' +
+    'WHERE N.NCMA_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(N.NCMA_NCM_CD)) ' +
+    'AND E.ENCM_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(E.ENCM_NCM_CD)) ' +
+    'AND N.NCMA_CLTR_ID = :IDCLASSIFICACAOTRIBUTARIA ' +
+    'AND :DATA BETWEEN E.ENCM_INICIO_VIGENCIA AND COALESCE(E.ENCM_FIM_VIGENCIA, :DATA)',
+    ParametersBuilder.Create(3)
+      .ByName('NCM', Ncm)
+      .ByName('IDCLASSIFICACAOTRIBUTARIA', ClassificacaoId)
+      .ByName('DATA', Data)
+      .Build()
+  ) do
+  try
+    Result := not IsEmpty;
+  finally
+    FreeQueryResult();
+  end;
+
+  W := TResultadoBooleanoCache.Create;
+  W.Data := Result;
+  FCacheObjs.Add(CacheKey, W);
+end;
+
+function NcmAplicavelRepository.TemNcmAplicavelSemExcecao(
+  const Ncm: string; ClassificacaoId: Integer; Data: TDate
+): Boolean;
+var
+  CacheKey: string;
+  W: TResultadoBooleanoCache;
+begin
+  CacheKey := Format('temncmsemexc_%s_%d_%s', [ Ncm, ClassificacaoId, DateToStr(Data) ]);
+
+  if FCacheObjs.TryGetValue(CacheKey, TObject(W)) then
+  begin
+    Result := W.Data;
+    Exit;
+  end;
+
+  with FConnection.CreateQuery(
+    'SELECT FIRST 1 1 ' +
+    'FROM RTC_NCM_APLICAVEL N ' +
+    'LEFT JOIN RTC_EXCECAO_NCM_APLICAVEL E ON E.ENCM_NCMA_ID = N.NCMA_ID ' +
+    'WHERE N.NCMA_NCM_CD = SUBSTRING(:NCM FROM 1 FOR CHAR_LENGTH(N.NCMA_NCM_CD)) ' +
+    'AND N.NCMA_CLTR_ID = :IDCLASSIFICACAOTRIBUTARIA ' +
+    'AND :DATA BETWEEN N.NCMA_INICIO_VIGENCIA AND COALESCE(N.NCMA_FIM_VIGENCIA, :DATA) ' +
+    'AND (E.ENCM_ID IS NULL OR :DATA NOT BETWEEN E.ENCM_INICIO_VIGENCIA AND COALESCE(E.ENCM_FIM_VIGENCIA, :DATA))',
+    ParametersBuilder.Create(3)
+      .ByName('NCM', Ncm)
+      .ByName('IDCLASSIFICACAOTRIBUTARIA', ClassificacaoId)
+      .ByName('DATA', Data)
+      .Build()
+  ) do
+  try
+    Result := not IsEmpty;
+  finally
+    FreeQueryResult();
+  end;
+
+  W := TResultadoBooleanoCache.Create;
+  W.Data := Result;
+  FCacheObjs.Add(CacheKey, W);
+end;
 
 end.

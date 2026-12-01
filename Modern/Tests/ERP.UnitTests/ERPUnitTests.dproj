@@ -203,6 +203,14 @@
         <DCCReference Include="Adapters\Test_MarcoFiscalRepositoryUnit.pas"/>
         <DCCReference Include="Adapters\Test_MarcoFiscalSincronizacaoConfiguracao.pas"/>
         <DCCReference Include="Contracts\Test_NextCallMarcoFiscal.pas"/>
+        <DCCReference Include="Support\Fakes\StubRegrasFiscaisIsRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubGruposFiscaisRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubClassificacaoTributariaRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubOperacoesFiscaisIsRepositoryUnit.pas"/>
+        <DCCReference Include="Application\UseCases\Test_SalvarRegraFiscalIsUseCase.pas"/>
+        <DCCReference Include="Application\UseCases\Test_SalvarOperacaoFiscalIsUseCase.pas"/>
+        <DCCReference Include="Domain\Services\Test_ResolverRegraFiscalIsService.pas"/>
+        <DCCReference Include="Application\UseCases\Test_ListarGruposFiscaisUseCase.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

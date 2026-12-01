@@ -2917,6 +2917,11 @@ begin
         ckLixeira.Checked := true;
         ckLixeira.Enabled := true;
       end;
+
+      if ckLixeira.Checked then
+        FrmCadTipoServ.Caption := 'Tipo de Serviços (Lixeira)'
+      else
+        FrmCadTipoServ.Caption := 'Tipo de Serviços';
       TipoServ.ultimasql := TipoServ.dataSet.CommandText;
     finally
       Screen.Cursor := crDefault;

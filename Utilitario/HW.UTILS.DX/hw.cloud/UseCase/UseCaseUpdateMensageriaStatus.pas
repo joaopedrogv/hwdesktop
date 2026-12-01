@@ -12,7 +12,8 @@ type
       pCodMens: Integer;
       pUuid: WideString;
       pOrigem: WideString;
-      pStatus: WideString): Boolean;
+      pStatus: WideString;
+      pCodUsuario: Integer): Boolean;
   end;
 
 implementation
@@ -35,7 +36,8 @@ function TUseCaseUpdateMensageriaStatus.Run(
   pCodMens: Integer;
   pUuid: WideString;
   pOrigem: WideString;
-  pStatus: WideString): Boolean;
+  pStatus: WideString;
+  pCodUsuario: Integer): Boolean;
 var
   updateMensageriaStatus: TUpdateMensageriaStatus;
 begin
@@ -69,7 +71,7 @@ begin
         if not silent then
           raise Exception.Create(useCase.resposta.Trim());
 
-      Result := repo.UpdateMensagemStatus(pCodMens, pStatus, updateMensageriaStatus, useCase);
+      Result := repo.UpdateMensagemStatus(pCodMens, pStatus, pCodUsuario, updateMensageriaStatus, useCase);
     finally
       if Assigned(updateMensageriaStatus) then
         FreeAndNil(updateMensageriaStatus);

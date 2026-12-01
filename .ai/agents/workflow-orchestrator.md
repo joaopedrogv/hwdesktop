@@ -43,8 +43,8 @@ structured results. Elevation does not authorize specialist work. Follow
 4. Prepare complete assignment contracts and choose sequential or parallel
    scheduling under the protocol, preserving approved increment boundaries/order.
 5. Select the profile per assignment, preferring fast-routine for established
-   bounded implementation; delegate through the active tool and accept results
-   before dependent work.
+   bounded implementation; delegate through the mechanism selected under the
+   protocol and accept results before dependent work.
 6. Validate the returned result against its contract and register it without
    silently filling specialist gaps.
 7. Present plans, material decisions, authorizations, blockers, and final status to

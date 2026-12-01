@@ -13,6 +13,7 @@ uses
   CBSModelUnit,
   IBSUFModelUnit,
   IBSMunModelUnit,
+  MemoriaCalculoModelUnit,
   TributacaoRegularModelUnit;
 
 type
@@ -28,6 +29,7 @@ type
     FGEstornoCred: EstornoCreditoModel;
     FGCredPresIBSZFM: CreditoPresumidoIBSZFMModel;
     FGCredPresOper: CreditoPresumidoOperacaoModel;
+    FMemoriaCalculo: MemoriaCalculoModel;
 
     function GetCST: Integer;
     function GetCClassTrib: string;
@@ -70,6 +72,8 @@ type
     );
     destructor Destroy; override;
 
+    procedure SetMemoriaCalculo(const Value: MemoriaCalculoModel);
+
     property CST: Integer read GetCST;
     property CClassTrib: string read GetCClassTrib;
     //property IndDoacao: Integer read FIndDoacao; // Criado na v0012, sem influencia em qualquer calculo
@@ -100,6 +104,8 @@ type
 
     property VCredPresIbs: Currency read GetVCredPresIbs;
     property VCredPresCondSusIbs: Currency read GetVCredPresCondSusIbs;
+
+    property MemoriaCalculo: MemoriaCalculoModel read FMemoriaCalculo;
   end;
 
 implementation
@@ -270,6 +276,11 @@ end;
 function IBSCBSModel.GetTributacaoRegular: TributacaoRegularModel;
 begin
   Result := FGIBSCBS.TributacaoRegular;
+end;
+
+procedure IBSCBSModel.SetMemoriaCalculo(const Value: MemoriaCalculoModel);
+begin
+  FMemoriaCalculo := Value;
 end;
 
 end.

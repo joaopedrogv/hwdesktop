@@ -38,12 +38,10 @@ O repositório possui uma arquitetura de instruções independente de ferramenta
 - `.ai/` contém Rules, Context, Skills, Workflows, Commands e papéis de Agents;
 - `docs/ia-assistida/` explica a arquitetura para desenvolvedores;
 - `_automation/ai/tool-setup/` contém as fontes versionadas dos
-  adapters de Kilo, OpenCode e Codex;
+  adapters de Kilo, OpenCode, Codex, Claude Code e Antigravity;
 - `_automation/ai/Sync-AIProfiles.ps1` instala, verifica, troca e remove os setups;
-- `.agents/`, `.kilo/`, `.opencode/` e `.codex/` são diretórios
-  locais ignorados pelo Git;
-- Kilo, OpenCode e Codex têm fontes para setup gerado. Antigravity continua
-  como integração a reconciliar.
+- `.agents/`, `.kilo/`, `.opencode/`, `.codex/` e `.claude/` são diretórios
+  locais ignorados pelo Git.
 
 O objetivo maior permanece permitir que diferentes ferramentas de IA trabalhem com
 as mesmas regras, conhecimento, procedimentos e papéis, sem fazer de uma IDE,
@@ -238,13 +236,10 @@ O componente `Shared` instala em `.agents/`:
 - adapters das Commands como Skills em `.agents/skills/`;
 - o ponto de entrada do Workflow em `.agents/workflows/`.
 
-Kilo, OpenCode e Codex dependem de Shared. Remover `All` processa Kilo, OpenCode,
-Codex e Shared nessa ordem. Remover Shared isoladamente é recusado enquanto houver
-uma dependente instalada.
-
-Kilo e OpenCode recebem Agents e Commands Markdown em `.kilo/` e `.opencode/`,
-gerados das mesmas fontes. O Codex recebe Custom Agents TOML em `.codex/agents/`
-e usa as Commands expostas como Skills compartilhadas.
+Os clientes dependem de Shared. Remover `All` processa os clientes antes de
+Shared. Remover Shared isoladamente é recusado enquanto houver uma dependente
+instalada. Os destinos e formatos de cada cliente estão no
+[guia dos adapters](adapters-de-ferramentas.md).
 
 ### Modelos e dados variáveis
 
@@ -376,7 +371,7 @@ deste handoff são:
 - piloto completo do Workflow no Kilo;
 - calibração posterior dos modelos por evidência;
 - piloto operacional do Workflow completo no Codex;
-- reconciliação e automação futura do Antigravity;
+- conferência operacional de Claude Code, Antigravity e delegação via Orca;
 - estratégia de versionamento de fontes externas sincronizadas;
 - execução real e calibração do Caso Gold por meio de `fiscal-calculos-update`;
 - automação ainda não definida para `ERP.IntegrationTests`;
