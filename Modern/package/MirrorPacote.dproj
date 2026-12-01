@@ -213,6 +213,17 @@
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\ACBr\ACBrNFSeAdapterTypes.pas"/>
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\ACBr\ACBrNFSeAdapterUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\ACBr\IACBrNFSeAdapterUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Adapters\Secondary\ACBr\INFSeIniServicosNT009Unit.pas"/>
+        <DCCReference Include="..\ERP.Features\Adapters\Secondary\ACBr\NFSeIniServicosNT009Unit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Ports\IMarcoFiscalRepositoryUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\Fiscal\IMarcoFiscalVigenciaResolverUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalVigenciaResolverUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\Fiscal\MarcoFiscalPadraoRegistryUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Entities\Fiscal\MarcoFiscalEtdUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Types\Fiscal\MarcoFiscalTypesUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Constants\Fiscal\MarcoFiscalConstantsUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Adapters\Secondary\Repositories\MarcoFiscalRepositoryUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Types\Sincronizacao\SincronizacaoTypesUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\DFeDLL\DFeDLLAdapterUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\DFeDLL\DFeDLLHeader.pas"/>
         <DCCReference Include="..\ERP.Features\Adapters\Secondary\DFeDLL\LegacyDFeDLLAdapterUnit.pas"/>
