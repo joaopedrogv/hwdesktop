@@ -37,13 +37,41 @@ begin
   Result := Format(ClassificacaoTextFormat, [Codigo, AClassificacao.Descricao]);
 end;
 
+// A lista pertence ao carregador; as opcoes copiadas por valor nao mantem entidades para a tela.
+function PreencherOpcoes(ALista: ClassificacoesTributariasEtd;
+  out AOpcoes: TClassificacaoTributariaSelecaoOptions): Boolean;
+var
+  I: Integer;
+  Classificacao: ClassificacaoTributariaEtd;
+begin
+  Result := False;
+  SetLength(AOpcoes, 0);
+  if ALista = nil then
+    Exit;
+
+  SetLength(AOpcoes, ALista.Count);
+  for I := 0 to ALista.Count - 1 do
+  begin
+    Classificacao := ClassificacaoTributariaEtd(ALista.Items[I]);
+    AOpcoes[I].Codigo := Classificacao.Codigo;
+    AOpcoes[I].Texto := TextoClassificacao(Classificacao);
+    AOpcoes[I].Descricao := Classificacao.Descricao;
+    AOpcoes[I].TemFimVigencia := not Classificacao.FimVigencia.IsNull;
+    AOpcoes[I].InicioVigencia := Classificacao.InicioVigencia;
+    if AOpcoes[I].TemFimVigencia then
+      AOpcoes[I].FimVigencia := Classificacao.FimVigencia.Value
+    else
+      AOpcoes[I].FimVigencia := 0;
+  end;
+
+  Result := True;
+end;
+
 function MontarOpcoesClassificacoes(AListar: ListarClassificacoesTributariasUseCase;
   const ACodigoAtual: string; ATipoTributo: TipoTributoEnum;
   out AOpcoes: TClassificacaoTributariaSelecaoOptions): Boolean;
 var
   Lista: ClassificacoesTributariasEtd;
-  I: Integer;
-  Classificacao: ClassificacaoTributariaEtd;
 begin
   Result := False;
   SetLength(AOpcoes, 0);
@@ -55,26 +83,7 @@ begin
   try
     try
       Lista := AListar.Executar(ACodigoAtual, ATipoTributo);
-
-      if Lista = nil then
-        Exit;
-
-      SetLength(AOpcoes, Lista.Count);
-      for I := 0 to Lista.Count - 1 do
-      begin
-        Classificacao := ClassificacaoTributariaEtd(Lista.Items[I]);
-        AOpcoes[I].Codigo := Classificacao.Codigo;
-        AOpcoes[I].Texto := TextoClassificacao(Classificacao);
-        AOpcoes[I].Descricao := Classificacao.Descricao;
-        AOpcoes[I].TemFimVigencia := not Classificacao.FimVigencia.IsNull;
-        AOpcoes[I].InicioVigencia := Classificacao.InicioVigencia;
-        if AOpcoes[I].TemFimVigencia then
-          AOpcoes[I].FimVigencia := Classificacao.FimVigencia.Value
-        else
-          AOpcoes[I].FimVigencia := 0;
-      end;
-
-      Result := True;
+      Result := PreencherOpcoes(Lista, AOpcoes);
     except
       SetLength(AOpcoes, 0);
     end;

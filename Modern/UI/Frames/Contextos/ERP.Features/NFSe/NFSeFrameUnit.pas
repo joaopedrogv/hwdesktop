@@ -295,7 +295,7 @@ uses
   TipoRegraTributoDFeEnumUnit, IntegerNullableUnit, CurrencyNullableUnit, ContainerUnit, ClienteEtdUnit,
   EValidacaoNegocioUnit, NFSeParticipanteFactoryUnit, TipoServicoEtdUnit, UIMasksUtilsUnit,
   ResolverRegraFiscalIbsCbsTypesUnit, DateAndTimeNullableUnit, RegraFiscalIbsCbsEtdUnit, NFSeIbsCbsFactoryUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  OperacaoFiscalCondicaoEtdUnit,
   NumberServiceUnit, CalculoTributosNFSeInputUnit, CalculoTributosNFSeOutputUnit, TributoNFSeRetenFederalOutputUnit,
   TributoNFSePisCofinsOutputUnit, StringServiceUnit, NFSeSubstEtdUnit, DpsEmitirIbsCbsNacionalModelUnit,
   TributoDFeIbsCbsEtdUnit, TributoDFeImpostoSeletivoEtdUnit, ValidacaoOutputUnit, NFSeOSEtdUnit, ArrayServiceUnit,
@@ -848,8 +848,8 @@ begin
         Resultado := Container.GetInstance().ErpFeaturesFactory.CreateResolverRegraFiscalIbsCbsUseCase()
           .Executar(ResolverRegraFiscalIbsCbsInput.Create(
             FNFSe.OpInternaId.Value, GFId, FNFSe.CodEmpresa, Data,
-            OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(Propria),
-            OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(Propria),
+            OperacaoFiscalCondicoes.TipoEmissaoDePropria(Propria),
+            OperacaoFiscalCondicoes.NaturezaDeSaida(Propria),
             FNFSe.TpEnteGov
           ));
 

@@ -7,6 +7,7 @@ uses
   BaseRepositoryUnit,
   QueryResultUnit,
   TipoComunsUnit,
+  TipoTributoFiscalEnumUnit,
   GrupoFiscalEtdUnit;
 
 type
@@ -18,7 +19,8 @@ type
     function Post(Input: GrupoFiscalEtd): GrupoFiscalEtd; override;
     function Put(Input: GrupoFiscalEtd): GrupoFiscalEtd; override;
     function GetById(const Id: string): GrupoFiscalEtd; override;
-    function ListCurrentAndActives(const CurrentId: string): GruposFiscaisEtd; override;
+    function ListCurrentAndActives(const CurrentId: string;
+      TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd; override;
     function ListarComAnexoVinculado(): GruposFiscaisEtd; override;
     procedure RemoverLogicamente(const Id: string); override;
   end;
@@ -28,7 +30,6 @@ implementation
 uses
   SysUtils,
   Math,
-  TipoTributoFiscalEnumUnit,
   StatusRegistroEnumUnit,
   ParameterValueUnit, ITransactionUnit,
   IDataBaseConnectionUnit, ArrayServiceUnit, StringServiceUnit;
@@ -165,82 +166,26 @@ begin
 end;
 
 function GruposFiscaisRepository.ListCurrentAndActives(
-  const CurrentId: string): GruposFiscaisEtd;
+  const CurrentId: string; TipoTributo: TipoTributoFiscalEnum): GruposFiscaisEtd;
 var
-  EmpresasId, EVazio: TArrayInteger;
-  registro: GrupoFiscalEtd;
-  registroId: string;
   qryResult: QueryResult;
-  count: Integer;
-
-  {$REGION 'AddEmpresa'}
-  procedure AddEmpresa(Q: QueryResult);
-  begin
-    if not Q.FieldIsNull('COD_EMPRESA') then
-    begin
-      if count >= Length(EmpresasId) then
-        SetLength(EmpresasId, Max(0, Length(EmpresasId)) + 2);
-
-      EmpresasId[count] := Q.FieldAsInteger('COD_EMPRESA');
-      Inc(count);
-    end;
-  end;
-  {$ENDREGION}
-
 begin
-  Result := GruposFiscaisEtd.Create;
-  SetLength(EVazio, 0);
-
   qryResult := FConnection.CreateQuery(
     'select g.id, g.seqid, g.descricao, g.tipo_tributo, g.data_cadastro, g.data_alteracao, g.ativo, ' +
     'g.gerido_sistema, g.anexo, ' +
     'e.cod_empresa ' +
     'from GRUPOS_FISCAIS g ' +
     'left join GRUPOS_FISCAIS_EMP e on e.GRUPO_FISCAL_ID = g.ID ' +
-    'where g.id = ''%s'' or g.ATIVO = 1 ' +
-    'order by g.descricao, g.id, e.cod_empresa ', [ CurrentId ]
+    'where g.id = :CURRENT_ID or (g.ATIVO = :ATIVO and g.TIPO_TRIBUTO = :TIPO_TRIBUTO) ' +
+    'order by g.descricao, g.id, e.cod_empresa ',
+    ParametersBuilder.Create(3)
+      .ByName('CURRENT_ID', CurrentId)
+      .ByName('ATIVO', Ord(saAtivo))
+      .ByName('TIPO_TRIBUTO', Ord(TipoTributo))
+      .Build()
   );
   try
-    if qryResult.IsEmpty then
-      Exit;
-
-    SetLength(EmpresasId, 10);
-    count := 0;
-    registro := CreateItemFromQuery( qryResult, EVazio ); // monta o primeiro registro
-
-    try
-      while not qryResult.DataSet.Eof do
-      begin
-        if qryResult.FieldAreEquals('ID', registro.Id) then
-          AddEmpresa( qryResult )              // Adiciona empresa ao array
-        else
-        begin
-          // mudou de registro, tem de ajustar empresas e adicionar a lista
-          SetLength(EmpresasId, count);                          // ajusta o array para o tamanho real
-          registro.EmpresasId := EmpresasId;                     // seta empresas no registro
-          Result.Add( registro );                                // adiciona a lista
-          registro := nil;
-          count := 0;                                            // reset
-          AddEmpresa( qryResult );                               // Add empresa já do novo registro
-          registro := CreateItemFromQuery( qryResult, EVazio );  // criar o novo registro
-        end;
-
-        qryResult.DataSet.Next();
-      end;
-
-      // ultimo registro
-      SetLength(EmpresasId, count);
-      registro.EmpresasId := EmpresasId;
-      Result.Add( registro );
-
-    except on E: Exception do
-      begin
-        registro.Free();
-        Result.Free();
-        raise;
-      end;
-    end;
-
+    Result := CreateListFromQuery( qryResult );
   finally
     qryResult.Free();
   end;

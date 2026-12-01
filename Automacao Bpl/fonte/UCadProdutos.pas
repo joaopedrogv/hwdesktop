@@ -4239,7 +4239,7 @@ implementation
 
 uses
   UClassesCadastrosBasicos, UMontaArqBalanca,
-  GrupoFiscalEtdUnit, ContainerUnit,
+  GrupoFiscalEtdUnit, TipoTributoFiscalEnumUnit, ContainerUnit,
   uCadProdutos_HistoricoPreco, uCadProdutos_PrecosUnificados, calc_utils,
   UClassesRelProdutos, DateUtils, funcoes, StrUtils, ComObj, uRelIndTecGrade,
   CestVarianteMvaNcmUf_Model, Math, Clipbrd, hw_utils,
@@ -4318,7 +4318,7 @@ var
 begin
   with Container.GetInstance().ErpFeaturesFactory.CreateListarAtualeTodosGruposFiscaisUseCase() do
   try
-    grupos := Executar( Produto.fstr('GRUPO_FISCAL_IBSCBS'));
+    grupos := Executar( Produto.fstr('GRUPO_FISCAL_IBSCBS'), tfIBSCBS);
   finally
     FreeSafe();
   end;

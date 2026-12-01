@@ -9,7 +9,7 @@ uses
   IDataBaseConnectionUnit,
   IOperacoesFiscaisIbsCbsRepositoryUnit,
   OperacaoFiscalIbsCbsEtdUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit;
+  OperacaoFiscalCondicaoEtdUnit;
 
 type
   [TestFixture]
@@ -33,11 +33,11 @@ type
     function ContarCondicoesDoContexto(ADataInicio: TDate): Integer;
     function CriarEntidade(const AGrupoFiscalId: string;
       const AEmpresas: array of Integer;
-      const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+      const ACondicoes: OperacaoFiscalCondicaoEtdArray;
       ADataInicio: TDate): OperacaoFiscalIbsCbsEtd;
     function CriarVinculo(const AGrupoFiscalId: string;
       const AEmpresas: array of Integer;
-      const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+      const ACondicoes: OperacaoFiscalCondicaoEtdArray;
       ADataInicio: TDate): OperacaoFiscalIbsCbsEtd;
     function IndiceVinculo(const ALista: OperacaoFiscalIbsCbsEtdList;
       const AId: string): Integer;
@@ -90,8 +90,8 @@ uses
   SetupUnit,
   SetupTestUnit;
 
-function Condicao(const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  const AValores: array of Integer): OperacaoFiscalIbsCbsCondicaoEtd;
+function Condicao(const AAtributo: OperacaoFiscalCondicaoAtributo;
+  const AValores: array of Integer): OperacaoFiscalCondicaoEtd;
 var
   Valores: TArrayInteger;
   I: Integer;
@@ -100,11 +100,11 @@ begin
   for I := 0 to High(AValores) do
     Valores[I] := AValores[I];
 
-  Result := OperacaoFiscalIbsCbsCondicaoEtd.Create(AAtributo, Valores);
+  Result := OperacaoFiscalCondicaoEtd.Create(AAtributo, Valores);
 end;
 
-function Condicoes(const AItens: array of OperacaoFiscalIbsCbsCondicaoEtd):
-  OperacaoFiscalIbsCbsCondicaoEtdArray;
+function Condicoes(const AItens: array of OperacaoFiscalCondicaoEtd):
+  OperacaoFiscalCondicaoEtdArray;
 var
   I: Integer;
 begin
@@ -113,8 +113,8 @@ begin
     Result[I] := AItens[I];
 end;
 
-function IndiceCondicao(const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
-  const AAtributo: OperacaoFiscalIbsCbsCondicaoAtributo): Integer;
+function IndiceCondicao(const ACondicoes: OperacaoFiscalCondicaoEtdArray;
+  const AAtributo: OperacaoFiscalCondicaoAtributo): Integer;
 var
   I: Integer;
 begin
@@ -301,7 +301,7 @@ end;
 function TTestOperacoesFiscaisIbsCbsRepository.CriarEntidade(
   const AGrupoFiscalId: string;
   const AEmpresas: array of Integer;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray;
   ADataInicio: TDate): OperacaoFiscalIbsCbsEtd;
 var
   EmpresasId: TArrayInteger;
@@ -324,7 +324,7 @@ end;
 function TTestOperacoesFiscaisIbsCbsRepository.CriarVinculo(
   const AGrupoFiscalId: string;
   const AEmpresas: array of Integer;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray;
   ADataInicio: TDate): OperacaoFiscalIbsCbsEtd;
 var
   Entidade: OperacaoFiscalIbsCbsEtd;

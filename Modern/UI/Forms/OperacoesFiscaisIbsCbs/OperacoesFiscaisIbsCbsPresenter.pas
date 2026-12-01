@@ -12,6 +12,7 @@ uses
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
   ListarOperacoesInternasUseCaseUnit,
   ListarGruposFiscaisUseCaseUnit,
+  TipoTributoFiscalEnumUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit,
   ResolverRegraFiscalIbsCbsTypesUnit;
 
@@ -173,7 +174,7 @@ begin
   try
     try
       Operacoes := FListarOperacoesInternasUseCase.Executar(AOperacaoInternaId);
-      Grupos := FListarGruposFiscaisUseCase.Executar(AGrupoFiscalId);
+      Grupos := FListarGruposFiscaisUseCase.Executar(AGrupoFiscalId, tfIBSCBS);
 
       FView.ExibirListas(Operacoes, Grupos);
       Result := True;

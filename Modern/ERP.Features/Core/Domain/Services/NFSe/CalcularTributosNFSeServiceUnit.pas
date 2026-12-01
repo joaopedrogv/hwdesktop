@@ -88,7 +88,7 @@ uses
 	ConfiguracaoEtdUnit, StringNullableUnit, CalculoTotaisNFSeTypes, EstadosServiceUnit, CalcularTributoInputUnit,
   ICalculoBaseCalculoServiceUnit, CalcularBaseCalculoModelUnit, ImpostoSeletivoInputUnit, ROCDomainUnit,
   TributosDFeSerivceUnit, NFSeEtdUnit, TributosDFeServiceTypes, TributoDFeOrigemEnumUnit, ItemCalculoInputUnit,
-  TributoDFeImpostoSeletivoEtdUnit, DoubleNullableUnit, TributoDFeIbsCbsEtdUnit, OperacaoFiscalIbsCbsCondicaoEtdUnit,
+  TributoDFeImpostoSeletivoEtdUnit, DoubleNullableUnit, TributoDFeIbsCbsEtdUnit, OperacaoFiscalCondicaoEtdUnit,
   TributoDFeGrupoIbsCbsEtdUnit,
   TributoDFeMonofasiaIbsCbsEtdUnit, TipoRegraTributoDFeEnumUnit, ResolverRegraFiscalIbsCbsTypesUnit,
   RegraFiscalIbsCbsEtdUnit, TributacaoRegularInputUnit, CalcularTributosAproximadosTypesUnit,
@@ -249,8 +249,8 @@ begin
         grupoFiscalId,
         Input.NFSe.CodEmpresa,
         dataCalcRtc,
-        OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(Input.NFSe.IsEmissaoPropria),
-        OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(Input.NFSe.IsEmissaoPropria),
+        OperacaoFiscalCondicoes.TipoEmissaoDePropria(Input.NFSe.IsEmissaoPropria),
+        OperacaoFiscalCondicoes.NaturezaDeSaida(Input.NFSe.IsEmissaoPropria),
         Input.NFSe.TpEnteGov
       ));
 

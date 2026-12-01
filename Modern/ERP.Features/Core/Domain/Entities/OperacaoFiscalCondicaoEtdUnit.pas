@@ -1,4 +1,4 @@
-unit OperacaoFiscalIbsCbsCondicaoEtdUnit;
+unit OperacaoFiscalCondicaoEtdUnit;
 
 interface
 
@@ -11,7 +11,7 @@ type
   // externo sem atributo suportado: nunca e valida para validacao/persistencia,
   // mas preserva a linha carregada para reportar configuracao invalida em vez
   // de descarta-la silenciosamente.
-  OperacaoFiscalIbsCbsCondicaoAtributo = (
+  OperacaoFiscalCondicaoAtributo = (
     ocaInvalida = 0,
     ocaTipoEmissao = 1,
     ocaNaturezaEmissao = 2,
@@ -21,8 +21,8 @@ type
   TipoEmissaoCondicao = (tecPropria = 1, tecTerceiros = 2);
   NaturezaEmissaoCondicao = (necEntrada = 1, necSaida = 2);
 
-  OperacaoFiscalIbsCbsCondicaoAtributoArray =
-    array of OperacaoFiscalIbsCbsCondicaoAtributo;
+  OperacaoFiscalCondicaoAtributoArray =
+    array of OperacaoFiscalCondicaoAtributo;
 
   // Os fatos de emissao e natureza podem ser conhecidos ou desconhecidos; o
   // desconhecido abre pendencia somente quando puder alterar a determinacao.
@@ -48,45 +48,45 @@ type
     property Valor: NaturezaEmissaoCondicao read FValor;
   end;
 
-  OperacaoFiscalIbsCbsCondicaoEtd = record
+  OperacaoFiscalCondicaoEtd = record
   private
-    FAtributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+    FAtributo: OperacaoFiscalCondicaoAtributo;
     // Codigos canonicos; o conjunto nao possui ordem semantica.
     FValores: TArrayInteger;
   public
-    class function Create(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-      const Valores: TArrayInteger): OperacaoFiscalIbsCbsCondicaoEtd; static;
-    property Atributo: OperacaoFiscalIbsCbsCondicaoAtributo read FAtributo;
+    class function Create(const Atributo: OperacaoFiscalCondicaoAtributo;
+      const Valores: TArrayInteger): OperacaoFiscalCondicaoEtd; static;
+    property Atributo: OperacaoFiscalCondicaoAtributo read FAtributo;
     property Valores: TArrayInteger read FValores;
   end;
 
-  OperacaoFiscalIbsCbsCondicaoEtdArray = array of OperacaoFiscalIbsCbsCondicaoEtd;
+  OperacaoFiscalCondicaoEtdArray = array of OperacaoFiscalCondicaoEtd;
 
-  OperacaoFiscalIbsCbsCondicoes = class
+  OperacaoFiscalCondicoes = class
   public
-    class function ValoresDoDominio(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): TArrayInteger; static;
-    class function CodigoValido(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo; Codigo: Integer): Boolean; static;
+    class function ValoresDoDominio(const Atributo: OperacaoFiscalCondicaoAtributo): TArrayInteger; static;
+    class function CodigoValido(const Atributo: OperacaoFiscalCondicaoAtributo; Codigo: Integer): Boolean; static;
     class function Normalizar(
-      const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): OperacaoFiscalIbsCbsCondicaoEtdArray; static;
-    class function Validar(const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+      const Condicoes: OperacaoFiscalCondicaoEtdArray): OperacaoFiscalCondicaoEtdArray; static;
+    class function Validar(const Condicoes: OperacaoFiscalCondicaoEtdArray;
       out Erros: TArrayString): Boolean; static;
-    class function EhUniversal(const Condicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean; static;
-    class function Contem(const Condicao: OperacaoFiscalIbsCbsCondicaoEtd; Codigo: Integer): Boolean; static;
-    class function DescricaoAtributo(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): string; static;
-    class function DescricaoValor(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+    class function EhUniversal(const Condicao: OperacaoFiscalCondicaoEtd): Boolean; static;
+    class function Contem(const Condicao: OperacaoFiscalCondicaoEtd; Codigo: Integer): Boolean; static;
+    class function DescricaoAtributo(const Atributo: OperacaoFiscalCondicaoAtributo): string; static;
+    class function DescricaoValor(const Atributo: OperacaoFiscalCondicaoAtributo;
       Codigo: Integer): string; static;
     class function TipoEnteGovParaCodigo(Value: TipoEnteGovEnum): Integer; static;
     class function CodigoParaTipoEnteGov(Codigo: Integer): TipoEnteGovEnum; static;
     // Contrato de codigos externos (persistencia): conversao explicita, sem
     // depender do ordinal do enum. Codigo de atributo nao suportado decodifica
     // para ocaInvalida; ocaInvalida codifica para 0 (codigo invalido).
-    class function AtributoParaCodigo(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): Integer; static;
-    class function CodigoParaAtributo(Codigo: Integer): OperacaoFiscalIbsCbsCondicaoAtributo; static;
+    class function AtributoParaCodigo(const Atributo: OperacaoFiscalCondicaoAtributo): Integer; static;
+    class function CodigoParaAtributo(Codigo: Integer): OperacaoFiscalCondicaoAtributo; static;
     class function TipoEmissaoParaCodigo(Value: TipoEmissaoCondicao): Integer; static;
     class function NaturezaParaCodigo(Value: NaturezaEmissaoCondicao): Integer; static;
     class function TipoEmissaoDePropria(Propria: Boolean): TipoEmissaoOcorrencia; static;
     class function NaturezaDeSaida(Saida: Boolean): NaturezaEmissaoOcorrencia; static;
-    class function Iguais(const A, B: OperacaoFiscalIbsCbsCondicaoEtdArray): Boolean; static;
+    class function Iguais(const A, B: OperacaoFiscalCondicaoEtdArray): Boolean; static;
   end;
 
 implementation
@@ -102,7 +102,7 @@ const
   CODIGO_MINIMO_ORGAO = 0;
   CODIGO_MAXIMO_ORGAO = 6;
 
-function AtributoValido(const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): Boolean;
+function AtributoValido(const Atributo: OperacaoFiscalCondicaoAtributo): Boolean;
 begin
   case Atributo of
     ocaTipoEmissao, ocaNaturezaEmissao, ocaTipoOrgaoPublico:
@@ -197,20 +197,20 @@ begin
   Result.FValor := necEntrada;
 end;
 
-{ OperacaoFiscalIbsCbsCondicaoEtd }
+{ OperacaoFiscalCondicaoEtd }
 
-class function OperacaoFiscalIbsCbsCondicaoEtd.Create(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
-  const Valores: TArrayInteger): OperacaoFiscalIbsCbsCondicaoEtd;
+class function OperacaoFiscalCondicaoEtd.Create(
+  const Atributo: OperacaoFiscalCondicaoAtributo;
+  const Valores: TArrayInteger): OperacaoFiscalCondicaoEtd;
 begin
   Result.FAtributo := Atributo;
   Result.FValores := Valores;
 end;
 
-{ OperacaoFiscalIbsCbsCondicoes }
+{ OperacaoFiscalCondicoes }
 
-class function OperacaoFiscalIbsCbsCondicoes.ValoresDoDominio(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): TArrayInteger;
+class function OperacaoFiscalCondicoes.ValoresDoDominio(
+  const Atributo: OperacaoFiscalCondicaoAtributo): TArrayInteger;
 var
   i: Integer;
 begin
@@ -237,8 +237,8 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.CodigoValido(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+class function OperacaoFiscalCondicoes.CodigoValido(
+  const Atributo: OperacaoFiscalCondicaoAtributo;
   Codigo: Integer): Boolean;
 begin
   Result := False;
@@ -255,16 +255,16 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.Normalizar(
-  const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray): OperacaoFiscalIbsCbsCondicaoEtdArray;
+class function OperacaoFiscalCondicoes.Normalizar(
+  const Condicoes: OperacaoFiscalCondicaoEtdArray): OperacaoFiscalCondicaoEtdArray;
 var
   i, j: Integer;
-  atual: OperacaoFiscalIbsCbsCondicaoEtd;
+  atual: OperacaoFiscalCondicaoEtd;
 begin
   Result := Copy(Condicoes, 0, Length(Condicoes));
 
   for i := 0 to High(Result) do
-    Result[i] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
+    Result[i] := OperacaoFiscalCondicaoEtd.Create(
       Result[i].Atributo,
       ValoresNormalizados(Result[i].Valores));
 
@@ -282,12 +282,12 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.Validar(
-  const Condicoes: OperacaoFiscalIbsCbsCondicaoEtdArray;
+class function OperacaoFiscalCondicoes.Validar(
+  const Condicoes: OperacaoFiscalCondicaoEtdArray;
   out Erros: TArrayString): Boolean;
 var
   i, j: Integer;
-  atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+  atributo: OperacaoFiscalCondicaoAtributo;
   atributoOcupado: array[1..3] of Boolean;
 begin
   SetLength(Erros, 0);
@@ -324,8 +324,8 @@ begin
   Result := Length(Erros) = 0;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.EhUniversal(
-  const Condicao: OperacaoFiscalIbsCbsCondicaoEtd): Boolean;
+class function OperacaoFiscalCondicoes.EhUniversal(
+  const Condicao: OperacaoFiscalCondicaoEtd): Boolean;
 var
   dominio: TArrayInteger;
   i: Integer;
@@ -342,15 +342,15 @@ begin
   Result := True;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.Contem(
-  const Condicao: OperacaoFiscalIbsCbsCondicaoEtd;
+class function OperacaoFiscalCondicoes.Contem(
+  const Condicao: OperacaoFiscalCondicaoEtd;
   Codigo: Integer): Boolean;
 begin
   Result := ContemCodigo(Condicao.Valores, Codigo);
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.DescricaoAtributo(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): string;
+class function OperacaoFiscalCondicoes.DescricaoAtributo(
+  const Atributo: OperacaoFiscalCondicaoAtributo): string;
 begin
   case Atributo of
     ocaTipoEmissao: Result := 'Tipo de emissão';
@@ -361,8 +361,8 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.DescricaoValor(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo;
+class function OperacaoFiscalCondicoes.DescricaoValor(
+  const Atributo: OperacaoFiscalCondicaoAtributo;
   Codigo: Integer): string;
 begin
   if not CodigoValido(Atributo, Codigo) then
@@ -389,7 +389,7 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.TipoEnteGovParaCodigo(
+class function OperacaoFiscalCondicoes.TipoEnteGovParaCodigo(
   Value: TipoEnteGovEnum): Integer;
 begin
   case Value of
@@ -405,7 +405,7 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.CodigoParaTipoEnteGov(
+class function OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(
   Codigo: Integer): TipoEnteGovEnum;
 begin
   case Codigo of
@@ -420,8 +420,8 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.AtributoParaCodigo(
-  const Atributo: OperacaoFiscalIbsCbsCondicaoAtributo): Integer;
+class function OperacaoFiscalCondicoes.AtributoParaCodigo(
+  const Atributo: OperacaoFiscalCondicaoAtributo): Integer;
 begin
   case Atributo of
     ocaTipoEmissao: Result := 1;
@@ -433,8 +433,8 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.CodigoParaAtributo(
-  Codigo: Integer): OperacaoFiscalIbsCbsCondicaoAtributo;
+class function OperacaoFiscalCondicoes.CodigoParaAtributo(
+  Codigo: Integer): OperacaoFiscalCondicaoAtributo;
 begin
   case Codigo of
     1: Result := ocaTipoEmissao;
@@ -445,7 +445,7 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.TipoEmissaoParaCodigo(
+class function OperacaoFiscalCondicoes.TipoEmissaoParaCodigo(
   Value: TipoEmissaoCondicao): Integer;
 begin
   case Value of
@@ -456,7 +456,7 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.NaturezaParaCodigo(
+class function OperacaoFiscalCondicoes.NaturezaParaCodigo(
   Value: NaturezaEmissaoCondicao): Integer;
 begin
   case Value of
@@ -467,7 +467,7 @@ begin
   end;
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.TipoEmissaoDePropria(
+class function OperacaoFiscalCondicoes.TipoEmissaoDePropria(
   Propria: Boolean): TipoEmissaoOcorrencia;
 begin
   if Propria then
@@ -476,7 +476,7 @@ begin
     Result := TipoEmissaoOcorrencia.Conhecido(tecTerceiros);
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.NaturezaDeSaida(
+class function OperacaoFiscalCondicoes.NaturezaDeSaida(
   Saida: Boolean): NaturezaEmissaoOcorrencia;
 begin
   if Saida then
@@ -485,10 +485,10 @@ begin
     Result := NaturezaEmissaoOcorrencia.Conhecido(necEntrada);
 end;
 
-class function OperacaoFiscalIbsCbsCondicoes.Iguais(
-  const A, B: OperacaoFiscalIbsCbsCondicaoEtdArray): Boolean;
+class function OperacaoFiscalCondicoes.Iguais(
+  const A, B: OperacaoFiscalCondicaoEtdArray): Boolean;
 var
-  normalizadoA, normalizadoB: OperacaoFiscalIbsCbsCondicaoEtdArray;
+  normalizadoA, normalizadoB: OperacaoFiscalCondicaoEtdArray;
   i, j: Integer;
 begin
   Result := False;

@@ -1,11 +1,21 @@
 inherited frmRegrasFiscaisRtc: TfrmRegrasFiscaisRtc
+  ClientHeight = 600
+  ClientWidth = 800
+  ExplicitWidth = 800
+  ExplicitHeight = 600
   PixelsPerInch = 96
   TextHeight = 13
   inherited pcAbas: TPageControl
+    Width = 794
+    Height = 594
     inherited tsConsulta: TTabSheet
       ExplicitWidth = 746
       ExplicitHeight = 399
+      inherited lbConsulta: TLabel
+        Width = 781
+      end
       inherited pnFiltros: TPanel
+        Width = 780
         Height = 96
         ExplicitWidth = 740
         ExplicitHeight = 96
@@ -25,7 +35,10 @@ inherited frmRegrasFiscaisRtc: TfrmRegrasFiscaisRtc
           end
         end
         inherited pnBotoes: TPanel
+          Width = 351
           Height = 96
+          ExplicitLeft = 429
+          ExplicitTop = 0
           ExplicitHeight = 96
           inherited btnNovoAcoes: TButton
             Visible = False
@@ -42,15 +55,24 @@ inherited frmRegrasFiscaisRtc: TfrmRegrasFiscaisRtc
       end
       inherited pnAcoesConsulta: TPanel
         Top = 121
+        Width = 774
         ExplicitTop = 121
       end
       inherited fraGrid: TfrmDataGridFrame
         Top = 174
-        Height = 219
+        Width = 774
+        Height = 379
         ExplicitTop = 174
         ExplicitHeight = 219
+        inherited pnComandos: TPanel
+          Width = 774
+          inherited pnCriterios: TPanel
+            Width = 687
+          end
+        end
         inherited dbgDados: TDBGrid
-          Height = 183
+          Width = 774
+          Height = 343
         end
         inherited pmCelula: TPopupMenu
           Images = imgListConsulta

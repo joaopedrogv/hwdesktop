@@ -5,6 +5,7 @@ interface
 uses
   RegraFiscalSelecaoOption, ClassificacaoTributariaSelecaoOption,
   ObterRegraFiscalIbsCbsPorIdUseCaseUnit, ObterClassificacaoTributariaIbsCbsUseCaseUnit,
+  ObterClassificacaoTributariaIsUseCaseUnit, ObterRegraFiscalIsPorIdUseCaseUnit,
   ObterTratamentoClassificacaoUseCaseUnit, ObterPercentualDeReducaoUseCaseUnit,
   ListarClassificacoesTributariasUseCaseUnit;
 
@@ -14,16 +15,24 @@ function CriarConsultaDetalhesClassificacao(AObterClassificacao: ObterClassifica
   AObterPercentual: ObterPercentualDeReducaoUseCase;
   AListar: ListarClassificacoesTributariasUseCase): TConsultarDetalhesClassificacao;
 
+// Detalhes do catalogo de IS: CST, cClassTrib, descricao e vigencia, sem percentuais ou tratamento tributario.
+function CriarConsultaDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase):
+  TConsultarDetalhesClassificacao;
+
 // Reaproveita os detalhes da classificacao com o inicio de vigencia da propria regra.
 function CriarConsultaDetalhesRegraFiscal(AObterRegraFiscal: ObterRegraFiscalIbsCbsPorIdUseCase;
   AObterClassificacao: ObterClassificacaoTributariaIbsCbsUseCase;
   AObterTratamento: ObterTratamentoClassificacaoUseCase;
   AObterPercentual: ObterPercentualDeReducaoUseCase): TConsultarDetalhesRegraFiscal;
 
+// Detalhes da Regra Fiscal de IS: descricao, vigencias e o bloco da classificacao IS, sem percentuais de diferimento.
+function CriarConsultaDetalhesRegraFiscalIs(AObterRegraFiscal: ObterRegraFiscalIsPorIdUseCase;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): TConsultarDetalhesRegraFiscal;
+
 implementation
 
 uses
-  System.Classes, System.Contnrs, System.SysUtils, RegraFiscalIbsCbsEtdUnit,
+  System.Classes, System.Contnrs, System.SysUtils, RegraFiscalIbsCbsEtdUnit, RegraFiscalIsEtdUnit,
   ClassificacaoTributariaEtdUnit,
   TratamentoClassificacaoEtdUnit, PercentualReducaoEtdUnit, TipoTributoEnumUnit,
   DateAndTimeNullableUnit, CurrencyNullableUnit, DateTimeServiceUnit;
@@ -229,6 +238,85 @@ begin
           Exit;
 
         Result := MontarDetalhesRegra(Regra, AObterClassificacao, AObterTratamento, AObterPercentual);
+      finally
+        Regra.Free;
+      end;
+    end;
+end;
+
+function MontarDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase;
+  const ACodigo: string; AData: TDate): string;
+var
+  Classificacao: ClassificacaoTributariaEtd;
+  FimVigencia: string;
+begin
+  Result := '';
+  Classificacao := nil;
+  try
+    Classificacao := AObter.Executar(ACodigo, AData);
+    if Classificacao = nil then
+      Exit;
+
+    FimVigencia := '';
+    if not Classificacao.FimVigencia.IsNull then
+      FimVigencia := DateService.ParseLocal(Classificacao.FimVigencia.Value);
+
+    Result :=
+      '--- CLASSIFICAÇÃO TRIBUTÁRIA ---' + sLineBreak + sLineBreak +
+      'cClassTrib: ' + Classificacao.Codigo + sLineBreak +
+      'Descrição: ' + Classificacao.Descricao + sLineBreak +
+      'CST: ' + Classificacao.SituacaoTributaria.Codigo + sLineBreak +
+      'Início Vigência: ' + DateService.ParseLocal(Classificacao.InicioVigencia) + sLineBreak +
+      'Fim Vigência: ' + FimVigencia + sLineBreak;
+  finally
+    Classificacao.Free;
+  end;
+end;
+
+function CriarConsultaDetalhesClassificacaoIs(AObter: ObterClassificacaoTributariaIsUseCase):
+  TConsultarDetalhesClassificacao;
+begin
+  Result :=
+    function(const ACodigo: string; ADataReferencia: TDate): string
+    begin
+      Result := MontarDetalhesClassificacaoIs(AObter, ACodigo, ADataReferencia);
+    end;
+end;
+
+function MontarDetalhesRegraIs(ARegra: RegraFiscalIsEtd;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): string;
+var
+  FimVigencia: string;
+begin
+  FimVigencia := '';
+  if not ARegra.FimVigencia.IsNull then
+    FimVigencia := DateService.ParseLocal(ARegra.FimVigencia.Value);
+
+  Result :=
+    '--- REGRA FISCAL ---' + sLineBreak + sLineBreak +
+    'Descrição: ' + ARegra.Descricao + sLineBreak +
+    'Início Vigência: ' + DateService.ParseLocal(ARegra.InicioVigencia) + sLineBreak +
+    'Fim Vigência: ' + FimVigencia + sLineBreak + sLineBreak;
+
+  Result := Result + MontarDetalhesClassificacaoIs(AObterClassificacao, ARegra.CClassTrib, ARegra.InicioVigencia);
+end;
+
+function CriarConsultaDetalhesRegraFiscalIs(AObterRegraFiscal: ObterRegraFiscalIsPorIdUseCase;
+  AObterClassificacao: ObterClassificacaoTributariaIsUseCase): TConsultarDetalhesRegraFiscal;
+begin
+  Result :=
+    function(const AId: string): string
+    var
+      Regra: RegraFiscalIsEtd;
+    begin
+      Result := '';
+      Regra := nil;
+      try
+        Regra := AObterRegraFiscal.Executar(AId);
+        if Regra = nil then
+          Exit;
+
+        Result := MontarDetalhesRegraIs(Regra, AObterClassificacao);
       finally
         Regra.Free;
       end;

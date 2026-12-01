@@ -4819,7 +4819,7 @@ object frmPrincipalS: TfrmPrincipalS
         end
         object RTC_OperacoesFiscaisdoIBSeCBS1: TMenuItem
           Tag = 9
-          Caption = 'Opera'#231#245'es Fiscais do IBS e CBS'
+          Caption = 'Opera'#231#245'es Fiscais da RTC'
           OnClick = RTC_OperacoesFiscaisdoIBSeCBS1Click
         end
         object N31: TMenuItem

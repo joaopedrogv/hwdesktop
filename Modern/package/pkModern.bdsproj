@@ -473,7 +473,7 @@
     ..\ERP.Features\Core\Application\UseCases\TiposVendas\ObterTiposVendasUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\RegrasFiscais\ResolverRegraFiscalIbsCbsUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\InputPorts\ResolverRegraFiscalIbsCbsTypesUnit.pas;
-    ..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsCondicaoEtdUnit.pas;
+    ..\ERP.Features\Core\Domain\Entities\OperacaoFiscalCondicaoEtdUnit.pas;
     ..\Fiscal.Calculos\Core\Application\UseCases\BaseDeCalculo\CalcularBCImpostoSeletivoUseCaseUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\CalculoBaseCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\IBaseCalculoUnificadaServiceUnit.pas;
@@ -694,6 +694,7 @@
     ..\Core\Domain\Services\Shared\EstadosServiceUnit.pas;
     ..\Core\Domain\Ports\Services\Shared\ICalculadorBaseCalculoServiceUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\Services\ICalculoBaseCalculoServiceUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas;
     ..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas;
     ..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\NFSe\ConcluirDoPortalNFSeUseCaseUnit.pas;

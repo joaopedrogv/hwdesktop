@@ -34,7 +34,7 @@ uses
   IDataBaseConnectionUnit,
   StringServiceUnit,
   Classes, Contnrs, ArrayServiceUnit,
-  OperacaoFiscalIbsCbsCondicaoEtdUnit;
+  OperacaoFiscalCondicaoEtdUnit;
 
 type
   CondicaoPersistida = record
@@ -107,7 +107,7 @@ end;
 function CondicoesDoVinculo(
   const ARows: CondicaoPersistidaArray;
   const AOpFiscaisId: string
-): OperacaoFiscalIbsCbsCondicaoEtdArray;
+): OperacaoFiscalCondicaoEtdArray;
 var
   I, Count, AtributoAtual: Integer;
   Valores: TArrayInteger;
@@ -129,8 +129,8 @@ begin
       SetLength(Result, Count + 1);
       // Codigo externo decodificado por funcao canonica; atributo nao
       // suportado vira ocaInvalida e e reportado na validacao.
-      Result[Count] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
-        OperacaoFiscalIbsCbsCondicoes.CodigoParaAtributo(AtributoAtual),
+      Result[Count] := OperacaoFiscalCondicaoEtd.Create(
+        OperacaoFiscalCondicoes.CodigoParaAtributo(AtributoAtual),
         Valores
       );
       Inc(Count);
@@ -146,8 +146,8 @@ begin
   if TemAtributo then
   begin
     SetLength(Result, Count + 1);
-    Result[Count] := OperacaoFiscalIbsCbsCondicaoEtd.Create(
-      OperacaoFiscalIbsCbsCondicoes.CodigoParaAtributo(AtributoAtual),
+    Result[Count] := OperacaoFiscalCondicaoEtd.Create(
+      OperacaoFiscalCondicoes.CodigoParaAtributo(AtributoAtual),
       Valores
     );
   end;
@@ -156,7 +156,7 @@ end;
 procedure InserirCondicoes(
   const AConnection: IDataBaseConnection;
   const AOpFiscaisId: string;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray
 );
 var
   I, J: Integer;
@@ -170,7 +170,7 @@ begin
           .ByName('OP_FISCAIS_ID', AOpFiscaisId)
           // Codigo externo canonico; ocaInvalida resulta em 0 e nao passa no
           // CHECK do banco (defesa em profundidade apos a validacao).
-          .ByName('ATRIBUTO', OperacaoFiscalIbsCbsCondicoes.AtributoParaCodigo(
+          .ByName('ATRIBUTO', OperacaoFiscalCondicoes.AtributoParaCodigo(
             ACondicoes[I].Atributo))
           .ByName('VALOR', ACondicoes[I].Valores[J])
           .Build()
@@ -180,7 +180,7 @@ end;
 procedure SubstituirCondicoes(
   const AConnection: IDataBaseConnection;
   const AOpFiscaisId: string;
-  const ACondicoes: OperacaoFiscalIbsCbsCondicaoEtdArray
+  const ACondicoes: OperacaoFiscalCondicaoEtdArray
 );
 begin
   // O conjunto confirmado e a propria condicao; o replace e idempotente.

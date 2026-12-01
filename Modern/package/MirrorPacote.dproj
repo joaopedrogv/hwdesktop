@@ -413,7 +413,7 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\ConsultaSqlEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\EmpresaEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\GrupoFiscalEtdUnit.pas"/>
-        <DCCReference Include="..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsCondicaoEtdUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Entities\OperacaoFiscalCondicaoEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\OperacaoFiscalIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\OperacaoInternaEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\OpInternaComTpVendaEtdUnit.pas"/>
@@ -526,6 +526,7 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\IAplicadorRedBenefPcServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\ICalcularAjusteRedBenefPcServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RedBenefPC\ICompilarRegistrosDeAjusteEFDRedBenefPCServiceUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\AvaliadorAplicabilidadeFiscalUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\IResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TiposServicos\TipoServicoFactoryUnit.pas"/>

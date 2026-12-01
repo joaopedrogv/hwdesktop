@@ -8,7 +8,7 @@ uses
   GruposFiscaisPresenter, GruposFiscaisView, GruposFiscaisQueryDefinition,
   NextDatasetDefinition, FilterCriterion, LocalPreferences,
   GrupoFiscalCadastroFrame, GrupoFiscalEtdUnit, EditorCadastro, System.ImageList, Vcl.ImgList, Data.DB,
-  DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes;
+  DataGridFrame, Vcl.Buttons, FilterFrame, Vcl.ExtCtrls, Vcl.ComCtrls, System.Classes, Vcl.Menus;
 
 type
   TfrmGruposFiscais = class(TfrmConsultaBase, IGruposFiscaisView)
