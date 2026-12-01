@@ -613,14 +613,26 @@ uses
   IClassificacaoTributariaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\IClassificacaoTributariaServiceUnit.pas',
   IPreparacaoCalculoServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\IPreparacaoCalculoServiceUnit.pas',
   MemoriaCalculoServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\MemoriaCalculoServiceUnit.pas',
-  NbsAplicavelServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\NbsAplicavelServiceUnit.pas',
-  NcmAplicavelServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\NcmAplicavelServiceUnit.pas',
   PreparacaoCalculoServiceInterUnit in '..\Fiscal.Calculos\Core\Domain\Services\PreparacaoCalculoServiceInterUnit.pas',
   SimpleStringDictionaryUnit in '..\Fiscal.Calculos\Core\Domain\Services\SimpleStringDictionaryUnit.pas',
   TemplateTokenizerServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TemplateTokenizerServiceUnit.pas',
   TokenCacheServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TokenCacheServiceUnit.pas',
   TokenizerServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TokenizerServiceUnit.pas',
   TradutorErrosRtcUnit in '..\Fiscal.Calculos\Core\Domain\Services\TradutorErrosRtcUnit.pas',
+  TipoDfeServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeServiceUnit.pas',
+  DecimalCalculoUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\DecimalCalculoUnit.pas',
+  ArredondamentoCalculoUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\ArredondamentoCalculoUnit.pas',
+  ComponentesBaseCalculoInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas',
+  ElementoBaseCalculoUnit in '..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas',
+  BaseCalculoBaseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoBaseEnumUnit.pas',
+  BaseCalculoNaturezaEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoNaturezaEnumUnit.pas',
+  BaseCalculoOperacaoEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\BaseCalculoOperacaoEnumUnit.pas',
+  BaseCalculoUnificadaOutputUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\BaseCalculoUnificadaOutputUnit.pas',
+  IBaseCalculoUnificadaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\IBaseCalculoUnificadaServiceUnit.pas',
+  BaseCalculoUnificadaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaServiceUnit.pas',
+  ValidacaoBaseCalculoComponentesUnit in '..\Fiscal.Calculos\Core\Domain\Services\ValidacaoBaseCalculoComponentesUnit.pas',
+  ITipoDfeRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Services\ITipoDfeRepositoryUnit.pas',
+  TipoDfeRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeRepositoryUnit.pas',
   AjusteCompetenciaModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AjusteCompetenciaModelUnit.pas',
   AliquotaAdRemModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaAdRemModelUnit.pas',
   AliquotaImpostoSeletivoModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaImpostoSeletivoModelUnit.pas',
@@ -730,7 +742,32 @@ uses
   ConsultarLocaisFornecimentoUseCaseUnit in '..\Fiscal.Calculos\Core\Application\UseCases\Nfse\ConsultarLocaisFornecimentoUseCaseUnit.pas',
   ConsultarLocaisIncidenciaUseCaseUnit in '..\Fiscal.Calculos\Core\Application\UseCases\Nfse\ConsultarLocaisIncidenciaUseCaseUnit.pas',
   FireDACTransactionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACTransactionUnit.pas',
-  FireDACDatabaseConnectionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACDatabaseConnectionUnit.pas';
+  FireDACDatabaseConnectionUnit in '..\Adapters\Secondary\Database\FireDAC\FireDACDatabaseConnectionUnit.pas',
+  OperacaoFiscalIbsCbsMetadataUnit in '..\ERP.Features\Core\Domain\Metadata\OperacaoFiscalIbsCbsMetadataUnit.pas',
+  IDataSetReaderUnit in '..\Core\Infrastructure\Interfaces\IDataSetReaderUnit.pas',
+  MemoriaCalculoModelUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\MemoriaCalculoModelUnit.pas',
+  AliquotasNominaisInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisInputUnit.pas',
+  AliquotasNominaisImpostoSeletivoUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\AliquotasNominaisImpostoSeletivoUnit.pas',
+  ValidacaoNomenclaturaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\ValidacaoNomenclaturaServiceUnit.pas',
+  NomenclaturaResultEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\NomenclaturaResultEnumUnit.pas',
+  ModoValidacaoNomenclaturaEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\ModoValidacaoNomenclaturaEnumUnit.pas',
+  NbsAplicavelServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\NbsAplicavelServiceUnit.pas',
+  NcmAplicavelServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\NcmAplicavelServiceUnit.pas',
+  NomenclaturaServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\NomenclaturaServiceUnit.pas',
+  ITipoDfeClassificacaoRepositoryUnit in '..\Fiscal.Calculos\Core\Domain\Ports\ITipoDfeClassificacaoRepositoryUnit.pas',
+  TipoDfeClassificacaoRepositoryUnit in '..\Fiscal.Calculos\Adapters\Secondary\Repositories\TipoDfeClassificacaoRepositoryUnit.pas',
+  AliquotaAdValoremDTOUnit in '..\Fiscal.Calculos\Core\Domain\ValueObjects\AliquotaAdValoremDTOUnit.pas',
+  TipoDfeClassificacaoServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\TipoDfeClassificacaoServiceUnit.pas',
+  AliquotaImpostoSeletivoAnaliseUnit in '..\Fiscal.Calculos\Core\Domain\Services\AliquotaImpostoSeletivoAnaliseUnit.pas',
+  BaseCalculoUnificadaNfseServiceUnit in '..\Fiscal.Calculos\Core\Domain\Services\BaseCalculoUnificadaNfseServiceUnit.pas',
+  BaseCalculoUnificadaNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseInputUnit.pas',
+  BaseCalculoUnificadaNfseOutputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\BaseCalculoUnificadaNfseOutputUnit.pas',
+  DocumentoAjusteNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\DocumentoAjusteNfseInputUnit.pas',
+  LocacaoNfseInputUnit in '..\Fiscal.Calculos\Core\Application\InputPorts\Nfse\LocacaoNfseInputUnit.pas',
+  OpcaoSimplesNacionalEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\OpcaoSimplesNacionalEnumUnit.pas',
+  RegimeApuracaoIbsCbsSNEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\RegimeApuracaoIbsCbsSNEnumUnit.pas',
+  SituacaoOperacaoNfseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\SituacaoOperacaoNfseEnumUnit.pas',
+  TipoAjusteNfseEnumUnit in '..\Fiscal.Calculos\Core\Domain\Types\TipoAjusteNfseEnumUnit.pas';
 
 var
   observer: IProgressObserver;
@@ -782,18 +819,37 @@ begin
   end;
 end;
 
+procedure ExecutarSincronizacao();
+const
+  TEstadoStr: array[TEstadoAtualizacaoCalculadora] of string =
+    ('Falha',  'Nova Disponivel', 'Compativel', 'Ataulizacao ERP Requerida');
+var
+  VerAtualizacao: AtualizacaoCalculadoraModel;
+begin
+  VerAtualizacao := ContainerDFe.GetInstance().DFeFeaturesFactory.CreateObterAtualizacaoCalculadoraUseCase(observer)
+    .Executar();
+
+  observer.OnMessage(TEstadoStr[VerAtualizacao.Estado]);
+
+  if VerAtualizacao.Estado = enNovaVersaoDisponivel then
+    ContainerDFe.GetInstance().DFeFeaturesFactory.CreateSincronizarCalculadoraUseCase(observer)
+      .Executar(VerAtualizacao);
+end;
+
 begin
   try
     ModernInitialize();
     try
-      EmpresaId := 2;
-      ModernSetupDatabase('note-jp:D:\Hw\bases\clientes\Hwauto.CDN.fdb');
+      EmpresaId := 1;
+      //ModernSetupDatabase('note-jp:D:\Hw\bases\clientes\Hwauto.CDN.fdb');
+      ModernSetupDatabase('note-jp:D:\Hw\bases\producao\HwautoTestModern.fdb');
       ModernSetupEmpresa(EmpresaId);
 
       observer := ConsoleObserverFactory.Create('Simples observer', False);
 
+      ExecutarSincronizacao();
       //TesteSubstituicaoNFSe();
-      TesteNFSe();
+      //TesteNFSe();
       Sleep(5000);
       //AtualizacaoConsultasSQL();
 

@@ -14,10 +14,10 @@ uses
   IBSCBSModelUnit, MonofasiaModelUnit, ResultadoGrupoMonofasiaUnit, ResultadoGrupoEtapaMonofasiaUnit,
   GrupoIBSCBSModelUnit, IbsUfModelUnit, DevolucaoTributosModelUnit, IBSMunModelUnit, CBSModelUnit,
   TributacaoRegularModelUnit, TributacaoCompraGovernamentalModelUnit,
-  TransferenciaCreditoModelUnit, CreditoPresumidoIBSZFMModelUnit, DoubleNullableUnit, MonofasiaPadraoModelUnit,
+  TransferenciaCreditoModelUnit, CreditoPresumidoIBSZFMModelUnit, MonofasiaPadraoModelUnit,
   AjusteCompetenciaModelUnit, EstornoCreditoModelUnit, CreditoPresumidoOperacaoModelUnit,
-  TipoEnteGovernamentalEnumUnit, CurrencyNullableUnit,
-  TransferenciaCBSServiceUnit;
+  TipoEnteGovernamentalEnumUnit, CurrencyNullableUnit, StringNullableUnit,
+  MemoriaCalculoModelUnit, TransferenciaCBSServiceUnit;
 
 type
   // Essa classe faz
@@ -72,17 +72,20 @@ type
 
     procedure TrataImpactoCompraGovCBS(
       var Cbs: ResultadoCbsIbs;
-      const CompraGov: TributacaoCompraGovernamentalModel
+      const CompraGov: TributacaoCompraGovernamentalModel;
+      VBC: Currency
     );
 
     procedure TrataImpactoCompraGovIBSUF(
       var IbsUF: ResultadoCbsIbs;
-      const CompraGov: TributacaoCompraGovernamentalModel
+      const CompraGov: TributacaoCompraGovernamentalModel;
+      VBC: Currency
     );
 
     procedure TrataImpactoCompraGovIBSMun(
       var IbsMun: ResultadoCbsIbs;
-      const CompraGov: TributacaoCompraGovernamentalModel
+      const CompraGov: TributacaoCompraGovernamentalModel;
+      VBC: Currency
     );
 
     function GetGIBSCBS(
@@ -132,7 +135,7 @@ type
       DataFatoGerador: TDate
     ): IBSCBSModel;
 
-    function GetVBC(const c: ResultadoCbsIbs; const valor: DoubleNullable): DoubleNullable;
+    function GetVBC(const c: ResultadoCbsIbs; const valor: CurrencyNullable): CurrencyNullable;
 
     function GetVIbs( ibsUF: IBSUFModel; ibsMun: IBSMunModel): Currency;
 
@@ -152,6 +155,9 @@ implementation
 uses
   SysUtils,
   Math,
+  DiferimentoModelUnit,
+  DecimalCalculoUnit,
+  ArredondamentoCalculoUnit,
   TratamentoClassificacaoModelUnit,
   ImpostoSeletivoModelUnit,
   AliquotaImpostoSeletivoModelUnit,
@@ -160,6 +166,41 @@ uses
   ResultadoTributacaoRegularUnit, MonofasiaRetencaoModelUnit, MonofasiaRetidoAnteriormenteModelUnit,
   MonofasiaDiferimentoModelUnit,
   ReducaoAliquotaModelUnit;
+
+// Recompoe o diferimento do grupo principal com a aliquota redistribuida da
+// compra governamental (espelho de CalculoTributoService.java#trataImpactoCompraGov).
+procedure RecomporDiferimentoCompraGov(
+  var Tributo: ResultadoCbsIbs;
+  const Diferimento: DiferimentoModel;
+  VBC, AliquotaEfetiva: Currency
+);
+var
+  baseCalculo, fracaoAliquota, fracaoDiferimento: DecimalCalculo;
+  brutoExato, bruto, valorDiferimento, tributoDevido: DecimalCalculo;
+begin
+  baseCalculo := DecimalCalculo.DeCurrency(VBC);
+  fracaoAliquota := ArredondamentoCalculo.PercentualParaFracao(
+    DecimalCalculo.DeCurrency(AliquotaEfetiva)
+  );
+  brutoExato := baseCalculo.Multiplicar(fracaoAliquota);
+  bruto := ArredondamentoCalculo.ValorFiscal(brutoExato);
+
+  fracaoDiferimento := ArredondamentoCalculo.PercentualParaFracao(
+    DecimalCalculo.DeCurrency(Diferimento.PDif)
+  );
+  valorDiferimento := ArredondamentoCalculo.ValorFiscal(
+    brutoExato.Multiplicar(fracaoDiferimento)
+  );
+
+  Tributo.SetGrupoDiferimento(
+    DiferimentoModel.Create(Diferimento.PDif, valorDiferimento.ParaCurrency)
+  );
+
+  tributoDevido := bruto.Subtrair(valorDiferimento);
+  if tributoDevido.MenorQue(DecimalCalculo.Zero) then
+    tributoDevido := DecimalCalculo.Zero;
+  Tributo.SetTributoDevido(tributoDevido.ParaCurrency);
+end;
 
 { CalculoTributoService }
 
@@ -190,8 +231,7 @@ begin
     Cbs.GrupoDiferimento,
     GetDevolucaoTributos(Cbs),
     Cbs.GrupoReducao,
-    Cbs.TributoDevido,
-    Cbs.MemoriaCalculo
+    Cbs.TributoDevido
   );
 end;
 
@@ -230,10 +270,11 @@ begin
 end;
 
 procedure CalculoTributoService.TrataImpactoCompraGovCBS(var Cbs: ResultadoCbsIbs;
-  const CompraGov: TributacaoCompraGovernamentalModel);
+  const CompraGov: TributacaoCompraGovernamentalModel; VBC: Currency);
 var
   grupoReducaoCbs: ReducaoAliquotaModel;
   tributacaoRegular: ResultadoTributacaoRegular;
+  diferimentoCbs: DiferimentoModel;
 begin
   if (not Cbs.IsNull()) and (not CompraGov.IsNull()) then
   begin
@@ -261,16 +302,21 @@ begin
     else
     begin
       Cbs.SetGrupoReducao(ReducaoAliquotaModel.Create(grupoReducaoCbs.PRedAliq, CompraGov.PAliqCBS));
-      Cbs.SetTributoDevido(CompraGov.VTribCBS);
+      diferimentoCbs := Cbs.GrupoDiferimento;
+      if diferimentoCbs.IsNull() then
+        Cbs.SetTributoDevido(CompraGov.VTribCBS)
+      else
+        RecomporDiferimentoCompraGov(Cbs, diferimentoCbs, VBC, CompraGov.PAliqCBS);
     end;
   end;
 end;
 
 procedure CalculoTributoService.TrataImpactoCompraGovIBSUF(var IbsUF: ResultadoCbsIbs;
-  const CompraGov: TributacaoCompraGovernamentalModel);
+  const CompraGov: TributacaoCompraGovernamentalModel; VBC: Currency);
 var
   grupoReducaoIbsUF: ReducaoAliquotaModel;
   tributacaoRegular: ResultadoTributacaoRegular;
+  diferimentoIbsUF: DiferimentoModel;
 begin
   if (not IbsUF.IsNull()) and (not CompraGov.IsNull()) then
   begin
@@ -297,16 +343,21 @@ begin
     else
     begin
       IbsUF.SetGrupoReducao(ReducaoAliquotaModel.Create(grupoReducaoIbsUF.PRedAliq, CompraGov.PAliqIBSUF));
-      IbsUF.SetTributoDevido(CompraGov.VTribIBSUF);
+      diferimentoIbsUF := IbsUF.GrupoDiferimento;
+      if diferimentoIbsUF.IsNull() then
+        IbsUF.SetTributoDevido(CompraGov.VTribIBSUF)
+      else
+        RecomporDiferimentoCompraGov(IbsUF, diferimentoIbsUF, VBC, CompraGov.PAliqIBSUF);
     end;
   end;
 end;
 
 procedure CalculoTributoService.TrataImpactoCompraGovIBSMun(var IbsMun: ResultadoCbsIbs;
-  const CompraGov: TributacaoCompraGovernamentalModel);
+  const CompraGov: TributacaoCompraGovernamentalModel; VBC: Currency);
 var
   grupoReducaoIbsMun: ReducaoAliquotaModel;
   tributacaoRegular: ResultadoTributacaoRegular;
+  diferimentoIbsMun: DiferimentoModel;
 begin
   if (not IbsMun.IsNull()) and (not CompraGov.IsNull()) then
   begin
@@ -333,7 +384,11 @@ begin
     else
     begin
       IbsMun.SetGrupoReducao(ReducaoAliquotaModel.Create(grupoReducaoIbsMun.PRedAliq, CompraGov.PAliqIBSMun));
-      IbsMun.SetTributoDevido(CompraGov.VTribIBSMun);
+      diferimentoIbsMun := IbsMun.GrupoDiferimento;
+      if diferimentoIbsMun.IsNull() then
+        IbsMun.SetTributoDevido(CompraGov.VTribIBSMun)
+      else
+        RecomporDiferimentoCompraGov(IbsMun, diferimentoIbsMun, VBC, CompraGov.PAliqIBSMun);
     end;
   end;
 end;
@@ -351,15 +406,15 @@ begin
   Result := DevolucaoTributosModel.NullInstance();
 end;
 
-function CalculoTributoService.GetVBC(const c: ResultadoCbsIbs; const valor: DoubleNullable): DoubleNullable;
+function CalculoTributoService.GetVBC(const c: ResultadoCbsIbs; const valor: CurrencyNullable): CurrencyNullable;
 begin
   if not valor.IsNull then
     Result := valor
 
   else if not c.IsNull then
-    Result := DoubleNullable.Create( c.BaseCalculo.Value, c.BaseCalculo.IsNull )
+    Result := CurrencyNullable.Create( c.BaseCalculo.Value, c.BaseCalculo.IsNull )
   else
-    Result := DoubleNullable.NullInstance()
+    Result := CurrencyNullable.NullInstance()
 end;
 
 function CalculoTributoService.GetVIbs( ibsUF: IBSUFModel; ibsMun: IBSMunModel): Currency;
@@ -380,7 +435,7 @@ function CalculoTributoService.GetGIBSCBS(
   DataFatoGerador: TDatetime
 ): GrupoIBSCBSModel;
 var
-  vBC: DoubleNullable;
+  vBC: CurrencyNullable;
   ibsUF: IBSUFModel;
   ibsMun: IBSMunModel;
   vIBS: Currency;
@@ -388,7 +443,7 @@ var
   compraGovernamental: TributacaoCompraGovernamentalModel;
   compraGovernamentalEfetiva: TributacaoCompraGovernamentalModel;
   cbsEfetivo, ibsUfEfetivo, ibsMunEfetivo: ResultadoCbsIbs;
-  pTransferenciaCBS: Currency;
+  pTransferenciaCBS, valorBaseCalculo: Currency;
 begin
   // CST sem gIBSCBS (ex: imunidade): nenhum tributo foi calculado, nao gera grupo.
   // Espelho de CalculoTributoService.java#L229-L233: o percentual de transferencia
@@ -399,6 +454,14 @@ begin
     Exit;
   end;
 
+  vBC := getVBC(ibsMunicipal, getVBC(ibsEstadual, getVBC(cbs, CurrencyNullable.NullInstance())));
+  if vBC.IsNull then
+    // Divergencia local aceita (DEC-10): o Java propagaria vBC nulo ate a
+    // recomposicao da compra gov (NPE); o modulo publica zero e usa esse zero.
+    valorBaseCalculo := 0
+  else
+    valorBaseCalculo := vBC.Value;
+
   pTransferenciaCBS := FTransferenciaService.GetPercentualTransferencia(DataFatoGerador);
 
   compraGovernamental := GetCompraGovernamental( Cbs, IbsEstadual, IbsMunicipal );
@@ -406,7 +469,7 @@ begin
     compraGovernamentalEfetiva := TributacaoCompraGovernamentalModel.NullInstance()
   else
     compraGovernamentalEfetiva := compraGovernamental.GetValoresEfetivos(
-      TpEnteGov, CurrencyNullable.Create(pTransferenciaCBS), DataFatoGerador
+      TpEnteGov, CurrencyNullable.Create(pTransferenciaCBS), DataFatoGerador, valorBaseCalculo
     );
 
   // Aplica o impacto da compra governamental efetiva sobre cada tributo,
@@ -415,11 +478,11 @@ begin
   ibsUfEfetivo := IbsEstadual;
   ibsMunEfetivo := IbsMunicipal;
 
-  TrataImpactoCompraGovCBS(cbsEfetivo, compraGovernamentalEfetiva);
-  TrataImpactoCompraGovIBSUF(ibsUfEfetivo, compraGovernamentalEfetiva);
-  TrataImpactoCompraGovIBSMun(ibsMunEfetivo, compraGovernamentalEfetiva);
+  // O vBC ja apurado acima alimenta a recomposicao do vDif/devido (Java :267-272).
+  TrataImpactoCompraGovCBS(cbsEfetivo, compraGovernamentalEfetiva, valorBaseCalculo);
+  TrataImpactoCompraGovIBSUF(ibsUfEfetivo, compraGovernamentalEfetiva, valorBaseCalculo);
+  TrataImpactoCompraGovIBSMun(ibsMunEfetivo, compraGovernamentalEfetiva, valorBaseCalculo);
 
-  vBC := getVBC(ibsMunEfetivo, getVBC(ibsUfEfetivo, getVBC(cbsEfetivo, DoubleNullable.NullInstance())));
   ibsUF := GetIBSUF( ibsUfEfetivo );
   ibsMun := GetIBSMun( ibsMunEfetivo );
   vIBS := GetVIbs( ibsUF, ibsMun );
@@ -429,12 +492,8 @@ begin
     // suspensao com compra gov - zera valores
     compraGovernamental.ZerarValores();
 
-  if not compraGovernamental.IsNull then
-    // Normalizar as casas decimais conforme o modelo do Java
-    compraGovernamental.NormalizarSaida();
-
   Result := GrupoIBSCBSModel.Create(
-    CurrencyNullable.Create(vBC.Value, vBC.IsNull),
+    vBC,
     ibsUF,
     ibsMun,
     vIBS,
@@ -487,8 +546,7 @@ begin
     IbsMunicipal.GrupoDiferimento,
     GetDevolucaoTributos(IbsMunicipal),
     IbsMunicipal.GrupoReducao,
-    IbsMunicipal.TributoDevido,
-    IbsMunicipal.MemoriaCalculo
+    IbsMunicipal.TributoDevido
   );
 end;
 
@@ -505,8 +563,7 @@ begin
     IbsEstadual.GrupoDiferimento,
     GetDevolucaoTributos(IbsEstadual),
     IbsEstadual.GrupoReducao,
-    IbsEstadual.TributoDevido,
-    IbsEstadual.MemoriaCalculo
+    IbsEstadual.TributoDevido
   );
 end;
 
@@ -678,8 +735,11 @@ var
   aliqImpostoSeletivo: AliquotaImpostoSeletivoModel;
   impostoSelCalculado: Currency;
   cbs, ibsEstadual, ibsMunicipal: ResultadoCbsIbs;
+  ibsCbs: IBSCBSModel;
+  calculaIbs: Boolean;
+  memoriaCalculo: MemoriaCalculoModel;
+  memoriaIbsUF, memoriaIbsMun: StringNullable;
   memoriaCalculoImpostoSeletivo: string;
-  memoriaCalculoCbs, memoriaCalculoIbsEstadual, memoriaCalculoIbsMunicipal: string;
 begin
 
   item := Operacao.Item;
@@ -716,6 +776,7 @@ begin
   cbs := ResultadoCbsIbs.NullInstance();
   ibsEstadual := ResultadoCbsIbs.NullInstance();
   ibsMunicipal := ResultadoCbsIbs.NullInstance();
+  memoriaCalculo := MemoriaCalculoModel.NullInstance();
   if not tratamentoCbsIbs.IsNull() then
   begin
     impostoSelCalculado := IfThen( not impostoSeletivo.IsNull(), impostoSeletivo.GetValorImpostoSeletivo() );
@@ -724,40 +785,34 @@ begin
       tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
       Operacao.TpEnteGov, Operacao.PRedutor );
 
-    if not cbs.IsNull() then
-    begin
-      memoriaCalculoCbs := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-        tratamentoClassificacao, cbs, item.Quantidade, item.Unidade, data);
-
-      cbs.SetMemoriaCalculo( memoriaCalculoCbs );
-    end;
-
-    if FCalculoIbsHabilitado or (Trim(nbs) <> '')  then
+    calculaIbs := FCalculoIbsHabilitado or (Trim(nbs) <> '');
+    if calculaIbs then
     begin
       ibsEstadual := FCalculoCbsIbs.Calcular( tbtIBSUF, Operacao.CodigoUF, Operacao.CodigoMunicipio, item,
         tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
         Operacao.TpEnteGov, Operacao.PRedutor );
 
-      if not ibsEstadual.IsNull() then
-      begin
-        memoriaCalculoIbsEstadual := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-          tratamentoClassificacao, ibsEstadual, item.Quantidade, item.Unidade, data);
-
-        ibsEstadual.SetMemoriaCalculo( memoriaCalculoIbsEstadual );
-      end;
-
       ibsMunicipal := FCalculoCbsIbs.Calcular( tbtIBSMun, Operacao.CodigoUF, Operacao.CodigoMunicipio, item,
         tratamentoCbsIbs, impostoSelCalculado, tratamentoCbsIbsDeson, temDesoneracao, data,
         Operacao.TpEnteGov, Operacao.PRedutor );
-
-      if not ibsMunicipal.IsNull() then
-      begin
-        memoriaCalculoIbsMunicipal := FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
-          tratamentoClassificacao, ibsMunicipal, item.Quantidade, item.Unidade, data);
-
-        ibsMunicipal.SetMemoriaCalculo( memoriaCalculoIbsMunicipal );
-      end;
     end;
+
+    memoriaIbsUF := StringNullable.NullInstance();
+    memoriaIbsMun := StringNullable.NullInstance();
+    if calculaIbs then
+    begin
+      memoriaIbsUF := StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, ibsEstadual, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) );
+      memoriaIbsMun := StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, ibsMunicipal, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) );
+    end;
+
+    memoriaCalculo := MemoriaCalculoModel.Create(
+      StringNullable.Create( FMemoriaCalculo.GerarMemoriaCalculoCbsIbs(
+        tratamentoClassificacao, cbs, item.BaseCalculo, item.QuantidadeEfetiva, item.Unidade, data ) ),
+      memoriaIbsUF,
+      memoriaIbsMun
+    );
   end;
 
   // Regra: Suspensão de CBS e IBS não suspende o Imposto Seletivo automaticamente.
@@ -769,16 +824,19 @@ begin
     memoriaCalculoImpostoSeletivo := FMemoriaCalculo.GerarMemoriaCalculoImpostoSeletivo(
       tratamentoSeletivo,
       impostoSeletivo,
-      item.ImpostoSeletivo.Quantidade,
+      item.ImpostoSeletivo.Quantidade.Value,
       item.ImpostoSeletivo.Unidade,
       data
     );
     impostoSeletivo.SetMemoriaCalculo( memoriaCalculoImpostoSeletivo );
   end;
 
+  ibsCbs := GetIBSCBS( item, cbs, ibsEstadual, ibsMunicipal, Operacao.TpEnteGov, data );
+  ibsCbs.SetMemoriaCalculo( memoriaCalculo );
+
   Result := TributosModel.Create(
     impostoSeletivo,
-    GetIBSCBS( item, cbs, ibsEstadual, ibsMunicipal, Operacao.TpEnteGov, data )
+    ibsCbs
   );
 end;
 

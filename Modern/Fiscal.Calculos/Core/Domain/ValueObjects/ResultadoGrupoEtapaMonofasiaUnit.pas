@@ -8,15 +8,15 @@ type
   ResultadoGrupoEtapaMonofasia = record
   private
     FInstance: RecordInstance;
-    FQuantidade: Double;
-    FAliquotaAdRem: Double;
-    FValor: Double;
+    FQuantidade: Currency;
+    FAliquotaAdRem: Currency;
+    FValor: Currency;
   public
     class function NullInstance(): ResultadoGrupoEtapaMonofasia; static;
     class function Create(
-      Quantidade: Double;
-      AliquotaAdRem: Double;
-      Valor: Double
+      Quantidade: Currency;
+      AliquotaAdRem: Currency;
+      Valor: Currency
     ): ResultadoGrupoEtapaMonofasia; static;
 
     class function Merge(
@@ -26,9 +26,9 @@ type
 
     function IsNull(): Boolean;
 
-    property Quantidade: Double read FQuantidade;
-    property AliquotaAdRem: Double read FAliquotaAdRem;
-    property Valor: Double read FValor;
+    property Quantidade: Currency read FQuantidade;
+    property AliquotaAdRem: Currency read FAliquotaAdRem;
+    property Valor: Currency read FValor;
   end;
 
 implementation
@@ -36,9 +36,9 @@ implementation
 { ResultadoGrupoEtapaMonofasia }
 
 class function ResultadoGrupoEtapaMonofasia.Create(
-  Quantidade: Double;
-  AliquotaAdRem: Double;
-  Valor: Double
+  Quantidade: Currency;
+  AliquotaAdRem: Currency;
+  Valor: Currency
 ): ResultadoGrupoEtapaMonofasia;
 begin
   Result.FQuantidade := Quantidade;
@@ -57,8 +57,8 @@ class function ResultadoGrupoEtapaMonofasia.Merge(
   const G2: ResultadoGrupoEtapaMonofasia
 ): ResultadoGrupoEtapaMonofasia;
 var
-  Q1, Q2: Double;
-  A1, A2: Double;
+  Q1, Q2: Currency;
+  A1, A2: Currency;
 begin
   if G1.IsNull() then
   begin

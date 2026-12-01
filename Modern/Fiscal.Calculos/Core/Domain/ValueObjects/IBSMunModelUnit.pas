@@ -16,15 +16,13 @@ type
     FGDevTrib: DevolucaoTributosModel;
     FGRed: ReducaoAliquotaModel;
     FVIBSMun: Extended;
-    FMemoriaCalculo: string;
   public
     constructor Create(
       PIBSMun: Extended;
       const GDif: DiferimentoModel;
       const GDevTrib: DevolucaoTributosModel;
       const GRed: ReducaoAliquotaModel;
-      VIBSMun: Extended;
-      const MemoriaCalculo: string
+      VIBSMun: Extended
     );
 
     property PIBSMun: Extended read FPIBSMun;
@@ -32,13 +30,13 @@ type
     property GDevTrib: DevolucaoTributosModel read FGDevTrib;
     property GRed: ReducaoAliquotaModel read FGRed;
     property VIBSMun: Extended read FVIBSMun;
-    property MemoriaCalculo: string read FMemoriaCalculo;
   end;
 
 implementation
 
 uses
-  NumberServiceUnit;
+  DecimalCalculoUnit,
+  ArredondamentoCalculoUnit;
 
 { IBSMunModel }
 
@@ -47,16 +45,20 @@ constructor IBSMunModel.Create(
   const GDif: DiferimentoModel;
   const GDevTrib: DevolucaoTributosModel;
   const GRed: ReducaoAliquotaModel;
-  VIBSMun: Extended;
-  const MemoriaCalculo: string
+  VIBSMun: Extended
 );
+var
+  valor: DecimalCalculo;
 begin
-  FPIBSMun := NumberService.RoundHalfUpTo4(PIBSMun);
+  valor := DecimalCalculo.DeDouble(PIBSMun);
+  valor := ArredondamentoCalculo.AliquotaPublicada(valor);
+  FPIBSMun := valor.ParaDouble;
   FGDif := GDif;
   FGDevTrib := GDevTrib;
   FGRed := GRed;
-  FVIBSMun := NumberService.RoundHalfUpTo2(VIBSMun);
-  FMemoriaCalculo := MemoriaCalculo;
+  valor := DecimalCalculo.DeDouble(VIBSMun);
+  valor := ArredondamentoCalculo.ValorFiscal(valor);
+  FVIBSMun := valor.ParaDouble;
 end;
 
 end.

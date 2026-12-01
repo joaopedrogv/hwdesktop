@@ -110,7 +110,10 @@ begin
   Assert.IsFalse(AImpostoSeletivo.IsNull);
   Assert.AreEqual(200.00, AImpostoSeletivo.VBCIS, 0.0001);
   Assert.AreEqual(5.27, AImpostoSeletivo.PIS, 0.0001);
-  Assert.AreEqual(0.00, AImpostoSeletivo.PISEspec, 0.0001);
+  Assert.AreEqual(0, AImpostoSeletivo.PISEspec.Value, 0.0001,
+      'base de teste materializa o ad rem oficial NULL como 0; valor fiscal inalterado');
+  Assert.AreEqual(0, AImpostoSeletivo.AdRemIS.Value, 0.0001,
+      'base de teste materializa o ad rem oficial NULL como 0; valor fiscal inalterado');
   Assert.AreEqual(10.54, AImpostoSeletivo.VIS, 0.0001);
 end;
 

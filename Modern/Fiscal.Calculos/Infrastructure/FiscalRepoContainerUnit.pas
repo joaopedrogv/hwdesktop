@@ -23,7 +23,9 @@ uses
   IRedutorCompraGovernamentalRepositoryUnit,
   ITransferenciaCBSRepositoryUnit,
   IVersaoBaseDadosRepositoryUnit,
-  IIndicadorOperacaoRepositoryUnit;
+  IIndicadorOperacaoRepositoryUnit,
+  ITipoDfeRepositoryUnit,
+  ITipoDfeClassificacaoRepositoryUnit;
 
 type
   FiscalRepoContainer = class
@@ -52,6 +54,8 @@ type
     FIndicadorOperacaoRepo: IIndicadorOperacaoRepository;
     FTransferenciaCBSRepo: ITransferenciaCBSRepository;
     FVersaoBaseDadosRepo: IVersaoBaseDadosRepository;
+    FTipoDfeRepo: ITipoDfeRepository;
+    FTipoDfeClassificacaoRepo: ITipoDfeClassificacaoRepository;
 
     function GetAliquotaAdRemProdutoRepo: IAliquotaAdRemProdutoRepository;
     function GetAliquotaAdValoremProdutoRepo: IAliquotaAdValoremProdutoRepository;
@@ -74,6 +78,8 @@ type
     function GetIndicadorOperacaoRepo: IIndicadorOperacaoRepository;
     function GetTransferenciaCBSRepo: ITransferenciaCBSRepository;
     function GetVersaoBaseDadosRepo: IVersaoBaseDadosRepository;
+    function GetTipoDfeRepo: ITipoDfeRepository;
+    function GetTipoDfeClassificacaoRepo: ITipoDfeClassificacaoRepository;
   public
     destructor Destroy; override;
 
@@ -103,6 +109,8 @@ type
     property IndicadorOperacaoRepo: IIndicadorOperacaoRepository read GetIndicadorOperacaoRepo;
     property TransferenciaCBSRepo: ITransferenciaCBSRepository read GetTransferenciaCBSRepo;
     property VersaoBaseDadosRepo: IVersaoBaseDadosRepository read GetVersaoBaseDadosRepo;
+    property TipoDfeRepo: ITipoDfeRepository read GetTipoDfeRepo;
+    property TipoDfeClassificacaoRepo: ITipoDfeClassificacaoRepository read GetTipoDfeClassificacaoRepo;
   end;
 
 implementation
@@ -126,7 +134,9 @@ uses
   AliquotaAdValoremServicoRepositoryUnit, TratamentosTributariosRepositoryUnit,
   RedutorCompraGovernamentalRepositoryUnit,
   TransferenciaCBSRepositoryUnit,
-  IndicadorOperacaoRepositoryUnit, SituacaoTributariaRepositoryUnit, VersaoBaseDadosRepositoryUnit;
+  IndicadorOperacaoRepositoryUnit, SituacaoTributariaRepositoryUnit, VersaoBaseDadosRepositoryUnit,
+  TipoDfeRepositoryUnit,
+  TipoDfeClassificacaoRepositoryUnit;
 
 var
   GFiscalRepoContainer: FiscalRepoContainer;
@@ -162,6 +172,8 @@ begin
   FIndicadorOperacaoRepo.FreeSafe();
   FTransferenciaCBSRepo.FreeSafe();
   FVersaoBaseDadosRepo.FreeSafe();
+  FTipoDfeRepo.FreeSafe();
+  FTipoDfeClassificacaoRepo.FreeSafe();
 
   inherited;
 end;
@@ -382,6 +394,26 @@ begin
     FVersaoBaseDadosRepo := VersaoBaseDadosRepository.Create(FDataBaseConnection);
 
   Result := FVersaoBaseDadosRepo;
+end;
+
+function FiscalRepoContainer.GetTipoDfeRepo: ITipoDfeRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FTipoDfeRepo) then
+    FTipoDfeRepo := TipoDfeRepository.Create(FDataBaseConnection);
+
+  Result := FTipoDfeRepo;
+end;
+
+function FiscalRepoContainer.GetTipoDfeClassificacaoRepo: ITipoDfeClassificacaoRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FTipoDfeClassificacaoRepo) then
+    FTipoDfeClassificacaoRepo := TipoDfeClassificacaoRepository.Create(FDataBaseConnection);
+
+  Result := FTipoDfeClassificacaoRepo;
 end;
 
 class procedure FiscalRepoContainer.ReleaseInstance;

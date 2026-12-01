@@ -25,7 +25,7 @@ type
     FCIndOp: string;
     FDataOcorrenciaFatoGerador: TDate;
     // Codigo de local de fornecimento (IOIC_CD_LOCAL_FORNECIMENTO_DFE). O Java
-    // expoe o enum LocalFornecimento (codigo 1..28, nullable); aqui o codigo
+    // expoe o enum LocalFornecimento (codigo 1..29, nullable); aqui o codigo
     // permanece inteiro e anulavel, coerente com a porta (I10) e com
     // LocalFornecimentoEnumUnit. Ausente = IntegerNullable nulo, nunca 0.
     FCodigoLocalFornecimento: IntegerNullable;
@@ -103,7 +103,7 @@ begin
 
   // Java: resultadoQuery[0] != null ? fromCodigo(...) : null. Ausencia de
   // fornecimento permanece nula: sem conversao, sem descricao e sem 0. Quando
-  // presente, a descricao vem do enum LocalFornecimento; codigo fora de 1..28
+  // presente, a descricao vem do enum LocalFornecimento; codigo fora de 1..29
   // lanca, como fromCodigo no Java.
   if linha.CodigoLocalFornecimento.HasValue then
   begin

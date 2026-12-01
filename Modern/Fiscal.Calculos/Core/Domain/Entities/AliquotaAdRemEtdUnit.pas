@@ -8,13 +8,14 @@ uses
   TipoComunsUnit,
   TipoTributoEnumUnit,
   DateAndTimeNullableUnit,
+  CurrencyNullableUnit,
   UnidadeMedidaEtdUnit;
 
 type
   AliquotaAdRemEtd = class(EntityBase)
   private
     FId: Integer;
-    FValor: Currency;
+    FValor: CurrencyNullable;
     FUnidadeMedidaId: Integer;
     FTipoTributo: TipoTributoEnum;
     FInicioVigencia: TDate;
@@ -23,7 +24,7 @@ type
   public
     constructor Create(
       Id: Integer;
-      Valor: Currency;
+      const Valor: CurrencyNullable;
       UnidadeMedidaId: Integer;
       TipoTributo: TipoTributoEnum;
       InicioVigencia: TDate;
@@ -32,7 +33,7 @@ type
 
     constructor Create(
       Id: Integer;
-      Valor: Currency;
+      const Valor: CurrencyNullable;
       UnidadeMedidaId: Integer;
       TipoTributo: TipoTributoEnum;
       InicioVigencia: TDate;
@@ -43,7 +44,7 @@ type
     function Clone(): EntityBase; override;
 
     property Id: Integer read FId;
-    property Valor: Currency read FValor;
+    property Valor: CurrencyNullable read FValor;
     property UnidadeMedidaId: Integer read FUnidadeMedidaId;
     property TipoTributo: TipoTributoEnum read FTipoTributo;
     property InicioVigencia: TDate read FInicioVigencia;
@@ -62,7 +63,7 @@ uses
 
 constructor AliquotaAdRemEtd.Create(
   Id: Integer;
-  Valor: Currency;
+  const Valor: CurrencyNullable;
   UnidadeMedidaId: Integer;
   TipoTributo: TipoTributoEnum;
   InicioVigencia: TDate;
@@ -90,7 +91,7 @@ end;
 
 constructor AliquotaAdRemEtd.Create(
   Id: Integer;
-  Valor: Currency;
+  const Valor: CurrencyNullable;
   UnidadeMedidaId: Integer;
   TipoTributo: TipoTributoEnum;
   InicioVigencia: TDate;

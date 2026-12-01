@@ -205,9 +205,11 @@ begin
       'FROM RTC_NBS_APLICAVEL N ' +
       'LEFT JOIN RTC_EXCECAO_NBS_APLICAVEL NE ON NE.ENBS_NBSA_ID = N.NBSA_ID ' +
       'WHERE N.NBSA_CLTR_ID = :IDCLASSIFICACAOTRIBUTARIA ' +
+      'AND :DATA BETWEEN N.NBSA_INICIO_VIGENCIA AND COALESCE(N.NBSA_FIM_VIGENCIA, :DATA) ' +
       'ORDER BY N.NBSA_ID, NE.ENBS_ID ',
-      ParametersBuilder.Create()
-        .Add( ClassificacaoId )
+      ParametersBuilder.Create(2)
+        .ByName('IDCLASSIFICACAOTRIBUTARIA', ClassificacaoId)
+        .ByName('DATA', Data)
         .Build()
   );
   try

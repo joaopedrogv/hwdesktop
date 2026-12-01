@@ -6,6 +6,7 @@ uses
   TipoComunsUnit,
   TipoTributoEnumUnit,
   DateAndTimeNullableUnit,
+  CurrencyNullableUnit,
   IntegerNullableUnit;
 
 type
@@ -13,7 +14,7 @@ type
   private
     FInstance: RecordInstance;
     FId: Integer;
-    FValor: Currency;
+    FValor: CurrencyNullable;
     FTipoTributo: TipoTributoEnum;
     FClassificacaoTributariaId: IntegerNullable;
     FInicioVigencia: TDate;
@@ -23,7 +24,7 @@ type
 
     class function CreateEtd(
       Id: Integer;
-      Valor: Currency;
+      const Valor: CurrencyNullable;
       TipoTributo: TipoTributoEnum;
       const ClassificacaoTributariaId: IntegerNullable;
       InicioVigencia: TDate;
@@ -33,7 +34,7 @@ type
     function IsNull(): Boolean;
 
     property Id: Integer read FId;
-    property Valor: Currency read FValor;
+    property Valor: CurrencyNullable read FValor;
     property TipoTributo: TipoTributoEnum read FTipoTributo;
     property ClassificacaoTributariaId: IntegerNullable read FClassificacaoTributariaId;
     property InicioVigencia: TDate read FInicioVigencia;
@@ -48,7 +49,7 @@ implementation
 
 class function AliquotaAdValoremEtd.CreateEtd(
   Id: Integer;
-  Valor: Currency;
+  const Valor: CurrencyNullable;
   TipoTributo: TipoTributoEnum;
   const ClassificacaoTributariaId: IntegerNullable;
   InicioVigencia: TDate;

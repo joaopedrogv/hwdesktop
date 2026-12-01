@@ -16,15 +16,13 @@ type
     FGDevTrib: DevolucaoTributosModel;
     FGRed: ReducaoAliquotaModel;
     FVCBS: Currency;
-    FMemoriaCalculo: string;
   public
     constructor Create(
       PCBS: Currency;
       const GDif: DiferimentoModel;
       const GDevTrib: DevolucaoTributosModel;
       const GRed: ReducaoAliquotaModel;
-      VCBS: Currency;
-      const MemoriaCalculo: string
+      VCBS: Currency
     );
 
     property PCBS: Currency read FPCBS;
@@ -32,13 +30,13 @@ type
     property GDevTrib: DevolucaoTributosModel read FGDevTrib;
     property GRed: ReducaoAliquotaModel read FGRed;
     property VCBS: Currency read FVCBS;
-    property MemoriaCalculo: string read FMemoriaCalculo;
   end;
 
 implementation
 
 uses
-  NumberServiceUnit;
+  DecimalCalculoUnit,
+  ArredondamentoCalculoUnit;
 
 { CBSModel }
 
@@ -47,16 +45,20 @@ constructor CBSModel.Create(
   const GDif: DiferimentoModel;
   const GDevTrib: DevolucaoTributosModel;
   const GRed: ReducaoAliquotaModel;
-  VCBS: Currency;
-  const MemoriaCalculo: string
+  VCBS: Currency
 );
+var
+  valor: DecimalCalculo;
 begin
-  FPCBS := NumberService.RoundHalfUpTo4(PCBS);
+  valor := DecimalCalculo.DeCurrency(PCBS);
+  valor := ArredondamentoCalculo.AliquotaPublicada(valor);
+  FPCBS := valor.ParaCurrency;
   FGDif := GDif;
   FGDevTrib := GDevTrib;
   FGRed := GRed;
-  FVCBS := NumberService.RoundHalfUpTo2(VCBS);
-  FMemoriaCalculo := MemoriaCalculo;
+  valor := DecimalCalculo.DeCurrency(VCBS);
+  valor := ArredondamentoCalculo.ValorFiscal(valor);
+  FVCBS := valor.ParaCurrency;
 end;
 
 end.

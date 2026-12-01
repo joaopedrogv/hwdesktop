@@ -25,6 +25,7 @@ uses
   TributoSituacaoTributariaEtdUnit,
   ITratamentoClassificacaoRepositoryUnit,
   TratamentoClassificacaoEtdUnit,
+  AliquotaAdValoremDTOUnit,
   IAliquotaAdValoremProdutoRepositoryUnit,
   IAliquotaAdValoremServicoRepositoryUnit,
   IAliquotaAdRemProdutoRepositoryUnit,
@@ -36,7 +37,8 @@ uses
   TratamentoClassificacaoModelUnit,
   AliquotaAdRemModelUnit,
   CompraGovernamentalInputUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit,
+  BaseCalculoUnificadaServiceUnit;
 
 type
   TFakeMunicipiosRepository = class(IMunicipiosRepository)
@@ -79,6 +81,8 @@ type
   public
     constructor Create(const Aliquota: CurrencyNullable); reintroduce;
     function ObterAliquota(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): CurrencyNullable; override;
+    function ExisteNcmAdValorem(const Ncm: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Ncm: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdValoremServicoRepository = class(IAliquotaAdValoremServicoRepository)
@@ -86,6 +90,8 @@ type
     constructor Create; reintroduce;
     function ObterAliquotaAdValorem(const Nbs: string; TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
     function ObterAliquotaAdValoremPorClassificacaoTributaria(TipoTributo: TipoTributoEnum; ClassifiscacaoTributariaId: Integer; Data: TDate): CurrencyNullable; override;
+    function ExisteNbsAdValorem(const Nbs: string; Data: TDate): Boolean; override;
+    function BuscarAliquotaAdValorem(const Nbs: string; Data: TDate): AliquotaAdValoremDTO; override;
   end;
 
   TFakeAliquotaAdRemProdutoRepository = class(IAliquotaAdRemProdutoRepository)
@@ -94,6 +100,7 @@ type
   public
     constructor Create(const AdRem: AliquotaAdRemModel); reintroduce;
     function ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel; override;
+    function ExisteAliquotaAdRem(const Ncm: string; Data: TDate): Boolean; override;
   end;
 
   TFakeClassificacaoTributariaService = class(TInterfacedObject, IClassificacaoTributariaService)
@@ -104,13 +111,25 @@ type
   end;
 
   TFakeNcmAplicavelService = class(TInterfacedObject, INcmAplicavelService)
+  private
+    FChamadasImpostoSeletivo: Integer;
+    FChamadasCbsIbs: Integer;
   public
     function Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    function CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+    property ChamadasImpostoSeletivo: Integer read FChamadasImpostoSeletivo;
+    property ChamadasCbsIbs: Integer read FChamadasCbsIbs;
   end;
 
   TFakeNbsAplicavelService = class(TInterfacedObject, INbsAplicavelService)
+  private
+    FChamadasImpostoSeletivo: Integer;
+    FChamadasCbsIbs: Integer;
   public
     function Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    function CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+    property ChamadasImpostoSeletivo: Integer read FChamadasImpostoSeletivo;
+    property ChamadasCbsIbs: Integer read FChamadasCbsIbs;
   end;
 
   [TestFixture]
@@ -125,11 +144,14 @@ type
     FAliqAdValoremProdRepo: TFakeAliquotaAdValoremProdutoRepository;
     FAliqAdValoremServRepo: TFakeAliquotaAdValoremServicoRepository;
     FAliqAdRemProdRepo: TFakeAliquotaAdRemProdutoRepository;
+    FNcmAplService: TFakeNcmAplicavelService;
+    FNbsAplService: TFakeNbsAplicavelService;
 
     function PossuiMensagem(const V: ValidacaoOutput; const Trecho: string): Boolean;
     function CriarDocumento: CalcularTributoInput;
-    function CriarItemComNCM(const &IS: ImpostoSeletivoInput; Quantidade: Single; const Unidade: string): ItemCalculoInput;
-    function CriarIS(BaseCalculo, Quantidade: Double; const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
+    function CriarItemComNCM(const &IS: ImpostoSeletivoInput; const Quantidade: CurrencyNullable; const Unidade: string): ItemCalculoInput;
+    function CriarIS(BaseCalculo: Double; const Quantidade: CurrencyNullable;
+      const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
     procedure CriarService(const AdValorem: CurrencyNullable; const AdRem: AliquotaAdRemModel);
   public
     [TearDown]
@@ -138,11 +160,19 @@ type
     [Test]
     procedure teste_ISAdRem_SemQuantidadeUnidade_Rejeita;
     [Test]
+    procedure teste_ISAdRem_QuantidadeAusente_DistingueDeZero;
+    [Test]
     procedure teste_ISAdRem_QuantidadeUnidadeValidas_Aceita;
     [Test]
     procedure teste_QuantidadeGlobal_Zero_Rejeita;
     [Test]
     procedure teste_QuantidadeGlobal_Positiva_Aceita;
+
+    [Test]
+    procedure teste_QuantidadeGlobal_Ausente_NaoRejeita;
+
+    [Test]
+    procedure teste_IS_NaoCriticaNcmNbs;
   end;
 
 implementation
@@ -240,6 +270,18 @@ begin
   Result := FAliquota;
 end;
 
+function TFakeAliquotaAdValoremProdutoRepository.ExisteNcmAdValorem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremProdutoRepository.BuscarAliquotaAdValorem(const Ncm: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdValoremServicoRepository }
 
 constructor TFakeAliquotaAdValoremServicoRepository.Create;
@@ -257,6 +299,18 @@ begin
   Result := CurrencyNullable.NullInstance();
 end;
 
+function TFakeAliquotaAdValoremServicoRepository.ExisteNbsAdValorem(const Nbs: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
+end;
+
+function TFakeAliquotaAdValoremServicoRepository.BuscarAliquotaAdValorem(const Nbs: string;
+  Data: TDate): AliquotaAdValoremDTO;
+begin
+  Result := AliquotaAdValoremDTO.NullInstance();
+end;
+
 { TFakeAliquotaAdRemProdutoRepository }
 
 constructor TFakeAliquotaAdRemProdutoRepository.Create(const AdRem: AliquotaAdRemModel);
@@ -268,6 +322,12 @@ end;
 function TFakeAliquotaAdRemProdutoRepository.ObterAliquotaAdRem(const Ncm: string; TipoTributo: TipoTributoEnum; Data: TDate): AliquotaAdRemModel;
 begin
   Result := FAdRem;
+end;
+
+function TFakeAliquotaAdRemProdutoRepository.ExisteAliquotaAdRem(const Ncm: string;
+  Data: TDate): Boolean;
+begin
+  Result := False;
 end;
 
 { TFakeClassificacaoTributariaService }
@@ -291,6 +351,10 @@ end;
 
 function TFakeNcmAplicavelService.Validar(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
 begin
+  if Tributos = 'Imposto Seletivo' then
+    Inc(FChamadasImpostoSeletivo)
+  else
+    Inc(FChamadasCbsIbs);
   Result := ValidacaoOutput.Create();
 end;
 
@@ -298,6 +362,10 @@ end;
 
 function TFakeNbsAplicavelService.Validar(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
 begin
+  if Tributos = 'Imposto Seletivo' then
+    Inc(FChamadasImpostoSeletivo)
+  else
+    Inc(FChamadasCbsIbs);
   Result := ValidacaoOutput.Create();
 end;
 
@@ -306,6 +374,8 @@ end;
 procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.TearDown;
 begin
   FService := nil;
+  FNcmAplService := nil;
+  FNbsAplService := nil;
   FAliqAdRemProdRepo.Free;
   FAliqAdValoremServRepo.Free;
   FAliqAdValoremProdRepo.Free;
@@ -332,8 +402,10 @@ begin
   FAliqAdRemProdRepo := TFakeAliquotaAdRemProdutoRepository.Create(AdRem);
 
   classTribService := TFakeClassificacaoTributariaService.Create();
-  ncmAplService := TFakeNcmAplicavelService.Create();
-  nbsAplService := TFakeNbsAplicavelService.Create();
+  FNcmAplService := TFakeNcmAplicavelService.Create();
+  FNbsAplService := TFakeNbsAplicavelService.Create();
+  ncmAplService := FNcmAplService;
+  nbsAplService := FNbsAplService;
 
   FService := PreparacaoCalculoServiceInter.Create(
     FMunicipiosRepo,
@@ -348,7 +420,9 @@ begin
     FAliqAdValoremServRepo,
     FAliqAdRemProdRepo,
     nil, // IRedutorCompraGovernamentalRepository so e consultado com GCompraGov
-    classTribService
+    classTribService,
+    BaseCalculoUnificadaService.Create(),
+    nil, nil
   );
 end;
 
@@ -358,7 +432,7 @@ begin
 end;
 
 function TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.CriarItemComNCM(const &IS: ImpostoSeletivoInput;
-  Quantidade: Single; const Unidade: string): ItemCalculoInput;
+  const Quantidade: CurrencyNullable; const Unidade: string): ItemCalculoInput;
 begin
   Result := ItemCalculoInput.Create(
     1,
@@ -367,16 +441,18 @@ begin
     '000',
     &IS,
     TributacaoRegularInput.NullInstance(),
-    100,
+    CurrencyNullable.Create(100),
     Quantidade,
     Unidade
   );
 end;
 
-function TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.CriarIS(BaseCalculo, Quantidade: Double;
-  const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
+function TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.CriarIS(BaseCalculo: Double;
+  const Quantidade: CurrencyNullable; const Unidade: string; ImpostoInformado: Double): ImpostoSeletivoInput;
 begin
-  Result := ImpostoSeletivoInput.Create('000', '000000', BaseCalculo, Quantidade, Unidade, ImpostoInformado);
+  Result := ImpostoSeletivoInput.Create(
+    '000', '000000', CurrencyNullable.Create(BaseCalculo), Quantidade, Unidade,
+    CurrencyNullable.Create(ImpostoInformado));
 end;
 
 function TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.PossuiMensagem(const V: ValidacaoOutput; const Trecho: string): Boolean;
@@ -403,13 +479,31 @@ begin
 
   documento := CriarDocumento;
   // Item com quantidade positiva/unidade compativel, mas IS sem quantidade/unidade.
-  item := CriarItemComNCM(CriarIS(100, 0, '', 0), 1, 'UN');
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(0), '', 0), CurrencyNullable.Create(1), 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(PossuiMensagem(resultado.Validacoes, 'quantidade do Imposto Seletivo deve ser maior do que zero'),
     'IS ad rem sem quantidade deve rejeitar');
   Assert.IsTrue(PossuiMensagem(resultado.Validacoes, 'unidade de medida do Imposto Seletivo deve ser informada'),
     'IS ad rem sem unidade deve rejeitar');
+end;
+
+procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.teste_ISAdRem_QuantidadeAusente_DistingueDeZero;
+var
+  documento: CalcularTributoInput;
+  item: ItemCalculoInput;
+  resultado: PreparacaoResultado;
+begin
+  CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.Create(5, 'UN'));
+
+  documento := CriarDocumento;
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.NullInstance(), 'UN', 0), CurrencyNullable.Create(1), 'UN');
+  resultado := FService.Preparar(documento, item);
+
+  Assert.IsTrue(PossuiMensagem(resultado.Validacoes, 'quantidade do Imposto Seletivo deve ser informada'),
+    'quantidade ausente deve ser reportada como nao informada');
+  Assert.IsFalse(PossuiMensagem(resultado.Validacoes, 'quantidade do Imposto Seletivo deve ser maior do que zero'),
+    'quantidade ausente nao deve ser confundida com zero informado');
 end;
 
 procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.teste_ISAdRem_QuantidadeUnidadeValidas_Aceita;
@@ -422,7 +516,7 @@ begin
 
   documento := CriarDocumento;
   // IS ad rem com quantidade/unidade validas e compativeis com a aliquota.
-  item := CriarItemComNCM(CriarIS(100, 2, 'UN', 0), 1, 'UN');
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(2), 'UN', 0), CurrencyNullable.Create(1), 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsFalse(PossuiMensagem(resultado.Validacoes, 'quantidade do Imposto Seletivo'),
@@ -441,7 +535,7 @@ begin
   CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.NullInstance());
 
   documento := CriarDocumento;
-  item := CriarItemComNCM(CriarIS(100, 1, 'UN', 0), 0, 'UN');
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(1), 'UN', 0), CurrencyNullable.Create(0), 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsTrue(PossuiMensagem(resultado.Validacoes, 'quantidade do item deve ser maior do que zero'),
@@ -457,16 +551,66 @@ begin
   CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.NullInstance());
 
   documento := CriarDocumento;
-  // No Java, quantidade nula recebe default 1; em Delphi o campo e Single, entao o
-  // cenario equivalente e quantidade positiva (default informado pelo chamador).
-  item := CriarItemComNCM(CriarIS(100, 1, 'UN', 0), 1, 'UN');
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(1), 'UN', 0), CurrencyNullable.Create(1), 'UN');
   resultado := FService.Preparar(documento, item);
 
   Assert.IsFalse(PossuiMensagem(resultado.Validacoes, 'quantidade do item deve ser maior do que zero'),
-    'item com quantidade positiva (default 1/UN) nao deve rejeitar');
+    'item com quantidade positiva nao deve rejeitar');
+end;
+
+procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.teste_QuantidadeGlobal_Ausente_NaoRejeita;
+var
+  documento: CalcularTributoInput;
+  item: ItemCalculoInput;
+  resultado: PreparacaoResultado;
+begin
+  CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.NullInstance());
+
+  documento := CriarDocumento;
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(1), 'UN', 0),
+    CurrencyNullable.NullInstance(), 'UN');
+  resultado := FService.Preparar(documento, item);
+
+  Assert.IsFalse(PossuiMensagem(resultado.Validacoes, 'quantidade do item deve ser maior do que zero'),
+    'quantidade ausente assume 1 e nao deve rejeitar');
+end;
+
+procedure TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade.teste_IS_NaoCriticaNcmNbs;
+var
+  documento: CalcularTributoInput;
+  item: ItemCalculoInput;
+  resultado: PreparacaoResultado;
+begin
+  // C17-06: o grupo do IS nao critica NCM/NBS contra o anexo do IS; a critica
+  // de CBS/IBS continua acontecendo.
+  CriarService(CurrencyNullable.Create(1), AliquotaAdRemModel.NullInstance());
+
+  documento := CriarDocumento;
+  item := CriarItemComNCM(CriarIS(100, CurrencyNullable.Create(1), 'UN', 0),
+    CurrencyNullable.Create(1), 'UN');
+  resultado := FService.Preparar(documento, item);
+
+  Assert.AreEqual(0, FNcmAplService.ChamadasImpostoSeletivo,
+    'NCM nao deve ser criticado contra o anexo do Imposto Seletivo');
+  Assert.AreEqual(0, FNbsAplService.ChamadasImpostoSeletivo,
+    'NBS nao deve ser criticado contra o anexo do Imposto Seletivo');
+  Assert.IsTrue(FNcmAplService.ChamadasCbsIbs > 0,
+    'a critica de CBS/IBS deve continuar sendo executada');
+end;
+
+function TFakeNcmAplicavelService.CriticarNcmContraAnexo(const Ncm: string; ClassificacaoId: Integer; Data: TDate; Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
+end;
+
+function TFakeNbsAplicavelService.CriticarNbsContraAnexo(const Nbs: string; ClassificacaoId: Integer; Data: TDate; const Tributos: string): ValidacaoOutput;
+begin
+  Result := ValidacaoOutput.Create();
 end;
 
 initialization
   TDUnitX.RegisterTestFixture(TTest_PreparacaoCalculoService_ValidarQuantidadeEUnidade);
+
+
 
 end.

@@ -1,3 +1,7 @@
+// Java: source/src/main/java/br/gov/serpro/rtc/api/model/output/CbsIbsOutput.java
+// Mapeamento: valores publicados em Currency/CurrencyNullable, sem Double
+// Decisao: DEC-05
+
 unit ResultadoCbsIbsUnit;
 
 interface
@@ -9,7 +13,7 @@ uses
   ResultadoGrupoMonofasiaUnit,
   TributacaoCompraGovernamentalModelUnit,
   TipoComunsUnit,
-  DoubleNullableUnit;
+  CurrencyNullableUnit;
 
 type
 
@@ -20,52 +24,49 @@ type
   ResultadoCbsIbs = record
   private
     FInstance: RecordInstance;
-    FAliquota: Double;
-    FBaseCalculo: DoubleNullable;
+    FAliquota: Currency;
+    FBaseCalculo: CurrencyNullable;
     FQuantidade: Currency;
-    FTributoCalculado: Double;
-    FTributoDevido: Double;
+    FTributoCalculado: Currency;
+    FTributoDevido: Currency;
     FGrupoReducao: ReducaoAliquotaModel;
     FTributacaoRegular: ResultadoTributacaoRegular;
     FCompraGovernamental: TributacaoCompraGovernamentalModel;
     FGrupoDiferimento: DiferimentoModel;
     FGrupoMonofasia: ResultadoGrupoMonofasia;
-    FMemoriaCalculo: string;
   public
     class function NullInstance(): ResultadoCbsIbs; static;
     class function Create(
-      Aliquota: Double;
-      const BaseCalculo: DoubleNullable;
+      Aliquota: Currency;
+      const BaseCalculo: CurrencyNullable;
       Quantidade: Currency;
-      TributoCalculado: Double;
-      TributoDevido: Double;
+      TributoCalculado: Currency;
+      TributoDevido: Currency;
       const GrupoReducao: ReducaoAliquotaModel;
       const TributacaoRegular: ResultadoTributacaoRegular;
       const CompraGovernamental: TributacaoCompraGovernamentalModel;
       const GrupoDiferimento: DiferimentoModel;
-      const GrupoMonofasia: ResultadoGrupoMonofasia;
-      const MemoriaCalculo: string
+      const GrupoMonofasia: ResultadoGrupoMonofasia
     ): ResultadoCbsIbs; static;
 
-    procedure SetMemoriaCalculo(const Value: string);
+    procedure SetGrupoDiferimento(const Value: DiferimentoModel);
     procedure SetGrupoReducao(const Value: ReducaoAliquotaModel);
-    procedure SetTributoDevido(const Value: Double);
+    procedure SetTributoDevido(const Value: Currency);
     procedure SetTributacaoRegular(const Value: ResultadoTributacaoRegular);
     function IsNull(): Boolean;
     /// <summary>Retorna true somente quando compraGovernamental nao e nulo.</summary>
     function PossuiCompraGov(): Boolean;
 
-    property Aliquota: Double read FAliquota;
-    property BaseCalculo: DoubleNullable read FBaseCalculo;
+    property Aliquota: Currency read FAliquota;
+    property BaseCalculo: CurrencyNullable read FBaseCalculo;
     property Quantidade: Currency read FQuantidade;
-    property TributoCalculado: Double read FTributoCalculado;
-    property TributoDevido: Double read FTributoDevido;
+    property TributoCalculado: Currency read FTributoCalculado;
+    property TributoDevido: Currency read FTributoDevido;
     property GrupoReducao: ReducaoAliquotaModel read FGrupoReducao;
     property TributacaoRegular: ResultadoTributacaoRegular read FTributacaoRegular;
     property CompraGovernamental: TributacaoCompraGovernamentalModel read FCompraGovernamental;
     property GrupoDiferimento: DiferimentoModel read FGrupoDiferimento;
     property GrupoMonofasia: ResultadoGrupoMonofasia read FGrupoMonofasia;
-    property MemoriaCalculo: string read FMemoriaCalculo;
   end;
 
 implementation
@@ -73,17 +74,16 @@ implementation
 { ResultadoCbsIbs }
 
 class function ResultadoCbsIbs.Create(
-  Aliquota: Double;
-  const BaseCalculo: DoubleNullable;
+  Aliquota: Currency;
+  const BaseCalculo: CurrencyNullable;
   Quantidade: Currency;
-  TributoCalculado: Double;
-  TributoDevido: Double;
+  TributoCalculado: Currency;
+  TributoDevido: Currency;
   const GrupoReducao: ReducaoAliquotaModel;
   const TributacaoRegular: ResultadoTributacaoRegular;
   const CompraGovernamental: TributacaoCompraGovernamentalModel;
   const GrupoDiferimento: DiferimentoModel;
-  const GrupoMonofasia: ResultadoGrupoMonofasia;
-  const MemoriaCalculo: string
+  const GrupoMonofasia: ResultadoGrupoMonofasia
 ): ResultadoCbsIbs;
 begin
   Result.FAliquota := Aliquota;
@@ -96,7 +96,6 @@ begin
   Result.FCompraGovernamental := CompraGovernamental;
   Result.FGrupoDiferimento := GrupoDiferimento;
   Result.FGrupoMonofasia := GrupoMonofasia;
-  Result.FMemoriaCalculo := MemoriaCalculo;
   Result.FInstance := riNotNull;
 end;
 
@@ -116,9 +115,9 @@ begin
   Result.FCompraGovernamental := TributacaoCompraGovernamentalModel.NullInstance();
 end;
 
-procedure ResultadoCbsIbs.SetMemoriaCalculo(const Value: string);
+procedure ResultadoCbsIbs.SetGrupoDiferimento(const Value: DiferimentoModel);
 begin
-  FMemoriaCalculo := Value;
+  FGrupoDiferimento := Value;
 end;
 
 procedure ResultadoCbsIbs.SetGrupoReducao(const Value: ReducaoAliquotaModel);
@@ -126,7 +125,7 @@ begin
   FGrupoReducao := Value;
 end;
 
-procedure ResultadoCbsIbs.SetTributoDevido(const Value: Double);
+procedure ResultadoCbsIbs.SetTributoDevido(const Value: Currency);
 begin
   FTributoDevido := Value;
 end;

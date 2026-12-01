@@ -6,7 +6,7 @@ uses
   ICalculadorROCServiceUnit, CalcularTributoInputUnit, ItemCalculoInputUnit, TributosModelUnit, ROCDomainUnit,
   ROCItemDomainUnit, ValoresTotaisDomainUnit, IPreparacaoCalculoServiceUnit, ICalculoTributoServiceUnit,
   OperacaoConsumoModelUnit, ValidacaoOutputUnit, ITradutorErrosRtcUnit, IMunicipiosRepositoryUnit,
-  RedutorCompraGovernamentalServiceUnit;
+  RedutorCompraGovernamentalServiceUnit, TipoDfeServiceUnit, TipoDfeEtdUnit;
 
 type
   // Faz a mesma coisa que CalculaTributoUseCaseUnit, porém usa interfaces
@@ -20,10 +20,13 @@ type
     FCalculoTributo: ICalculoTributoService;
     FValidacoes: ValidacaoOutput;
     FTradutorValidacoes: ITradutorErrosRTC;
+    FTipoDfeService: ITipoDfeService;
     procedure ValidarUF(const UF: string);
     procedure ValidarMunicipio(Codigo: Integer; const UF: string);
-    function GetDelhesImposto(Documento: CalcularTributoInput): ROCItens;
-    function GetImpostoItemProcessamento(const Documento: CalcularTributoInput; const Item: ItemCalculoInput): TributosModel;
+    function ResolverTipoDfe(const Input: CalcularTributoInput): TipoDfeEtd;
+    function GetDelhesImposto(Documento: CalcularTributoInput; const TipoDfe: TipoDfeEtd): ROCItens;
+    function GetImpostoItemProcessamento(const Documento: CalcularTributoInput;
+      const Item: ItemCalculoInput; const TipoDfe: TipoDfeEtd): TributosModel;
     function GetOperacaoOutput(const Documento: CalcularTributoInput): OperacaoConsumoModel;
   public
     constructor Create(
@@ -32,7 +35,8 @@ type
       ProcessamentoItemServ: IProcessamentoItemService;
       Preparacao: IPreparacaoCalculoServiceInter;
       CalculoTributo: ICalculoTributoService;
-      TradutorValidacoes: ITradutorErrosRTC
+      TradutorValidacoes: ITradutorErrosRTC;
+      TipoDfeServ: ITipoDfeService
     );
     function Executar(const Input: CalcularTributoInput): ROCDomain;
   end;
@@ -52,7 +56,8 @@ constructor CalculadorROCService.Create(
   ProcessamentoItemServ: IProcessamentoItemService;
   Preparacao: IPreparacaoCalculoServiceInter;
   CalculoTributo: ICalculoTributoService;
-  TradutorValidacoes: ITradutorErrosRTC
+  TradutorValidacoes: ITradutorErrosRTC;
+  TipoDfeServ: ITipoDfeService
 );
 begin
   FMunicipioRepo := MunicipioRepo;
@@ -61,17 +66,23 @@ begin
   FPreparacaoService := Preparacao;
   FCalculoTributo := CalculoTributo;
   FTradutorValidacoes := TradutorValidacoes;
+  FTipoDfeService := TipoDfeServ;
 end;
 
 function CalculadorROCService.Executar(const Input: CalcularTributoInput): ROCDomain;
 var
   impostos: ROCItens;
+  tipoDfe: TipoDfeEtd;
 begin
+
+  FValidacoes := ValidacaoOutput.Create();
 
   ValidarUF(Input.UF);
   ValidarMunicipio(Input.Municipio, Input.UF);
 
-  impostos := GetDelhesImposto(Input);
+  tipoDfe := ResolverTipoDfe(Input);
+
+  impostos := GetDelhesImposto(Input, tipoDfe);
 
   Result := ROCDomain.Create(
     GetOperacaoOutput( Input ),
@@ -81,7 +92,25 @@ begin
   );
 end;
 
-function CalculadorROCService.GetDelhesImposto(Documento: CalcularTributoInput): ROCItens;
+function CalculadorROCService.ResolverTipoDfe(const Input: CalcularTributoInput): TipoDfeEtd;
+begin
+  try
+    Result := FTipoDfeService.BuscarPorTipo(Input.TpDoc, Input.GetFatoGeradorAplicavel());
+  except
+    on E: EValidacaoRTC do
+      begin
+        if E.Codigo <> '' then
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Codigo,
+            FTradutorValidacoes.Traduzir(E.Codigo, E.Message)))
+        else
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Message));
+
+        Result := TipoDfeEtd.NullInstance();
+      end;
+  end;
+end;
+
+function CalculadorROCService.GetDelhesImposto(Documento: CalcularTributoInput; const TipoDfe: TipoDfeEtd): ROCItens;
 var
   item: ROCItemDomain;
   I, Count: Integer;
@@ -101,7 +130,8 @@ begin
     begin
       item := ROCItemDomain.Create(
         Documento.Itens[I].Numero,
-        Self.GetImpostoItemProcessamento(Documento, Documento.Itens[I])
+        Self.GetImpostoItemProcessamento(Documento, Documento.Itens[I], TipoDfe),
+        not Documento.Itens[I].AliquotasNominais.IsNull()
       );
       Result[I] := item;
       Inc(Count);
@@ -116,7 +146,7 @@ begin
 end;
 
 function CalculadorROCService.GetImpostoItemProcessamento(
-  const Documento: CalcularTributoInput; const Item: ItemCalculoInput
+  const Documento: CalcularTributoInput; const Item: ItemCalculoInput; const TipoDfe: TipoDfeEtd
 ): TributosModel;
 var
   Resultado: ProcessamentoItemResult; // PreparacaoResultado;
@@ -126,11 +156,16 @@ begin
   Data := Documento.GetFatoGeradorAplicavel();
 
   try
-    Resultado := FProcessamentoItemService.ProcessarItem(Documento, Item, Data);
+    Resultado := FProcessamentoItemService.ProcessarItem(Documento, Item, Data, TipoDfe);
     try
 
       for validacao in Resultado.Validacoes.Validacoes do
-        FValidacoes.Add( ValidacaoItemOutput.Create( 0, FTradutorValidacoes.Traduzir( validacao )));
+        if validacao.CodigoTexto <> '' then
+          FValidacoes.Add(ValidacaoItemOutput.Create(validacao.CodigoTexto,
+            FTradutorValidacoes.Traduzir(validacao)))
+        else
+          FValidacoes.Add(ValidacaoItemOutput.Create(validacao.Codigo,
+            FTradutorValidacoes.Traduzir(validacao)));
 
       Result := Resultado.ExtrairResultado();
 
@@ -141,7 +176,12 @@ begin
   except
     on E: EValidacaoRTC do
       begin
-        FValidacoes.Add(E.Message);
+        if E.Codigo <> '' then
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Codigo,
+            FTradutorValidacoes.Traduzir(E.Codigo, E.Message)))
+        else
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Message));
+
         Result := nil;
       end;
 
@@ -174,7 +214,15 @@ begin
     PRedutor := FRedutorCompraGovService.BuscarValorRedutor(Documento.GetTpEnteGov(), Documento.GetFatoGeradorAplicavel());
   except
     on E: EValidacaoRTC do
-      FValidacoes.Add(E.Message);
+      begin
+        if E.Codigo <> '' then
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Codigo,
+            FTradutorValidacoes.Traduzir(E.Codigo, E.Message)))
+        else
+          FValidacoes.Add(ValidacaoItemOutput.Create(E.Message));
+
+        Exit;
+      end;
 
     on E: Exception do
       raise;

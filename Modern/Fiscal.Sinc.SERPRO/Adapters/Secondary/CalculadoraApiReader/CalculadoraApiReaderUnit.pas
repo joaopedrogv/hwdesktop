@@ -123,6 +123,8 @@ uses
   StringNullableUnit,
   BooleanNullableUnit,
   IntegerNullableUnit,
+  DoubleNullableUnit,
+  CurrencyNullableUnit,
   DateTimeServiceUnit,
   TipoTributoEnumUnit,
   LocalIncidenciaEnumUnit;
@@ -136,6 +138,14 @@ begin
     Result := BooleanNullable.NullInstance()
   else
     Result := BooleanNullable.Create(Value = '1');
+end;
+
+function DoubleNullableToCurrencyNullable(const Value: DoubleNullable): CurrencyNullable;
+begin
+  if Value.IsNull then
+    Result := CurrencyNullable.NullInstance()
+  else
+    Result := CurrencyNullable.Create(Value.Value);
 end;
 
 { CalculadoraApiReader }
@@ -489,7 +499,9 @@ begin
         Qr.FieldAsString('TPDF_SIGLA'),
         Qr.FieldAsString('TPDF_DESCRICAO'),
         StrISOToDate(Qr.FieldAsString('TPDF_INICIO_VIGENCIA')).Value,
-        StrISOToDate(Qr.FieldAsString('TPDF_FIM_VIGENCIA'))
+        StrISOToDate(Qr.FieldAsString('TPDF_FIM_VIGENCIA')),
+        Qr.FieldAsInteger('TPDF_B_PERMITE_NCM_ZERO') <> 0,
+        Qr.FieldAsInteger('TPDF_B_POSSUI_TRATAMENTO_CALCULADORA') <> 0
       );
 
       Inc(Count);
@@ -721,7 +733,8 @@ begin
           Qr.FieldAsStringNullable('CLTR_ANEXO'),
           StrISOToDate(Qr.FieldAsString('CLTR_INICIO_VIGENCIA')).Value,
           StrISOToDate(Qr.FieldAsString('CLTR_FIM_VIGENCIA')),
-          StrISOToDate(Qr.FieldAsString('CLTR_DATA_ATUALIZACAO'))
+          StrISOToDate(Qr.FieldAsString('CLTR_DATA_ATUALIZACAO')),
+          Qr.FieldAsInteger('CLTR_TPRBSN')
         ));
       end
     );
@@ -1072,7 +1085,7 @@ begin
 
       Lista[Count] := AliquotaAdValoremEtd.CreateEtd(
         Qr.FieldAsInteger('AADV_ID'),
-        Qr.FieldAsFloat('AADV_VALOR'),
+        DoubleNullableToCurrencyNullable(Qr.FieldAsDoubleNullable('AADV_VALOR')),
         TipoTributoEnum(Qr.FieldAsInteger('AADV_TBTO_ID')),
         Qr.FieldAsIntNullable('AADV_CLTR_ID'),
         StrISOToDate(Qr.FieldAsString('AADV_INICIO_VIGENCIA')).Value,
@@ -1192,7 +1205,7 @@ begin
       begin
         Lista.Add(AliquotaAdRemEtd.Create(
           Qr.FieldAsInteger('AARE_ID'),
-          Qr.FieldAsDouble('AARE_VALOR'),
+          DoubleNullableToCurrencyNullable(Qr.FieldAsDoubleNullable('AARE_VALOR')),
           Qr.FieldAsInteger('AARE_UNMD_ID'),
           TipoTributoEnum(Qr.FieldAsInteger('AARE_TBTO_ID')),
           StrISOToDate(Qr.FieldAsString('AARE_INICIO_VIGENCIA')).Value,
