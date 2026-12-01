@@ -1,6 +1,6 @@
 # Referência do esquema do HWDESKTOP
 
-[Schema disponível](schema.sql). Última extração: 2026-11-25 08:27:30 -03:00.
+[Schema disponível](schema.sql). Última extração: 2026-12-01 09:36:59 -03:00.
 
 ## Origem
 

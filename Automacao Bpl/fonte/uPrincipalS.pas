@@ -4886,7 +4886,7 @@ begin
     if not dtmEnt.verificaEntrada then
     begin
       ShutDownApp();
-      Exit;
+      Application.Terminate();
       Abort;
     end;
 
