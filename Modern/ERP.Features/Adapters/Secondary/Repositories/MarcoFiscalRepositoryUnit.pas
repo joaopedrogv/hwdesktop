@@ -19,6 +19,7 @@ implementation
 
 uses
   SysUtils,
+  TipoComunsUnit,
   ParameterValueUnit,
   QueryResultUnit,
   DateAndTimeNullableUnit,

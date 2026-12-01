@@ -30,6 +30,12 @@ type
       const ADataExecucao: TDate
     ): ResultadoVigenciaFiscal;
 
+    function EstaAtiva(
+      const AChave: ChaveMarcoFiscal;
+      const AAmbiente: AmbienteExecucao;
+      const ADataExecucao: TDate
+    ): Boolean;
+
     property Chamadas: Integer read FChamadas;
     property UltimaChave: string read FUltimaChave;
     property UltimoAmbiente: AmbienteExecucao read FUltimoAmbiente;
@@ -81,6 +87,16 @@ begin
   FUltimoAmbiente := AAmbiente;
   FUltimaData := ADataExecucao;
   Result := FResultado;
+end;
+
+function TFakeMarcoFiscalVigenciaResolver.EstaAtiva(
+  const AChave: ChaveMarcoFiscal; const AAmbiente: AmbienteExecucao;
+  const ADataExecucao: TDate): Boolean;
+var
+  Resultado: ResultadoVigenciaFiscal;
+begin
+  Resultado := Resolver(AChave, AAmbiente, ADataExecucao);
+  Result := Resultado.Ativa;
 end;
 
 end.

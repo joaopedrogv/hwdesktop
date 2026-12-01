@@ -3,6 +3,7 @@ unit MarcoFiscalPadraoRegistryUnit;
 interface
 
 uses
+  TipoComunsUnit,
   MarcoFiscalTypesUnit;
 
 type

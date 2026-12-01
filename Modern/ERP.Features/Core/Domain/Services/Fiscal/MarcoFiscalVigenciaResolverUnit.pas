@@ -3,6 +3,7 @@ unit MarcoFiscalVigenciaResolverUnit;
 interface
 
 uses
+  TipoComunsUnit,
   IMarcoFiscalVigenciaResolverUnit,
   IMarcoFiscalRepositoryUnit,
   IErrorLoggerUnit,
@@ -30,6 +31,12 @@ type
       const AAmbiente: AmbienteExecucao;
       const ADataExecucao: TDate
     ): ResultadoVigenciaFiscal;
+
+    function EstaAtiva(
+      const AChave: ChaveMarcoFiscal;
+      const AAmbiente: AmbienteExecucao;
+      const ADataExecucao: TDate
+    ): Boolean;
   end;
 
 implementation
@@ -144,6 +151,18 @@ begin
   finally
     Marco.Free;
   end;
+end;
+
+function MarcoFiscalVigenciaResolver.EstaAtiva(
+  const AChave: ChaveMarcoFiscal;
+  const AAmbiente: AmbienteExecucao;
+  const ADataExecucao: TDate
+): Boolean;
+var
+  Resultado: ResultadoVigenciaFiscal;
+begin
+  Resultado := Resolver(AChave, AAmbiente, ADataExecucao);
+  Result := Resultado.Ativa;
 end;
 
 end.

@@ -3,6 +3,7 @@ unit IMarcoFiscalVigenciaResolverUnit;
 interface
 
 uses
+  TipoComunsUnit,
   MarcoFiscalTypesUnit;
 
 type
@@ -13,6 +14,12 @@ type
       const AAmbiente: AmbienteExecucao;
       const ADataExecucao: TDate
     ): ResultadoVigenciaFiscal;
+
+    function EstaAtiva(
+      const AChave: ChaveMarcoFiscal;
+      const AAmbiente: AmbienteExecucao;
+      const ADataExecucao: TDate
+    ): Boolean;
   end;
 
 implementation

@@ -219,7 +219,7 @@ begin
   if Contexto.AplicarRegrasCIndOp and (Contexto.IndicadorGrupoIbsCbs = 1)
     and Entity.CIndOp.IsNullOrWhiteSpace then
     Validador.Add(ValidationEntityItem.Create('CIndOp',
-      'O indicador de operação (cIndOp) é obrigatório quando o indicador do grupo IBS/CBS é 1'));
+      'O indicador de operação (cIndOp) é obrigatório quando o indicador do grupo IBS/CBS é obrigatório'));
 
   if Contexto.DataReferencia.HasValue and not Contexto.ClassificacaoEncontrada then
     Validador.Add(ValidationEntityItem.Create('IbsCbs.CClassTrib', Format(

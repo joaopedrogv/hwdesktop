@@ -5,6 +5,7 @@ interface
 uses
   Contnrs,
   EntityBaseUnit,
+  TipoComunsUnit,
   DateAndTimeNullableUnit;
 
 type

@@ -146,11 +146,11 @@ begin
 
     if Assigned(FMarcoFiscalResolver) and NFSe.LayoutNFSeComIbsCbs
       and Assigned(Tributo) and Assigned(Tributo.IbsCbs) then
-      AplicarCIndOp := FMarcoFiscalResolver.Resolver(
+      AplicarCIndOp := FMarcoFiscalResolver.EstaAtiva(
         ChaveMarcoFiscal.Create(CHAVE_NFSE_NT009_CINDOP),
         AmbienteExecucao.DeProducao(Config.WebService.EnvioEmProducao),
         Date
-      ).Ativa;
+      );
 
     Contexto := ResolverContextoIbsCbs(NFSe, Tributo,
       ResolverIndicadorGrupoIbsCbs(NFSe, Tributo), AplicarCIndOp);
