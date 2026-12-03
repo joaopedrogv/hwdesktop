@@ -3,11 +3,11 @@ inherited FrmCadClientes: TFrmCadClientes
   Top = 55
   Caption = 'Clientes e Fornecedores'
   ClientHeight = 631
-  ClientWidth = 903
+  ClientWidth = 911
   Scaled = False
   ShowHint = True
   OnActivate = FormActivate
-  ExplicitWidth = 919
+  ExplicitWidth = 927
   ExplicitHeight = 670
   PixelsPerInch = 96
   TextHeight = 13
@@ -17,10 +17,28 @@ inherited FrmCadClientes: TFrmCadClientes
     Width = 23
     Height = 22
   end
+  object Label411: TLabel [1]
+    Left = 19
+    Top = 470
+    Width = 869
+    Height = 13
+    Caption = 
+      'Controles - Forma Pagamento     -                    -          ' +
+      '          -                    -                    -           ' +
+      '         -                    -                    -            ' +
+      '        -                    -                    -             ' +
+      '        -'
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clBlue
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    Font.Style = []
+    ParentFont = False
+  end
   inherited PanelFundo: TPanel
-    Width = 903
+    Width = 911
     Height = 612
-    ExplicitWidth = 903
+    ExplicitWidth = 911
     ExplicitHeight = 612
     inherited Splitter2: TSplitter
       Height = 610
@@ -28,9 +46,9 @@ inherited FrmCadClientes: TFrmCadClientes
       ExplicitHeight = 641
     end
     inherited PanelLeft: TPanel
-      Width = 898
+      Width = 906
       Height = 610
-      ExplicitWidth = 898
+      ExplicitWidth = 906
       ExplicitHeight = 610
       object SpeedButton14: TSpeedButton [0]
         Left = 544
@@ -39,38 +57,38 @@ inherited FrmCadClientes: TFrmCadClientes
         Height = 22
       end
       inherited PageControl1: TPageControl
-        Width = 896
+        Width = 904
         Height = 608
-        ExplicitWidth = 896
+        ExplicitWidth = 904
         ExplicitHeight = 608
         inherited TabSheet1: TTabSheet
           OnShow = TabSheet1Show
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 888
+          ExplicitWidth = 896
           ExplicitHeight = 577
           inherited ScrollBox1: TScrollBox
-            Width = 888
+            Width = 896
             Height = 577
-            ExplicitWidth = 888
+            ExplicitWidth = 896
             ExplicitHeight = 577
             inherited PageControl3: TPageControl
-              Width = 888
+              Width = 896
               Height = 529
               OnChange = PageControl3Change
-              ExplicitWidth = 888
+              ExplicitWidth = 896
               ExplicitHeight = 529
               inherited TabSheet3: TTabSheet
                 Caption = 'Dados Pessoais'
                 ExplicitLeft = 4
                 ExplicitTop = 27
-                ExplicitWidth = 880
+                ExplicitWidth = 888
                 ExplicitHeight = 498
                 inherited ScrollBox3: TScrollBox
-                  Width = 880
+                  Width = 888
                   Height = 498
                   BorderStyle = bsNone
-                  ExplicitWidth = 880
+                  ExplicitWidth = 888
                   ExplicitHeight = 498
                   inherited GroupBox1: TGroupBox
                     Left = -1
@@ -89,7 +107,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel6: TPanel
                     Left = 0
                     Top = 0
-                    Width = 863
+                    Width = 871
                     Height = 672
                     Align = alTop
                     BevelOuter = bvNone
@@ -97,7 +115,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox11: TGroupBox
                       Left = 0
                       Top = 0
-                      Width = 863
+                      Width = 871
                       Height = 168
                       Align = alTop
                       Caption = 'CLIENTE / FORNECEDOR'
@@ -105,7 +123,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox18: TGroupBox
                         Left = 2
                         Top = 15
-                        Width = 859
+                        Width = 867
                         Height = 76
                         Align = alTop
                         TabOrder = 0
@@ -399,7 +417,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox19: TGroupBox
                         Left = 2
                         Top = 91
-                        Width = 859
+                        Width = 867
                         Height = 76
                         Align = alTop
                         TabOrder = 1
@@ -605,7 +623,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox34: TGroupBox
                       Left = 0
                       Top = 275
-                      Width = 863
+                      Width = 871
                       Height = 258
                       Align = alTop
                       Caption = 'Contato / Documenta'#231#227'o'
@@ -613,7 +631,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox21: TGroupBox
                         Left = 2
                         Top = 122
-                        Width = 859
+                        Width = 867
                         Height = 76
                         Align = alTop
                         TabOrder = 1
@@ -810,7 +828,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox22: TGroupBox
                         Left = 2
                         Top = 198
-                        Width = 859
+                        Width = 867
                         Height = 29
                         Align = alTop
                         TabOrder = 2
@@ -875,7 +893,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox35: TGroupBox
                         Left = 2
                         Top = 15
-                        Width = 859
+                        Width = 867
                         Height = 107
                         Align = alTop
                         TabOrder = 0
@@ -1231,7 +1249,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object GroupBox23: TGroupBox
                         Left = 2
                         Top = 227
-                        Width = 859
+                        Width = 867
                         Height = 29
                         Align = alTop
                         TabOrder = 3
@@ -1345,7 +1363,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox33: TGroupBox
                       Left = 0
                       Top = 168
-                      Width = 863
+                      Width = 871
                       Height = 107
                       Align = alTop
                       Caption = 'Endere'#231'o'
@@ -1700,6 +1718,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         DataField = 'COD_PAIS'
                         DataSource = DtmClientes.dsClientes
                         TabOrder = 8
+                        OnKeyDown = DBEdit90KeyDown
                       end
                       object DBEdit91: TDBEdit
                         Left = 89
@@ -1731,7 +1750,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox36: TGroupBox
                       Left = 0
                       Top = 533
-                      Width = 863
+                      Width = 871
                       Height = 121
                       Align = alTop
                       Caption = 'DADOS DIVERSOS DO FORNECEDOR(Opciconal)'
@@ -1824,7 +1843,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object Panel86: TPanel
                         Left = 2
                         Top = 60
-                        Width = 859
+                        Width = 867
                         Height = 59
                         Align = alBottom
                         BevelOuter = bvNone
@@ -1832,7 +1851,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         object Panel87: TPanel
                           Left = 820
                           Top = 0
-                          Width = 39
+                          Width = 47
                           Height = 59
                           Align = alClient
                           BevelOuter = bvNone
@@ -1861,7 +1880,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox4: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 498
                   Align = alClient
                   BorderStyle = bsNone
@@ -1869,7 +1888,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel5: TPanel
                     Left = 0
                     Top = 0
-                    Width = 880
+                    Width = 888
                     Height = 498
                     Align = alClient
                     AutoSize = True
@@ -1878,7 +1897,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox20: TGroupBox
                       Left = 0
                       Top = 0
-                      Width = 880
+                      Width = 888
                       Height = 245
                       Align = alTop
                       TabOrder = 0
@@ -2416,6 +2435,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         DataSource = DtmClientes.dsClientes
                         TabOrder = 6
                         OnExit = DBEdit63Exit
+                        OnKeyDown = DBEdit63KeyDown
                       end
                       object DBEdit89: TDBEdit
                         Left = 756
@@ -2581,7 +2601,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox44: TGroupBox
                       Left = 0
                       Top = 245
-                      Width = 880
+                      Width = 888
                       Height = 50
                       Align = alTop
                       Caption = 'CRM'
@@ -2641,7 +2661,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBoxGerarPontos: TGroupBox
                       Left = 0
                       Top = 295
-                      Width = 880
+                      Width = 888
                       Height = 50
                       Align = alTop
                       Caption = 'Programa Fidelidade'
@@ -2784,7 +2804,6 @@ inherited FrmCadClientes: TFrmCadClientes
                             item
                               Expanded = False
                               FieldName = 'UF'
-                              Width = 64
                               Visible = True
                             end
                             item
@@ -2802,31 +2821,26 @@ inherited FrmCadClientes: TFrmCadClientes
                             item
                               Expanded = False
                               FieldName = 'ISUF'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'IM'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'CMUN'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'IDESTRANGEIRO'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'INDIEDEST'
-                              Width = 64
                               Visible = True
                             end
                             item
@@ -4401,7 +4415,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox5: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 498
                   Align = alClient
                   BorderStyle = bsNone
@@ -4409,7 +4423,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel4: TPanel
                     Left = 0
                     Top = 0
-                    Width = 880
+                    Width = 888
                     Height = 498
                     Align = alClient
                     BevelOuter = bvNone
@@ -4419,7 +4433,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox8: TGroupBox
                       Left = 0
                       Top = 0
-                      Width = 880
+                      Width = 888
                       Height = 97
                       Align = alTop
                       Caption = 'Endere'#231'o para Cobran'#231'a'
@@ -4546,6 +4560,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         Hint = '[F3: Consultar] [F4: Novo]  - Bairro de cobran'#231'a do cliente'
                         DataField = 'COD_BAIRRO_COBRANCA'
                         DataSource = DtmClientes.dsClientes
+                        DropDownWidth = 678
                         KeyField = 'COD_BAIRRO'
                         ListField = 'NOME_BAIRRO'
                         ListSource = DtmClientes.dsBairrosC
@@ -4561,9 +4576,10 @@ inherited FrmCadClientes: TFrmCadClientes
                         Hint = '[F3: Consultar] [F4: Novo]  - Cidade de cobran'#231'a do cliente'
                         DataField = 'COD_CIDADE_COBRANCA'
                         DataSource = DtmClientes.dsClientes
+                        DropDownWidth = 678
                         KeyField = 'COD_CIDADE'
-                        ListField = 'NOME_CIDADE'
-                        ListSource = DtmClientes.dsCidadesC
+                        ListField = 'NOME_CIDADE; CODIGO_MUN_IBGE;NOME_UF;NOME_MUNICIPIO'
+                        ListSource = DtmClientes.dsAbreCidades1
                         TabOrder = 5
                         OnExit = DBLookupComboBox9Exit
                         OnKeyDown = DBEdit16KeyDown
@@ -4598,7 +4614,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox9: TGroupBox
                       Left = 0
                       Top = 97
-                      Width = 880
+                      Width = 888
                       Height = 120
                       Align = alTop
                       Caption = 'Refer'#234'ncias Banc'#225'rias'
@@ -4709,7 +4725,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox10: TGroupBox
                       Left = 0
                       Top = 217
-                      Width = 880
+                      Width = 888
                       Height = 235
                       Align = alTop
                       Caption = 'Dados Diversos do Clientes(Opciconal)'
@@ -4717,7 +4733,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object Panel78: TPanel
                         Left = 2
                         Top = 15
-                        Width = 876
+                        Width = 884
                         Height = 62
                         Align = alTop
                         BevelOuter = bvNone
@@ -4810,13 +4826,13 @@ inherited FrmCadClientes: TFrmCadClientes
                       object Panel89: TPanel
                         Left = 2
                         Top = 77
-                        Width = 876
+                        Width = 884
                         Height = 156
                         Align = alClient
                         BevelOuter = bvNone
                         TabOrder = 1
                         object Panel91: TPanel
-                          Left = 846
+                          Left = 854
                           Top = 0
                           Width = 30
                           Height = 156
@@ -4878,7 +4894,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         object DBMemo1: TDBMemo
                           Left = 0
                           Top = 0
-                          Width = 846
+                          Width = 854
                           Height = 156
                           Hint = 'Observa'#231#245'es diversas a cerca do cliente'
                           Align = alClient
@@ -4892,13 +4908,13 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox66: TGroupBox
                       Left = 0
                       Top = 452
-                      Width = 880
+                      Width = 888
                       Height = 46
                       Align = alTop
                       Caption = 'Observa'#231#227'o REQ/OS/ORC'
                       TabOrder = 3
                       object Panel92: TPanel
-                        Left = 848
+                        Left = 856
                         Top = 15
                         Width = 30
                         Height = 29
@@ -4960,7 +4976,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object DBMemo7: TDBMemo
                         Left = 2
                         Top = 15
-                        Width = 846
+                        Width = 854
                         Height = 29
                         Hint = 'Observa'#231#245'es Requisi'#231#227'o / Ordem de Servi'#231'o'
                         Align = alClient
@@ -4979,7 +4995,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox6: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 498
                   Align = alClient
                   BorderStyle = bsNone
@@ -4988,7 +5004,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object pnFoto: TPanel
                     Left = 0
                     Top = 0
-                    Width = 880
+                    Width = 888
                     Height = 498
                     Align = alTop
                     BevelKind = bkTile
@@ -4998,7 +5014,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object Panel8: TPanel
                       Left = 0
                       Top = 404
-                      Width = 876
+                      Width = 884
                       Height = 90
                       Align = alBottom
                       TabOrder = 0
@@ -5431,7 +5447,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object Panel11: TPanel
                       Left = 209
                       Top = 0
-                      Width = 667
+                      Width = 675
                       Height = 404
                       Align = alClient
                       TabOrder = 2
@@ -5439,7 +5455,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         AlignWithMargins = True
                         Left = 4
                         Top = 4
-                        Width = 659
+                        Width = 667
                         Height = 355
                         Align = alClient
                         Center = True
@@ -5454,7 +5470,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         AlignWithMargins = True
                         Left = 4
                         Top = 4
-                        Width = 659
+                        Width = 667
                         Height = 355
                         Align = alClient
                         Center = True
@@ -8929,14 +8945,14 @@ inherited FrmCadClientes: TFrmCadClientes
                       object Panel35: TPanel
                         Left = 1
                         Top = 362
-                        Width = 665
+                        Width = 673
                         Height = 41
                         Align = alBottom
                         BevelKind = bkTile
                         BevelOuter = bvNone
                         TabOrder = 0
                         object SpeedButton48: TSpeedButton
-                          Left = 529
+                          Left = 537
                           Top = 0
                           Width = 33
                           Height = 37
@@ -8989,7 +9005,7 @@ inherited FrmCadClientes: TFrmCadClientes
                           ExplicitTop = -1
                         end
                         object SpeedButton49: TSpeedButton
-                          Left = 562
+                          Left = 570
                           Top = 0
                           Width = 33
                           Height = 37
@@ -9043,7 +9059,7 @@ inherited FrmCadClientes: TFrmCadClientes
                           ExplicitHeight = 22
                         end
                         object SpeedButton50: TSpeedButton
-                          Left = 595
+                          Left = 603
                           Top = 0
                           Width = 33
                           Height = 37
@@ -9096,7 +9112,7 @@ inherited FrmCadClientes: TFrmCadClientes
                           ExplicitTop = -1
                         end
                         object SpeedButton51: TSpeedButton
-                          Left = 628
+                          Left = 636
                           Top = 0
                           Width = 33
                           Height = 37
@@ -9171,7 +9187,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object GroupBox49: TGroupBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 457
                   Align = alTop
                   Caption = 'Atributos por Fornecedor'
@@ -9179,7 +9195,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel32: TPanel
                     Left = 2
                     Top = 15
-                    Width = 876
+                    Width = 884
                     Height = 41
                     Align = alTop
                     BevelOuter = bvNone
@@ -9213,7 +9229,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel33: TPanel
                     Left = 2
                     Top = 414
-                    Width = 876
+                    Width = 884
                     Height = 41
                     Align = alBottom
                     TabOrder = 2
@@ -9253,7 +9269,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel34: TPanel
                     Left = 2
                     Top = 56
-                    Width = 876
+                    Width = 884
                     Height = 358
                     Align = alClient
                     Caption = 'Panel34'
@@ -9261,7 +9277,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object DBGrid15: TDBGrid
                       Left = 1
                       Top = 1
-                      Width = 874
+                      Width = 882
                       Height = 356
                       Hint = 'Duplo clique para selecionar o Atributo - [CLI186]'
                       Align = alClient
@@ -9288,7 +9304,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel27: TPanel
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 241
                   Align = alTop
                   BevelKind = bkTile
@@ -9415,7 +9431,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object pnCondPags: TPanel
                   Left = 0
                   Top = 241
-                  Width = 880
+                  Width = 888
                   Height = 241
                   Align = alTop
                   BevelKind = bkTile
@@ -9569,7 +9585,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object GroupBox51: TGroupBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 377
                   Align = alTop
                   Caption = 'Dados para emiss'#227'o de NFe'
@@ -9880,7 +9896,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object gr_dadosf_nfse: TGroupBox
                   Left = 0
                   Top = 377
-                  Width = 880
+                  Width = 888
                   Height = 49
                   Align = alTop
                   Caption = 'Dados para emiss'#227'o de NFSe'
@@ -9969,7 +9985,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel49: TPanel
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 498
                   Align = alTop
                   BevelOuter = bvNone
@@ -10174,14 +10190,14 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox13: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 498
                   Align = alClient
                   TabOrder = 0
                   object pnEC1: TPanel
                     Left = 0
                     Top = 0
-                    Width = 876
+                    Width = 884
                     Height = 494
                     Align = alClient
                     BevelOuter = bvNone
@@ -10189,7 +10205,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBoxEC: TGroupBox
                       Left = 0
                       Top = 0
-                      Width = 876
+                      Width = 884
                       Height = 105
                       Align = alTop
                       Caption = 'Cliente'
@@ -10253,7 +10269,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBoxCupomEC: TGroupBox
                       Left = 0
                       Top = 105
-                      Width = 876
+                      Width = 884
                       Height = 312
                       Align = alTop
                       Caption = 'Cupom de desconto E-Commerce'
@@ -10261,7 +10277,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object pnGridCupomEC: TPanel
                         Left = 2
                         Top = 15
-                        Width = 872
+                        Width = 880
                         Height = 295
                         Align = alClient
                         BevelOuter = bvNone
@@ -10269,7 +10285,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         object pnAlButtomCupomEC1: TPanel
                           Left = 0
                           Top = 260
-                          Width = 872
+                          Width = 880
                           Height = 35
                           Align = alBottom
                           BevelKind = bkTile
@@ -10467,7 +10483,7 @@ inherited FrmCadClientes: TFrmCadClientes
                         object DBGridCupomEC: TDBGrid
                           Left = 0
                           Top = 0
-                          Width = 872
+                          Width = 880
                           Height = 260
                           Align = alClient
                           DataSource = DtmClientes.dsCupomDescontoEC
@@ -10487,7 +10503,6 @@ inherited FrmCadClientes: TFrmCadClientes
                             item
                               Expanded = False
                               FieldName = 'DESCONTO_EM'
-                              Width = 64
                               Visible = True
                             end
                             item
@@ -10499,26 +10514,22 @@ inherited FrmCadClientes: TFrmCadClientes
                               Expanded = False
                               FieldName = 'UTIL_PER_VAL'
                               Title.Caption = 'Utlizar per'#237'odo de validade'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'DATA_INI_VL'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'DATA_FIM_VL'
-                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'ID_COMMERCE'
                               Title.Caption = 'Id ECommerce'
-                              Width = 64
                               Visible = True
                             end>
                         end
@@ -10734,9 +10745,9 @@ inherited FrmCadClientes: TFrmCadClientes
             end
             inherited Panel3: TPanel
               Top = 529
-              Width = 888
+              Width = 896
               ExplicitTop = 529
-              ExplicitWidth = 888
+              ExplicitWidth = 896
               inherited LabelSeq: TLabel
                 Top = 18
                 ExplicitTop = 18
@@ -10878,7 +10889,7 @@ inherited FrmCadClientes: TFrmCadClientes
           OnShow = TabSheet2Show
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 888
+          ExplicitWidth = 896
           ExplicitHeight = 577
           object Panel7: TPanel [0]
             AlignWithMargins = True
@@ -10939,9 +10950,9 @@ inherited FrmCadClientes: TFrmCadClientes
             end
           end
           inherited GroupBox3: TGroupBox
-            Width = 888
+            Width = 896
             Height = 201
-            ExplicitWidth = 888
+            ExplicitWidth = 896
             ExplicitHeight = 201
             inherited imgInformation: TImage
               Left = 861
@@ -11508,13 +11519,13 @@ inherited FrmCadClientes: TFrmCadClientes
           end
           inherited Panel1: TPanel
             Top = 201
-            Width = 888
+            Width = 896
             Height = 376
             ExplicitTop = 201
-            ExplicitWidth = 888
+            ExplicitWidth = 896
             ExplicitHeight = 376
             inherited Splitter1: TSplitter
-              Left = 511
+              Left = 519
               Top = 110
               Height = 262
               Align = alRight
@@ -11526,7 +11537,7 @@ inherited FrmCadClientes: TFrmCadClientes
             inherited DBGrid1: TDBGrid
               Left = 286
               Top = 110
-              Width = 225
+              Width = 233
               Height = 262
               Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
               OnCellClick = DBGrid1CellClick
@@ -12147,9 +12158,11 @@ inherited FrmCadClientes: TFrmCadClientes
                 end>
             end
             inherited Panel2: TPanel
-              Width = 884
+              Width = 892
               Height = 110
-              ExplicitWidth = 884
+              ExplicitLeft = 1
+              ExplicitTop = 35
+              ExplicitWidth = 892
               ExplicitHeight = 110
               inherited SpeedButton1: TSpeedButton
                 Hint = 'Editar Registro - [CLI004]'
@@ -12651,7 +12664,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 OnClick = SpeedButton36Click
               end
               object SpeedButton37: TSpeedButton
-                Left = 864
+                Left = 872
                 Top = 0
                 Width = 16
                 Height = 106
@@ -13162,6 +13175,70 @@ inherited FrmCadClientes: TFrmCadClientes
                 ShowHint = True
                 OnClick = SpeedButton64Click
               end
+              object SpeedButton67: TSpeedButton
+                Left = 806
+                Top = 4
+                Width = 51
+                Height = 45
+                Hint = 'Atualizar informa'#231#245'es dos clientes'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000320B0000320B00000001000000000000392918003131
+                  3100EFA5390021214A007B5A4A0073635200EFA55200FFB5520018425A00846B
+                  5A000842630021526B0052636B00E7AD6B00F7BD6B00AD7B7300AD847300B584
+                  730029637B00AD7B7B0084847B008C847B00AD738400AD7B8400B57B8400B584
+                  8400BD848400E7B58400BD848C00C68C8C009C948C00CE948C00DEA58C00EFC6
+                  8C00D69C9400DEA59400EFCE94004A6B9C009C9C9C00EFCE9C00CEADA500EFCE
+                  A500F7D6A500CEBDAD00F7D6AD00E7CEB500F7D6B500F7DEB5003139BD00DEC6
+                  BD00E7CEBD00EFD6BD00F7DEBD008CB5C600E7CEC600EFCEC600EFDEC600F7DE
+                  C600F7E7C600E7D6CE00E7DECE00F7DECE00F7E7CE0010A5D600D6D6D600E7D6
+                  D600EFDED600F7E7D60042A5DE00DEDEDE00F7E7DE00F7EFDE000010E700F7EF
+                  E700299CEF00F7EFEF00FFF7EF002973F70042E7F700FFF7F700FFFFF700FF00
+                  FF006BC6FF008CF7FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00515151131919
+                  191919191919191919191919191919195151515151093838382F2E2C2A272724
+                  24242424242424195151515151093838434343434343434343434343423E4219
+                  5151515151094238212121212121212121212121424242195151515151094242
+                  4239343434343434343434344242421951515151510942424343434343434343
+                  4343434342424219515151515109423C2121212121010C26262621213E424219
+                  51515151510F313E3E3E3E3E400400120C2C3E3E3E423419515151515109261E
+                  1E262626264035534D0B26262626241951510404040404040404040404265253
+                  4D4D0B040404040404040451510F413B3B494947433E3E3F4E4D4D082C292719
+                  51040451510F313102020202020202263F4E4D4D0B2629195104045151092626
+                  2727272727272727273F4E4D4D0A291951040404040404040404040404040404
+                  04043F4E4D30010404045151510F545454545454545454545454263F44151401
+                  5151515151115054545454545454545454543E3E095449050351515151115454
+                  21212121212121212121213C2B1E2D124D305151511154545454545454545454
+                  54545454540F254A4D305151511F5454545454545454504F5454545454540F48
+                  48515151511F545443434343434343434343434349490F5151515151511F5454
+                  2121212121212121212121214B490F5151515151511F54545454545454545454
+                  504F4F4C4C4B0F5151515151511F545454545454545454545454504F4F4C0F51
+                  51515151511F1111111111111111111111111111111109515151}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton67Click
+              end
             end
             inherited GroupBox2: TGroupBox
               Top = 110
@@ -13174,7 +13251,7 @@ inherited FrmCadClientes: TFrmCadClientes
               end
             end
             object pnOpcaoDireitaClientes: TPanel
-              Left = 514
+              Left = 522
               Top = 110
               Width = 370
               Height = 262
@@ -13280,7 +13357,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object Panel36: TPanel
             Left = 0
             Top = 536
-            Width = 888
+            Width = 896
             Height = 41
             Align = alBottom
             BevelKind = bkTile
@@ -13550,7 +13627,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object pageCadSimples: TPageControl
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 536
             ActivePage = tsSDadosPessoais
             Align = alClient
@@ -13562,7 +13639,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object ScrollBox9: TScrollBox
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelInner = bvNone
@@ -14962,7 +15039,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSDadosAdicionais: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -14970,7 +15047,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox10: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 505
                   Align = alClient
                   BorderStyle = bsNone
@@ -14978,7 +15055,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel42: TPanel
                     Left = 0
                     Top = 0
-                    Width = 863
+                    Width = 871
                     Height = 607
                     Align = alTop
                     BevelOuter = bvNone
@@ -16227,7 +16304,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSReferenciasSPC: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -16236,7 +16313,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox11: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 505
                   Align = alClient
                   BorderStyle = bsNone
@@ -16981,7 +17058,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSImagens: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -16994,7 +17071,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSAtributos: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -17007,7 +17084,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSFormasPagamento: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -17020,7 +17097,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnSCRM: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -17028,7 +17105,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object ScrollBox8: TScrollBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 505
                   Align = alClient
                   BorderStyle = bsNone
@@ -19538,7 +19615,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object pnEC2: TPanel
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 505
                 Align = alClient
                 BevelOuter = bvNone
@@ -19546,7 +19623,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object GroupBoxEC2: TGroupBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 105
                   Align = alTop
                   Caption = 'Cliente'
@@ -19614,7 +19691,7 @@ inherited FrmCadClientes: TFrmCadClientes
         inherited tsMemo: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
-          ExplicitWidth = 888
+          ExplicitWidth = 896
           ExplicitHeight = 577
         end
         object TabSheet6: TTabSheet
@@ -19624,7 +19701,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object PageControl2: TPageControl
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 577
             ActivePage = TabSheet7
             Align = alClient
@@ -19635,7 +19712,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object GroupBox4: TGroupBox
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 549
                 Align = alClient
                 ParentBackground = False
@@ -19643,7 +19720,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object DBGrid2: TDBGrid
                   Left = 2
                   Top = 15
-                  Width = 876
+                  Width = 884
                   Height = 484
                   Align = alClient
                   DataSource = DtmClientes.dsCliAdicional
@@ -19666,7 +19743,6 @@ inherited FrmCadClientes: TFrmCadClientes
                     item
                       Expanded = False
                       FieldName = 'COD_EMPRESA'
-                      Width = 64
                       Visible = True
                     end
                     item
@@ -19678,97 +19754,81 @@ inherited FrmCadClientes: TFrmCadClientes
                     item
                       Expanded = False
                       FieldName = 'CATEGORIA'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'TIPO_CAD'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'NOME'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'ENDERECO'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'BAIRRO'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'CIDADE'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'ESTADO'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'CEP'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'FONE'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'FAX'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'DATA_NASC'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'REFERENC'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'MARCA'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'OBS'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'COD_CIDADE'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'COD_BAIRRO'
-                      Width = 64
                       Visible = True
                     end
                     item
@@ -19780,32 +19840,28 @@ inherited FrmCadClientes: TFrmCadClientes
                       Expanded = False
                       FieldName = 'EMAIL'
                       Title.Caption = 'Email'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'REC_MAIL_MARK'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'IDCONTATO_MARK2'
-                      Width = 64
                       Visible = True
                     end
                     item
                       Expanded = False
                       FieldName = 'US_MOD_US'
-                      Width = 64
                       Visible = True
                     end>
                 end
                 object GroupBox14: TGroupBox
                   Left = 2
                   Top = 499
-                  Width = 876
+                  Width = 884
                   Height = 48
                   Align = alBottom
                   ParentBackground = False
@@ -20022,7 +20078,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object GroupBox15: TGroupBox
                 Left = 0
                 Top = 0
-                Width = 880
+                Width = 888
                 Height = 501
                 Align = alClient
                 ParentBackground = False
@@ -20594,7 +20650,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object GroupBox17: TGroupBox
                 Left = 0
                 Top = 501
-                Width = 880
+                Width = 888
                 Height = 48
                 Align = alBottom
                 ParentBackground = False
@@ -22769,7 +22825,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox26: TGroupBox
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 577
             Align = alClient
             ParentBackground = False
@@ -22777,7 +22833,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox7: TGroupBox
               Left = 2
               Top = 527
-              Width = 884
+              Width = 892
               Height = 48
               Align = alBottom
               ParentBackground = False
@@ -22844,7 +22900,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox37: TGroupBox
               Left = 2
               Top = 15
-              Width = 884
+              Width = 892
               Height = 262
               Align = alTop
               Caption = 'Notas Fiscais'
@@ -22858,7 +22914,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object DBGrid3: TDBGrid
                 Left = 2
                 Top = 15
-                Width = 880
+                Width = 888
                 Height = 226
                 Align = alTop
                 DataSource = DtmClientes.dsNFMestre
@@ -22880,7 +22936,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox38: TGroupBox
               Left = 2
               Top = 277
-              Width = 884
+              Width = 892
               Height = 250
               Align = alClient
               Caption = 'Itens da Nota Fiscal selecionada'
@@ -22894,7 +22950,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object DBGrid4: TDBGrid
                 Left = 2
                 Top = 15
-                Width = 880
+                Width = 888
                 Height = 233
                 Align = alClient
                 DataSource = DtmClientes.dsINFDetalhe
@@ -22921,7 +22977,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox27: TGroupBox
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 149
             Align = alTop
             Caption = 'Cr'#233'ditos'
@@ -22930,7 +22986,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object DBGrid5: TDBGrid
               Left = 2
               Top = 15
-              Width = 884
+              Width = 892
               Height = 132
               Align = alClient
               DataSource = DtmClientes.dsPesquisa
@@ -22945,7 +23001,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox28: TGroupBox
             Left = 0
             Top = 149
-            Width = 888
+            Width = 896
             Height = 55
             Align = alTop
             ParentBackground = False
@@ -23015,7 +23071,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox29: TGroupBox
             Left = 0
             Top = 204
-            Width = 888
+            Width = 896
             Height = 149
             Align = alTop
             Caption = 'Cheques'
@@ -23023,7 +23079,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object DBGrid6: TDBGrid
               Left = 2
               Top = 15
-              Width = 884
+              Width = 892
               Height = 132
               Align = alClient
               DataSource = DtmClientes.dsPesquisa1
@@ -23038,7 +23094,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox30: TGroupBox
             Left = 0
             Top = 353
-            Width = 888
+            Width = 896
             Height = 55
             Align = alTop
             ParentBackground = False
@@ -23099,7 +23155,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox31: TGroupBox
             Left = 0
             Top = 408
-            Width = 888
+            Width = 896
             Height = 149
             Align = alTop
             Caption = 'Vale compra/Recibos'
@@ -23108,7 +23164,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object DBGrid7: TDBGrid
               Left = 2
               Top = 15
-              Width = 884
+              Width = 892
               Height = 132
               Align = alClient
               DataSource = DtmClientes.dsPesquisa2
@@ -23123,7 +23179,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object GroupBox32: TGroupBox
             Left = 0
             Top = 557
-            Width = 888
+            Width = 896
             Height = 47
             Align = alTop
             ParentBackground = False
@@ -23185,13 +23241,11 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'NUM_FAB_PROD'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DESCR_PROD'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -23202,7 +23256,6 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'COD_PROD'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -23213,7 +23266,6 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'APLICACAO_PROD'
-                    Width = 64
                     Visible = True
                   end>
               end
@@ -25976,74 +26028,62 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'NOME_VENDEDOR'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DIA_VENCIMENTO'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'VALOR_CONTRATO'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'STATUS'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DATA_INICIAL_VIGENCIA'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DATA_FINAL_VIGENCIA'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'TIPO_OS'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'COD_SERVICO'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'COD_CONTROLE'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'COD_VENDEDOR'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DATA_INICIAL_BOLETO'
                     Title.Caption = 'Data Inicial Impress'#227'o Boleto'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'US_MOD_CL'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -27543,7 +27583,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object pnCarteiras: TPanel
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 577
             Align = alClient
             BevelOuter = bvNone
@@ -27554,7 +27594,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox45: TGroupBox
               Left = 6
               Top = 6
-              Width = 876
+              Width = 884
               Height = 472
               Align = alClient
               Caption = 'Colaborador'
@@ -27562,7 +27602,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object Panel17: TPanel
                 Left = 2
                 Top = 39
-                Width = 872
+                Width = 880
                 Height = 431
                 Align = alClient
                 BevelOuter = bvNone
@@ -27571,7 +27611,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object GroupBox46: TGroupBox
                   Left = 6
                   Top = 6
-                  Width = 860
+                  Width = 868
                   Height = 419
                   Align = alClient
                   Caption = 'Clientes do Colaborador'
@@ -27579,7 +27619,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object DBGrid12: TDBGrid
                     Left = 2
                     Top = 52
-                    Width = 856
+                    Width = 864
                     Height = 324
                     Align = alClient
                     DataSource = DtmClientes.dsRedist
@@ -27641,7 +27681,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object GroupBox47: TGroupBox
                     Left = 2
                     Top = 15
-                    Width = 856
+                    Width = 864
                     Height = 37
                     Align = alTop
                     BiDiMode = bdLeftToRight
@@ -27651,7 +27691,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object Panel19: TPanel
                       Left = 169
                       Top = 15
-                      Width = 245
+                      Width = 253
                       Height = 20
                       Align = alClient
                       BevelOuter = bvNone
@@ -27659,7 +27699,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object Edit5: TEdit
                         Left = 0
                         Top = 1
-                        Width = 245
+                        Width = 253
                         Height = 19
                         Align = alBottom
                         CharCase = ecUpperCase
@@ -27672,7 +27712,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       end
                     end
                     object Panel20: TPanel
-                      Left = 414
+                      Left = 422
                       Top = 15
                       Width = 110
                       Height = 20
@@ -27695,7 +27735,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       end
                     end
                     object Panel21: TPanel
-                      Left = 524
+                      Left = 532
                       Top = 15
                       Width = 110
                       Height = 20
@@ -27718,7 +27758,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       end
                     end
                     object Panel22: TPanel
-                      Left = 634
+                      Left = 642
                       Top = 15
                       Width = 110
                       Height = 20
@@ -27741,7 +27781,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       end
                     end
                     object Panel23: TPanel
-                      Left = 744
+                      Left = 752
                       Top = 15
                       Width = 110
                       Height = 20
@@ -27790,7 +27830,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel25: TPanel
                     Left = 2
                     Top = 376
-                    Width = 856
+                    Width = 864
                     Height = 41
                     Align = alBottom
                     BevelOuter = bvNone
@@ -27901,7 +27941,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object Panel18: TPanel
                 Left = 2
                 Top = 15
-                Width = 872
+                Width = 880
                 Height = 24
                 Align = alTop
                 BevelOuter = bvNone
@@ -28000,7 +28040,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox48: TGroupBox
               Left = 6
               Top = 519
-              Width = 876
+              Width = 884
               Height = 52
               Align = alBottom
               Caption = 'Mover para o Colaborador'
@@ -28169,7 +28209,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object Panel26: TPanel
               Left = 6
               Top = 478
-              Width = 876
+              Width = 884
               Height = 41
               Align = alBottom
               BevelKind = bkTile
@@ -28178,7 +28218,7 @@ inherited FrmCadClientes: TFrmCadClientes
               object SpeedButton46: TSpeedButton
                 Left = 0
                 Top = 0
-                Width = 872
+                Width = 880
                 Height = 37
                 Hint = 'Mover todos os clientes para o colaborador abaixo - [CLI185]'
                 Align = alClient
@@ -28535,7 +28575,7 @@ inherited FrmCadClientes: TFrmCadClientes
           object pnContaCorrente: TPanel
             Left = 0
             Top = 0
-            Width = 888
+            Width = 896
             Height = 577
             Align = alClient
             BevelOuter = bvNone
@@ -28543,7 +28583,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object GroupBox63: TGroupBox
               Left = 0
               Top = 0
-              Width = 888
+              Width = 896
               Height = 98
               Align = alTop
               Caption = 'Conta Corrente Cliente:'
@@ -28701,7 +28741,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 ParentFont = False
               end
               object imgInformation2: TImage
-                Left = 862
+                Left = 870
                 Top = 15
                 Width = 24
                 Height = 81
@@ -28833,7 +28873,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 Font.Style = [fsBold]
                 ParentFont = False
               end
-              object lbGerarPontos: TLabel
+              object lbGerarPontosInf: TLabel
                 Left = 629
                 Top = 57
                 Width = 80
@@ -28897,7 +28937,7 @@ inherited FrmCadClientes: TFrmCadClientes
             object PageControl5: TPageControl
               Left = 0
               Top = 98
-              Width = 888
+              Width = 896
               Height = 479
               ActivePage = tsConsContaCorrente
               Align = alClient
@@ -28907,7 +28947,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel54: TPanel
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 34
                   Align = alTop
                   BevelKind = bkTile
@@ -29450,13 +29490,13 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel60: TPanel
                   Left = 0
                   Top = 410
-                  Width = 880
+                  Width = 888
                   Height = 41
                   Align = alBottom
                   BevelOuter = bvNone
                   TabOrder = 1
                   object BitBtnPrimeiroExtratoContaCorrente: TSpeedButton
-                    Left = 748
+                    Left = 756
                     Top = 0
                     Width = 33
                     Height = 41
@@ -29510,7 +29550,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     ExplicitHeight = 39
                   end
                   object BitBtnAnteriorExtratoContaCorrente: TSpeedButton
-                    Left = 781
+                    Left = 789
                     Top = 0
                     Width = 33
                     Height = 41
@@ -29564,7 +29604,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     ExplicitHeight = 37
                   end
                   object BitBtnProximoExtratoContaCorrente: TSpeedButton
-                    Left = 814
+                    Left = 822
                     Top = 0
                     Width = 33
                     Height = 41
@@ -29618,7 +29658,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     ExplicitHeight = 39
                   end
                   object BitBtnUltimoExtratoContaCorrente: TSpeedButton
-                    Left = 847
+                    Left = 855
                     Top = 0
                     Width = 33
                     Height = 41
@@ -29733,7 +29773,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel68: TPanel
                   Left = 0
                   Top = 34
-                  Width = 880
+                  Width = 888
                   Height = 376
                   Align = alClient
                   BevelOuter = bvNone
@@ -29741,7 +29781,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Splitter6: TSplitter
                     Left = 0
                     Top = 251
-                    Width = 880
+                    Width = 888
                     Height = 1
                     Cursor = crVSplit
                     Align = alBottom
@@ -29752,7 +29792,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object PanelTreeView: TPanel
                     Left = 0
                     Top = 252
-                    Width = 880
+                    Width = 888
                     Height = 124
                     Align = alBottom
                     TabOrder = 0
@@ -29804,7 +29844,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object GroupBox62: TGroupBox
                       Left = 289
                       Top = 1
-                      Width = 590
+                      Width = 598
                       Height = 122
                       Align = alClient
                       Caption = 'Detalhes'
@@ -29812,7 +29852,7 @@ inherited FrmCadClientes: TFrmCadClientes
                       object TreeView1: TTreeView
                         Left = 2
                         Top = 15
-                        Width = 586
+                        Width = 594
                         Height = 105
                         Align = alClient
                         Indent = 19
@@ -29824,7 +29864,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel69: TPanel
                     Left = 0
                     Top = 0
-                    Width = 880
+                    Width = 888
                     Height = 251
                     Align = alClient
                     BevelOuter = bvNone
@@ -29853,7 +29893,7 @@ inherited FrmCadClientes: TFrmCadClientes
                     object DBGrid18: TDBGrid
                       Left = 286
                       Top = 0
-                      Width = 594
+                      Width = 602
                       Height = 251
                       Align = alClient
                       DataSource = DtmClientes.dsContaCorrenteCli
@@ -29877,7 +29917,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object Panel57: TPanel
                   Left = 0
                   Top = 418
-                  Width = 880
+                  Width = 888
                   Height = 33
                   Align = alBottom
                   BevelKind = bkTile
@@ -29968,7 +30008,7 @@ inherited FrmCadClientes: TFrmCadClientes
                 object GroupBox56: TGroupBox
                   Left = 0
                   Top = 0
-                  Width = 880
+                  Width = 888
                   Height = 418
                   Align = alClient
                   Caption = 'Lan'#231'amento cr'#233'dito e d'#233'bito'
@@ -29976,7 +30016,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object Panel58: TPanel
                     Left = 2
                     Top = 81
-                    Width = 876
+                    Width = 884
                     Height = 335
                     Align = alClient
                     BevelOuter = bvNone
@@ -30077,7 +30117,7 @@ inherited FrmCadClientes: TFrmCadClientes
                   object GroupBoxEmpresaProgFid: TGroupBox
                     Left = 2
                     Top = 15
-                    Width = 876
+                    Width = 884
                     Height = 66
                     Align = alTop
                     Caption = 'Empresa destino'
@@ -30526,7 +30566,6 @@ inherited FrmCadClientes: TFrmCadClientes
                     item
                       Expanded = False
                       FieldName = 'NUM_FAB_PROD'
-                      Width = 64
                       Visible = True
                     end
                     item
@@ -30537,7 +30576,6 @@ inherited FrmCadClientes: TFrmCadClientes
                     item
                       Expanded = False
                       FieldName = 'DESCR_PROD'
-                      Width = 64
                       Visible = True
                     end
                     item
@@ -30548,7 +30586,6 @@ inherited FrmCadClientes: TFrmCadClientes
                     item
                       Expanded = False
                       FieldName = 'COD_PROD'
-                      Width = 64
                       Visible = True
                     end>
                 end
@@ -30817,13 +30854,11 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'IDENTIFICACAO_EMP'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'CGC_EMP'
-                    Width = 64
                     Visible = True
                   end>
               end
@@ -30990,7 +31025,6 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'DATA'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -31011,13 +31045,11 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'TIPODOC'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DATA_VENC_PROG'
-                    Width = 64
                     Visible = True
                   end>
               end
@@ -31193,13 +31225,11 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'DATA'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'DATA_FECH'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -31210,13 +31240,11 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'COD_VENDEDOR'
-                    Width = 64
                     Visible = True
                   end
                   item
                     Expanded = False
                     FieldName = 'NOME_VENDEDOR'
-                    Width = 64
                     Visible = True
                   end
                   item
@@ -31227,7 +31255,6 @@ inherited FrmCadClientes: TFrmCadClientes
                   item
                     Expanded = False
                     FieldName = 'NOME_CLIENTE'
-                    Width = 64
                     Visible = True
                   end>
               end
@@ -31767,6 +31794,3712 @@ inherited FrmCadClientes: TFrmCadClientes
             end
           end
         end
+        object tsAlterDadosCliente: TTabSheet
+          Caption = 'tsAlterDadosCliente'
+          ImageIndex = 19
+          object Panel94: TPanel
+            Left = 0
+            Top = 0
+            Width = 896
+            Height = 110
+            Align = alTop
+            BevelOuter = bvNone
+            TabOrder = 0
+            object btVoltarDadosCliente: TBitBtn
+              Left = 604
+              Top = 13
+              Width = 75
+              Height = 25
+              Hint = 'Voltar a tela anterior'
+              Caption = '&Voltar'
+              ParentShowHint = False
+              ShowHint = True
+              TabOrder = 0
+              OnClick = btVoltarDadosClienteClick
+              Glyph.Data = {
+                36030000424D3603000000000000360000002800000010000000100000000100
+                18000000000000030000120B0000120B00000000000000000000FF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFA13701AF4101892603FF00FFFF00FFFF00FFFF00FFFF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FF922D02BF4E00AC40018926
+                03FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFFF00FF952E02C45000A53A01872303FF00FFFF00FF912D049D3604
+                972F02972E019931029831029831029930028E2803FF00FFFF00FF9D3401C250
+                00972F02872403FF00FFAD470DEE871FD1640ABF4D01BA4800BC4B00BC4B00BD
+                4C00962E02FF00FFFF00FFFF00FFA63B01B848008B2703882502AF4A0FFE9F34
+                E67F1ED0650D8F2A018B28028F2A028F29028B2803FF00FFFF00FFFF00FF8B28
+                03BC4B009E3502842403AF490FFFA537B65012E98220C2590E862202FF00FFFF
+                00FFFF00FFFF00FFFF00FFFF00FFFF00FFB04101AB3F01862403AF490FFFAA39
+                9A3507A9440DFC982BC1580F862201FF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFAD4001AF4101872503AF490FFFA939A13D0A7D1900892603FF9D2DC95F118A
+                2702FF00FFFF00FFFF00FFFF00FF8A2703BA4A00A93C01862503AF490FFFA939
+                A13D0AFF00FFFF00FF892603FB9C2EDA7319952D03832001842302872403A73C
+                01C45000952E02882502B14B10FFB03DA33F0BFF00FFFF00FFFF00FF892603E3
+                8024EB841FC2580CAC4103B44400C14E009F3501952E02FF00FFA33F0BE28829
+                993507FF00FFFF00FFFF00FFFF00FF892603AC480DC45D11BB5007A63A01912C
+                02872403FF00FFFF00FFA33F0B902B038A2602FF00FFFF00FFFF00FFFF00FFFF
+                00FF8825028825028A2703882503882502FF00FFFF00FFFF00FFFF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FF}
+            end
+          end
+          object GroupBox79: TGroupBox
+            Left = 0
+            Top = 110
+            Width = 896
+            Height = 79
+            Align = alTop
+            Caption = 'Cliente'
+            TabOrder = 1
+            object DBText12: TDBText
+              Left = 112
+              Top = 17
+              Width = 55
+              Height = 13
+              AutoSize = True
+              DataField = 'NOME_CLIENTE'
+              DataSource = DtmClientes.dsClientes
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlue
+              Font.Height = -11
+              Font.Name = 'Tahoma'
+              Font.Style = [fsBold]
+              ParentFont = False
+            end
+            object lbNomeFantasiaLote: TLabel
+              Left = 24
+              Top = 17
+              Width = 75
+              Height = 13
+              Caption = 'Nome Fantasia:'
+            end
+            object lbRazaoSocialLote: TLabel
+              Left = 35
+              Top = 36
+              Width = 64
+              Height = 13
+              Caption = 'Raz'#227'o Social:'
+            end
+            object DBText13: TDBText
+              Left = 112
+              Top = 36
+              Width = 55
+              Height = 13
+              AutoSize = True
+              DataField = 'RAZAO'
+              DataSource = DtmClientes.dsClientes
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlue
+              Font.Height = -11
+              Font.Name = 'Tahoma'
+              Font.Style = [fsBold]
+              ParentFont = False
+            end
+            object lbCpfCnpjLote: TLabel
+              Left = 47
+              Top = 55
+              Width = 52
+              Height = 13
+              Caption = 'CPF/CNPJ:'
+            end
+            object DBText14: TDBText
+              Left = 112
+              Top = 55
+              Width = 55
+              Height = 13
+              AutoSize = True
+              DataField = 'CPFCGC'
+              DataSource = DtmClientes.dsClientes
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlue
+              Font.Height = -11
+              Font.Name = 'Tahoma'
+              Font.Style = [fsBold]
+              ParentFont = False
+            end
+            object btVoltarDadosCliente2: TBitBtn
+              Left = 808
+              Top = 19
+              Width = 75
+              Height = 25
+              Hint = 'Voltar a tela anterior'
+              Caption = '&Voltar'
+              ParentShowHint = False
+              ShowHint = True
+              TabOrder = 0
+              Glyph.Data = {
+                36030000424D3603000000000000360000002800000010000000100000000100
+                18000000000000030000120B0000120B00000000000000000000FF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFA13701AF4101892603FF00FFFF00FFFF00FFFF00FFFF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FF922D02BF4E00AC40018926
+                03FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFFF00FF952E02C45000A53A01872303FF00FFFF00FF912D049D3604
+                972F02972E019931029831029831029930028E2803FF00FFFF00FF9D3401C250
+                00972F02872403FF00FFAD470DEE871FD1640ABF4D01BA4800BC4B00BC4B00BD
+                4C00962E02FF00FFFF00FFFF00FFA63B01B848008B2703882502AF4A0FFE9F34
+                E67F1ED0650D8F2A018B28028F2A028F29028B2803FF00FFFF00FFFF00FF8B28
+                03BC4B009E3502842403AF490FFFA537B65012E98220C2590E862202FF00FFFF
+                00FFFF00FFFF00FFFF00FFFF00FFFF00FFB04101AB3F01862403AF490FFFAA39
+                9A3507A9440DFC982BC1580F862201FF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFAD4001AF4101872503AF490FFFA939A13D0A7D1900892603FF9D2DC95F118A
+                2702FF00FFFF00FFFF00FFFF00FF8A2703BA4A00A93C01862503AF490FFFA939
+                A13D0AFF00FFFF00FF892603FB9C2EDA7319952D03832001842302872403A73C
+                01C45000952E02882502B14B10FFB03DA33F0BFF00FFFF00FFFF00FF892603E3
+                8024EB841FC2580CAC4103B44400C14E009F3501952E02FF00FFA33F0BE28829
+                993507FF00FFFF00FFFF00FFFF00FF892603AC480DC45D11BB5007A63A01912C
+                02872403FF00FFFF00FFA33F0B902B038A2602FF00FFFF00FFFF00FFFF00FFFF
+                00FF8825028825028A2703882503882502FF00FFFF00FFFF00FFFF00FFFF00FF
+                FF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00
+                FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF
+                00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FF}
+            end
+          end
+          object Panel128: TPanel
+            Left = 0
+            Top = 189
+            Width = 896
+            Height = 388
+            Align = alClient
+            BevelKind = bkTile
+            BevelOuter = bvNone
+            TabOrder = 2
+            object pnCenterAlterDadosProd: TPanel
+              Left = 0
+              Top = 0
+              Width = 892
+              Height = 72
+              Align = alTop
+              BevelKind = bkTile
+              BevelOuter = bvNone
+              TabOrder = 0
+              object SpeedButtonCliente: TSpeedButton
+                Left = 55
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Editar Registro - [CLI004]'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000230F0000230F00000001000000010000CE630000D673
+                  0000DE7B0000D6730800D673100039291800D67B21003131310021214A007B5A
+                  4A007363520018425A00846B5A0008426300E7A5630021526B0052636B002963
+                  7B0084847B008C847B009C948C004A6B9C009C9C9C00FFD6A500B5ADAD00B5B5
+                  AD00FFD6AD00B5B5B500E7CEB500FFDEB5003139BD00FFDEBD008CB5C600FFE7
+                  C600FFE7CE0010A5D600D6D6D600FFEFD60042A5DE00DEDEDE00FFEFDE000010
+                  E700E7E7E700F7EFE700FFEFE700FFF7E700299CEF00FFF7EF002973F70042E7
+                  F700FFFFF700FF00FF006BC6FF008CF7FF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00333333333333
+                  3333333333333333333333333333333333333333333333333333333333333333
+                  3333333333333333333333330000000000000000000000000000000000000000
+                  333333330036322F2D2C2825252221211F1D1D1A1A1717003333333300363636
+                  3232322F2F252221211F1D1D1A1A17003333333300363636363632322F2F2525
+                  21211F1D1D1A1A00333333330036271616161616160710161616161616161A00
+                  3333333300363636363636363609051110252525251D1D003333333300362716
+                  1616161616242035300F16161616250033333333003636363636363636363435
+                  30300D2525252500333333330036271616161616161616233130300F16162500
+                  33333333003636363636363636363232233130300B2525003333333300362716
+                  161616161616161616233130300F250033333333003636363636363636363232
+                  2F2F233130300D003333333300362A1B1B1B1B1B1B1B1B1B1919182331301E07
+                  333333330036363636363636363636363632322F232613120733333300363636
+                  36363636363636363632322F2F0C362B0A083333003636363636363636363636
+                  3632322F2D2D141C113033330102020202020202020202020202020202020215
+                  2E3033330E0000000000000000000000000000000000000E2929333333040404
+                  0404040404040404040404040403063333333333333333333333333333333333
+                  3333333333333333333333333333333333333333333333333333333333333333
+                  3333333333333333333333333333333333333333333333333333}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButtonClienteClick
+              end
+              object SpeedBSelTodos: TSpeedButton
+                Left = 834
+                Top = 8
+                Width = 23
+                Height = 21
+                Hint = 'Selecionar todos'
+                Flat = True
+                Glyph.Data = {
+                  CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                  08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                  FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                  5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                  8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                  1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                  430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                  0202020202020202020202020202020202020202020202021212020202020202
+                  0202020202020212181B120202020202020202020202121F1C141D1202020202
+                  02020202021223211E12171A1202020202020202122425201202121519120202
+                  02020202021222120A03020212161202020202020203120C080B030202121312
+                  02020202030F0E0803070903020202121202020310110D030203050803020202
+                  12120202030E0302020202030603020202020202020302020202020203040302
+                  0202020202020202020202020202030302020202020202020202020202020203
+                  030202020202020202020202020202020202}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedBSelTodosClick
+              end
+              object SpeedBDesmarcarTodos: TSpeedButton
+                Left = 860
+                Top = 8
+                Width = 23
+                Height = 21
+                Hint = '[ F4 ] - Desfazer sele'#231#227'o'
+                Flat = True
+                Glyph.Data = {
+                  AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                  08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                  FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                  AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                  9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                  8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                  02020202020202020202020202020202020202021C1C02020202020202020202
+                  0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                  021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                  021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                  1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                  1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                  020202020202020202021B1B0202020202020202020202020202021B1B020202
+                  0202020202020202020202020202}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedBDesmarcarTodosClick
+              end
+              object SpeedButtonCliente2: TSpeedButton
+                Left = 2
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Editar Registro Selecionados  - [CLI299]'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000230F0000230F00000001000000000000CE630000D673
+                  0000DE7B0000D6730800D673100039291800D67B21003131310021214A007B5A
+                  4A007363520018425A00846B5A0008426300E7A5630021526B0052636B002963
+                  7B0084847B008C847B009C948C004A6B9C009C9C9C00FFD6A500B5ADAD00B5B5
+                  AD00FFD6AD00B5B5B500E7CEB500FFDEB5003139BD00FFDEBD008CB5C600FFE7
+                  C600FFE7CE0010A5D600D6D6D600FFEFD60042A5DE00DEDEDE00FFEFDE000010
+                  E700E7E7E700F7EFE700FFEFE700FFF7E700299CEF00FFF7EF002973F70042E7
+                  F700FFFFF700FF00FF006BC6FF008CF7FF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00333333333333
+                  3333333333333333333333333333333333333333333333333333333333333333
+                  3333333333333333333333330D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D
+                  333333330D3636363636363636363636363636363636360D333333330D363636
+                  3636363636363636363636363636360D333333330D3636363636363636363636
+                  363636363636360D333333330D3636363636363636071036363636363636360D
+                  333333330D3636363636363636090511103636363636360D333333330D363636
+                  3636363636242035300F36363636360D333333330D3636363636363636363435
+                  30300D363636360D333333330D36363636363636363636233130300F3636360D
+                  333333330D3636363636363636363632233130300B36360D333333330D363636
+                  363636363636363636233130300F360D333333330D3636363636363636363632
+                  2F2F233130300D0D333333330D36363636363636363636363636362331301E07
+                  333333330D36363636363636363636363632322F23261312073333330D363636
+                  36363636363636363632322F2F0C362B0A0833330D3636363636363636363636
+                  3632322F2D2D141C113033331111111111111111111111111111111111111115
+                  2E303333110D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D112929333333111111
+                  1111111111111111111111111111063333333333333333333333333333333333
+                  3333333333333333333333333333333333333333333333333333333333333333
+                  3333333333333333333333333333333333333333333333333333}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButtonCliente2Click
+              end
+              object lbCorLote: TLabel
+                Left = 687
+                Top = 4
+                Width = 96
+                Height = 13
+                Caption = 'Produtos sem grupo'
+              end
+              object btExcluirRegistro: TSpeedButton
+                Left = 108
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Enviar para Lixeira -  [CLI033]'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000220B0000220B000000010000000100000031DE00FF00
+                  FF000031FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00010101010101
+                  0101010101010101010101010101010101010101010101010101010101010101
+                  0101010101010100000101010101010101010101010101010101010101010000
+                  0001010100000001010101010101010101010101010000000101010100000000
+                  0101010101010101010101000000000101010101000000000001010101010101
+                  0101000000000101010101010100000000000101010101010100000000010101
+                  0101010101010200000000010101010100000000010101010101010101010101
+                  0000000001010000000000010101010101010101010101010100000000000000
+                  0000010101010101010101010101010101010000020002000001010101010101
+                  0101010101010101010101000000020001010101010101010101010101010101
+                  0101000002000002020101010101010101010101010101010100000200020202
+                  0002010101010101010101010101010102020200020101020202020101010101
+                  0101010101010102020002020101010102020202010101010101010101010202
+                  0202020101010101010102020201010101010101010202020202010101010101
+                  0101010202020101010101010202020202010101010101010101010101020101
+                  0101010202020202010101010101010101010101010101010101010202020201
+                  0101010101010101010101010101010101010102020201010101010101010101
+                  0101010101010101010101010101010101010101010101010101010101010101
+                  0101010101010101010101010101010101010101010101010101}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton2Click
+              end
+              object btLixeiraVazia: TSpeedButton
+                Left = 161
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Lixeira vazia'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000C30E0000C30E00000001000000010000009C0000089C
+                  080010A5100018A5180021A5210029AD290031AD310039B5390042B542004AB5
+                  4A0052BD52005ABD5A0063C65A006BC6630073C66300EFB56B007BC66B007373
+                  7300EFB57300F7B57300F7BD73007BC6730073CE73007B7B7B00F7BD7B008CCE
+                  7B00F7BD8400F7C68400FFC6840094CE84008CD684008C8C8C00EFBD8C00F7C6
+                  8C00FFC68C0094D68C00949494009C9C9400A5A59400B5AD9400F7C69400FFC6
+                  9400F7CE9400FFCE940094D694009CD69400BDD694009CDE9400B5DE94009C9C
+                  9C00A5A59C00ADAD9C00C6B59C00D6BD9C00DEBD9C00FFCE9C00CED69C00FFD6
+                  9C00B5DE9C00C6DE9C00CEDE9C00A5A5A500ADADA500BDBDA500C6BDA500D6C6
+                  A500EFD6A500FFD6A500ADDEA500D6DEA500F7DEA500ADADAD00B5B5AD00C6C6
+                  AD00D6C6AD00DEC6AD00FFD6AD00FFDEAD00D6E7AD00B5B5B500C6BDB500D6C6
+                  B500DEC6B500D6CEB500E7CEB500E7DEB500FFDEB500C6E7B500DEE7B500E7E7
+                  B500EFE7B500FFE7B500D6CEBD00DECEBD00FFE7BD00CEEFBD00DEEFBD00F7EF
+                  BD00FFEFBD00CEEFC600D6EFC600DEEFC600F7EFC600FFEFC600F7EFCE00FFF7
+                  CE00FFF7D600FFFFD600E7F7DE00FFF7DE00FFFFDE00F7FFE700FFFFE700FFFF
+                  EF00FFFFF700FF00FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00737373737373
+                  73495353534033482573737373737373737373737373735E5E5E5E5B5656565E
+                  673F2647737373737373737373735E5E675E564D4D5656565E67676724737373
+                  7373737373735E675E5E564C43594E676A6D6D696748737373737373735C5E69
+                  5E5B4D433758061907082C6F6A673E737373737373210F5E69694D4343380000
+                  0000000A6D6E674F7373737373211212185E69695E2E0000010C09011E5E4224
+                  7373737373211A1A1A1A1A212A2E0000026C6F4405612A31737373735C212121
+                  2121212143380402000B71682D2E28254773737321292929292929295E3B5960
+                  574472706D3A37263D73737321373737373737374D15666A5F06080B2D683727
+                  3D73737321434343434343434C0E1D696E150000086743342473735C4D565656
+                  565656565645020D5F2D000008675641247373215E5E5E5E5E5E5E5E5E5E1000
+                  0100000008675E551F73732167676767676767676767660E0301020708696768
+                  1F7373216A6A6A6A6A6A6A6A6A6A6A6A6457636F236A6A6A177373216E6E6E6E
+                  6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E177373216E6E6E6E6E6E6E6E6A5E5B46
+                  4656676A6E6E6E6E17737354696B6B6B6A695E2A1A120F121212181B46696E6E
+                  17737373512121212151351A121212121218181A1A215B6E1173737373737373
+                  737373737373351A18181A1A1B21214C11737373737373737373737373737373
+                  4A201A1B21212929117373737373737373737373737373737373412121222928
+                  31737373737373737373737373737373737373734B2035507373}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton25Click
+              end
+              object btRestaurarRegistro: TSpeedButton
+                Left = 215
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Recuperar registro  - [COL007]'
+                Flat = True
+                Glyph.Data = {
+                  72040000424D7204000000000000320200002800000018000000180000000100
+                  08000000000040020000120B0000120B00007F0000007F00000000000000FFFF
+                  FF00FF00FF0000520200005101000051020000500100004F0100015703000156
+                  03000155030001540300015302000153030001520200025A0400025904000258
+                  040002570300025704000159040001580400025C0500025B0500037909000372
+                  080003630700047D0A00047A0A0003600600035F070006910D00056209000562
+                  0A00058F0D00058E0D00058C0D0006900E00068F0F00068E0E00079111000790
+                  1000056A0B000896120007790E0009931300076A0E000A961400086A0F000A96
+                  15000B9617000C9717000A7D13000A7B14000D991B00096D11000A7413000E9A
+                  1C000A6E13000F9D1F00109F1F000C741700119F22000E841B000D7919000D78
+                  180012A022000D761800108B1D000F831B000F7E1C001398230013A3270014A4
+                  260015A7280016A72B0016A62A001181200018AA2D0018A92D00169528001383
+                  23001689270019AB2F00169229001AAA31001CAF35001CAD33001BA531001A9F
+                  2F0018952C00178C2A001FB439001FB43B001C9932001C99340022B63E001C98
+                  33001F9C37001FA1390025BD440025BB430023AA400021A13B0022A03C0027B1
+                  440027BC48002CC64F002CC44F0027AF45002CC14E0028B0470028AD470028AC
+                  46002DBF4F002DC452002FBD540035D05E0036D05F0035CC5F0038D3640035CA
+                  5F003CD86A003CD76A003BD1680042E2760041DC720002020202020202020202
+                  0202020202020202020202020202020202020902020202020202020202020202
+                  0202020202020202020909020202020202020202020202020202020202020202
+                  02091102020202020202020202020202020202020202020202112A1302020202
+                  02020202020202020202020202020202020F4010020202020202020202020202
+                  0202020202020202020F5E1A0202020202020202060602020202020202020202
+                  02146F410D020202020202020920060202020202020202020215746313020202
+                  020202020A1820060202020202020202020A7079430D02020202020204681820
+                  0602020202020202020D527D6D210A0202020202066226182004020202020202
+                  02023A7C7B69371D090E0504075F2B23193006020202020202020B617E78725A
+                  38343545502C2F2523183D06020202020202020A717A76736A60564F483B3229
+                  24221B5B0A020202020202020B6777756C655D574C42362D27241F1C0A020202
+                  02020202020B4D666E6B645C53493B332822510C02020202020202020202090D
+                  46545958554E3E3931410602020202020202020202020202090B0D0A16474A3C
+                  2E0602020202020202020202020202020202020212444B1E0302020202020202
+                  020202020202020202020202103F170D02020202020202020202020202020202
+                  0202020208090902020202020202020202020202020202020202020209090202
+                  0202020202020202020202020202020202020202020202020202020202020202
+                  02020202020202020202020202020202020202020202}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton5Click
+              end
+              object btLixeiraCheia: TSpeedButton
+                Left = 162
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Ver registros da lixeira - [COL006]'
+                Flat = True
+                Glyph.Data = {
+                  F6060000424DF606000000000000360000002800000018000000180000000100
+                  180000000000C0060000120B0000120B00000000000000000000FFFFFFFFFFFF
+                  FFFEFFFFFFFFFFFFFFFFFEFFE8E8E0D1D1C9DDDCDFDEDFE1B7BEC2CCCDCEE3D9
+                  DDF6EBEEFFF8FFFEFCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFCFCFBC3C0B6CBC8B8D7CFB8EAE3B3E3E1B0
+                  D0D1A4BFBF9FB2AE9D95928B98A097BDCDC1FCFAFDFFFEFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE3E2D0F8EFD9F7E7CDFB
+                  E4C6FBE6B4FDE3B4EDD1AADBBEA1EAD2BAF8EED5DFE1C2B0B899948883B8AEAD
+                  FEFAFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFDFFFFFFFFFFFFFFFCFCF5F8F5
+                  D5FCEFCCFDE6C5FDE0C3E6CBBADBB4AEE8B5B7FAD2D0DFB5A7FCDDC3FDE4C3FD
+                  E8C8F7EBDCC2B8AE8E867ED1D0CEFCF7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFDE1D7B6FEF6CDFDEAC3FDE3C4EACDB6D4C5B4D4BBB6DFC0C0D6C7BBE5EA
+                  CAEBF6D3F4FBD9F7F9DFE9F5D4F4F4D9ECE3D18F897FCBD0CCFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFEF7D4BC93E9CFA2FFF1CDEAD2BCE4CFC5DCC9C6D5C1C1
+                  D6D5C566975E5AC45D28AA2D2BA3344EAC54B2E4ADE9FCD0FCF9DBF1EADA9691
+                  8BFDF9FFFFFFFFFFFFFFFFFFFFFFFFFFFFF4D7DCB588D9B082F4D3B5F5E1D8DE
+                  D1D7F1CEDFE4C5D0D3DDC552A44D05990700A200019202178B191F8527B3DFA0
+                  FBFCD3FEEFD8A99B92E5E7E4FFFFFFFFFFFFFFFFFFFFFFFFF8DEBBE7B78AF2C5
+                  9CFFF0D8ECE0DFE2DCE7F7D9D8EECDC4C9D4A7369B040995000498046CC96AAA
+                  D8A649AF57478D39EFF7C3DDC6A4B5A293DBD9D8FDF2FDFFFFFFFFFFFFFFFFFD
+                  F7C8ACE9B99AFCEFD9F0F3EAEDEBEEFAE8EFF6D4CBCFAEA1BBCE963499011391
+                  03009E0555B75DEAF8EADDF6DD8CBB79AEC789D6D190BEAE89CDCACCECE5ECFF
+                  FFFFFFFFFFFFF8ECF1C1A8F4D3B7FFFFEFF7FEFAF9F4F8FDE2F1DE9CBAD3C2B6
+                  D7E7C1B7CAA585B77B55B74F50A846C6E5B8E6F7DFDCFAC6B0BF8CEFDBA4D7BA
+                  9BBBB1B5E8DDE8FDFDFDFFFFFFF6EADBE8C5ADFDF0D7FBFEEEFAFEFCFFF9FDE2
+                  B4C1E09DBACEBBB0B3CA9EE3EFD1F1E9E0F6F1E59CC38EA1E497BCE3B5CAF3B5
+                  E4E9C2FEDDB6F3C7B3AD9DA1F2FFF0FFFFFFFFFFFFEFDDD0E8D1B9FFFEE7F7FC
+                  EEFBFEFBFAE9EBCB9C9FD5ACA1DFB4AFC8CCA788C479DDF9D2FBEAF6A5BDA509
+                  85141E841D2C841CCFEDB4F4D6AEFECFBFA99398F3FCEDFFFFFFFFFFFFE7D7C8
+                  F6EAD0FEFFE7F8FFEFF9FCF5D5C3C1D0A9A5D2B2A6E6B3BDE4E0C841973966CA
+                  68D4FAD4D1FFD621A92B0198020F9608BDFBAEE7DCA9FFD8C0AC9697EDF3E4FF
+                  FEFFFFFFFFE8DCC9FEF9DEFFFEE5FCFEEDF9F8ECE5D8CDF8E8E0FDE2F3E2CBD9
+                  CBD2C5A9DCA71C841C139D131FA319198B0E069A05049304B3FAADEEEDB8FEE0
+                  C1AD9B97EFF2E5FFFEFFFFFFFFF2E6CEFFFFE0FFFDDFFEFDEAFCFBEBFDFCE9FE
+                  FEECFCF5FDE3EDE9DEE7E1DFE0DE9FCA9C1B8F1911900929851824921D208B1E
+                  C2F2C0F4EFC6FFEBCAB2AA9DE2EBDAFFFFFFFFFFFFFFFADFFDFAD6FEFCDCFDF8
+                  DDFAF9E5F8FBE4F1FCE0E5FFE4EAFFEAF7FAF6F1DEEDF0E9ECD8F9D5A2DCA199
+                  D898CEFFC795CC92D3E9D1FFF8DDFFF5D5BABAA7D3E0CCFFFFFFFFFFFFFFFFF0
+                  F6FDDDF3FDD9F7FEDBFAFDE2F4FCE7EEFEEEDEFFF3E7FFFAF5FFFCFCFAF8F2EE
+                  E8F5F8EBF9FFF3F5FFF1F3FDF9F3FBF2F5F8E8FFFEE5FDFADDCBC9B4CFCEC0FF
+                  FCFFFFFFFFFFFCE3FDFDDBFDFEDAFFFED9FAF8D8F2FCE3ECFEECE7FDF8E7F8F4
+                  EFF3EFFAF3EFEDE1DBEEE2DAF9EFE7FEFCF4F9F8F4FFFEF7FEFDE7FFFEE2FEFC
+                  E0D5D3C1B8B8B1FFFFFFFFFFFFF6EDD4FDF8DBFFFCDAFFFADBFCF8E0EDF5E0D9
+                  F3E0DDF0EBEAF6F4FAFBFAFFFCFBECE1E0DACBC8F9EFECFFFDF7F1E5D3D9C8AF
+                  F8EBCAFFFBD7FFFEDEE7E4D1ADB0AEFFFFFFFFFFFFFCFAF2EDE0CEF4DFCCF8E5
+                  D3F0E8D8D5E7D8D8FBF0E5FFFEEAFFFFF1FFFFF5FDFCEBF0EFD8DBDBF9FCFCFA
+                  FCF8EBCEAADEBA8DE2C18EF0D6A2FFF8CFF7F0D9A7A59FFFFEFFFFFFFFFFFFFF
+                  FFFEFFFFFFFFFFFEFFFFFCFFD8EEEDCFFAF8D4FEFCD7FFFDDCFEFEDDFEFDD9FB
+                  FBCDF0EFDAFCFCDFFAF4E8C494F2C184F7C685F3C587F1CD99FCEBCCADA296FF
+                  FDFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE3F4FAD0F5F8C8EEEFC9F2F2
+                  CDF8F7CCFAFACDFEFFCAFEFFC2F9FABDE8E3DDBE90F3C289FDCA8AFAC98BF8CE
+                  9AE0C4A2C5B7A8FFFDFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFF5FFFFDBF5F7CEF0F2C7F3F7C2F4F9C2F8FD98C5C7DCC8A9E9C59C
+                  EDC394F4C898E8C29ADEC6ACF2EAE1FFFCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFDCF8FDCFF4FCBFEBF6B0
+                  D6DDFDFBEDFDF3DBF6E4C3F4DDBAF8E8C9FDF4E4FFF4FFFFFFFF}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton25Click
+              end
+              object SpeedButton68: TSpeedButton
+                Left = 857
+                Top = 40
+                Width = 23
+                Height = 21
+                Flat = True
+                Glyph.Data = {
+                  36050000424D3605000000000000360400002800000010000000100000000100
+                  08000000000000010000D30E0000D30E00000001000000010000007B00000084
+                  0000008C00000094000008940800009C0800089C080008A50800008C1000088C
+                  100008A5100010A5100018731800318C180021941800109C180010A5180018A5
+                  180010AD1800317B21005A8421001894210018B52100217B2900399429005294
+                  2900299C29004AA5290052A5290018AD290018B5290021B52900428C3100399C
+                  310031A5310021B5310031B5310021BD3100218C390018A5390039A5390029C6
+                  39006B844200188C4200319C4200399C420042B5420029C642005A944A00429C
+                  4A007B9C4A0073AD4A008CB54A0052BD4A0031CE4A00525252006B63520039CE
+                  520031D6520039D652005A5A5A007B735A0018A55A0063A55A008CA55A0021AD
+                  5A004ACE5A0039D65A0063636300736B6300847363008C73630063C6630073C6
+                  630042D66300214A6B006B6B6B006B736B0063D66B0042DE6B004ADE6B0042E7
+                  6B004AE76B00295A73004AE77300294A7B00316B7B00426B7B0073737B00B59C
+                  7B0084BD7B00B5C67B007BCE7B005AE77B0063E77B0052EF7B00104284002952
+                  84005263840018848400CEAD840073B5840073D6840052EF84005AEF84000042
+                  8C00295A8C00426B8C008C8C8C00B5A58C00214A940000529400215294002163
+                  94006BF7940029639C004A849C0073849C009C9C9C009CA59C0031AD9C00C6B5
+                  9C000063A5000863A500006BA5001873A5004A94A500A5A5A50094E7A500006B
+                  AD00086BAD001873AD002173AD009CEFAD008CF7AD001073B500007BB500217B
+                  B500297BB500218CB5003194B50039A5B500C6BDB500ADEFB500007BBD001884
+                  BD002184BD00188CBD0063ADBD0073ADBD00A5C6BD00008CC600108CC600298C
+                  C6001094C60042A5C6009CC6C6000894CE001094CE002994CE00009CCE00089C
+                  CE00109CCE00189CCE00CECECE00CED6CE00089CD60010A5D60018A5D60029A5
+                  D60021ADD60039ADD6005AADD60063C6D6009CCED600D6D6D600DEDED60018A5
+                  DE0021A5DE0029A5DE0042A5DE0031ADDE004AADDE0042B5DE0042BDDE00BDD6
+                  DE00DEDEDE00E7EFDE0029ADE70039ADE70042ADE70031B5E70039B5E70042B5
+                  E70052B5E70063BDE7006BC6E70039B5EF004AB5EF0042BDEF004ABDEF0052C6
+                  EF005AC6EF006BC6EF004ABDF7004AC6F70052C6F700FF00FF005AC6FF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00CFCFCFCFCFCF
+                  CFCFCFCFCFCFCFCFCFCFCFCFCFCFCFCFCFCFCF7569CFCFCFCFCFCFCFCFCFCFCF
+                  8483618AA96A6F7BCFCFCFCFCFCFCFCFB6C17B9FB5829A9ECFCFCFCFCFCFCF70
+                  99C8C7C1B5B3A89A6962CFCFCFCFCF6EBECEC8C3747D9E9A7C71CFCFCFCFCFC4
+                  C9C8CBBA4C539A9DA294CFCFCFCFCF268DC8CBBA4C56A8A3A3CFCF3F09001839
+                  78B7ADAF4457A9A9CFCFCF1A50231D39273E2E7937479BA3CFCFCF0D50544339
+                  2F25110E2ACFCFCFCFCF2823545466651510100619CFCFCFCFCF80725F50AF7F
+                  17040A1049CFCFCFCFCFCF4A5050AF7F2D25111BCFCFCFCFCFCFCFCF5D50A46C
+                  303548CFCFCFCFCFCFCFCFCFCF4A6D45341FCFCFCFCFCFCFCFCF}
+                OnClick = SpeedButton68Click
+              end
+              object btSincronizarCliente: TSpeedButton
+                Left = 374
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Sincronizar cliente - [CLI301]'
+                Flat = True
+                Glyph.Data = {
+                  36150000424D361500000000000036000000280000002A0000002A0000000100
+                  18000000000000150000C40E0000C40E00000000000000000000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAFAFAA7A1A45D555C443A
+                  4140363C40363C40363C40363C40363C40363C40363C40363C40363C40363C40
+                  363C40363C40363C40363C40363C40363C443A415D555DA7A2A5FAFAFAFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE5E4E44D454C6554868971D5977D
+                  F1987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3977DF18871D462538550464CE6E5E5
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF9F9F94D444B7E68BE987EF3856DCD6955
+                  966B589B6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C
+                  599E6C599E6C599E6C599E6C599E6B589B695596856ECD987EF37D67BD50464C
+                  FAFAFAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA6A1A3635487987EF3715EA8715CA5987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3705CA4735EAA987EF3625385
+                  A7A2A5FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5C53598972D6836CCB715CA5987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3705CA4856DCD8871D4
+                  5D555DFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF483C43977DF1695596987EF3987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3947BEC816AC47A69AC7969A9816CC195
+                  7CED987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3695596977DF1
+                  483C43FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF3987EF3987EF38F76DE756A929291A1C4CCCFD0D9DACFD8D9C8D1D394
+                  91A2786D958C75DA987EF3987EF3987EF3987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF38C75
+                  D9786D939178E67F6DB49290A0C4CBCE857F99776A9A7A69AB7B6AAE76699A82
+                  7B96C2CACE9897A67F6EB4987EF3987EF3987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF37668
+                  A0CFD8D960537CB2B6C09795A57E6DB6987EF3987EF3987EF3987EF3987EF398
+                  7EF37E6DB6908E9FB3B6C17F6DB4987EF3987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF37667
+                  9FD7E2E393929C9795A58A73D4987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF38B75D59290A19796A58D76DB987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF37667
+                  9FEAF8F9E8F4F576717F787090937AE9987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3806DB8C1C8CD786E96987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF37B6A
+                  AE8E8AA08F8CA28F8CA27E78919077E3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3827C979492A3947AEA987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3776A9BC6CED0826DC3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF38671CC7D798A8671CC987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF38672
+                  CD7D798B8671CC987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3816D
+                  C2C7D0D1776A9C987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF38870D3987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3937A
+                  EA9594A3827C98987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF39077E47E78918F8CA28F8CA28E8AA17B6BAE987EF3987EF36A5799987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3796E95C0C5CB816EBA987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3937AE978709076717FE8F4F5EBF9FA76689F987EF3987EF37863B6987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F38C75DA999AA88F8E9F8C74D8987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF38A73D49694A494949ED7E2E376689F987EF3987EF37863B5987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF37E6DB3B4B9C28F8E9F806DBA987EF3987EF3987EF3987EF3987EF398
+                  7EF37E6DB69492A3B3B7C160537CCFD8D97668A0987EF3987EF38770D4987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF3987EF37E6DB39A99A7C0C6CB817B9776689A7B6AB07B6AAC776A9A84
+                  7E98C2CACE9491A27E6CB39178E6786E938C75D9987EF3987EF3987EF3987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF453B42987EF36A5799987EF3987EF3987E
+                  F3987EF3987EF3987EF38C73D8786D949493A3C8D1D3D0D9DAD0D9DAC5CECF93
+                  90A2766B938F76DE987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3
+                  453B42FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF483C43977DF1695596987EF3987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3947BEC7F6BC07A6AA97A69AC816BC394
+                  7BEC987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3977DF1
+                  483C43FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5C535A8A71D7836CCA715DA6987EF3987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF38971D5
+                  5D545CFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA5A0A265558A987EF3715DA6715DA6987E
+                  F3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3655486
+                  A7A1A4FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8F8F84D444A7D68BF987EF3836CCA6956
+                  976B589B6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C599E6C
+                  599E6C599E6C599E6C599E6D599F967DEF987EF3987EF3987EF37E68BE4D444B
+                  F9F9F9FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE4E3E34D434A65558A8972D6977E
+                  F2987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF3987EF398
+                  7EF3987EF3987EF3987EF3987EF3987EF3977EF28971D56354874D454CE5E4E4
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8F8F8A39FA15A5159443A
+                  4140363C40363C40363C40363C40363C40363C40363C40363C40363C40363C40
+                  363C40363C40363C40363C40363C40363C443A415C5359A6A1A3F9F9F9FFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = btSincronizarClienteClick
+              end
+              object btSituacaoCaixa: TSpeedButton
+                Left = 268
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Situa'#231#227'o Caixa - [CLI030]'
+                Flat = True
+                Glyph.Data = {
+                  76060000424D7606000000000000360400002800000018000000180000000100
+                  08000000000040020000330B0000330B00000001000000010000007B00000094
+                  000000C6000000314A00084263006363630084848400085A940010849C002194
+                  9C00A5FFA5001873AD002984BD002184C600429CC60042A5C6004AA5C600C6C6
+                  C600C6FFC6005A5ACE003963CE00107BCE0042A5CE005AA5CE0073B5D6006BBD
+                  D6007BBDD6006BC6D6004A5ADE0073C6DE007BCEDE0039A5E700299CEF007B9C
+                  EF008CCEEF0094DEEF0052C6F700FF00FF008C94FF0084A5FF004ABDFF007BE7
+                  FF0094E7FF009CE7FF008CF7FF00BDFFFF00C6FFFF00D6FFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00252525252525
+                  2525252525252525252525252525252525252525252525252525252525252525
+                  2525252525252525252525252525252525252525252525252525252525252525
+                  2525252525252525252525252506070404040306252525252525252525250607
+                  0404030625282F2D2C2C201525252525252525252525282F2D2C201525062828
+                  282828060403252525252525252506282828280625252525272A2D1E100C1325
+                  2525252525252525252525252525252526222D190E0D1C252525252525252525
+                  2525252525252525250704040403252525252525252525252525252525252525
+                  21222D190E0D14252525252500000000000000000000000018232D190E0D0B00
+                  000025250001010101020A121212121212170404040301010100252500010101
+                  020A1212120505051A1D2D1B0F0D080101002525000101020A121212052E112E
+                  222B2D29241F0901010025250001020A121212052E1111111128282828281202
+                  0100252500010212121212052E2E11112E2E051212121202010025250001020A
+                  12121212051111111105121212120A0201002525000101020A12121212050505
+                  05121212120A02010100252500010101020A121212121212121212120A020101
+                  010025250001010101021212121212121212120A020101010100252500000000
+                  0000000000000000000000000000000000002525252525252525252525252525
+                  2525252525252525252525252525252525252525252525252525252525252525
+                  2525252525252525252525252525252525252525252525252525}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton7Click
+              end
+              object btSaldoExtrato: TSpeedButton
+                Left = 321
+                Top = 2
+                Width = 51
+                Height = 45
+                Hint = 'Saldo/Extrato da conta do cliente - [CLI217]'
+                Flat = True
+                Glyph.Data = {
+                  8E040000424D8E040000000000004E0200002800000018000000180000000100
+                  08000000000040020000120B0000120B00008600000086000000FF00FF00846D
+                  7600A3737600BD4B4C00BA4B4C00BD4E4F00AF4B4C00C5555600AA4B4C00D15E
+                  5F00A64B4C00A34B4C00F77A7B00FF818200FF828300F77E7F00FF838400EE7A
+                  7B00E6767700FF848600EE7B7D00DE737400D56F7000FF868700CE6C6D00FF87
+                  8800FF888900FF898A00B6626300AF5E5F00FF8A8B00FF8B8C00FF8C8E00CE72
+                  7300FF8E8F00FF8F9000BF6C6D00FF919200FF929300FF939500D57B7D00FF95
+                  9600B66B6C00FF979800FF989900FF999A00FF9C9D00FF9D9E00F7989900FF9E
+                  9F00FF9FA000EE979800BF7B7D00FFA7A900FFA9AA00FFAAAB00FFB2B400FFB4
+                  B5009C4B4B009A4B4B00964B4B00FF828100F77F7E00EE7B7B00DE747300D570
+                  70008F4B4B00C6696900CE6E6E00BF666600FF898900BF686800A75B5B00FF8C
+                  8C00F7888800A75D5D00FF8F8F00AF626200FF919100824B4B00FF959500FF97
+                  9700D57E7E00EE8E8E00BF727200FF9A9A00FF9C9C00FF9D9D009F626200975D
+                  5D00FF9F9F00E6909000FFA1A100CE828200FFA3A300FFA5A500FFA6A600A56B
+                  6B00FFA7A700EE9D9D00B1767600FFACAC00BF818100FFADAD00CE8C8C00C687
+                  8700F7A9A900FFB0B000F7AAAA00FFB1B100FFB2B200CE909000D8989800FFB5
+                  B500FFB6B600FFB7B700DE9F9F00FFB8B800E6A6A600FFBABA00FFBBBB00FFBC
+                  BC00F7B6B600FFBDBD0000B1F20000A3E200009AD9000093D1000088C5000081
+                  BD00057BB2004597BD00818190000000000000000000000000000000004F4F4F
+                  0000000000000000000000000000000000000000004F0D4F0000000000000000
+                  0000000000000000000000004F0D0D4F0000003A4F0000000000000000004F4F
+                  4F00004F0F0D0D4F00004203060000000000000000004F0D4F004F120D0D0D4F
+                  004F0A040600000000000000004F0F0D4F4F430D0D0D1848451845451D4F4F00
+                  00000000004F0D0F4F160D0D0D111D0D0D0D0D0D0D0D0F4F3B0000004F160F4F
+                  140D0D0D0D45110D0D0D0D0D0D0D0D07083C00004F0F4F4A1B17100D0D1C0D0D
+                  0D0D0D0D0D0D0D05080B004F161628254C1F4617101C0D0D0D0D0D0D0D0D0D0C
+                  093C004F19475551504E221F1A450D0D0D1143150D0D0D0D4F00004F25245A57
+                  2D51274E4944413F0E4F4F0F0D0D0D114F00004F2E545C5C5A562B264F454821
+                  1E1B1A171310104F0000004F625D5B5E5E3231574F53454B2927264E2322204F
+                  0000004F6E6C6A67653736624F6911122A302F56552C524F0000004F79787775
+                  7372396E344F0D0D4D6335605F334B3E4F00004F767B7B7B7B7B7B7978664F4F
+                  6871386D6B58403D4F0000004F7B7B7B7B7B7B7B7B7B7B7B7B7B7979694F4F4F
+                  4F0000004F767B7B7B7B7B7B7B7B7B7B7B7B7B6F4F00000000000000004F7A7B
+                  7B7B7B7B70646461597A4F4F000000000000000000004F747B7B7B0201838282
+                  4F4F00000000000000000000004F4F4F4F4F84807D7C82820000000000000000
+                  00000000004F4F4F000000817E7F82820000000000000000000000000000004F
+                  000000008282820000000000000000000000}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton60Click
+              end
+              object pnCorLote: TPanel
+                Left = 614
+                Top = 4
+                Width = 49
+                Height = 13
+                BevelOuter = bvNone
+                Color = 13303807
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clRed
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = [fsBold]
+                ParentBackground = False
+                ParentFont = False
+                TabOrder = 1
+              end
+              object ckPermOpcaoMarcadas: TCheckBox
+                Left = 534
+                Top = 3
+                Width = 299
+                Height = 17
+                Hint = 'Salvar/permanecer op'#231#245'es marcadas na altera'#231#227'o em lote'
+                Caption = 'Salvar/permanecer op'#231#245'es marcadas na altera'#231#227'o em lote'
+                Color = clBtnFace
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clWindowText
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentColor = False
+                ParentFont = False
+                ParentShowHint = False
+                ShowHint = True
+                TabOrder = 0
+              end
+            end
+          end
+        end
+        object tsAlterDadosLote: TTabSheet
+          Caption = 'tsAlterDadosLote'
+          ImageIndex = 20
+          object ScrollBox14: TScrollBox
+            Left = 0
+            Top = 0
+            Width = 896
+            Height = 548
+            Align = alClient
+            TabOrder = 0
+            object GroupBox53: TGroupBox
+              Left = 0
+              Top = 0
+              Width = 875
+              Height = 1011
+              Align = alTop
+              Caption = 'ATUALIZAR INFORMA'#199#213'ES DO CLIENTE'
+              TabOrder = 0
+              object Label473: TLabel
+                Left = 8
+                Top = 13
+                Width = 880
+                Height = 13
+                Caption = 
+                  'Dados do Cliente      -                    -                    ' +
+                  '-                    -                    -                    -' +
+                  '                    -                    -                    - ' +
+                  '                   -                    -                     - ' +
+                  '                    - '
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label409: TLabel
+                Left = 8
+                Top = 181
+                Width = 853
+                Height = 13
+                Caption = 
+                  'Dados adicionais      -                    -                    ' +
+                  '-                    -                    -                    -' +
+                  '                    -                    -                    - ' +
+                  '                   -                    -                     - ' +
+                  '              '
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label233: TLabel
+                Left = 8
+                Top = 111
+                Width = 855
+                Height = 13
+                Caption = 
+                  'Dados complementares      -                    -                ' +
+                  '    -                    -                    -                 ' +
+                  '   -                    -                    -                  ' +
+                  '  -                    -                    -                   ' +
+                  '  -     '
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label407: TLabel
+                Left = 8
+                Top = 527
+                Width = 818
+                Height = 13
+                Caption = 
+                  'CRM      -                    -                    -            ' +
+                  '        -                    -                    -             ' +
+                  '       -                    -                    -              ' +
+                  '      -                    -                     -              ' +
+                  '       -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label405: TLabel
+                Left = 8
+                Top = 570
+                Width = 844
+                Height = 13
+                Caption = 
+                  'Programa de Fidelidade      -                    -              ' +
+                  '      -                    -                    -               ' +
+                  '     -                    -                    -                ' +
+                  '    -                    -                    -                 ' +
+                  '    - '
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label406: TLabel
+                Left = 8
+                Top = 420
+                Width = 853
+                Height = 13
+                Caption = 
+                  'Dados Fiscais Emiss'#227'o NFe     -                    -            ' +
+                  '        -                    -                    -             ' +
+                  '       -                    -                    -              ' +
+                  '      -                    -                    -               ' +
+                  '      -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label410: TLabel
+                Left = 8
+                Top = 488
+                Width = 859
+                Height = 13
+                Caption = 
+                  'Dados Fiscais Emiss'#227'o NFSe     -                    -           ' +
+                  '         -                    -                    -            ' +
+                  '        -                    -                    -             ' +
+                  '       -                    -                    -              ' +
+                  '       -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label408: TLabel
+                Left = 8
+                Top = 613
+                Width = 869
+                Height = 13
+                Caption = 
+                  'Controles - Forma Pagamento     -                    -          ' +
+                  '          -                    -                    -           ' +
+                  '         -                    -                    -            ' +
+                  '        -                    -                    -             ' +
+                  '        -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label414: TLabel
+                Left = 8
+                Top = 746
+                Width = 885
+                Height = 13
+                Caption = 
+                  'Condi'#231#227'o Pagamento para Venda     -                    -        ' +
+                  '            -                    -                    -         ' +
+                  '           -                    -                    -          ' +
+                  '          -                    -                    -           ' +
+                  '          -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object Label412: TLabel
+                Left = 8
+                Top = 880
+                Width = 908
+                Height = 13
+                Caption = 
+                  'Condi'#231#227'o Pagamento para Presta'#231#245'es     -                    -   ' +
+                  '                 -                    -                    -    ' +
+                  '                -                    -                    -     ' +
+                  '               -                    -                    -      ' +
+                  '               -'
+                Font.Charset = DEFAULT_CHARSET
+                Font.Color = clBlue
+                Font.Height = -11
+                Font.Name = 'Tahoma'
+                Font.Style = []
+                ParentFont = False
+              end
+              object pnBairro: TPanel
+                Left = 433
+                Top = 25
+                Width = 430
+                Height = 28
+                TabOrder = 1
+                object lbBairro: TLabel
+                  Left = 77
+                  Top = 7
+                  Width = 28
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Bairro'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckBairro: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 34
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckBairroClick
+                end
+                object EdCodBairro: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodBairroExit
+                  OnKeyDown = EdCodBairroKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+                object DBLBairro: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_BAIRRO'
+                  ListField = 'NOME_BAIRRO'
+                  ListSource = DtmClientes.dsAbreBairros
+                  TabOrder = 2
+                  OnExit = DBLBairroExit
+                end
+              end
+              object pnCidade: TPanel
+                Left = 1
+                Top = 54
+                Width = 430
+                Height = 28
+                TabOrder = 2
+                object lbCidade: TLabel
+                  Left = 72
+                  Top = 7
+                  Width = 33
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Cidade'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCidade: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCidadeClick
+                end
+                object EdCodCidade: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodCidadeExit
+                  OnKeyDown = EdCodCidadeKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+                object DBLCidade: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_CIDADE'
+                  ListField = 'NOME_CIDADE; CODIGO_MUN_IBGE;NOME_UF;NOME_MUNICIPIO'
+                  ListSource = DtmClientes.dsAbreCidades
+                  TabOrder = 2
+                  OnExit = DBLCidadeExit
+                end
+              end
+              object pnEstado: TPanel
+                Left = 433
+                Top = 54
+                Width = 430
+                Height = 28
+                TabOrder = 3
+                object lbEstado: TLabel
+                  Left = 72
+                  Top = 7
+                  Width = 33
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Estado'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckEstado: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckEstadoClick
+                end
+                object DBLEstado: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'CODIGO_UF'
+                  ListField = 'NOME_UF'
+                  ListSource = DtmClientes.dsAbreEstados
+                  TabOrder = 2
+                  OnExit = DBLEstadoExit
+                end
+                object EdCodEstado: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodEstadoExit
+                  OnKeyDown = EdCodEstadoKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnCep: TPanel
+                Left = 1
+                Top = 25
+                Width = 200
+                Height = 28
+                TabOrder = 0
+                object lbCep: TLabel
+                  Left = 86
+                  Top = 7
+                  Width = 19
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Cep'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCep: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCepClick
+                end
+                object mkCep: TMaskEdit
+                  Left = 111
+                  Top = 4
+                  Width = 80
+                  Height = 21
+                  EditMask = '00000\-999;0;'
+                  MaxLength = 9
+                  TabOrder = 1
+                end
+              end
+              object pnLocalidade: TPanel
+                Left = 2
+                Top = 82
+                Width = 430
+                Height = 28
+                TabOrder = 4
+                object lbLocalidade: TLabel
+                  Left = 55
+                  Top = 6
+                  Width = 50
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Localidade'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckLocalidade: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 12
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckLocalidadeClick
+                end
+                object DBLLocalidade: TDBLookupComboBox
+                  Left = 160
+                  Top = 3
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_LOCALIDADE'
+                  ListField = 'LOCALIDADE;COD_LOCALIDADE;SETOR'
+                  ListSource = DtmClientes.dsLocal
+                  TabOrder = 2
+                  OnExit = DBLLocalidadeExit
+                end
+                object EdCodLocalidade: TEditHw
+                  Left = 111
+                  Top = 3
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodLocalidadeExit
+                  OnKeyDown = EdCodLocalidadeKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnPais: TPanel
+                Left = 433
+                Top = 82
+                Width = 430
+                Height = 28
+                TabOrder = 5
+                object lbPais: TLabel
+                  Left = 86
+                  Top = 7
+                  Width = 19
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Pa'#237's'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckPais: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckPaisClick
+                end
+                object DBLPais: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_PAIS'
+                  ListField = 'NOME_PAIS'
+                  ListSource = DtmClientes.dsPais
+                  TabOrder = 2
+                  OnExit = DBLPaisExit
+                end
+                object EdCodPais: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodPaisExit
+                  OnKeyDown = EdCodPaisKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnCarteiraVendedor: TPanel
+                Left = 1
+                Top = 222
+                Width = 506
+                Height = 28
+                TabOrder = 13
+                object lbCarteiraVendedor: TLabel
+                  Left = 79
+                  Top = 9
+                  Width = 103
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Carteira de Vendedor'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCarteiraVendedor: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCarteiraVendedorClick
+                end
+                object DBLCarteiraVendedor: TDBLookupComboBox
+                  Left = 237
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  Hint = 'Vendedor dono da carteira'
+                  KeyField = 'COD_VENDEDOR'
+                  ListField = 'NOME_VENDEDOR'
+                  ListSource = DtmClientes.dsLVendedor
+                  TabOrder = 2
+                  OnExit = DBLCarteiraVendedorExit
+                end
+                object EdCodCarteiraVendedor: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodCarteiraVendedorExit
+                  OnKeyDown = EdCodCarteiraVendedorKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnCarteiraContador: TPanel
+                Left = 1
+                Top = 250
+                Width = 506
+                Height = 28
+                TabOrder = 15
+                object lbCarteiraContador: TLabel
+                  Left = 80
+                  Top = 7
+                  Width = 102
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Carteira de Contador'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCarteiraContador: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCarteiraContadorClick
+                end
+                object DBLCarteiraContador: TDBLookupComboBox
+                  Left = 237
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  Hint = 'Nome do contador'
+                  KeyField = 'COD_CONTADOR'
+                  ListField = 'NOME_CONT'
+                  ListSource = DtmClientes.dsLContador
+                  TabOrder = 2
+                  OnExit = DBLCarteiraContadorExit
+                end
+                object EdCodCarteiraContador: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodCarteiraContadorExit
+                  OnKeyDown = EdCodCarteiraContadorKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnRamoAtividade: TPanel
+                Left = 1
+                Top = 279
+                Width = 506
+                Height = 28
+                TabOrder = 17
+                object lbRamoAtividade: TLabel
+                  Left = 107
+                  Top = 6
+                  Width = 75
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Ramo Atividade'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckRamoAtividade: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckRamoAtividadeClick
+                end
+                object cbRamoAtividade: TComboBox
+                  Left = 188
+                  Top = 3
+                  Width = 314
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                end
+              end
+              object pnTipoPrecoVenda: TPanel
+                Left = 1
+                Top = 307
+                Width = 506
+                Height = 28
+                TabOrder = 19
+                object lbTipoPrecoVenda: TLabel
+                  Left = 84
+                  Top = 7
+                  Width = 98
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Tipo de Pre'#231'o Venda'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckTipoPrecoVenda: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckTipoPrecoVendaClick
+                end
+                object cbTipoPrecoVenda: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 314
+                  Height = 21
+                  Hint = 'Pre'#231'o de venda concedido ao cliente'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    ''
+                    'PREC_TAB_PROD'
+                    'PREC_PUBLICO'
+                    'PREC_30_PROD'
+                    'PREC_60_PROD'
+                    'PREC_90_PROD')
+                end
+              end
+              object pnPercDesc: TPanel
+                Left = 511
+                Top = 222
+                Width = 241
+                Height = 28
+                TabOrder = 14
+                object lbPercDesc: TLabel
+                  Left = 113
+                  Top = 7
+                  Width = 69
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Perc Desc (%)'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckPercDesc: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckPercDescClick
+                end
+                object EdPercDesc: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  Hint = 'Percentual m'#225'ximo de desconto que pode ser consedido ao cliente'
+                  TabOrder = 1
+                  Text = '0'
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnTipoCliente: TPanel
+                Left = 511
+                Top = 250
+                Width = 353
+                Height = 28
+                TabOrder = 16
+                object lbTipoCliente: TLabel
+                  Left = 93
+                  Top = 8
+                  Width = 89
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Tipo Cliente Venda'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckTipoCliente: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckTipoClienteClick
+                end
+                object cbTipoCliente: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 159
+                  Height = 21
+                  Hint = 'Tipo de venda permitido ao cliente'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'V - VAREJO'
+                    'A - ATACADO'
+                    'C - CONSIGNADO'
+                    'T - TELEVENDA'
+                    'L - APLICADORES'
+                    'O - OUTRAS EMPRESAS'
+                    'P - PRODU'#199#195'O')
+                end
+              end
+              object pnCategoria: TPanel
+                Left = 511
+                Top = 278
+                Width = 353
+                Height = 28
+                TabOrder = 18
+                object lbCategoria: TLabel
+                  Left = 135
+                  Top = 6
+                  Width = 47
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Categoria'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCategoria: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCategoriaClick
+                end
+                object cbCategoria: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 159
+                  Height = 21
+                  Hint = 
+                    'Cliente Conferido Pessoa Jur'#237'dica; Cliente Conferido Pessoa F'#237'si' +
+                    'ca; Cliente n'#227'o conferido Pessoa Jur'#237'dica; Cliente n'#227'o conferido' +
+                    ' Pessoa F'#237'sica.'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'CCJ'
+                    'CCF'
+                    'CNJ'
+                    'CNF')
+                end
+              end
+              object pnTabelaPreco: TPanel
+                Left = 1
+                Top = 335
+                Width = 506
+                Height = 28
+                TabOrder = 21
+                object lbTabelaPreco: TLabel
+                  Left = 105
+                  Top = 7
+                  Width = 77
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Tabela de Pre'#231'o'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckTabelaPreco: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckTabelaPrecoClick
+                end
+                object EdCodTabelaPreco: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodTabelaPrecoExit
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+                object DBLTabelaPreco: TDBLookupComboBox
+                  Left = 237
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  Hint = 'Tabela de Pre'#231'o do Cliente'
+                  KeyField = 'COD_PROMOCAO'
+                  ListField = 'DESCR_PROMOCAO'
+                  ListSource = DtmClientes.dsTabPrecoCli
+                  TabOrder = 2
+                  OnExit = DBLTabelaPrecoExit
+                end
+              end
+              object pnLimiteCredito: TPanel
+                Left = 1
+                Top = 363
+                Width = 241
+                Height = 28
+                TabOrder = 23
+                object lbLimiteCredito: TLabel
+                  Left = 102
+                  Top = 7
+                  Width = 80
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Limite de Cr'#233'dito'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckLimiteCredito: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckLimiteCreditoClick
+                end
+                object EdLimiteCredito: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0,00'
+                  Formato = fNumber
+                  FormatSize = '0.2'
+                end
+              end
+              object pnVndAcimaLimiteCred: TPanel
+                Left = 511
+                Top = 307
+                Width = 353
+                Height = 28
+                TabOrder = 20
+                object lbVndAcimaLimiteCred: TLabel
+                  Left = 121
+                  Top = 7
+                  Width = 153
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Perm vnd acima limite de cr'#233'dito'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckVndAcimaLimiteCred: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 15
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckVndAcimaLimiteCredClick
+                end
+                object cbVndAcimaLimiteCred: TComboBox
+                  Left = 278
+                  Top = 3
+                  Width = 70
+                  Height = 21
+                  Hint = 'Permitir vender acima do limite de cr'#233'dito'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnDesnegClienteQuitar: TPanel
+                Left = 1
+                Top = 391
+                Width = 354
+                Height = 28
+                TabOrder = 25
+                object lbDesnegClienteQuitar: TLabel
+                  Left = 52
+                  Top = 7
+                  Width = 223
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Desnegativar cliente ao quitar todas as contas'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckDesnegClienteQuitar: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckDesnegClienteQuitarClick
+                end
+                object cbDesnegClienteQuitar: TComboBox
+                  Left = 279
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnBarrarDesbarrar: TPanel
+                Left = 359
+                Top = 391
+                Width = 505
+                Height = 28
+                TabOrder = 26
+                object lbBarrarDesbarrar: TLabel
+                  Left = 90
+                  Top = 7
+                  Width = 336
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Barrar / Desbarrar (DATA VENC + DIAS CAR'#202'NCIA / DATA PREV REC)'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckBarrarDesbarrar: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 23
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckBarrarDesbarrarClick
+                end
+                object cbBarrarDesbarrar: TComboBox
+                  Left = 430
+                  Top = 4
+                  Width = 69
+                  Height = 21
+                  Hint = '(data de vencimento + dias car'#234'ncia)'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnCepCob: TPanel
+                Left = 1
+                Top = 124
+                Width = 200
+                Height = 28
+                TabOrder = 6
+                object lbCepCob: TLabel
+                  Left = 64
+                  Top = 7
+                  Width = 41
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Cep Cob'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCepCob: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCepCobClick
+                end
+                object mkCepCob: TMaskEdit
+                  Left = 111
+                  Top = 4
+                  Width = 80
+                  Height = 21
+                  EditMask = '00000\-999;0;'
+                  MaxLength = 9
+                  TabOrder = 1
+                end
+              end
+              object pnBairroCob: TPanel
+                Left = 434
+                Top = 124
+                Width = 430
+                Height = 28
+                TabOrder = 7
+                object lbBairroCob: TLabel
+                  Left = 55
+                  Top = 7
+                  Width = 50
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Bairro Cob'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckBairroCob: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 34
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckBairroCobClick
+                end
+                object EdCodBairroCob: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodBairroCobExit
+                  OnKeyDown = EdCodBairroCobKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+                object DBLBairroCob: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_BAIRRO'
+                  ListField = 'NOME_BAIRRO'
+                  ListSource = DtmClientes.dsBairrosC
+                  TabOrder = 2
+                  OnExit = DBLBairroCobExit
+                end
+              end
+              object pnEstadoCob: TPanel
+                Left = 434
+                Top = 152
+                Width = 430
+                Height = 28
+                TabOrder = 9
+                object lbEstadoCob: TLabel
+                  Left = 50
+                  Top = 7
+                  Width = 55
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Estado Cob'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckEstadoCob: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckEstadoCobClick
+                end
+                object DBLEstadoCob: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'CODIGO_UF'
+                  ListField = 'SIGLA_UF'
+                  ListSource = DtmClientes.dsEstadosC
+                  TabOrder = 2
+                  OnExit = DBLEstadoCobExit
+                end
+                object EdCodEstadoCob: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodEstadoCobExit
+                  OnKeyDown = EdCodEstadoCobKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnCidadeCob: TPanel
+                Left = 1
+                Top = 152
+                Width = 430
+                Height = 28
+                TabOrder = 8
+                object lbCidadeCob: TLabel
+                  Left = 50
+                  Top = 7
+                  Width = 55
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Cidade Cob'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCidadeCob: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCidadeCobClick
+                end
+                object EdCodCidadeCob: TEditHw
+                  Left = 111
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodCidadeCobExit
+                  OnKeyDown = EdCodCidadeCobKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+                object DBLCidadeCob: TDBLookupComboBox
+                  Left = 160
+                  Top = 4
+                  Width = 265
+                  Height = 21
+                  DropDownWidth = 678
+                  KeyField = 'COD_CIDADE'
+                  ListField = 'NOME_CIDADE; CODIGO_MUN_IBGE;NOME_UF;NOME_MUNICIPIO'
+                  ListSource = DtmClientes.dsAbreCidades1
+                  TabOrder = 2
+                  OnExit = DBLCidadeCobExit
+                end
+              end
+              object pnClienteEmissao: TPanel
+                Left = 244
+                Top = 363
+                Width = 620
+                Height = 28
+                TabOrder = 24
+                object lbClienteEmissao: TLabel
+                  Left = 86
+                  Top = 7
+                  Width = 96
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Cliente Emiss'#227'o NFe'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object lbSClienteEmissao: TLabel
+                  Left = 236
+                  Top = 7
+                  Width = 12
+                  Height = 13
+                  Caption = '...'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clBlue
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckClienteEmissao: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckClienteEmissaoClick
+                end
+                object EdCodClienteEmissao: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  OnExit = EdCodClienteEmissaoExit
+                  OnKeyDown = EdCodClienteEmissaoKeyDown
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnUsarLibFinanc: TPanel
+                Left = 510
+                Top = 335
+                Width = 354
+                Height = 28
+                TabOrder = 22
+                object Label403: TLabel
+                  Left = 152
+                  Top = 7
+                  Width = 123
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Usar Libera'#231#227'o Financeiro'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckUsarLibFinanc: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckUsarLibFinancClick
+                end
+                object cbUsarLibFinanc: TComboBox
+                  Left = 279
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnAceitaContatoTelevendas: TPanel
+                Left = 1
+                Top = 540
+                Width = 354
+                Height = 28
+                TabOrder = 35
+                object lbAceitaContatoTelevendas: TLabel
+                  Left = 124
+                  Top = 7
+                  Width = 151
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Aceita contato pelo Televendas'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckAceitaContatoTelevendas: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckAceitaContatoTelevendasClick
+                end
+                object cbAceitaContatoTelevendas: TComboBox
+                  Left = 279
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnIntervDiasContato: TPanel
+                Left = 359
+                Top = 540
+                Width = 334
+                Height = 28
+                TabOrder = 36
+                object lbIntervDiasContato: TLabel
+                  Left = 126
+                  Top = 7
+                  Width = 146
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Intervalo de dias para contato'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckIntervDiasContato: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 43
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckIntervDiasContatoClick
+                end
+                object EdIntervDiasContato: TEditHw
+                  Left = 279
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  TabOrder = 1
+                  Text = '0'
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnGerarPontos: TPanel
+                Left = 1
+                Top = 583
+                Width = 264
+                Height = 28
+                TabOrder = 37
+                object lbGerarPontos: TLabel
+                  Left = 119
+                  Top = 7
+                  Width = 63
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Gerar Pontos'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckGerarPontos: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckGerarPontosClick
+                end
+                object cbGerarPontos: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnDiasVencConvenio: TPanel
+                Left = 1
+                Top = 194
+                Width = 241
+                Height = 28
+                TabOrder = 10
+                object lbDiasVencConvenio: TLabel
+                  Left = 56
+                  Top = 7
+                  Width = 126
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Dias Vencimento Conv'#234'nio'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckDiasVencConvenio: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckDiasVencConvenioClick
+                end
+                object EdDiasVencConvenio: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  Hint = 
+                    'Dia base para vencimento do conv'#234'nio em caso de empresa que seja' +
+                    ' conveniada'
+                  TabOrder = 1
+                  Text = '0'
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnNecessitaAcompanhamento: TPanel
+                Left = 244
+                Top = 194
+                Width = 264
+                Height = 28
+                TabOrder = 11
+                object lbNecessitaAcompanhamento: TLabel
+                  Left = 47
+                  Top = 7
+                  Width = 135
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Necessita Acompanhamento'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckNecessitaAcompanhamento: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckNecessitaAcompanhamentoClick
+                end
+                object cbNecessitaAcompanhamento: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Hint = 'Necessita acompar ou n'#227'o a venda para o cliente?'
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnDiasAcompanhamento: TPanel
+                Left = 511
+                Top = 194
+                Width = 241
+                Height = 28
+                TabOrder = 12
+                object lbDiasAcompanhamento: TLabel
+                  Left = 73
+                  Top = 7
+                  Width = 109
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Dias Acompanhamento'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckDiasAcompanhamento: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 29
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckDiasAcompanhamentoClick
+                end
+                object EdDiasAcompanhamento: TEditHw
+                  Left = 188
+                  Top = 4
+                  Width = 42
+                  Height = 21
+                  Hint = 'Dias para acompanhamento de compra de produto para o cliente'
+                  TabOrder = 1
+                  Text = '0'
+                  Formato = fInteger
+                  FormatSize = '0.2'
+                end
+              end
+              object pnConsumidorFinal: TPanel
+                Left = 1
+                Top = 431
+                Width = 264
+                Height = 28
+                TabOrder = 27
+                object lbConsumidorFinal: TLabel
+                  Left = 101
+                  Top = 7
+                  Width = 81
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Consumidor Final'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckConsumidorFinal: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckConsumidorFinalClick
+                end
+                object cbConsumidorFinal: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnIndicadorInscrEstadual: TPanel
+                Left = 271
+                Top = 431
+                Width = 264
+                Height = 28
+                TabOrder = 28
+                object lbIndicadorInscrEstadual: TLabel
+                  Left = 47
+                  Top = 7
+                  Width = 135
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Indicador Inscri'#231#227'o Estadual'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckIndicadorInscrEstadual: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckIndicadorInscrEstadualClick
+                end
+                object DBLIndicadorInscrEstadual: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  DropDownWidth = 500
+                  TabOrder = 1
+                end
+              end
+              object pnCalcularStNfSaida: TPanel
+                Left = 539
+                Top = 431
+                Width = 264
+                Height = 28
+                TabOrder = 29
+                object lbCalcularStNfSaida: TLabel
+                  Left = 54
+                  Top = 7
+                  Width = 128
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Calcular ST na NF de Saida'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckCalcularStNfSaida: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCalcularStNfSaidaClick
+                end
+                object cbCalcularStNfSaida: TComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Style = csDropDownList
+                  ItemHeight = 13
+                  TabOrder = 1
+                  Items.Strings = (
+                    'SIM'
+                    'NAO')
+                end
+              end
+              object pnIssqnRetido: TPanel
+                Left = 1
+                Top = 500
+                Width = 264
+                Height = 28
+                TabOrder = 32
+                object lbIssqnRetido: TLabel
+                  Left = 117
+                  Top = 7
+                  Width = 65
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'ISSQN Retido'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckIssqnRetido: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckIssqnRetidoClick
+                end
+                object DBLIssqnRetido: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  DropDownWidth = 300
+                  TabOrder = 1
+                end
+              end
+              object pnTipoObra: TPanel
+                Left = 271
+                Top = 500
+                Width = 264
+                Height = 28
+                TabOrder = 33
+                object lbTipoObra: TLabel
+                  Left = 135
+                  Top = 7
+                  Width = 47
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Tipo Obra'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckTipoObra: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckTipoObraClick
+                end
+                object DBLTipoObra: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  DropDownWidth = 300
+                  TabOrder = 1
+                end
+              end
+              object pnRetencaoFederalNFSe: TPanel
+                Left = 539
+                Top = 500
+                Width = 264
+                Height = 28
+                TabOrder = 34
+                object lnRetencaoFederalNFSe: TLabel
+                  Left = 69
+                  Top = 7
+                  Width = 113
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Reten'#231#227'o Federal NFSe'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckRetencaoFederalNFSe: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckRetencaoFederalNFSeClick
+                end
+                object DBLRetencaoFederalNFSe: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  Hint = 'Reten'#231#227'o dos tributos federais: IR, CSLL, PIS e COFINS para NFSe'
+                  DropDownWidth = 300
+                  TabOrder = 1
+                end
+              end
+              object pnFinalidadeEspecifica: TPanel
+                Left = 1
+                Top = 459
+                Width = 264
+                Height = 28
+                TabOrder = 30
+                object lbFinalidadeEspecifica: TLabel
+                  Left = 84
+                  Top = 7
+                  Width = 98
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Finalidade Espec'#237'fica'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckFinalidadeEspecifica: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckFinalidadeEspecificaClick
+                end
+                object DBLFinalidadeEspecifica: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  DropDownWidth = 300
+                  TabOrder = 1
+                end
+              end
+              object pnRetencaoFederalNFe: TPanel
+                Left = 271
+                Top = 459
+                Width = 264
+                Height = 28
+                TabOrder = 31
+                object lbRetencaoFederalNFe: TLabel
+                  Left = 69
+                  Top = 7
+                  Width = 113
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Reten'#231#227'o Federal NFSe'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object ckRetencaoFederalNFe: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckRetencaoFederalNFeClick
+                end
+                object DBLRetencaoFederalNFe: TDBLookupComboBox
+                  Left = 188
+                  Top = 4
+                  Width = 70
+                  Height = 21
+                  DropDownWidth = 300
+                  TabOrder = 1
+                end
+              end
+              object pnCtrlFpIncluir: TPanel
+                Left = 1
+                Top = 625
+                Width = 430
+                Height = 120
+                TabOrder = 38
+                object lbCtrlFpIncluir: TLabel
+                  Left = 77
+                  Top = 7
+                  Width = 29
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Incluir'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCtrlFpIncluir: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCtrlFpIncluirClick
+                end
+                object btUnAllCtrlFpIncluir: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCtrlFpIncluirClick
+                end
+                object ckCtrlFpIncluir: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCtrlFpIncluirClick
+                end
+                object DBGCtrlFpIncluir: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsControleFormPagInc
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCtrlFpIncluirCellClick
+                  OnDrawColumnCell = DBGCtrlFpIncluirDrawColumnCell
+                  OnKeyDown = DBGCtrlFpIncluirKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'CODIGO_CTRL'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'NOME_CTRL'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+              object pnCtrlFpRemover: TPanel
+                Left = 434
+                Top = 625
+                Width = 430
+                Height = 120
+                TabOrder = 39
+                object lbCtrlFpRemover: TLabel
+                  Left = 63
+                  Top = 7
+                  Width = 43
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Remover'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCtrlFpRemover: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCtrlFpRemoverClick
+                end
+                object btUnAllCtrlFpRemover: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCtrlFpRemoverClick
+                end
+                object ckCtrlFpRemover: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCtrlFpRemoverClick
+                end
+                object DBGCtrlFpRemover: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsControleFormPagRem
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCtrlFpRemoverCellClick
+                  OnDrawColumnCell = DBGCtrlFpRemoverDrawColumnCell
+                  OnKeyDown = DBGCtrlFpRemoverKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'CODIGO_CTRL'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'NOME_CTRL'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+              object pnCondPagVndIncluir: TPanel
+                Left = 1
+                Top = 759
+                Width = 430
+                Height = 120
+                TabOrder = 40
+                object lbCondPagVndIncluir: TLabel
+                  Left = 77
+                  Top = 6
+                  Width = 29
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Incluir'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCondPagVndIncluir: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCondPagVndIncluirClick
+                end
+                object btUnAllCondPagVndIncluir: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCondPagVndIncluirClick
+                end
+                object ckCondPagVndIncluir: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCondPagVndIncluirClick
+                end
+                object DBGCondPagVndIncluir: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsCondPagVndInc
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCondPagVndIncluirCellClick
+                  OnDrawColumnCell = DBGCondPagVndIncluirDrawColumnCell
+                  OnKeyDown = DBGCondPagVndIncluirKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'COD_COND_PAG'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'DESC_COND_PAG'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+              object pnCondPagVndRemover: TPanel
+                Left = 434
+                Top = 759
+                Width = 430
+                Height = 120
+                TabOrder = 41
+                object lbCondPagVndRemover: TLabel
+                  Left = 63
+                  Top = 7
+                  Width = 43
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Remover'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCondPagVndRemover: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCondPagVndRemoverClick
+                end
+                object btUnAllCondPagVndRemover: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCondPagVndRemoverClick
+                end
+                object ckCondPagVndRemover: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCondPagVndRemoverClick
+                end
+                object DBGCondPagVndRemover: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsCondPagVndRem
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCondPagVndRemoverCellClick
+                  OnDrawColumnCell = DBGCondPagVndRemoverDrawColumnCell
+                  OnKeyDown = DBGCondPagVndRemoverKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'COD_COND_PAG'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'DESC_COND_PAG'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+              object pnCondPagPrestIncluir: TPanel
+                Left = 1
+                Top = 892
+                Width = 430
+                Height = 120
+                TabOrder = 42
+                object lbCondPagPrestIncluir: TLabel
+                  Left = 77
+                  Top = 7
+                  Width = 29
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Incluir'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCondPagPrestIncluir: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCondPagPrestIncluirClick
+                end
+                object btUnAllCondPagPrestIncluir: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCondPagPrestIncluirClick
+                end
+                object ckCondPagPrestIncluir: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCondPagPrestIncluirClick
+                end
+                object DBGCondPagPrestIncluir: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsCondPagPrestInc
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCondPagPrestIncluirCellClick
+                  OnDrawColumnCell = DBGCondPagPrestIncluirDrawColumnCell
+                  OnKeyDown = DBGCondPagPrestIncluirKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'COD_COND_PAG'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'DESC_COND_PAG'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+              object pnCondPagPrestRemover: TPanel
+                Left = 434
+                Top = 892
+                Width = 430
+                Height = 120
+                TabOrder = 43
+                object lbCondPagPrestRemover: TLabel
+                  Left = 63
+                  Top = 7
+                  Width = 43
+                  Height = 13
+                  Alignment = taRightJustify
+                  Caption = 'Remover'
+                  Font.Charset = DEFAULT_CHARSET
+                  Font.Color = clWindowText
+                  Font.Height = -11
+                  Font.Name = 'Tahoma'
+                  Font.Style = []
+                  ParentFont = False
+                end
+                object btAllCondPagPrestRemover: TSpeedButton
+                  Left = 83
+                  Top = 34
+                  Width = 23
+                  Height = 21
+                  Hint = 'Selecionar todos'
+                  Flat = True
+                  Glyph.Data = {
+                    CE010000424DCE01000000000000CE0000002800000010000000100000000100
+                    08000000000000010000120B0000120B0000260000002600000000000000FFFF
+                    FF00FF00FF00A4262600BA414100BB444400BD4A4A00BD4B4B00BF4E4E00C050
+                    5000C0515100C1535300C1545400C55C5C00CB6C6C00CF777700D17D7D00D483
+                    8300004B0000098611000C9C19000A8615000C9518000D931A000F9E1C000F99
+                    1C000E9D1D000F9D1E0011A4220011A02100139224001CB135001CA1340024BC
+                    430029B548002EC6520035CA5E0039D465000202020202020202020202020202
+                    0202020202020202020202020202020202020202020202021212020202020202
+                    0202020202020212181B120202020202020202020202121F1C141D1202020202
+                    02020202021223211E12171A1202020202020202122425201202121519120202
+                    02020202021222120A03020212161202020202020203120C080B030202121312
+                    02020202030F0E0803070903020202121202020310110D030203050803020202
+                    12120202030E0302020202030603020202020202020302020202020203040302
+                    0202020202020202020202020202030302020202020202020202020202020203
+                    030202020202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btAllCondPagPrestRemoverClick
+                end
+                object btUnAllCondPagPrestRemover: TSpeedButton
+                  Left = 83
+                  Top = 61
+                  Width = 23
+                  Height = 21
+                  Hint = 'Desfazer sele'#231#227'o'
+                  Flat = True
+                  Glyph.Data = {
+                    AA010000424DAA01000000000000AA0000002800000010000000100000000100
+                    08000000000000010000120B0000120B00001D0000001D00000000000000FFFF
+                    FF00FF00FF00CACACA00C4C4C400BFBFBF00BCBCBC00B8B8B800B5B5B500AEAE
+                    AE00ABABAB00A5A5A500A4A4A4009F9F9F009E9E9E009D9D9D009C9C9C009B9B
+                    9B009A9A9A009999990098989800979797009494940093939300929292008C8C
+                    8C008A8A8A007A7A7A0065656500020202020202020202020202020202020202
+                    02020202020202020202020202020202020202021C1C02020202020202020202
+                    0202021C12121C02020202020202020202021C0A0E15101C0202020202020202
+                    021C0508141C16131C020202020202021C04030B1C021C19141C020202020202
+                    021C081C0F1B02021C171C0202020202021B1C0D110E1B02021C1A1C02020202
+                    1B0809111B13101B0202021C1C02021B07060C1B021B16111B0202021C1C0202
+                    1B091B020202021B141B020202020202021B0202020202021B181B0202020202
+                    020202020202020202021B1B0202020202020202020202020202021B1B020202
+                    0202020202020202020202020202}
+                  ParentShowHint = False
+                  ShowHint = True
+                  OnClick = btUnAllCondPagPrestRemoverClick
+                end
+                object ckCondPagPrestRemover: TCheckBox
+                  Left = 21
+                  Top = 6
+                  Width = 20
+                  Height = 17
+                  TabOrder = 0
+                  OnClick = ckCondPagPrestRemoverClick
+                end
+                object DBGCondPagPrestRemover: TDBGrid
+                  Left = 112
+                  Top = 7
+                  Width = 306
+                  Height = 108
+                  DataSource = DtmClientes.dsCondPagPrestRem
+                  Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+                  TabOrder = 1
+                  TitleFont.Charset = DEFAULT_CHARSET
+                  TitleFont.Color = clWindowText
+                  TitleFont.Height = -11
+                  TitleFont.Name = 'Tahoma'
+                  TitleFont.Style = []
+                  OnCellClick = DBGCondPagPrestRemoverCellClick
+                  OnDrawColumnCell = DBGCondPagPrestRemoverDrawColumnCell
+                  OnKeyDown = DBGCondPagPrestRemoverKeyDown
+                  Columns = <
+                    item
+                      Expanded = False
+                      FieldName = 'SEL'
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'COD_COND_PAG'
+                      Width = 45
+                      Visible = True
+                    end
+                    item
+                      Expanded = False
+                      FieldName = 'DESC_COND_PAG'
+                      Width = 200
+                      Visible = True
+                    end>
+                end
+              end
+            end
+          end
+          object TPanel
+            Left = 0
+            Top = 548
+            Width = 896
+            Height = 29
+            Align = alBottom
+            BevelKind = bkTile
+            BevelOuter = bvNone
+            TabOrder = 1
+            object btnOKAlteracaoEmLote: TBitBtn
+              Left = 324
+              Top = 0
+              Width = 75
+              Height = 25
+              Hint = 'OK - [CLI300]'
+              Caption = 'OK'
+              TabOrder = 0
+              OnClick = btnOKAlteracaoEmLoteClick
+              Glyph.Data = {
+                36050000424D3605000000000000360400002800000010000000100000000100
+                08000000000000010000D30E0000D30E00000001000000010000008C00000094
+                0000009C000000A5000000940800009C100000AD100000AD180000AD210000B5
+                210000BD210018B5290000C62900319C310000CE310029AD390031B5420018C6
+                420000D6420052A54A0029AD4A0029CE5A006BB5630000FF63008CBD7B00A5C6
+                94005AE7A500FF00FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF001B1B1B1B1B13
+                04161B1B1B1B1B1B1B1B1B1B1B1B1B0B0A01181B1B1B1B1B1B1B1B1B1B1B160A
+                0C030D1B1B1B1B1B1B1B1B1B1B1B050E0C0601191B1B1B1B1B1B1B1B1B130E0C
+                170E02001B1B1B1B1B1B1B1B1B0B1517170A0C01181B1B1B1B1B1B1B1B111717
+                13130C030D1B1B1B1B1B1B1B1B1B08081B1B070C01191B1B1B1B1B1B1B1B1B1B
+                1B1B100C02001B1B1B1B1B1B1B1B1B1B1B1B1B090C01181B1B1B1B1B1B1B1B1B
+                1B1B1B130C0F101B1B1B1B1B1B1B1B1B1B1B1B1B141A0F181B1B1B1B1B1B1B1B
+                1B1B1B1B1012181B1B1B1B1B1B1B1B1B1B1B1B1B1B191B1B1B1B1B1B1B1B1B1B
+                1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B1B}
+            end
+            object btnCancelarAlteracaoEmLote: TBitBtn
+              Left = 405
+              Top = 0
+              Width = 75
+              Height = 25
+              Hint = 'Cancelar'
+              Caption = 'Cancela'
+              TabOrder = 1
+              OnClick = btnCancelarAlteracaoEmLoteClick
+              Glyph.Data = {
+                12020000424D1202000000000000120100002800000010000000100000000100
+                08000000000000010000120B0000120B0000370000003700000000000000FFFF
+                FF00FF00FF001442E4001645EB001C4BE7000430EB000C35E4000E3CEB001037
+                DB000027EB00002AEB000027E400012CEB00052BDC00062DE300092ED9000022
+                EB000021E7000020E200001FDC000022DC000020D900001EEB00001FEB000020
+                EB00001DE800001BE300001EE200001FE200001BDF00001CDF00001AEB00001A
+                E2000017DF000019DF00001ADF000011EB000016EB000012E6000010DC000013
+                DC000010D9000009EB00000BEB000008EA000008E700000ADF000004E2000005
+                E2000004DF000005DF000003DB000004DA0000006E0002020202020202020202
+                0202020202020202020202020202020202020202020202020236360202020202
+                0236360202020202361A28360202020236302E36020202023621182A36020236
+                332B34360202020202362419293636312C353602020202020202361E11272D2B
+                3236020202020202020202361B26252F36020202020202020202023612172022
+                36020202020202020202360F06131C0A2336020202020202023607080E363614
+                0B1F3602020202023603041036020236160D1D36020202023605093602020202
+                36150C3602020202023636020202020202363602020202020202020202020202
+                02020202020202020202020202020202020202020202}
+            end
+            object btSairClienteLote: TBitBtn
+              Left = 604
+              Top = 0
+              Width = 75
+              Height = 25
+              Hint = 'Sair'
+              Caption = '&Sair'
+              TabOrder = 2
+              OnClick = BitBtn2Click
+              Glyph.Data = {
+                2E020000424D2E020000000000002E0100002800000010000000100000000100
+                08000000000000010000120B0000120B00003E0000003E00000000000000FFFF
+                FF00FF00FF00BB410000BB420000FFF6EF00E69C5900E69D5900E9A36200FFF4
+                EA00FFF8F200FECA9500FFCE9C00FFD4A900FEEBD800FEF0E200FFF2E500FFF3
+                E700FFFBF700FECE9C00FED3A500FED5AA00FEDAB400FFDCB600FEDDB800FEDD
+                BA00FFE3C500FEE2C400FFE5C900FFE6CA00FEE5CA00FFEBD500FEF3E700FFDA
+                AD00FFEAD100FFFAF400FFD8A700FFD9A900FFDAAB00FFE1B800FFE7C700FEEE
+                D900FFFBF600FFDCAC00FFE1B500FFE7C400FFEFD700FFEAC200FFFAEA00FFFE
+                FB00FFFFFA00FFFFFE00315EFF002A56FF00123BFF00153DFF001841FF001A44
+                FF001D47FF00072BFF00001EFF00000D66000202020202020202020202020202
+                0202020202020202020202020202020202020204040404040404040404040402
+                020202040132302E28272125242F04020202020401050F221B1614130B260402
+                0202020401310A101F1A170D0C2B04020202020401013323110E1C18152C0402
+                02020204010101332A20291D192D040202020204010101010112093D1E2E043D
+                020202040101010101013D363D013D3C3D020204080606060606073D373D3B3D
+                0202020203040404040404043D383D0202020202020202020202023D353D393D
+                020202020202020202023D343D023D3A3D020202020202020202023D0202023D
+                020202020202020202020202020202020202}
+            end
+          end
+        end
       end
     end
     inherited PanelFlash: TPanel
@@ -31786,9 +35519,9 @@ inherited FrmCadClientes: TFrmCadClientes
   end
   inherited StatusBar1: TStatusBar
     Top = 612
-    Width = 903
+    Width = 911
     ExplicitTop = 612
-    ExplicitWidth = 903
+    ExplicitWidth = 911
   end
   inherited pnStatusProcessamento: TPanel
     Left = 824
@@ -31813,8 +35546,8 @@ inherited FrmCadClientes: TFrmCadClientes
     end
   end
   inherited PopupMenu2: TPopupMenu
-    Left = 830
-    Top = 403
+    Left = 750
+    Top = 451
   end
   inherited Timer1: TTimer
     Left = 830
@@ -31825,8 +35558,8 @@ inherited FrmCadClientes: TFrmCadClientes
     Top = 419
   end
   object OpenPictureDialog1: TOpenPictureDialog
-    Left = 834
-    Top = 346
+    Left = 730
+    Top = 506
   end
   object odAnexos: TOpenDialog
     Filter = 'Todos os Arquivos (*.*)|*.*'
@@ -31861,12 +35594,12 @@ inherited FrmCadClientes: TFrmCadClientes
     Top = 77
   end
   object PopupMenu3: TPopupMenu
-    Left = 832
-    Top = 376
+    Left = 800
+    Top = 432
   end
   object DataSource1: TDataSource
-    Left = 832
-    Top = 312
+    Left = 648
+    Top = 464
   end
   object DataSource2: TDataSource
     Left = 792
@@ -31875,15 +35608,15 @@ inherited FrmCadClientes: TFrmCadClientes
   object DtFotosCli: TDataSource
     DataSet = DtmClientes.cdsFotos
     OnDataChange = DtFotosCliDataChange
-    Left = 832
-    Top = 280
+    Left = 632
+    Top = 416
   end
   object SaveDialog2: TSaveDialog
     DefaultExt = 'jpg'
     Filter = 'JPEG(*.jpg)|.jpg|Bitmap(*.bmp)|.bmp|PNG(*.png)|.png'
     FilterIndex = 3
-    Left = 830
-    Top = 253
+    Left = 758
+    Top = 413
   end
   object listImgTela: TImageList
     Left = 832

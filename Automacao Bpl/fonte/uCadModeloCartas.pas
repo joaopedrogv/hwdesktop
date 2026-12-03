@@ -566,7 +566,11 @@ begin
   vRichEditDadosCarta.Clear;
   if (obModCarta.getTipoContrato = 'NOT') or (obModCarta.getTipoContrato = 'DOC') then
   begin
-  	Panel13.Visible := vHabHwCloud;
+    if obModCarta.getTipoContrato = 'DOC' then
+      if trim(obModCarta.dataSet.FieldByName('ID_CONSULTAS_SQL').AsString) = '' then
+        obModCarta.dataSet.FieldByName('ID_CONSULTAS_SQL').AsString := 'tags_Cliente.sql';
+
+  	 Panel13.Visible := vHabHwCloud;
     
     vDadosIni.retornaDbComboboxConsultasSql(DBComboBox5);
     DBComboBox5.ItemIndex := 0;
@@ -1153,7 +1157,7 @@ begin
 //  DBComboBox6.Items.Add('U - Enviar único documento por mensagem - ERP');
 //  DBComboBox6.Items.Add('D- Enviar dois ou mais documentos por mensagem - ERP');
   DBComboBox6.Items.Add('Q - Enviar qualquer quantidade de documentos - ERP');
-  DBComboBox6.Items.Add('B - Bot responde tarefas e envia documentos');
+//  DBComboBox6.Items.Add('B - Bot responde tarefas e envia documentos');
 
   MenuCartasCobranca.Checked := _LerConfiguracoesRegistroBoolean(MenuCartasCobranca.Name);
 
@@ -1406,6 +1410,10 @@ begin
 
     if (obModCarta.getTipoContrato = 'NOT') or (obModCarta.getTipoContrato = 'DOC') then
     begin
+      if obModCarta.getTipoContrato = 'DOC' then
+        if trim(obModCarta.dataSet.FieldByName('ID_CONSULTAS_SQL').AsString) = '' then
+          obModCarta.dataSet.FieldByName('ID_CONSULTAS_SQL').AsString := 'tags_Cliente.sql';
+
     	Panel13.Visible := vHabHwCloud;
       
       vDadosIni.retornaDbComboboxConsultasSql(DBComboBox5);

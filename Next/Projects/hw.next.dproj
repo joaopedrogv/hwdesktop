@@ -97,6 +97,9 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <RcCompile Include="hw.next.rc">
+            <Form>hw.next.res</Form>
+        </RcCompile>
         <DCCReference Include="..\Interop\Contracts\HwNextViewApi.pas"/>
         <DCCReference Include="..\Interop\Contracts\HwNextCallApi.pas"/>
         <DCCReference Include="..\Interop\Contracts\HwNextCallFormat.pas"/>

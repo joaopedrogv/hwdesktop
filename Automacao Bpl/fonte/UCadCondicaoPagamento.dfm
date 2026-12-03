@@ -4,8 +4,8 @@ inherited frmCondicaoPagamento: TfrmCondicaoPagamento
   Caption = 'Cadastro de Condi'#231#227'o de Pagamento'
   Position = poMainFormCenter
   Scaled = False
-  ExplicitWidth = 806
-  ExplicitHeight = 598
+  ExplicitWidth = 814
+  ExplicitHeight = 603
   PixelsPerInch = 96
   TextHeight = 13
   inherited PanelFundo: TPanel
@@ -413,7 +413,7 @@ inherited frmCondicaoPagamento: TfrmCondicaoPagamento
                     ForceNewColumn = False
                     ForceNewPage = False
                     Size.Values = (
-                      66.145833333333340000
+                      66.145833333333330000
                       1899.708333333333000000)
                     PreCaluculateBandHeight = False
                     KeepOnOnePage = False

@@ -741,6 +741,7 @@ begin
           '	where cod_empresa = ' + vDadosIni.codEmpresa +
           ' and coalesce(controles_fp, '''') <> ''(' + codigo + ')'' ' +
           ' and coalesce(controles_fp, '''') not like ''(' + codigo + ',%'' ' +
+          ' and coalesce(controles_fp, '''') not like ''%,' + codigo + ',%'' ' +
           ' and coalesce(controles_fp, '''') not like ''%,' + codigo + ')'' ' +
           '	and (char_length(trim(coalesce(controles_fp, ''''))) + char_length(' + codigo + ')) <= 256 ';
         buscas.ExecSQL;

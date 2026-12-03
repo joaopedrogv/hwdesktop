@@ -4301,11 +4301,13 @@ inherited FrmCadTipoServ: TFrmCadTipoServ
                 item
                   Expanded = False
                   FieldName = 'COD_EMPRESA'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'IDENTIFICACAO_EMP'
+                  Width = 64
                   Visible = True
                 end>
             end
@@ -6607,7 +6609,7 @@ inherited FrmCadTipoServ: TFrmCadTipoServ
                 Left = 1
                 Top = 440
                 Width = 844
-                Height = 93
+                Height = 110
                 TabOrder = 25
                 object lbEmpresas: TLabel
                   Left = 136
@@ -6688,7 +6690,7 @@ inherited FrmCadTipoServ: TFrmCadTipoServ
                   Left = 188
                   Top = 3
                   Width = 615
-                  Height = 88
+                  Height = 105
                   DataSource = dtmProdutos.dsEmpresaTipoServ
                   Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
                   TabOrder = 1
@@ -6709,6 +6711,7 @@ inherited FrmCadTipoServ: TFrmCadTipoServ
                     item
                       Expanded = False
                       FieldName = 'COD_EMPRESA'
+                      Width = 64
                       Visible = True
                     end
                     item

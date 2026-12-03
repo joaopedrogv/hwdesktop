@@ -4372,43 +4372,44 @@ begin
     begin
       buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = ''(' + codigo + ')'' ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and trim(coalesce(cond_pag_pre, '''')) = '''' ' +
-        '	and (char_length(trim(coalesce(cond_pag_pre, ''''))) + char_length(' + codigo + ')) <= 256 ';
+        ' and (char_length(trim(coalesce(cond_pag_pre, ''''))) + char_length(' + codigo + ')) <= 256 ';
       buscas.ExecSQL;
 
       buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = replace(cond_pag_pre, '')'', '',' + codigo + ')'') ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and coalesce(cond_pag_pre, '''') <> ''(' + codigo + ')'' ' +
         ' and coalesce(cond_pag_pre, '''') not like ''(' + codigo + ',%'' ' +
+        ' and coalesce(cond_pag_pre, '''') not like ''%,' + codigo + ',%'' ' +
         ' and coalesce(cond_pag_pre, '''') not like ''%,' + codigo + ')'' ' +
-        '	and (char_length(trim(coalesce(cond_pag_pre, ''''))) + char_length(' + codigo + ')) <= 256 ';
+        ' and (char_length(trim(coalesce(cond_pag_pre, ''''))) + char_length(' + codigo + ')) <= 256 ';
       buscas.ExecSQL;
     end
     else
     begin
     	buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = null ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and coalesce(cond_pag_pre, '''') = ''(' + codigo + ')'' ';
       buscas.ExecSQL;
 
       buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = replace(cond_pag_pre, ''(' + codigo + ','', ''('') ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and coalesce(cond_pag_pre, '''') like ''(' + codigo + ',%'' ';
       buscas.ExecSQL;
 
       buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = replace(cond_pag_pre, '',' + codigo + ','', '','') ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and coalesce(cond_pag_pre, '''') like ''%,' + codigo + ',%'' ';
       buscas.ExecSQL;
 
       buscas.Close;
       buscas.SQL.Text := ' update clientes set cond_pag_pre = replace(cond_pag_pre, '',' + codigo + ')'', '')'') ' +
-        '	where cod_empresa = ' + vDadosIni.codEmpresa +
+        ' where cod_empresa = ' + vDadosIni.codEmpresa +
         ' and coalesce(cond_pag_pre, '''') like ''%,' + codigo + ')'' ';
       buscas.ExecSQL;
     end;
@@ -4416,7 +4417,7 @@ begin
     CommitaTransacao;
 
     vDadosIni.GravaAuditoria(codprocesso, 'SALVAR', 'SUCESSO', 'COND_PAG', codigo, buscas);
-    
+
     Result := true;
   Except
      on e: Exception do
@@ -4473,6 +4474,7 @@ begin
           '	where cod_empresa = ' + vDadosIni.codEmpresa +
           ' and coalesce(cond_pag_vnd, '''') <> ''(' + codigo + ')'' ' +
           ' and coalesce(cond_pag_vnd, '''') not like ''(' + codigo + ',%'' ' +
+          ' and coalesce(cond_pag_vnd, '''') not like ''%,' + codigo + ',%'' ' +
           ' and coalesce(cond_pag_vnd, '''') not like ''%,' + codigo + ')'' ' +
           '	and (char_length(trim(coalesce(cond_pag_vnd, ''''))) + char_length(' + codigo + ')) <= 256 ';
         buscas.ExecSQL;
@@ -17769,7 +17771,7 @@ begin
     begin
       SqlOpen(' select cod_carta, cod_empresa, descricao from modcartas ' +
         ' where cod_carta <> ' + IntToStr(dataSet.FieldByName('COD_CARTA').AsInteger) +
-        '	and cod_empresa = ' + vDadosIni.codEmpresa +
+        ' and cod_empresa = ' + vDadosIni.codEmpresa +
         ' and ativo = 1 ' +
         ' and tipo = ''NOT'' ' +
         ' and tipo_contrato = ' + QuotedStr(dataSet.FieldByName('TIPO_CONTRATO').AsString) +
@@ -17781,12 +17783,12 @@ begin
          if Application.MessageBox('Já existe um modelo de notificação utilizado no serviço com este tipo e aplicativo, deseja alterar para este?', 'Confirmação', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON1) = ID_YES then
          begin
            SqlExec(' update modcartas set usar_servico = ''N'' ' +
-           		' where cod_carta <> ' + IntToStr(dataSet.FieldByName('COD_CARTA').AsInteger) +
-              '	and cod_empresa = ' + vDadosIni.codEmpresa +
-              ' and tipo = ''NOT'' ' +
-			        ' and tipo_contrato = ' + QuotedStr(dataSet.FieldByName('TIPO_CONTRATO').AsString) +
-              ' and id_msg_aplicativo = ' + IntToStr(dataSet.FieldByName('ID_MSG_APLICATIVO').AsInteger) +
-      			  ' and usar_servico = ''S'' ');
+           	 ' where cod_carta <> ' + IntToStr(dataSet.FieldByName('COD_CARTA').AsInteger) +
+             '	and cod_empresa = ' + vDadosIni.codEmpresa +
+             ' and tipo = ''NOT'' ' +
+			    ' and tipo_contrato = ' + QuotedStr(dataSet.FieldByName('TIPO_CONTRATO').AsString) +
+             ' and id_msg_aplicativo = ' + IntToStr(dataSet.FieldByName('ID_MSG_APLICATIVO').AsInteger) +
+      		 ' and usar_servico = ''S'' ');
          end
          else
            raiseExceptionCreate('Já existe um modelo de notificação utilizado no serviço com este tipo,' +
@@ -17800,6 +17802,14 @@ begin
       	dataSet.FieldByName('USAR_SERVICO').AsString := 'N'
     else if (trim(dataSet.FieldByName('TIPO').AsString) <> 'DOC') then
       	dataSet.FieldByName('DOC').Value := Null;
+
+    if (dataSet.FieldByName('TIPO').AsString = 'NOT') or (dataSet.FieldByName('TIPO').AsString = 'DOC') then
+    begin
+      if trim(dataSet.FieldByName('ID_CONSULTAS_SQL').AsString) = '' then
+        dataSet.FieldByName('ID_CONSULTAS_SQL').AsString := 'tags_Cliente.sql';
+      if trim(dataSet.FieldByName('DOC').AsString) = '' then
+        dataSet.FieldByName('DOC').AsString := 'Q';
+    end;
 
 //    if trim(vSing.vTipoContrato) = 'MOT' then
 //      if trim(dataset.FieldByName('FORMULARIOS').AsString) = '' then

@@ -166,6 +166,12 @@ type
     procedure Pegacodigo; override;
   end;
 
+  TConsultaPaises = class(TConsulta)
+  public
+    constructor Create;
+    procedure Pegacodigo; override;
+  end;
+
   TConsultaCEP = class(TConsulta)
   public
     constructor Create;
@@ -4118,6 +4124,25 @@ begin
 	if dtmConsultas = nil then
     dtmConsultas := TdtmConsultas.Create(dtmConsultas);
   Buscas := TIBQuery(dtmConsultas.qrUltimoBalancoGrade);
+end;
+
+{ TConsultaPaises }
+
+constructor TConsultaPaises.Create;
+begin
+  if dtmConsultas = nil then
+    dtmConsultas := TdtmConsultas.Create(dtmConsultas);
+  dataSet := TClientDataSet(dtmConsultas.cdsPPai);
+  transacao:= TIBTransaction(dtmConsultas.transConsulta);
+  buscas := TIBQuery.Create(nil);
+  buscas.Database := dtmConsultas.qrPesqPai.Database;
+  buscas.Transaction := transacao;
+  vtabela := 'PAISES';
+end;
+
+procedure TConsultaPaises.Pegacodigo;
+begin
+  valorindex := dataSet.FieldByName('cod_pais').asinteger;
 end;
 
 end.

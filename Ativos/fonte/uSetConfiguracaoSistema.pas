@@ -5530,6 +5530,13 @@ begin
         'Caso informe 0 será salvo somente após o termino da alteração/sincronização em lote');
     end;
 
+    if VersaoBancoMenor(25.67) then
+    begin
+      setConfSisInt('cl_alt_lote_reg', 100, buscas,
+        'Salvar no banco de dados a cada x registros.',
+        'Caso informe 0 será salvo somente após o termino da alteração/sincronização em lote');
+    end;
+
   except
     on e: exception do
     begin

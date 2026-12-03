@@ -1,8 +1,8 @@
 object DtmClientes: TDtmClientes
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Height = 736
-  Width = 2533
+  Height = 866
+  Width = 2876
   object SpIncCodigo: TIBStoredProc
     Database = dtmAtivo.bancoHw
     Transaction = IBTransClientes
@@ -2076,8 +2076,40 @@ object DtmClientes: TDtmClientes
   object qrAbreCidades1: TIBQuery
     Database = dtmAtivo.bancoHw
     Transaction = IBTransPesquisa
+    SQL.Strings = (
+      
+        'select c.*, ci.nome_municipio, ci.codigo_mun_ibge, ci.nome_uf fr' +
+        'om cidades c'
+      
+        'left join cidades_ibge ci on ci.codigo_mun_ibge = c.ibge_cod_cid' +
+        'ade'
+      'where c.ativo = 1')
     Left = 501
     Top = 482
+    object qrAbreCidades1COD_CIDADE: TIntegerField
+      FieldName = 'COD_CIDADE'
+      Origin = '"CIDADES"."COD_CIDADE"'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+      Required = True
+    end
+    object qrAbreCidades1NOME_CIDADE: TIBStringField
+      FieldName = 'NOME_CIDADE'
+      Origin = '"CIDADES"."NOME_CIDADE"'
+      Size = 30
+    end
+    object qrAbreCidades1NOME_MUNICIPIO: TIBStringField
+      FieldName = 'NOME_MUNICIPIO'
+      Origin = '"CIDADES_IBGE"."NOME_MUNICIPIO"'
+      Size = 50
+    end
+    object qrAbreCidades1CODIGO_MUN_IBGE: TIntegerField
+      FieldName = 'CODIGO_MUN_IBGE'
+      Origin = '"CIDADES_IBGE"."CODIGO_MUN_IBGE"'
+    end
+    object qrAbreCidades1NOME_UF: TIBStringField
+      FieldName = 'NOME_UF'
+      Origin = '"CIDADES_IBGE"."NOME_UF"'
+    end
   end
   object qrAbreBairros1: TIBQuery
     Database = dtmAtivo.bancoHw
@@ -9683,5 +9715,299 @@ object DtmClientes: TDtmClientes
     DataSet = cdsAplicativoMens
     Left = 2406
     Top = 186
+  end
+  object qrControleFormPagInc: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 48
+    Top = 679
+  end
+  object dspControleFormPagInc: TDataSetProvider
+    DataSet = qrControleFormPagInc
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 48
+    Top = 724
+  end
+  object cdsControleFormPagInc: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspControleFormPagInc'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 48
+    Top = 769
+    object cdsControleFormPagIncSEL: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField15: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'CODIGO_CTRL'
+      Required = True
+    end
+    object StringField13: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'NOME_CTRL'
+      Size = 35
+    end
+  end
+  object dsControleFormPagInc: TDataSource
+    DataSet = cdsControleFormPagInc
+    Left = 46
+    Top = 810
+  end
+  object qrCondPagVndInc: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 312
+    Top = 679
+  end
+  object dspCondPagVndInc: TDataSetProvider
+    DataSet = qrCondPagVndInc
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 312
+    Top = 724
+  end
+  object cdsCondPagVndInc: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspCondPagVndInc'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 312
+    Top = 769
+    object cdsCondPagVndIncSEL: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField16: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'COD_COND_PAG'
+      Required = True
+    end
+    object StringField14: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'DESC_COND_PAG'
+      Size = 30
+    end
+  end
+  object dsCondPagVndInc: TDataSource
+    DataSet = cdsCondPagVndInc
+    Left = 310
+    Top = 810
+  end
+  object qrCondPagPrestInc: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 552
+    Top = 679
+  end
+  object dspCondPagPrestInc: TDataSetProvider
+    DataSet = qrCondPagPrestInc
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 552
+    Top = 724
+  end
+  object cdsCondPagPrestInc: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspCondPagPrestInc'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 552
+    Top = 769
+    object cdsCondPagPrestIncSEL: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField17: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'COD_COND_PAG'
+      Required = True
+    end
+    object StringField15: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'DESC_COND_PAG'
+      Size = 30
+    end
+  end
+  object dsCondPagPrestInc: TDataSource
+    DataSet = cdsCondPagPrestInc
+    Left = 550
+    Top = 810
+  end
+  object qrControleFormPagRem: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 176
+    Top = 679
+  end
+  object dspControleFormPagRem: TDataSetProvider
+    DataSet = qrControleFormPagRem
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 176
+    Top = 724
+  end
+  object cdsControleFormPagRem: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspControleFormPagRem'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 176
+    Top = 769
+    object StringField16: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField18: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'CODIGO_CTRL'
+      Required = True
+    end
+    object StringField17: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'NOME_CTRL'
+      Size = 35
+    end
+  end
+  object dsControleFormPagRem: TDataSource
+    DataSet = cdsControleFormPagRem
+    Left = 174
+    Top = 810
+  end
+  object qrCondPagVndRem: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 424
+    Top = 679
+  end
+  object dspCondPagVndRem: TDataSetProvider
+    DataSet = qrCondPagVndRem
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 424
+    Top = 724
+  end
+  object cdsCondPagVndRem: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspCondPagVndRem'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 424
+    Top = 769
+    object StringField18: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField19: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'COD_COND_PAG'
+      Required = True
+    end
+    object StringField19: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'DESC_COND_PAG'
+      Size = 30
+    end
+  end
+  object dsCondPagVndRem: TDataSource
+    DataSet = cdsCondPagVndRem
+    Left = 422
+    Top = 810
+  end
+  object qrCondPagPrestRem: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransClientes
+    SQL.Strings = (
+      'select controles.codigo_ctrl, controles.nome_ctrl from controles'
+      'where controles.codigo_emp = 1'
+      'and controles.ativo = 1'
+      'and controles.docs = '#39'S2'#39)
+    Left = 672
+    Top = 679
+  end
+  object dspCondPagPrestRem: TDataSetProvider
+    DataSet = qrCondPagPrestRem
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 672
+    Top = 724
+  end
+  object cdsCondPagPrestRem: TClientDataSet
+    Aggregates = <>
+    DisableStringTrim = True
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspCondPagPrestRem'
+    BeforeOpen = CdsClientesBeforeOpen
+    Left = 672
+    Top = 769
+    object StringField20: TStringField
+      DisplayLabel = 'Sel'
+      FieldKind = fkInternalCalc
+      FieldName = 'SEL'
+      Size = 1
+    end
+    object IntegerField20: TIntegerField
+      DisplayLabel = 'Codigo'
+      FieldName = 'COD_COND_PAG'
+      Required = True
+    end
+    object StringField21: TStringField
+      DisplayLabel = 'Descricao'
+      FieldName = 'DESC_COND_PAG'
+      Size = 30
+    end
+  end
+  object dsCondPagPrestRem: TDataSource
+    DataSet = cdsCondPagPrestRem
+    Left = 670
+    Top = 810
   end
 end

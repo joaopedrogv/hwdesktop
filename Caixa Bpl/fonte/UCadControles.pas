@@ -539,7 +539,7 @@ begin
   SpeedButton7.Visible := true;
   SpeedButton11.Visible := (vDadosIni.vEmp.vFinanceiroUnificado)
   	and (vDadosIni.vEmp.vCodigoUnificadora = StrToInt(vDadosIni.codEmpresa));
-  SpeedButton23.Visible := true;
+  SpeedButton23.Visible := vDadosIni.vEmp.vUsarControlesCliente = 'S';
   SpeedButton12.Visible := true;
   SpeedButton24.Visible := true;
 
@@ -2075,7 +2075,7 @@ begin
     SpeedButton7.Visible := true;
     SpeedButton11.Visible := (vDadosIni.vEmp.vFinanceiroUnificado)
   		and (vDadosIni.vEmp.vCodigoUnificadora = StrToInt(vDadosIni.codEmpresa));
-    SpeedButton23.Visible := true;
+    SpeedButton23.Visible := vDadosIni.vEmp.vUsarControlesCliente = 'S';
     SpeedButton12.Visible := true;
     SpeedButton24.Visible := true;
   end

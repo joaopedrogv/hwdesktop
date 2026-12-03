@@ -8720,4 +8720,40 @@ object dtmConsultas: TdtmConsultas
     Left = 749
     Top = 761
   end
+  object qrPesqPai: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = transConsulta
+    SQL.Strings = (
+      'select * from PAISES')
+    Left = 1304
+    Top = 384
+  end
+  object dspPai: TDataSetProvider
+    DataSet = qrPesqPai
+    Options = [poAllowCommandText, poUseQuoteChar]
+    Left = 1304
+    Top = 440
+  end
+  object cdsPPai: TClientDataSet
+    Aggregates = <>
+    PacketRecords = 1000
+    Params = <>
+    ProviderName = 'dspPai'
+    ReadOnly = True
+    BeforeOpen = cdsPGrBeforeOpen
+    Left = 1304
+    Top = 496
+    object IntegerField24: TIntegerField
+      Tag = 2
+      DisplayLabel = 'C'#243'digo'
+      FieldName = 'COD_PAIS'
+      Required = True
+    end
+    object StringField44: TStringField
+      Tag = 2
+      DisplayLabel = 'Nome do Pais'
+      FieldName = 'NOME_PAIS'
+      Size = 64
+    end
+  end
 end

@@ -10448,6 +10448,13 @@ begin
     Produto.AlterarGrupo := false;
     Produto.AtualizarProduto := false;
 
+    if ((TelaCadastro = 4) or (TelaCadastro = 5)) then
+    begin
+    	PageControl1.ActivePage := tsAlterDadosProd;
+      tsAlterDadosProd.Show;
+      exit;
+    end;
+
     if TelaCadastro <> 0 then
       close
     else if CheckCadSeq_.Checked then

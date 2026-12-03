@@ -1479,6 +1479,11 @@ type
     qrUltimoBalancoGradeCOD_GRADE: TIntegerField;
     qrUltimoBalancoGradeDESCRICAO: TStringField;
     qrUltimoBalancoGradeDESCRICAO1: TStringField;
+    qrPesqPai: TIBQuery;
+    dspPai: TDataSetProvider;
+    cdsPPai: TClientDataSet;
+    IntegerField24: TIntegerField;
+    StringField44: TStringField;
     procedure cdsCodBarraProdCOD_GRADEGetText(Sender: TField; var Text: string;
       DisplayText: Boolean);
     procedure MemoField1GetText(Sender: TField; var Text: string;

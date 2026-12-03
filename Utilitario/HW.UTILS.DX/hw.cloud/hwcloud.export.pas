@@ -239,6 +239,7 @@ end;
 function hwc_atribuir_prof(
   AparamsList: WideString;
   Acod_mens: Integer;
+  Aplataforma: WideString;
   Auuid: WideString;
   Aorigem: WideString;
   Acod_tarefa: Integer;
@@ -250,6 +251,7 @@ begin
     Result := useCase.Run(
       AparamsList,
       Acod_mens,
+      Aplataforma,
       Auuid,
       Aorigem,
       Acod_tarefa,
@@ -263,6 +265,7 @@ end;
 function hwc_update_mensageria(
   AparamsList: WideString;
   Acod_mens: Integer;
+  Aplataforma: WideString;
   Auuid: WideString;
   Aorigem: WideString;
   Astatus: WideString;
@@ -273,6 +276,7 @@ begin
     Result :=
       useCase.Run(
         Acod_mens,
+        Aplataforma,
         Auuid,
         Aorigem,
         Astatus,

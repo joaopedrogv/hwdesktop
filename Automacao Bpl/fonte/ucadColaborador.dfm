@@ -2,66 +2,66 @@ inherited frmCadcolaborador: TfrmCadcolaborador
   Left = 253
   Top = 49
   Caption = 'Colaboradores'
-  ClientHeight = 590
+  ClientHeight = 612
   ClientWidth = 914
   Scaled = False
   ExplicitWidth = 930
-  ExplicitHeight = 629
+  ExplicitHeight = 651
   PixelsPerInch = 96
   TextHeight = 13
   inherited PanelFundo: TPanel
     Width = 914
-    Height = 571
+    Height = 593
     ExplicitWidth = 914
-    ExplicitHeight = 571
+    ExplicitHeight = 593
     inherited Splitter2: TSplitter
-      Height = 569
+      Height = 591
       ExplicitHeight = 569
     end
     inherited PanelLeft: TPanel
       Width = 909
-      Height = 569
+      Height = 591
       ExplicitWidth = 909
-      ExplicitHeight = 569
+      ExplicitHeight = 591
       inherited PageControl1: TPageControl
         Width = 907
-        Height = 567
+        Height = 589
         ExplicitWidth = 907
-        ExplicitHeight = 567
+        ExplicitHeight = 589
         inherited TabSheet1: TTabSheet
           ExplicitLeft = 4
           ExplicitTop = 27
           ExplicitWidth = 899
-          ExplicitHeight = 536
+          ExplicitHeight = 558
           inherited ScrollBox1: TScrollBox
             Width = 899
-            Height = 536
+            Height = 558
             ExplicitWidth = 899
-            ExplicitHeight = 536
+            ExplicitHeight = 558
             inherited PageControl3: TPageControl
               Width = 899
-              Height = 488
+              Height = 510
               OnChange = PageControl3Change
               ExplicitWidth = 899
-              ExplicitHeight = 488
+              ExplicitHeight = 510
               inherited TabSheet3: TTabSheet
                 Caption = 'Dados Pessoais'
                 ExplicitLeft = 4
                 ExplicitTop = 27
                 ExplicitWidth = 891
-                ExplicitHeight = 457
+                ExplicitHeight = 479
                 inherited ScrollBox3: TScrollBox
                   Width = 891
-                  Height = 457
+                  Height = 479
                   ExplicitWidth = 891
-                  ExplicitHeight = 457
+                  ExplicitHeight = 479
                   inherited GroupBox1: TGroupBox
-                    Width = 870
+                    Width = 887
                     Height = 468
                     Caption = 'Dados do colaborador'
                     Font.Style = [fsBold]
                     ParentFont = False
-                    ExplicitWidth = 870
+                    ExplicitWidth = 887
                     ExplicitHeight = 468
                     object Label6: TLabel
                       Left = 90
@@ -783,7 +783,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       Top = 248
                       Width = 54
                       Height = 21
-                      Hint = 'Telefone de Contato'
+                      Hint = 'Gerente'
                       DataField = 'COD_GERENTE'
                       DataSource = dtmColaborador.dsCola
                       Font.Charset = DEFAULT_CHARSET
@@ -794,6 +794,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                       ParentFont = False
                       TabOrder = 27
                       OnExit = DBEdit39Exit
+                      OnKeyDown = DBEdit39KeyDown
                     end
                     object DBLookupComboBox5: TDBLookupComboBox
                       Left = 421
@@ -981,14 +982,14 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   Left = 0
                   Top = 0
                   Width = 891
-                  Height = 457
+                  Height = 479
                   Align = alClient
                   TabOrder = 0
                   object GroupBox4: TGroupBox
                     Left = 0
                     Top = 0
                     Width = 887
-                    Height = 453
+                    Height = 475
                     Align = alClient
                     Caption = 'Dados 2 '#218'ltimos Empregos'
                     Font.Charset = DEFAULT_CHARSET
@@ -1489,7 +1490,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   Left = 0
                   Top = 0
                   Width = 891
-                  Height = 457
+                  Height = 479
                   Align = alClient
                   TabOrder = 0
                   object Panel6: TPanel
@@ -1697,7 +1698,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   Left = 0
                   Top = 0
                   Width = 891
-                  Height = 457
+                  Height = 479
                   Align = alClient
                   TabOrder = 0
                   object DBGrid4: TDBGrid
@@ -2604,9 +2605,9 @@ inherited frmCadcolaborador: TfrmCadcolaborador
               end
             end
             inherited Panel3: TPanel
-              Top = 488
+              Top = 510
               Width = 899
-              ExplicitTop = 488
+              ExplicitTop = 510
               ExplicitWidth = 899
               inherited BitBtn4: TBitBtn
                 Hint = 'Salvar Registro - [COL008]'
@@ -2621,7 +2622,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
           ExplicitLeft = 4
           ExplicitTop = 27
           ExplicitWidth = 899
-          ExplicitHeight = 536
+          ExplicitHeight = 558
           inherited GroupBox3: TGroupBox
             Width = 899
             ExplicitWidth = 899
@@ -2711,16 +2712,16 @@ inherited frmCadcolaborador: TfrmCadcolaborador
           end
           inherited Panel1: TPanel
             Width = 899
-            Height = 463
+            Height = 485
             ExplicitWidth = 899
-            ExplicitHeight = 463
+            ExplicitHeight = 485
             inherited Splitter1: TSplitter
-              Height = 402
+              Height = 424
               ExplicitHeight = 405
             end
             inherited DBGrid1: TDBGrid
               Width = 606
-              Height = 402
+              Height = 424
               OnCellClick = DBGrid1CellClick
               OnDrawColumnCell = DBGrid1DrawColumnCell
               OnKeyDown = DBGrid1KeyDown
@@ -2998,7 +2999,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                 OnClick = SpeedButton5Click
               end
               inherited SpeedButton6: TSpeedButton
-                Hint = 'Lan'#231'ar d'#233'bito ou cr'#233'dito [COL030]'
+                Hint = 'Lan'#231'ar d'#233'bito ou cr'#233'dito - [COL030]'
                 Glyph.Data = {
                   FA050000424DFA05000000000000BA0300002800000018000000180000000100
                   08000000000040020000120B0000120B0000E1000000E1000000FF00FF00036C
@@ -3114,7 +3115,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                 ExplicitLeft = 463
               end
               inherited SpeedButton8: TSpeedButton
-                Hint = 'Saldo/Extrato da conta do vendedor [COL034]'
+                Hint = 'Saldo/Extrato da conta do vendedor - [COL034]'
                 Glyph.Data = {
                   8E040000424D8E040000000000004E0200002800000018000000180000000100
                   08000000000040020000120B0000120B00008600000086000000FF00FF00846D
@@ -3357,11 +3358,11 @@ inherited frmCadcolaborador: TfrmCadcolaborador
               end
             end
             inherited GroupBox2: TGroupBox
-              Height = 402
-              ExplicitHeight = 402
+              Height = 424
+              ExplicitHeight = 424
               inherited ScrollBox2: TScrollBox
-                Height = 385
-                ExplicitHeight = 385
+                Height = 407
+                ExplicitHeight = 407
               end
             end
           end
@@ -3370,7 +3371,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
           ExplicitLeft = 4
           ExplicitTop = 27
           ExplicitWidth = 899
-          ExplicitHeight = 536
+          ExplicitHeight = 558
         end
         object tsOutros: TTabSheet
           Caption = 'tsOutros'
@@ -4097,7 +4098,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
             Left = 0
             Top = 167
             Width = 899
-            Height = 369
+            Height = 391
             Align = alClient
             BevelKind = bkTile
             BevelOuter = bvNone
@@ -4781,7 +4782,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                 Top = 2
                 Width = 51
                 Height = 45
-                Hint = 'Lan'#231'ar d'#233'bito ou cr'#233'dito [COL030]'
+                Hint = 'Lan'#231'ar d'#233'bito ou cr'#233'dito - [COL030]'
                 Flat = True
                 Glyph.Data = {
                   FA050000424DFA05000000000000BA0300002800000018000000180000000100
@@ -4841,7 +4842,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                 Top = 2
                 Width = 51
                 Height = 45
-                Hint = 'Saldo/Extrato da conta do vendedor [COL034]'
+                Hint = 'Saldo/Extrato da conta do vendedor -  [COL034]'
                 Flat = True
                 Glyph.Data = {
                   8E040000424D8E040000000000004E0200002800000018000000180000000100
@@ -4930,7 +4931,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
             Left = 0
             Top = 0
             Width = 899
-            Height = 507
+            Height = 529
             Align = alClient
             TabOrder = 0
             object GroupBox9: TGroupBox
@@ -4944,13 +4945,14 @@ inherited frmCadcolaborador: TfrmCadcolaborador
               object Label473: TLabel
                 Left = 8
                 Top = 13
-                Width = 766
+                Width = 839
                 Height = 13
                 Caption = 
-                  'Dados do Colaorador      -                    -                 ' +
+                  'Dados do Colaborador      -                    -                ' +
+                  '    -                    -                    -                 ' +
                   '   -                    -                    -                  ' +
                   '  -                    -                    -                   ' +
-                  ' -                    -                    - '
+                  '  - '
                 Font.Charset = DEFAULT_CHARSET
                 Font.Color = clBlue
                 Font.Height = -11
@@ -4994,6 +4996,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   TabOrder = 1
                   Text = '0'
                   OnExit = EdCodBairroExit
+                  OnKeyDown = EdCodBairroKeyDown
                   Formato = fInteger
                   FormatSize = '0.2'
                 end
@@ -5045,6 +5048,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   TabOrder = 1
                   Text = '0'
                   OnExit = EdCodCidadeExit
+                  OnKeyDown = EdCodCidadeKeyDown
                   Formato = fInteger
                   FormatSize = '0.2'
                 end
@@ -5127,6 +5131,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   TabOrder = 1
                   Text = '0'
                   OnExit = EdCodGerenteExit
+                  OnKeyDown = EdCodGerenteKeyDown
                   Formato = fInteger
                   FormatSize = '0.2'
                 end
@@ -5241,6 +5246,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   TabOrder = 1
                   Text = '0'
                   OnExit = EdCodJornadaTrabalhoExit
+                  OnKeyDown = EdCodJornadaTrabalhoKeyDown
                   Formato = fInteger
                   FormatSize = '0.2'
                 end
@@ -5281,6 +5287,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
                   TabOrder = 1
                   Text = '0'
                   OnExit = EdCodEscalaSemanalExit
+                  OnKeyDown = EdCodEscalaSemanalKeyDown
                   Formato = fInteger
                   FormatSize = '0.2'
                 end
@@ -5421,7 +5428,7 @@ inherited frmCadcolaborador: TfrmCadcolaborador
           end
           object Panel4: TPanel
             Left = 0
-            Top = 507
+            Top = 529
             Width = 899
             Height = 29
             Align = alBottom
@@ -5556,9 +5563,9 @@ inherited frmCadcolaborador: TfrmCadcolaborador
     end
   end
   inherited StatusBar1: TStatusBar
-    Top = 571
+    Top = 593
     Width = 914
-    ExplicitTop = 571
+    ExplicitTop = 593
     ExplicitWidth = 914
   end
   inherited pnStatusProcessamento: TPanel

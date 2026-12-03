@@ -10,6 +10,7 @@ type
   public
     function Run(
       pCodMens: Integer;
+      pPlataforma: WideString;
       pUuid: WideString;
       pOrigem: WideString;
       pStatus: WideString;
@@ -34,12 +35,14 @@ uses
 
 function TUseCaseUpdateMensageriaStatus.Run(
   pCodMens: Integer;
+  pPlataforma: WideString;
   pUuid: WideString;
   pOrigem: WideString;
   pStatus: WideString;
   pCodUsuario: Integer): Boolean;
 var
   updateMensageriaStatus: TUpdateMensageriaStatus;
+  lerMensageria: TLerMensageria;
 begin
   Result := False;
   try
@@ -53,6 +56,34 @@ begin
     if conf.empresaId <= 0 then
       if not silent then
         raise Exception.Create('Configuração para hwcloud não encontrada no Cadastro de API');
+
+    try
+      lerMensageria := TLerMensageria.Create;
+      lerMensageria.plataforma_emp_id := pPlataforma;
+      lerMensageria.resumido := True;
+      lerMensageria.cnpjempresa := conf.cnpj;
+      lerMensageria.destino := 'erp';
+      lerMensageria.uuid := pUuid;
+
+      var useCase := api.LerMensageria(lerMensageria);
+
+      if not Assigned(useCase) then
+        if not silent then
+          raise Exception.Create('Ler mensageria sem resposta da API');
+
+      if useCase.status.Trim() <> 'OK' then
+      begin
+        if Assigned(useCase.resposta) then
+          if not silent then
+            raise Exception.Create(useCase.resposta[0].obs_envio.Trim());
+      end;
+
+      if (useCase.resposta[0].status <> 'NO') and (useCase.resposta[0].status <> 'EP') then
+        raise Exception.Create('Mensagem / Tarefa se encontra finalizada na API');
+    finally
+      if Assigned(lerMensageria) then
+        FreeAndNil(lerMensageria);
+    end;
 
     try
       updateMensageriaStatus := TUpdateMensageriaStatus.Create;

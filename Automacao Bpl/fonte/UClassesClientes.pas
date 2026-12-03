@@ -15,6 +15,61 @@ type
   Tnfe_email                         = function (Acod_nf: array of Integer; AemailUnico, AcomEventos, AcomPDF, AcomBol: Boolean; Aemail, Aanexos: WideString; Acod_empresa: Longint; AdbName, Ausuario: WideString; var Aerros: WideString): Boolean; stdcall;
   Tformpag_pedvenda_detalhesforma    = procedure (ANumPed: Integer; ATipo: string);
 
+  RAtualizarCli = record
+    vHabCep, vHabBairro: boolean;
+    vHabCidade, vHabEstado: boolean;
+    vHabLocalidade, vHabPais: boolean;
+
+    vHabCepCob, vHabBairroCob: boolean;
+    vHabCidadeCob, vHabEstadoCob: boolean;
+
+    vHabDiasVencConvenio: boolean; vHabNecessitaAcompanhamento: boolean; vHabDiasAcompanhamento: boolean;
+    vHabCarteiraVendedor, vHabPercDesc: boolean;
+    vHabCarteiraContador, vHabTipoClienteVenda: boolean;
+    vHabRamoAtividade, vHabCategoria: boolean;
+    vHabTipoPrecoVenda, vHabVndAcimaLimCred: boolean;
+    vHabTabPreco, vHabUsarLibFinanc: boolean;
+    vHabLimiteCredito, vHabClienteEmissao: boolean;
+    vHabDesnegClienteQuitar, vHabBarrarDesbarrar: boolean;
+
+    vHabConsumidorFinal, vHabIndicadorInscrEstadual, vHabCalcularStNfSaida: boolean;
+    vHabFinalidadeEspecifica, vHabRetencaoFederalNFe: boolean;
+
+    vHabIssqnRetido, vHabTipoObra, vHabRetencaoFederalNFSe: boolean;
+
+    vHabAceitaContatoTelevendas, vHabIntervDiasContato: boolean;
+
+    vHabGerarPontos: boolean;
+
+    vHabCtrlFpInc, vHabCtrlFpRem: boolean;
+    vHabCondPagVndInc, vHabCondPagVndRem: boolean;
+    vHabCondPagPrestInc, vHabCondPagPrestRem: boolean;
+
+    vCep: string; vCodBairro: Integer; vNomeBairro: string;
+    vCodCidade: Integer; vNomeCidade: string; vCodEstado: Integer;
+    vCodLocalidade: Integer; vCodPais: Integer;
+
+    vCepCob: string; vCodBairroCob: Integer; vNomeBairroCob: string;
+    vCodCidadeCob: Integer; vNomeCidadeCob: string; vCodEstadoCob: Integer;
+    vDiasVencConvenio: Integer; vNecessitaAcompanhamento: string; vDiasAcompanhamento: Integer;
+    vCodCarteiraVendedor: Integer; vPercDesc: Double;
+    vCodCarteiraContador: Integer; vTipoClienteVenda: string;
+    vRamoAtividade, vCategoria: string;
+    vTipoPrecoVenda, vVndAcimaLimCred: string;
+    vCodTabPreco: Integer; vUsarLibFinanc: string;
+    vLimiteCredito: Double; vCodClienteEmissao: Integer;
+    vDesnegClienteQuitar, vBarrarDesbarrar: string;
+
+    vConsumidorFinal, vIndicadorInscrEstadual, vCalcularStNfSaida: string;
+    vFinalidadeEspecifica, vRetencaoFederalNFe: string;
+
+    vIssqnRetido, vTipoObra, vRetencaoFederalNFSe: string;
+
+    vAceitaContatoTelevendas: string; vIntervDiasContato: Integer;
+
+    vGerarPontos: string;
+  end;
+
   RContratos = record
     vSqlAdicional: AnsiString;
     vDataIniAd, vDataFimAd, vCondicao, vCondicaoAd, vCampo, vCampoAd, vValor, vValorAd: string;
@@ -54,6 +109,13 @@ type
 
     sqladicional: string;
   end;
+
+  CampoCliInput = record
+    NomeCampo: string;
+    ValorCampo: Variant;
+  end;
+
+  CamposCliInput = array of CampoCliInput;
 
   T_getImagemCapturadaWebCam = function: TMemoryStream; stdcall;
   TRepliCliente = class;
@@ -1131,6 +1193,48 @@ type
     function Delete(pCodCliente: Integer): boolean;
   end;
 
+  TControleFormPagInc = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreControleFormPag: boolean;
+  end;
+
+  TControleFormPagRem = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreControleFormPag: boolean;
+  end;
+
+  TCondPagVendaInc = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreCondPagVenda: boolean;
+  end;
+
+  TCondPagVendaRem = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreCondPagVenda: boolean;
+  end;
+
+  TCondPagPrestacaoInc = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreCondPagPrestacao: boolean;
+  end;
+
+  TCondPagPrestacaoRem = class(TDataSet_OOP)
+  private
+  public
+  	 constructor create;
+    function abreCondPagPrestacao: boolean;
+  end;
+
   TCadClientes = class(TDataSet_OOP)
   private
     QtdMesEmpresa, NumeroCasasDecimais, linha, vpag, codigoCliente: Integer;
@@ -1322,6 +1426,17 @@ type
     function nummus_consultar_saldo: Double;
     function nummus_simular_resgate(pValorTotal: Double): Double;
     function _defineSqlAdicional: boolean;
+    procedure montarComboboxRamoAtividade(pCombobox: TComboBox);
+    function BuscarBairro(pCodBairro: Integer): boolean;
+    function BuscarCidade(pCodCidade: Integer): boolean;
+    function BuscarEstado(pCodEstado: Integer): boolean;
+    function BuscarPais(pCodPais: Integer): boolean;
+    function BuscarLocalidade(pCodLocalidade: Integer): boolean;
+    function BuscarContador(pCodContador: Integer): boolean;
+    function BuscarVendedor(pCodVendedor: Integer): boolean;
+    function BuscarTabPreco(pCodTabPreco: Integer): boolean;
+    function AtualizarClienteEmLote: boolean;
+    function sincronizaClienteEmLote: boolean;
 
     property possivelCli: boolean read FpossivelCli write FpossivelCli;
     property cadastroSimplificado: Boolean read fCadastroSimplificado write fCadastroSimplificado;
@@ -1332,8 +1447,9 @@ type
     property Contato: TCadClientesContatos read FContato write FContato;
     property ContatoMsg: TCadClientesContatoMsg read FContatoMsg write FContatoMsg;
   var
-  	possuiDebito, possuiVale: boolean;
-	  ShowFormulario: boolean;
+  	 vAtualizarCli: RAtualizarCli;
+    possuiDebito, possuiVale: boolean;
+	 ShowFormulario: boolean;
     Parar: Integer;
     LTipoFaturamento: TListaTipoFaturamento;
     RepliCliente: TRepliCliente;
@@ -1342,7 +1458,7 @@ type
     LCidade: TListaCidades1;
     LEstado: TListaEtados1;
     LBairroC: TBairrosC;
-    LCidadeC: TCidadesC;
+    LCidadeC: TListaCidades2;
     LEstadoC: TEstadosC;
     LTipoCli: TListaTipoCliente;
     LFaturamento: TFaturamento;
@@ -1360,11 +1476,18 @@ type
     PesquisaNFFornec: TPesquisaNFFornec;
     PesquisaINFFornec: TPesquisaINFFornec;
     vCodigoForn: TCodigoFornecedor;
+    oldCodCli: string;
     vPais: TPais_CL;
     vLocal: TLocalidades_CL;
     Foto: TFotosCli;
     Contratos: TContratosComClientes;
     CupomDescontoCliente: TCupomDescontoCliente;
+    ControleFormPagInc: TControleFormPagInc;
+    ControleFormPagRem: TControleFormPagRem;
+    CondPagVendaInc: TCondPagVendaInc;
+    CondPagVendaRem: TCondPagVendaRem;
+    CondPagPrestacaoInc: TCondPagPrestacaoInc;
+    CondPagPrestacaoRem: TCondPagPrestacaoRem;
     ControleCred: TControleCred;
     ControleCheq: TControleCheq;
 
@@ -6028,7 +6151,9 @@ begin
   if Lbairro = nil then
     Lbairro := TListaBairros1.create;
   Lbairro.buscas.Close;
-  Lbairro.buscas.SQL.Text := 'SELECT * FROM BAIRROS WHERE ativo=1';
+  Lbairro.buscas.SQL.Text := ' SELECT * FROM BAIRROS ' +
+    ' WHERE ATIVO = 1 ' +
+    ' ORDER BY NOME_BAIRRO ';
   Lbairro.buscas.Open;
 end;
 
@@ -6037,7 +6162,9 @@ begin
   if LBairroC = nil then
     LBairroC := TBairrosC.create;
   LBairroC.buscas.Close;
-  LBairroC.buscas.SQL.Text := 'SELECT * FROM BAIRROS WHERE ativo=1';
+  LBairroC.buscas.SQL.Text := ' SELECT * FROM BAIRROS ' +
+    ' WHERE ATIVO = 1 ' +
+    ' ORDER BY NOME_BAIRRO ';
   LBairroC.buscas.Open;
 end;
 
@@ -6047,21 +6174,23 @@ begin
     LCidade := TListaCidades1.create;
   LCidade.buscas.Close;
   LCidade.buscas.SQL.Text :=
-    'select c.*, ci.nome_municipio, ci.codigo_mun_ibge, ci.nome_uf from cidades c' +
+    ' select c.*, ci.nome_municipio, ci.codigo_mun_ibge, ci.nome_uf from cidades c' +
     ' left join cidades_ibge ci on ci.codigo_mun_ibge = c.ibge_cod_cidade' +
-    ' where c.ativo = 1';
+    ' where c.ativo = 1 ' +
+    ' order by c.nome_cidade ';
   LCidade.buscas.Open;
 end;
 
 function TCadClientes.abreCidadesC: boolean;
 begin
   if LCidadeC = nil then
-    LCidadeC := TCidadesC.create;
+    LCidadeC := TListaCidades2.create;
   LCidadeC.buscas.Close;
   LCidadeC.buscas.SQL.Text :=
-    'select c.*, ci.nome_municipio, ci.codigo_mun_ibge, ci.nome_uf from cidades c' +
+    ' select c.*, ci.nome_municipio, ci.codigo_mun_ibge, ci.nome_uf from cidades c' +
     ' left join cidades_ibge ci on ci.codigo_mun_ibge = c.ibge_cod_cidade' +
-    ' where c.ativo = 1';
+    ' where c.ativo = 1 ' +
+    ' order by c.nome_cidade ';
   LCidadeC.buscas.Open;
 end;
 
@@ -6099,7 +6228,9 @@ begin
   if LEstado = nil then
     LEstado := TListaEtados1.create;
   LEstado.buscas.Close;
-  LEstado.buscas.SQL.Text := 'SELECT * FROM ESTADOS WHERE ativo=1';
+  LEstado.buscas.SQL.Text := ' SELECT * FROM ESTADOS ' +
+  	 ' WHERE ATIVO = 1 ' +
+    ' ORDER BY SIGLA_UF ';
   LEstado.buscas.Open;
 end;
 
@@ -6108,7 +6239,9 @@ begin
   if LEstadoC = nil then
     LEstadoC := TEstadosC.create;
   LEstadoC.buscas.Close;
-  LEstadoC.buscas.SQL.Text := 'SELECT * FROM ESTADOS WHERE ativo=1';
+  LEstadoC.buscas.SQL.Text := ' SELECT * FROM ESTADOS ' +
+  	 ' WHERE ATIVO = 1 ' +
+    ' ORDER BY SIGLA_UF ';
   LEstadoC.buscas.Open;
 end;
 
@@ -6401,6 +6534,900 @@ begin
 	       dataSet.FieldByName('CODIGO_UF').AsInteger := buscas.FieldByName('CODIGO_UF').AsInteger;
          dataSet.FieldByName('ESTADOS_UF').AsString := trim(buscas.FieldByName('SIGLA_UF').AsString);
        end;
+    end;
+  end;
+end;
+
+function TCadClientes.AtualizarClienteEmLote: boolean;
+var
+  fTempListaCli: TClientDataSet;
+  vIndexFieldNames: string;
+  vIndexName: string;
+  vRecNo: Integer;
+  vMensagemTmp: string;
+  vmensagemP, vmensagem: string;
+  vtempMensagem: string;
+  vSQL: string;
+  vUpdate: string;
+  buscas2: TIBQuery;
+  buscasU: TIBQuery;
+  I: Integer;
+  campo: CampoCliInput;
+  campos: CamposCliInput;
+  vinc_a_cada_reg: Integer;
+  vsalvar_a_cada_reg: Integer;
+  vSelec: Boolean;
+  vControlesFp, vCondPagVnd, vCondPagPre: string;
+
+  procedure AddCampoValue(pNomeCampo: string; pValorCampo: Variant);
+  begin
+  	 vUpdate := vUpdate + ', ' + pNomeCampo + ' = :' + pNomeCampo;
+
+  	 SetLength(campos, Length(campos) + 1);
+
+    campo.NomeCampo  := pNomeCampo;
+    campo.ValorCampo := pValorCampo;
+
+    campos[High(campos)] := campo;
+  end;
+begin
+  Result := false;
+  vSQL := '';
+  vUpdate := '';
+
+  vtempMensagem := 'SALVAR';
+
+  if not vDadosIni.PesqPros('CLI300', vtempMensagem, '', 'CLIENTES', '', buscas, False) then
+  	 Exit;
+
+  try
+    buscas2 := TIBQuery.Create(nil);
+    buscasU := TIBQuery.Create(nil);
+
+  	 try
+      buscas2.Database := buscas.Database;
+      buscas2.Transaction := buscas.Transaction;
+
+      buscasU.Database := buscas.Database;
+      buscasU.Transaction := buscas.Transaction;
+
+      vIndexFieldNames := dataSet.IndexFieldNames;
+    	vIndexName       := dataSet.IndexName;
+      vRecNo           := dataSet.RecNo;
+
+      try
+        dataSet.Filtered := false;
+        dataSet.Filter := 'sel = ''S'' ';
+        dataSet.Filtered := true;
+
+        if dataSet.IsEmpty then
+        begin
+          Application.MessageBox('Nenhum cliente selecionado.', 'Atenção',
+            MB_OK + MB_ICONERROR + MB_DEFBUTTON1);
+          exit;
+        end;
+
+        with vAtualizarCli do
+        begin
+          if (not vHabCep)
+            and (not vHabBairro)
+          	and (not vHabCidade)
+            and (not vHabEstado)
+            and (not vHabLocalidade)
+            and (not vHabPais)
+            and (not vHabCepCob)
+            and (not vHabBairroCob)
+            and (not vHabCidadeCob)
+            and (not vHabEstadoCob)
+            and (not vHabDiasVencConvenio)
+            and (not vHabNecessitaAcompanhamento)
+            and (not vHabDiasAcompanhamento)
+            and (not vHabCarteiraVendedor)
+            and (not vHabPercDesc)
+            and (not vHabCarteiraContador)
+            and (not vHabTipoClienteVenda)
+            and (not vHabRamoAtividade)
+            and (not vHabCategoria)
+            and (not vHabTipoPrecoVenda)
+            and (not vHabVndAcimaLimCred)
+            and (not vHabTabPreco)
+            and (not vHabUsarLibFinanc)
+            and (not vHabLimiteCredito)
+            and (not vHabClienteEmissao)
+            and (not vHabDesnegClienteQuitar)
+            and (not vHabBarrarDesbarrar)
+            and (not vHabConsumidorFinal)
+            and (not vHabIndicadorInscrEstadual)
+            and (not vHabCalcularStNfSaida)
+            and (not vHabFinalidadeEspecifica)
+            and (not vHabRetencaoFederalNFe)
+            and (not vHabIssqnRetido)
+            and (not vHabTipoObra)
+            and (not vHabRetencaoFederalNFSe)
+            and (not vHabAceitaContatoTelevendas)
+            and (not vHabIntervDiasContato)
+            and (not vHabGerarPontos)
+            and (not vHabCtrlFpInc)
+            and (not vHabCtrlFpRem)
+            and (not vHabCondPagVndInc)
+            and (not vHabCondPagVndRem)
+            and (not vHabCondPagPrestInc)
+            and (not vHabCondPagPrestRem) then
+              raiseExceptionCreate('Nenhum opção selecionada!', '');
+        end;
+
+        fTempListaCli := TClientDataSet.Create(nil);
+        fTempListaCli.Close;
+        fTempListaCli.FieldDefs.Clear;
+        for I := 0 to dataSet.Fields.Count - 1 do
+        	fTempListaCli.FieldDefs.Add(
+          dataSet.Fields[i].FieldName,
+          dataSet.Fields[i].DataType,
+          dataSet.Fields[i].Size, false);
+        fTempListaCli.close;
+        fTempListaCli.CreateDataSet;
+        fTempListaCli.EmptyDataSet;
+
+        try
+          dataSet.DisableControls;
+          dataSet.First;
+          while not dataSet.Eof do
+          begin
+          	Application.ProcessMessages;
+            vDadosIni.abreStatusProcessamento('', 'Lendo dados clientes (' +
+              IntToStr(dataSet.RecNo) + '/' + IntToStr(dataSet.RecordCount) + ')');
+
+            if dataSet.FieldByName('sel').AsString = 'S' then
+            begin
+              fTempListaCli.Insert;
+              for I := 0 to dataSet.Fields.Count - 1 do
+              	fTempListaCli.FieldByName(dataSet.Fields[I].FieldName).Value := dataSet.Fields[I].Value;
+              fTempListaCli.Post;
+            end;
+
+            dataSet.Next;
+          end;
+
+        finally
+        	 vDadosIni.fechaStatusProcessamento;
+          dataSet.EnableControls;
+        end;
+
+        vSQL := dataSet.CommandText;
+      finally
+        dataSet.Filtered := false;
+      end;
+
+      vDadosIni.vDataHora := vDadosIni.getDataHoraBanco(buscas);
+
+      vsalvar_a_cada_reg := vDadosIni.getConfSisInt('cl_alt_lote_reg', buscas);
+
+      with vAtualizarCli do
+      begin
+        if vHabCep then
+        begin
+          if (trim(vCep) = '') or (vCep = '     -   ') then
+            raiseExceptionCreate('Cep deve ser informado', 'mkCep');
+        end;
+
+        if vHabBairro then
+        begin
+          if vCodBairro <= 0 then
+            raiseExceptionCreate('Bairro deve ser informado', 'EdCodBairro');
+
+          if SqlOpen(' select cod_bairro, nome_bairro from bairros ' +
+            ' where cod_bairro = ' + IntToStr(vCodBairro) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Bairro não encontrado', 'EdCodBairro');
+
+          vNomeBairro := Trim(buscas.FieldByName('nome_bairro').AsString);
+        end;
+
+        if vHabCidade then
+        begin
+          if vCodCidade <= 0 then
+            raiseExceptionCreate('Cidade deve ser informado', 'EdCodCidade');
+
+          if SqlOpen(' select cod_cidade, nome_cidade from cidades ' +
+            ' where cod_cidade = ' + IntToStr(vCodCidade) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Cidade não encontrada', 'EdCodCidade');
+
+          vNomeCidade := Trim(buscas.FieldByName('nome_cidade').AsString);
+        end;
+
+        if vHabEstado then
+        begin
+          if vCodEstado <= 0 then
+            raiseExceptionCreate('Estado deve ser informado', 'EdCodEstado');
+
+          if SqlOpen(' select codigo_uf from estados ' +
+            ' where codigo_uf = ' + IntToStr(vCodEstado) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Estado não encontrado', 'EdCodEstado');
+        end;
+
+        if vHabLocalidade then
+        begin
+          if vCodLocalidade <= 0 then
+            raiseExceptionCreate('Localidade deve ser informado', 'EdCodLocalidade');
+
+          if SqlOpen(' select cod_localidade from localidade ' +
+            ' where cod_localidade = ' + IntToStr(vCodLocalidade) +
+            ' and cod_empresa = ' + vDadosIni.codEmpresa + 
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Localidade não encontrado', 'EdCodLocalidade');
+        end;
+
+        if vHabPais then
+        begin
+          if vCodLocalidade <= 0 then
+            raiseExceptionCreate('País deve ser informado', 'EdCodPais');
+
+          if SqlOpen(' select cod_pais from paises ' +
+            ' where cod_pais = ' + IntToStr(vCodLocalidade), buscas).IsEmpty then
+              raiseExceptionCreate('País não encontrado', 'EdCodPais');
+        end;
+
+        if vHabCepCob then
+        begin
+          if (trim(vCepCob) = '') or (vCepCob = '     -   ') then
+            raiseExceptionCreate('Cep Cobrança deve ser informado', 'mkCepCob');
+        end;
+
+        if vHabBairroCob then
+        begin
+          if vCodBairroCob <= 0 then
+            raiseExceptionCreate('Bairro Cobrança deve ser informado', 'EdCodBairroCob');
+
+          if SqlOpen(' select cod_bairro, nome_bairro from bairros ' +
+            ' where cod_bairro = ' + IntToStr(vCodBairroCob) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Bairro Cobrança não encontrado', 'EdCodBairroCob');
+
+          vNomeBairroCob := Trim(buscas.FieldByName('nome_bairro').AsString);
+        end;
+
+        if vHabCidadeCob then
+        begin
+          if vCodCidadeCob <= 0 then
+            raiseExceptionCreate('Cidade Cobrança deve ser informado', 'EdCodCidadeCob');
+
+          if SqlOpen(' select cod_cidade, nome_cidade from cidades ' +
+            ' where cod_cidade = ' + IntToStr(vCodCidadeCob) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Cidade Cobrança não encontrada', 'EdCodCidadeCob');
+
+          vNomeCidadeCob := Trim(buscas.FieldByName('nome_cidade').AsString);
+        end;
+
+        if vHabEstadoCob then
+        begin
+          if vCodEstadoCob <= 0 then
+            raiseExceptionCreate('Estado Cobrança deve ser informado', 'EdCodEstadoCob');
+
+          if SqlOpen(' select codigo_uf from estados ' +
+            ' where codigo_uf = ' + IntToStr(vCodEstadoCob) +
+            ' and ativo = 1 ', buscas).IsEmpty then
+              raiseExceptionCreate('Estado Cobrança não encontrado', 'EdCodEstadoCob');
+        end;
+
+        if vHabCarteiraVendedor then
+        begin
+          if vCodCarteiraVendedor < 0 then
+             raiseExceptionCreate('Carteira de Vendedor incorreto', 'EdCodCarteiraVendedor');
+
+        	 if vCodCarteiraVendedor > 0 then
+            if SqlOpen(' select c.cod_vendedor, c.nome_vendedor from colaborador c ' +
+              ' inner join funcoes f on c.cod_funcao = f.cod_funcao ' +
+              ' where f.desc_funcao like ''%VENDEDOR%''' +
+              ' and c.ativo = 1 ' +
+              ' and c.cod_vendedor = ' + IntToStr(vCodCarteiraVendedor) +
+              ' and c.cod_empresa = ' + vDadosIni.codEmpresa, buscas).IsEmpty then
+                raiseExceptionCreate('Carteira de Vendedor não encontrado', 'EdCodCarteiraVendedor');
+        end;
+
+        if vHabCarteiraContador then
+        begin
+          if vCodCarteiraContador < 0 then
+             raiseExceptionCreate('Contador de Carteira incorreto', 'EdCodCarteiraContador');
+
+          if vCodCarteiraContador > 0 then
+            if SqlOpen(' select cod_contador, nome_cont from contador ' +
+              ' where cod_contador = ' + IntToStr(vCodCarteiraContador) +
+              ' and cod_empresa = ' + vDadosIni.codEmpresa +
+              ' and ativo = 1 ', buscas).IsEmpty then
+                raiseExceptionCreate('Contador de Carteira não encontrado', 'EdCodCarteiraContador');
+        end;
+
+        if vHabTabPreco then
+        begin
+          if vCodTabPreco < 0 then
+        		raiseExceptionCreate('Tabela de Preço incorreta', 'EdCodTabelaPreco');
+
+          if vCodTabPreco > 0 then
+            if SqlOpen(' select p.*, t.descr_tipo from promocao p ' +
+              ' inner join tipo_preco t on t.cod_tppreco = p.cod_tppreco and t.cod_empresa = p.cod_empresa ' +
+              ' where p.cod_promocao > 0 ' +
+              ' and t.tipo = ''T'' ' +
+              ' and p.ativo = 1 ' +
+              ' and p.cod_promocao = ' + IntToStr(vCodTabPreco) +
+              ' and p.cod_empresa = ' + vDadosIni.codEmpresa, buscas).IsEmpty then
+                raiseExceptionCreate('Tabela de Preço não encontrado', 'EdCodTabelaPreco');
+        end;
+
+        if vHabClienteEmissao then
+        begin
+          if vCodClienteEmissao < 0 then
+        		raiseExceptionCreate('Cliente Emissão NFe incorreto', 'EdCodClienteEmissao');
+
+          if vCodClienteEmissao > 0 then
+            if SqlOpen(' select cod_cliente from clientes ' +
+              ' where cod_cliente = ' + IntToStr(vCodClienteEmissao) +
+              ' and cod_empresa = ' + vDadosIni.codEmpresa + 
+              ' and ativo = 1 ', buscas).IsEmpty then
+                raiseExceptionCreate('Cliente Emissão NFe não encontrado', 'EdCodClienteEmissao');
+        end;
+
+        if vHabCtrlFpInc then
+        begin
+          vSelec := False;
+          try
+            ControleFormPagInc.dataSet.DisableControls;
+            ControleFormPagInc.dataSet.First;
+            while not ControleFormPagInc.dataSet.Eof do
+            begin
+              if ControleFormPagInc.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              ControleFormPagInc.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhum controle / forma de pagamento selecionado para incluir', 'DBGCtrlFpIncluir');
+          finally
+            ControleFormPagInc.dataSet.First;
+            ControleFormPagInc.dataSet.EnableControls;
+          end;
+        end;
+
+        if vHabCtrlFpRem then
+        begin
+          vSelec := False;
+          try
+            ControleFormPagRem.dataSet.DisableControls;
+            ControleFormPagRem.dataSet.First;
+            while not ControleFormPagRem.dataSet.Eof do
+            begin
+              if ControleFormPagRem.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              ControleFormPagRem.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhum controle / forma de pagamento selecionado para remover', 'DBGCtrlFpRemover');
+          finally
+            ControleFormPagRem.dataSet.First;
+            ControleFormPagRem.dataSet.EnableControls;
+          end;
+        end;
+
+        if vHabCondPagVndInc then
+        begin
+          vSelec := False;
+          try
+            CondPagVendaInc.dataSet.DisableControls;
+            CondPagVendaInc.dataSet.First;
+            while not CondPagVendaInc.dataSet.Eof do
+            begin
+              if CondPagVendaInc.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              CondPagVendaInc.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhuma condição de pagamento para venda selecionado para incluir', 'DBGCondPagVndIncluir');
+          finally
+            CondPagVendaInc.dataSet.First;
+            CondPagVendaInc.dataSet.EnableControls;
+          end;
+        end;
+
+        if vHabCondPagVndRem then
+        begin
+          vSelec := False;
+          try
+            CondPagVendaRem.dataSet.DisableControls;
+            CondPagVendaRem.dataSet.First;
+            while not CondPagVendaRem.dataSet.Eof do
+            begin
+              if CondPagVendaRem.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              CondPagVendaRem.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhuma condição de pagamento para venda selecionado para remover', 'DBGCondPagVndRemover');
+          finally
+            CondPagVendaRem.dataSet.First;
+            CondPagVendaRem.dataSet.EnableControls;
+          end;
+        end;
+
+        if vHabCondPagPrestInc then
+        begin
+          vSelec := False;
+          try
+            CondPagPrestacaoInc.dataSet.DisableControls;
+            CondPagPrestacaoInc.dataSet.First;
+            while not CondPagPrestacaoInc.dataSet.Eof do
+            begin
+              if CondPagPrestacaoInc.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              CondPagPrestacaoInc.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhuma condição de pagamento para prestaçao selecionado para incluir', 'DBGCondPagPrestIncluir');
+          finally
+            CondPagPrestacaoInc.dataSet.First;
+            CondPagPrestacaoInc.dataSet.EnableControls;
+          end;
+        end;
+
+        if vHabCondPagPrestRem then
+        begin
+          vSelec := False;
+          try
+            CondPagPrestacaoRem.dataSet.DisableControls;
+            CondPagPrestacaoRem.dataSet.First;
+            while not CondPagPrestacaoRem.dataSet.Eof do
+            begin
+              if CondPagPrestacaoRem.dataSet.FieldByName('SEL').AsString = 'S' then
+              begin
+                vSelec := True;
+                Break;
+              end;
+
+              CondPagPrestacaoRem.dataSet.Next;
+            end;
+
+            if not vSelec then
+              raiseExceptionCreate('Nenhuma condição de pagamento para prestaçao selecionado para remover', 'DBGCondPagPrestRemover');
+          finally
+            CondPagPrestacaoRem.dataSet.First;
+            CondPagPrestacaoRem.dataSet.EnableControls;
+          end;
+        end;
+
+        try
+           fTempListaCli.DisableControls;
+           fTempListaCli.First;
+           while not fTempListaCli.Eof do
+           begin
+             Application.ProcessMessages;
+             vDadosIni.abreStatusProcessamento('', 'Atualizando dados cliente (' +
+               IntToStr(fTempListaCli.RecNo) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+             vControlesFp := fTempListaCli.FieldByName('CONTROLES_FP').AsString;
+             vControlesFp := StringReplace(vControlesFp, ' ', '', [rfReplaceAll]);
+
+             vCondPagVnd  := fTempListaCli.FieldByName('COND_PAG_VND').AsString;
+             vCondPagVnd  := StringReplace(vCondPagVnd, ' ', '', [rfReplaceAll]);
+
+             vCondPagPre  := fTempListaCli.FieldByName('COND_PAG_PRE').AsString;
+             vCondPagPre  := StringReplace(vCondPagPre, ' ', '', [rfReplaceAll]);
+
+
+             vUpdate := 'UPDATE CLIENTES SET ATIVO = 1 ';
+
+             SetLength(campos, 0);
+
+             oldCodCli := IntToStr(fTempListaCli.FieldByName('COD_CLIENTE').AsInteger);
+
+             AddCampoValue('DATA_MOD_CAD', DateOf(vDadosIni.vDataHora));
+
+             if vHabCep then
+               AddCampoValue('CEP', vCep);
+
+             if vHabBairro then
+             begin
+               AddCampoValue('COD_BAIRRO', vCodBairro);
+               AddCampoValue('BAIRRO', Copy(Trim(vNomeBairro), 1, 35));
+             end;
+
+             if vHabCidade then
+             begin
+               AddCampoValue('COD_CIDADE', vCodCidade);
+               AddCampoValue('CIDADE', Copy(Trim(vNomeCidade), 1, 30));
+             end;
+
+             if vHabEstado then
+               AddCampoValue('CODIGO_UF', vCodEstado);
+
+             if vHabLocalidade then
+               AddCampoValue('COD_LOCALIDADE', vCodLocalidade);
+
+             if vHabPais then
+               AddCampoValue('COD_PAIS', vCodPais);
+
+             if vHabCepCob then
+               AddCampoValue('CEP_COBRANCA', vCep);
+
+             if vHabBairroCob then
+             begin
+               AddCampoValue('COD_BAIRRO_COBRANCA', vCodBairroCob);
+               AddCampoValue('BAIRRO_COBRANCA', Copy(Trim(vNomeBairroCob), 1, 35));
+             end;
+
+             if vHabCidadeCob then
+             begin
+               AddCampoValue('COD_CIDADE_COBRANCA', vCodCidadeCob);
+               AddCampoValue('CIDA_COBRANCA', Copy(Trim(vNomeCidadeCob), 1, 30));
+             end;
+
+             if vHabEstadoCob then
+               AddCampoValue('EST_CODIGO_UF', vCodEstadoCob);
+
+             if vHabDiasVencConvenio then
+               AddCampoValue('DIA_VENC', vDadosIni.IfThen(vDiasVencConvenio <= 0, Null, vDiasVencConvenio));
+
+             if vHabNecessitaAcompanhamento then
+               AddCampoValue('NEC_ACOMP', vDadosIni.IfThen(trim(vNecessitaAcompanhamento) = '', Null, Copy(trim(vNecessitaAcompanhamento), 1, 1)));
+
+             if vHabDiasAcompanhamento then
+					AddCampoValue('DIAS_ACOMP', vDadosIni.IfThen(vDiasAcompanhamento <= 0, Null, vDiasAcompanhamento));
+
+             if vHabCarteiraVendedor then
+               AddCampoValue('COD_VENDEDOR', vDadosIni.IfThen(vCodCarteiraVendedor <= 0, Null, vCodCarteiraVendedor));
+
+             if vHabPercDesc then
+               AddCampoValue('PERC_DESC', vDadosIni.IfThen(vPercDesc <= 0, Null, vPercDesc));
+
+             if vHabCarteiraContador then
+               AddCampoValue('COD_CONTADOR', vDadosIni.IfThen(vCodCarteiraContador <= 0, Null, vCodCarteiraContador));
+
+             if vHabTipoClienteVenda then
+               AddCampoValue('TIPVCLIENTE', vDadosIni.IfThen(trim(vTipoClienteVenda) = '', Null, Copy(trim(vTipoClienteVenda), 1, 1)));
+
+             if vHabRamoAtividade then
+               AddCampoValue('RAMO_ATIVIDADE', vDadosIni.IfThen(trim(vRamoAtividade) = '', Null, trim(vRamoAtividade)));
+
+             if vHabCategoria then
+               AddCampoValue('CATEGORIA', vDadosIni.IfThen(trim(vCategoria) = '', Null, trim(vCategoria)));
+
+             if vHabTipoPrecoVenda then
+               AddCampoValue('CAMP_PR_VENDA', vDadosIni.IfThen(trim(vTipoPrecoVenda) = '', Null, trim(vTipoPrecoVenda)));
+
+             if vHabVndAcimaLimCred then
+               AddCampoValue('USAR_LIM_LIBVND_FINAN', vDadosIni.IfThen(trim(vVndAcimaLimCred) = '', Null, Copy(trim(vVndAcimaLimCred), 1, 1)));
+
+             if vHabTabPreco then
+               AddCampoValue('COD_TAB_PRECO', vDadosIni.IfThen(vCodTabPreco <= 0, Null, vCodTabPreco));
+
+             if vHabUsarLibFinanc then
+               AddCampoValue('USAR_LIBERACAO_FINANCEIRO', vDadosIni.IfThen(trim(vUsarLibFinanc) = '', Null, Copy(trim(vUsarLibFinanc), 1, 1)));
+
+             if vHabLimiteCredito then
+               AddCampoValue('LIMITE_CREDITO', vDadosIni.IfThen(vLimiteCredito <= 0, Null, vLimiteCredito));
+
+             if vHabClienteEmissao then
+               AddCampoValue('COD_CLI_FAT', vDadosIni.IfThen(vCodClienteEmissao <= 0, Null, vCodClienteEmissao));
+
+             if vHabDesnegClienteQuitar then
+               AddCampoValue('DESB_CL_CONTAS_QUIT', vDadosIni.IfThen(trim(vDesnegClienteQuitar) = '', Null, Copy(trim(vDesnegClienteQuitar), 1, 1)));
+
+             if vHabBarrarDesbarrar then
+               AddCampoValue('BARRAMENTO_AUTOMATICO', vDadosIni.IfThen(trim(vBarrarDesbarrar) = '', Null, Copy(trim(vBarrarDesbarrar), 1, 1)));
+
+             if vHabConsumidorFinal then
+               AddCampoValue('CONSUMIDOR_FINAL', vDadosIni.IfThen(trim(vConsumidorFinal) = '', Null, Copy(trim(vConsumidorFinal), 1, 1)));
+
+             if vHabIndicadorInscrEstadual then
+               AddCampoValue('NFE_INDIEDEST', vDadosIni.IfThen(trim(vIndicadorInscrEstadual) = '', Null, vIndicadorInscrEstadual));
+
+             if vHabCalcularStNfSaida then
+               AddCampoValue('CALCULAR_ST_NF_SAIDA', vDadosIni.IfThen(trim(vCalcularStNfSaida) = '', Null, Copy(trim(vCalcularStNfSaida), 1, 1)));
+
+             if vHabFinalidadeEspecifica then
+               AddCampoValue('FINALIDADEID', vDadosIni.IfThen(trim(vFinalidadeEspecifica) = '', Null, vFinalidadeEspecifica));
+
+             if vHabRetencaoFederalNFe then
+               AddCampoValue('RET_FED', vDadosIni.IfThen(trim(vRetencaoFederalNFe) = '', Null, vRetencaoFederalNFe));
+
+             if vHabIssqnRetido then
+               AddCampoValue('ISS_RETIDO', vDadosIni.IfThen(trim(vIssqnRetido) = '', Null, vIssqnRetido));
+
+             if vHabTipoObra then
+               AddCampoValue('TIPO_OBRA_NFSE', vDadosIni.IfThen(trim(vTipoObra) = '', Null, vTipoObra));
+
+             if vHabRetencaoFederalNFSe then
+               AddCampoValue('RET_FED_NFS', vDadosIni.IfThen(trim(vRetencaoFederalNFSe) = '', Null, vRetencaoFederalNFSe));
+
+             if vHabAceitaContatoTelevendas then
+               AddCampoValue('ACEITA_CONTATO_TLV', vDadosIni.IfThen(trim(vAceitaContatoTelevendas) = '', Null, Copy(trim(vAceitaContatoTelevendas), 1, 1)));
+
+             if vHabIntervDiasContato then
+               AddCampoValue('DIAS_CONTATO_TLV', vDadosIni.IfThen(vIntervDiasContato <= 0, Null, vIntervDiasContato));
+
+             if vHabGerarPontos then
+               AddCampoValue('CL_GERAR_PONTOS', vDadosIni.IfThen(trim(vGerarPontos) = '', Null, Copy(trim(vGerarPontos), 1, 1)));
+
+             if vHabCtrlFpInc then
+             begin
+               try
+                 ControleFormPagInc.dataSet.DisableControls;
+                 ControleFormPagInc.dataSet.First;
+                 while not ControleFormPagInc.dataSet.Eof do
+                 begin
+                   if ControleFormPagInc.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if Trim(vControlesFp) = '' then
+                       		vControlesFp := '(' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')'
+                     else if (not ContainsStr(vControlesFp, '(' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')'))
+                     	and (not ContainsStr(vControlesFp, ',' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ','))
+                        and (not ContainsStr(vControlesFp, '(' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ','))
+                        and (not ContainsStr(vControlesFp, ',' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')')) then
+                        	vControlesFp := StringReplace(vControlesFp, ')', ',' + IntToStr(ControleFormPagInc.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')', [rfReplaceAll]);
+                   end;
+
+                   ControleFormPagInc.dataSet.Next;
+                 end;
+               finally
+                 ControleFormPagInc.dataSet.First;
+                 ControleFormPagInc.dataSet.EnableControls;
+               end;
+             end;
+
+             if vHabCtrlFpRem then
+             begin
+               try
+                 ControleFormPagRem.dataSet.DisableControls;
+                 ControleFormPagRem.dataSet.First;
+                 while not ControleFormPagRem.dataSet.Eof do
+                 begin
+                   if ControleFormPagRem.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if (ContainsStr(vControlesFp, '(' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')')) then
+                       vControlesFp := ''
+                     else if (ContainsStr(vControlesFp, ',' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ',')) then
+                       vControlesFp := StringReplace(vControlesFp, ',' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ',', ',', [rfReplaceAll])
+                     else if (ContainsStr(vControlesFp, '(' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ',')) then
+                       vControlesFp := StringReplace(vControlesFp, '(' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ',', '(', [rfReplaceAll])
+                     else if (ContainsStr(vControlesFp, ',' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')')) then
+                       vControlesFp := StringReplace(vControlesFp, ',' + IntToStr(ControleFormPagRem.dataSet.FieldByName('CODIGO_CTRL').AsInteger) + ')', ')', [rfReplaceAll]);
+                   end;
+
+                   ControleFormPagRem.dataSet.Next;
+                 end;
+               finally
+                 ControleFormPagRem.dataSet.First;
+                 ControleFormPagRem.dataSet.EnableControls;
+               end;
+             end;
+
+             if (vHabCtrlFpInc) or (vHabCtrlFpRem) then
+               if Length(vControlesFp) <= 256 then
+             	  AddCampoValue('CONTROLES_FP', vDadosIni.IfThen(trim(vControlesFp) = '', Null, vControlesFp));
+
+             if vHabCondPagVndInc then
+             begin
+               try
+                 CondPagVendaInc.dataSet.DisableControls;
+                 CondPagVendaInc.dataSet.First;
+                 while not CondPagVendaInc.dataSet.Eof do
+                 begin
+                   if CondPagVendaInc.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if Trim(vCondPagVnd) = '' then
+                       		vCondPagVnd := '(' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')'
+                     else if (not ContainsStr(vCondPagVnd, '(' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')'))
+                     	and (not ContainsStr(vCondPagVnd, ',' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ','))
+                        and (not ContainsStr(vCondPagVnd, '(' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ','))
+                        and (not ContainsStr(vCondPagVnd, ',' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                        	vCondPagVnd := StringReplace(vCondPagVnd, ')', ',' + IntToStr(CondPagVendaInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')', [rfReplaceAll]);
+                   end;
+
+                   CondPagVendaInc.dataSet.Next;
+                 end;
+               finally
+                 CondPagVendaInc.dataSet.First;
+                 CondPagVendaInc.dataSet.EnableControls;
+               end;
+             end;
+
+             if vHabCondPagVndRem then
+             begin
+               try
+                 CondPagVendaRem.dataSet.DisableControls;
+                 CondPagVendaRem.dataSet.First;
+                 while not CondPagVendaRem.dataSet.Eof do
+                 begin
+                   if CondPagVendaRem.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if (ContainsStr(vCondPagVnd, '(' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                       vCondPagVnd := ''
+                     else if (ContainsStr(vCondPagVnd, ',' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',')) then
+                       vCondPagVnd := StringReplace(vCondPagVnd, ',' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',', ',', [rfReplaceAll])
+                     else if (ContainsStr(vCondPagVnd, '(' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',')) then
+                       vCondPagVnd := StringReplace(vCondPagVnd, '(' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',', '(', [rfReplaceAll])
+                     else if (ContainsStr(vCondPagVnd, ',' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                       vCondPagVnd := StringReplace(vCondPagVnd, ',' + IntToStr(CondPagVendaRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')', ')', [rfReplaceAll]);
+                   end;
+
+                   CondPagVendaRem.dataSet.Next;
+                 end;
+               finally
+                 CondPagVendaRem.dataSet.First;
+                 CondPagVendaRem.dataSet.EnableControls;
+               end;
+             end;
+
+             if (vHabCondPagVndInc) or (vHabCondPagVndRem) then
+               if Length(vCondPagVnd) <= 256 then
+             	  AddCampoValue('COND_PAG_VND', vDadosIni.IfThen(trim(vCondPagVnd) = '', Null, vCondPagVnd));
+
+             if vHabCondPagPrestInc then
+             begin
+               try
+                 CondPagPrestacaoInc.dataSet.DisableControls;
+                 CondPagPrestacaoInc.dataSet.First;
+                 while not CondPagPrestacaoInc.dataSet.Eof do
+                 begin
+                   if CondPagPrestacaoInc.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if Trim(vCondPagPre) = '' then
+                       		vCondPagPre := '(' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')'
+                     else if (not ContainsStr(vCondPagPre, '(' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')'))
+                     	and (not ContainsStr(vCondPagPre, ',' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ','))
+                        and (not ContainsStr(vCondPagPre, '(' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ','))
+                        and (not ContainsStr(vCondPagPre, ',' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                        	vCondPagPre := StringReplace(vCondPagPre, ')', ',' + IntToStr(CondPagPrestacaoInc.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')', [rfReplaceAll]);
+                   end;
+
+                   CondPagPrestacaoInc.dataSet.Next;
+                 end;
+               finally
+                 CondPagPrestacaoInc.dataSet.First;
+                 CondPagPrestacaoInc.dataSet.EnableControls;
+               end;
+             end;
+
+             if vHabCondPagPrestRem then
+             begin
+               try
+                 CondPagPrestacaoRem.dataSet.DisableControls;
+                 CondPagPrestacaoRem.dataSet.First;
+                 while not CondPagPrestacaoRem.dataSet.Eof do
+                 begin
+                   if CondPagPrestacaoRem.dataSet.FieldByName('SEL').AsString = 'S' then
+                   begin
+                     if (ContainsStr(vCondPagPre, '(' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                       vCondPagPre := ''
+                     else if (ContainsStr(vCondPagPre, ',' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',')) then
+                       vCondPagPre := StringReplace(vCondPagPre, ',' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',', ',', [rfReplaceAll])
+                     else if (ContainsStr(vCondPagPre, '(' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',')) then
+                       vCondPagPre := StringReplace(vCondPagPre, '(' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ',', '(', [rfReplaceAll])
+                     else if (ContainsStr(vCondPagPre, ',' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')')) then
+                       vCondPagPre := StringReplace(vCondPagPre, ',' + IntToStr(CondPagPrestacaoRem.dataSet.FieldByName('COD_COND_PAG').AsInteger) + ')', ')', [rfReplaceAll]);
+                   end;
+
+                   CondPagPrestacaoRem.dataSet.Next;
+                 end;
+               finally
+                 CondPagPrestacaoRem.dataSet.First;
+                 CondPagPrestacaoRem.dataSet.EnableControls;
+               end;
+             end;
+
+             if (vHabCondPagPrestInc) or (vHabCondPagPrestRem) then
+               if Length(vCondPagPre) <= 256 then
+             	  AddCampoValue('COND_PAG_PRE', vDadosIni.IfThen(trim(vCondPagPre) = '', Null, vCondPagPre));
+
+             vUpdate := vUpdate +
+               ' WHERE COD_CLIENTE = :PCOD_CLIENTE ' +
+               ' AND COD_EMPRESA = :PCOD_EMPRESA ';
+
+             buscasU.Close;
+             buscasU.SQL.Text := vUpdate;
+
+             for I := Low(campos) to High(campos) do
+               buscasU.ParamByName(campos[I].NomeCampo).Value := campos[I].ValorCampo;
+
+             buscasU.ParamByName('PCOD_CLIENTE').AsInteger := fTempListaCli.FieldByName('COD_CLIENTE').AsInteger;
+             buscasU.ParamByName('PCOD_EMPRESA').AsInteger  := StrToInt(vDadosIni.codEmpresa);
+             buscasU.ExecSQL;
+
+             vDadosIni.GravaAuditoria('CLI300', vtempMensagem, '', 'CLIENTES', oldCodCli, buscas);
+
+             Inc(vinc_a_cada_reg);
+
+             if (vsalvar_a_cada_reg > 0) and (vinc_a_cada_reg >= vsalvar_a_cada_reg) then
+             begin
+               Application.ProcessMessages;
+               vDadosIni.abreStatusProcessamento('', 'Salvando dados cliente (' +
+                 IntToStr(fTempListaCli.RecNo) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+               vinc_a_cada_reg := 0;
+
+               CommitaTransacao;
+             end;
+
+             fTempListaCli.Next;
+           end;
+        finally
+          fTempListaCli.First;
+          fTempListaCli.EnableControls;
+        end;
+
+        Application.ProcessMessages;
+        vDadosIni.abreStatusProcessamento('', 'Atualizando dados cliente (' +
+        IntToStr(fTempListaCli.RecordCount) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+        CommitaTransacao;
+
+        dataSet.Close;
+        dataSet.CommandText := vSQL;
+        dataSet.Open;
+
+        vDadosIni.GravaAuditoria('CLI300', vtempMensagem, 'SUCESSO', 'CLIENTES', '', buscas);
+      end;
+
+      Result := true;
+
+      if Result then
+        dataSet.Refresh;
+    finally
+      dataSet.Filtered        := false;
+      dataSet.IndexName       := vIndexName;
+      dataSet.IndexFieldNames := vIndexFieldNames;
+      if dataSet.RecordCount >= vRecNo then
+        dataSet.RecNo           := vRecNo;
+      dataSet.EnableControls;
+
+      if Assigned(buscas2) then
+        FreeAndNil(buscas2);
+
+      if Assigned(buscasU) then
+        FreeAndNil(buscasU);
+
+      vDadosIni.fechaStatusProcessamento;
+    end;
+  except
+    on e: exception do
+    begin
+      Result := false;
+      RollBackTransacao;
+
+      if trim(vSQL) <> '' then
+      begin
+	      dataSet.Close;
+  	    dataSet.CommandText := vSQL;
+    	  dataSet.Open;
+      end;
+
+      vDadosIni.GravaAuditoria('CLI300', vtempMensagem,	'FALHA', 'CLIENTES', '', buscas);
+      Application.MessageBox(pchar(e.Message), 'Atenção', MB_ICONERROR + MB_OK);
+      registraErro(e.Message);
     end;
   end;
 end;
@@ -7020,6 +8047,86 @@ begin
   end;
 end;
 
+function TCadClientes.BuscarBairro(pCodBairro: Integer): boolean;
+begin
+  SqlOpen(' select cod_bairro, nome_bairro from bairros ' +
+          ' where cod_bairro = ' + IntToStr(pCodBairro) +
+          ' and ativo = 1 ', buscas);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarCidade(pCodCidade: Integer): boolean;
+begin
+  SqlOpen(' select cod_cidade, nome_cidade from cidades ' +
+          ' where cod_cidade = ' + IntToStr(pCodCidade) +
+          ' and ativo = 1 ', buscas);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarContador(pCodContador: Integer): boolean;
+begin
+  SqlOpen(' select cod_contador, nome_cont from contador ' +
+  	 ' where cod_contador = ' + IntToStr(pCodContador) +
+    ' and cod_empresa = ' + vDadosIni.codEmpresa +
+    ' and ativo = 1 ');
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarEstado(pCodEstado: Integer): boolean;
+begin
+  SqlOpen(' select codigo_uf, nome_uf from estados ' +
+          ' where codigo_uf = ' + IntToStr(pCodEstado) +
+          ' and ativo = 1 ', buscas);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarPais(pCodPais: Integer): boolean;
+begin
+  SqlOpen(' select cod_pais, nome_pais from paises ' +
+          ' where cod_pais = ' + IntToStr(pCodPais), buscas);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarTabPreco(pCodTabPreco: Integer): boolean;
+begin
+  SqlOpen(' select p.*, t.descr_tipo from promocao p ' +
+          ' inner join tipo_preco t on t.cod_tppreco = p.cod_tppreco and t.cod_empresa = p.cod_empresa ' +
+          ' where p.cod_promocao > 0 ' +
+          ' and t.tipo = ''T'' ' +
+          ' and p.ativo = 1 ' +
+          ' and p.cod_promocao = ' + IntToStr(pCodTabPreco) +
+          ' and p.cod_empresa = ' + vDadosIni.codEmpresa);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarVendedor(pCodVendedor: Integer): boolean;
+begin
+  SqlOpen(' select c.cod_vendedor, c.nome_vendedor from colaborador c ' +
+          ' inner join funcoes f on c.cod_funcao = f.cod_funcao ' +
+          ' where f.desc_funcao like ''%VENDEDOR%''' +
+          ' and c.ativo = 1 ' +
+          ' and c.cod_vendedor = ' + IntToStr(pCodVendedor) +
+          ' and c.cod_empresa = ' + vDadosIni.codEmpresa);
+
+  Result := not buscas.IsEmpty;
+end;
+
+function TCadClientes.BuscarLocalidade(pCodLocalidade: Integer): boolean;
+begin
+  SqlOpen(' select cod_localidade, localidade from localidade ' +
+          ' where cod_localidade = ' + IntToStr(pCodLocalidade) +
+          ' and cod_empresa = ' + vDadosIni.codEmpresa +
+          ' and ativo = 1 ', buscas);
+
+  Result := not buscas.IsEmpty;
+end;
+
 function TCadClientes.DadosAdicionaisObrigatorios: boolean;
 begin
   try
@@ -7464,7 +8571,7 @@ begin
   transacao := TIBTransaction(DtmClientes.IBTransClientes);
   Buscas := TIBQuery(DtmClientes.qrBuscas);
 
-	dataSet.OnCalcFields := dataSetClientesCalcFields;
+  dataSet.OnCalcFields := dataSetClientesCalcFields;
 
   buscas2 := TIBQuery.Create(Application);
   buscas2.Transaction := buscas.Transaction;
@@ -7490,6 +8597,12 @@ begin
   FEndDocAd := TCadClientesEndDocAdd.Create(Self);
   FContato := TCadClientesContatos.Create(Self);
   FContatoMsg := TCadClientesContatoMsg.Create(Self);
+  ControleFormPagInc := TControleFormPagInc.create;
+  ControleFormPagRem := TControleFormPagRem.create;
+  CondPagVendaInc := TCondPagVendaInc.create;
+  CondPagVendaRem := TCondPagVendaRem.create;
+  CondPagPrestacaoInc := TCondPagPrestacaoInc.create;
+  CondPagPrestacaoRem := TCondPagPrestacaoRem.create;
   try
     fTempAtributos := TClientDataSet.Create(nil);
     fTempAtributos.Close;
@@ -7563,7 +8676,6 @@ begin
   vCondPagPre := TCondPagClientes.create(buscas);
   Frotas := TCadClientesRotas.Create(Self);
   FtribAd := TCadClientesTribAd.Create(Self);
-
 end;
 
 function TCadClientes.CurvaABCAtrasoPagamento(ProgressBar: TProgressBar; Panel: TPanel): boolean;
@@ -9189,10 +10301,28 @@ begin
     FreeAndNil(FtribAd);
 
   if Assigned(FContato) then
-  	FreeAndNil(FContato);
+  	 FreeAndNil(FContato);
 
   if Assigned(FContatoMsg) then
-  	FreeAndNil(FContatoMsg);
+  	 FreeAndNil(FContatoMsg);
+
+  if Assigned(ControleFormPagInc) then
+    FreeAndNil(ControleFormPagInc);
+
+  if Assigned(ControleFormPagRem) then
+    FreeAndNil(ControleFormPagRem);
+
+  if Assigned(CondPagVendaInc) then
+    FreeAndNil(CondPagVendaInc);
+
+  if Assigned(CondPagVendaRem) then
+    FreeAndNil(CondPagVendaRem);
+
+  if Assigned(CondPagPrestacaoInc) then
+    FreeAndNil(CondPagPrestacaoInc);
+
+  if Assigned(CondPagPrestacaoRem) then
+    FreeAndNil(CondPagPrestacaoRem);
 
   inherited;
 end;
@@ -11176,6 +12306,21 @@ begin
 
 end;
 
+procedure TCadClientes.montarComboboxRamoAtividade(pCombobox: TComboBox);
+begin
+  SqlOpen(' select descricao from ramo_atividade ' +
+  	' where cod_empresa = %d', [vDadosIni.cod_empresa], buscas);
+
+  pCombobox.Items.Clear;
+  buscas.First;
+  while not buscas.Eof do
+  begin
+    pCombobox.Items.Add(trim(buscas.FieldByName('descricao').AsString));
+
+    buscas.Next;
+  end;
+end;
+
 procedure TCadClientes.NFsFornecedor;
 begin
   if PesquisaNFFornec = nil then
@@ -12599,6 +13744,175 @@ begin
     Application.MessageBox('Tipo Cliente em branco.' + chr(13) + 'Campo Requerido.', 'Aviso',
       MB_OK + MB_ICONWARNING + MB_DEFBUTTON1);
   buscas.close;
+end;
+
+function TCadClientes.sincronizaClienteEmLote: boolean;
+var
+  fTempListaCli: TClientDataSet;
+  vIndexFieldNames: string;
+  vIndexName: string;
+  vRecNo: Integer;
+  vSQL: string;
+  buscasU: TIBQuery;
+  vtempMensagem: string;
+  vinc_a_cada_reg: Integer;
+  vsalvar_a_cada_reg: Integer;
+begin
+  Result := false;
+  vSQL := '';
+  vtempMensagem := 'SALVAR';
+
+  if not vDadosIni.PesqPros('CLI301', vtempMensagem, '', 'CLIENTES', '', buscas, False) then
+  	Exit;
+	try
+  	buscasU := TIBQuery.Create(nil);
+
+  	try
+      buscasU.Database := buscas.Database;
+      buscasU.Transaction := buscas.Transaction;
+
+      vIndexFieldNames := dataSet.IndexFieldNames;
+    	vIndexName       := dataSet.IndexName;
+      vRecNo           := dataSet.RecNo;
+
+    	try
+        dataSet.Filtered := false;
+        dataSet.Filter := 'sel = ''S'' ';
+        dataSet.Filtered := true;
+
+        if dataSet.IsEmpty then
+        begin
+          Application.MessageBox('Nenhum cliente selecionado.', 'Atenção',
+            MB_OK + MB_ICONERROR + MB_DEFBUTTON1);
+          exit;
+        end;
+
+        if Application.MessageBox('Deseja sincronizar os clientes selecionados?',
+        	'Confirmação', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> mrYES then
+          	exit;
+
+        vDadosIni.vDataHora := vDadosIni.getDataHoraBanco(buscas);
+
+        vsalvar_a_cada_reg := vDadosIni.getConfSisInt('cl_alt_lote_reg', buscas);
+
+        fTempListaCli := TClientDataSet.Create(nil);
+        fTempListaCli.Close;
+        fTempListaCli.FieldDefs.Clear;
+        fTempListaCli.FieldDefs.Add('COD_CLIENTE', ftInteger, 0, false);
+        fTempListaCli.close;
+        fTempListaCli.CreateDataSet;
+        fTempListaCli.EmptyDataSet;
+
+        try
+          dataSet.DisableControls;
+          dataSet.First;
+          while not dataSet.Eof do
+          begin
+          	Application.ProcessMessages;
+            vDadosIni.abreStatusProcessamento('', 'Lendo dados clientes (' +
+              IntToStr(dataSet.RecNo) + '/' + IntToStr(dataSet.RecordCount) + ')');
+
+            if dataSet.FieldByName('sel').AsString = 'S' then
+            begin
+              fTempListaCli.Insert;
+              fTempListaCli.FieldByName('COD_CLIENTE').AsInteger := dataSet.FieldByName('COD_CLIENTE').AsInteger;
+              fTempListaCli.Post;
+            end;
+
+            dataSet.Next;
+          end;
+        finally
+          dataSet.EnableControls;
+        end;
+
+        vSQL := dataSet.CommandText;
+      finally
+        dataSet.Filtered := false;
+      end;
+
+      vinc_a_cada_reg := 0;
+
+      try
+        fTempListaCli.DisableControls;
+        fTempListaCli.First;
+        while not fTempListaCli.Eof do
+        begin
+          Application.ProcessMessages;
+          vDadosIni.abreStatusProcessamento('', 'Sincronizando clientes (' +
+            IntToStr(fTempListaCli.RecNo) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+          buscasU.Close;
+          buscasU.SQL.Text := ' UPDATE CLIENTES SET ' +
+          	' DATA_MOD_CAD = :DATA_MOD_CAD ' +
+          	' WHERE COD_CLIENTE = :PCOD_CLIENTE ' +
+            ' AND COD_EMPRESA = :PCOD_EMPRESA ';
+          buscasU.ParamByName('PCOD_CLIENTE').AsInteger := fTempListaCli.FieldByName('COD_CLIENTE').AsInteger;
+          buscasU.ParamByName('PCOD_EMPRESA').AsInteger  := StrToInt(vDadosIni.codEmpresa);
+          buscasU.ParamByName('DATA_MOD_CAD').AsDateTime := vDadosIni.vDataHora;
+          buscasU.ExecSQL;
+
+          vDadosIni.GravaAuditoria('CLI301', vtempMensagem, '', 'CLIENTES', IntToStr(fTempListaCli.FieldByName('COD_CLIENTE').AsInteger), buscas);
+
+          Inc(vinc_a_cada_reg);
+
+          if (vsalvar_a_cada_reg > 0) and (vinc_a_cada_reg >= vsalvar_a_cada_reg) then
+          begin
+            Application.ProcessMessages;
+            vDadosIni.abreStatusProcessamento('', 'Salvando dados cliente (' +
+              IntToStr(fTempListaCli.RecNo) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+            vinc_a_cada_reg := 0;
+
+            CommitaTransacao;
+          end;
+
+          fTempListaCli.Next;
+        end;
+      finally
+      	fTempListaCli.First;
+      	fTempListaCli.EnableControls;
+      end;
+
+      Application.ProcessMessages;
+      vDadosIni.abreStatusProcessamento('', 'Atualizando dados cliente (' +
+        IntToStr(fTempListaCli.RecordCount) + '/' + IntToStr(fTempListaCli.RecordCount) + ')');
+
+      CommitaTransacao;
+
+      dataSet.Close;
+      dataSet.CommandText := vSQL;
+      dataSet.Open;
+
+      vDadosIni.GravaAuditoria('CLI301', vtempMensagem,	'SUCESSO', 'CLIENTES', '', buscas);
+
+      Result := true;
+
+      if Result then
+        dataSet.Refresh;
+    finally
+      dataSet.Filtered        := false;
+      dataSet.IndexName       := vIndexName;
+      dataSet.IndexFieldNames := vIndexFieldNames;
+      if dataSet.RecordCount >= vRecNo then
+	      dataSet.RecNo           := vRecNo;
+      dataSet.EnableControls;
+
+      if Assigned(buscasU) then
+      	FreeAndNil(buscasU);
+
+      vDadosIni.fechaStatusProcessamento;
+    end;
+
+  except
+    on e: exception do
+    begin
+      Result := false;
+      RollBackTransacao;
+      vDadosIni.GravaAuditoria('CLI301', vtempMensagem,	'FALHA', 'CLIENTES', '', buscas);
+      Application.MessageBox(pchar(e.Message), 'Atenção', MB_ICONERROR + MB_OK);
+      registraErro(e.Message);
+    end;
+  end;
 end;
 
 function TCadClientes.SituacaoDeCaixa(sempreExibirFicha: boolean; venda: boolean = false; mensagem: string = ''): Boolean;
@@ -32803,6 +34117,173 @@ end;
 constructor TAplicativoMens.create;
 begin
 	DataSet := TClientDataSet(DtmClientes.cdsAplicativoMens);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+{ TControleFormPagInc }
+
+function TControleFormPagInc.abreControleFormPag: boolean;
+begin
+	Result := montaSelect(' select codigo_ctrl, nome_ctrl from controles' +
+    ' where cxent = ''S'' ' +
+    ' and ativo = 1 ' +
+    ' and codigo_emp = ' + vDadosIni.codEmpresa);
+end;
+
+constructor TControleFormPagInc.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsControleFormPagInc);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+{ TControleFormPagRem }
+
+function TControleFormPagRem.abreControleFormPag: boolean;
+begin
+	Result := montaSelect(' select codigo_ctrl, nome_ctrl from controles' +
+    ' where cxent = ''S'' ' +
+    ' and ativo = 1 ' +
+    ' and codigo_emp = ' + vDadosIni.codEmpresa);
+end;
+
+constructor TControleFormPagRem.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsControleFormPagRem);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+{ TCondPagVendaInc }
+
+function TCondPagVendaInc.abreCondPagVenda: boolean;
+begin
+	Result := montaSelect(' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''T'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''V'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp is null ');
+end;
+
+constructor TCondPagVendaInc.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsCondPagVndInc);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+{ TCondPagVendaRem }
+
+function TCondPagVendaRem.abreCondPagVenda: boolean;
+begin
+	Result := montaSelect(' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''T'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''V'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp is null ');
+end;
+
+constructor TCondPagVendaRem.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsCondPagVndRem);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+
+{ TCondPagPrestacaoInc }
+
+function TCondPagPrestacaoInc.abreCondPagPrestacao: boolean;
+begin
+	Result := montaSelect(' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''T'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''V'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp is null ');
+end;
+
+constructor TCondPagPrestacaoInc.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsCondPagPrestInc);
+  transacao := TIBTransaction(DtmClientes.IBTransClientes);
+  Buscas := TIBQuery(DtmClientes.qrBuscas);
+end;
+
+{ TCondPagPrestacaoRem }
+
+function TCondPagPrestacaoRem.abreCondPagPrestacao: boolean;
+begin
+	Result := montaSelect(' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''T'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp = ''V'' ' +
+    ' union' +
+    ' select cod_cond_pag, desc_cond_pag, seqpreco, modalidade, ' +
+    ' coalesce(cond_padrao_cl_vnd, ''N'') cond_padrao_cl_vnd, ' +
+    ' coalesce(cond_padrao_cl_prest, ''N'') cond_padrao_cl_prest from cond_pag' +
+    ' where cond_pag.ativo = 1 ' +
+    ' and cond_pag.natureza_cp is null ');
+end;
+
+constructor TCondPagPrestacaoRem.create;
+begin
+  if DtmClientes = nil then
+    DtmClientes := TDtmClientes.Create(DtmClientes);
+  DataSet := TClientDataSet(DtmClientes.cdsCondPagPrestRem);
   transacao := TIBTransaction(DtmClientes.IBTransClientes);
   Buscas := TIBQuery(DtmClientes.qrBuscas);
 end;

@@ -118,8 +118,8 @@ implementation
 uses uDadosIni, uPadrao, IBDatabase, Forms, Windows, uDtmAtivo, SysUtils, RDprint, Controls,
   Variants, UDtmMobile, uCadMobile, uCadMensMobile;
 
-function hwc_atribuir_prof(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Acod_tarefa: Integer; Atipo_tarefa: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
-function hwc_update_mensageria(AparamsList: WideString; Acod_mens: Integer; Auuid: WideString; Aorigem: WideString; Astatus: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function hwc_atribuir_prof(AparamsList: WideString; Acod_mens: Integer; Aplataforma: WideString; Auuid: WideString; Aorigem: WideString; Acod_tarefa: Integer; Atipo_tarefa: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function hwc_update_mensageria(AparamsList: WideString; Acod_mens: Integer; Aplataforma: WideString; Auuid: WideString; Aorigem: WideString; Astatus: WideString; Acod_usuario: Integer): Boolean; stdcall; external 'hw.utils.dx.dll';
 
 { TMobile }
 
@@ -665,6 +665,7 @@ begin
         Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
         dataSet.FieldByName('IDSEQM').AsInteger,
+        dataSet.FieldByName('PLATAFORMA').AsString,
         dataSet.FieldByName('UUID').AsString,
         dataSet.FieldByName('ORIGEM').AsString,
         dataSet.FieldByName('COD_TAREFA').AsInteger,
@@ -834,6 +835,7 @@ begin
         Format(';databaseName=%s;empresaid=%s;silent=false;userHW=HW;userLevel=10',
                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
         dataSet.FieldByName('IDSEQM').AsInteger,
+        dataSet.FieldByName('PLATAFORMA').AsString,
         dataSet.FieldByName('UUID').AsString,
         dataSet.FieldByName('ORIGEM').AsString,
         'PP',

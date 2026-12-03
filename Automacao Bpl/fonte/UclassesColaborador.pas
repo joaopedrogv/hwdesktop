@@ -1080,11 +1080,11 @@ begin
         while not fTempListaCol.Eof do
         begin
           Application.ProcessMessages;
-          vDadosIni.abreStatusProcessamento('', 'Sincronizando kits (' +
+          vDadosIni.abreStatusProcessamento('', 'Sincronizando colaboradores (' +
             IntToStr(fTempListaCol.RecNo) + '/' + IntToStr(fTempListaCol.RecordCount) + ')');
 
           buscasU.Close;
-          buscasU.SQL.Text := ' UPDATE KITS_PROD SET ' +
+          buscasU.SQL.Text := ' UPDATE COLABORADOR SET ' +
           	' DATA_MOD_COL = :DATA_MOD_COL ' +
           	' WHERE COD_VENDEDOR = :PCOD_VENDEDOR ' +
             ' AND COD_EMPRESA = :PCOD_EMPRESA ';
@@ -2471,13 +2471,13 @@ begin
              if vHabBairro then
              begin
                AddCampoValue('COD_BAIRRO', vCodBairro);
-               AddCampoValue('BAIRRO_VENDEDOR', Trim(vNomeBairro));
+               AddCampoValue('BAIRRO_VENDEDOR', Copy(Trim(vNomeBairro), 1, 35));
              end;
 
              if vHabCidade then
              begin
                AddCampoValue('COD_CIDADE', vCodCidade);
-               AddCampoValue('CIDADE_VENDEDOR', Trim(vNomeCidade));
+               AddCampoValue('CIDADE_VENDEDOR', Copy(Trim(vNomeCidade), 1, 35));
              end;
 
              if vHabEstado then
@@ -2487,10 +2487,10 @@ begin
                AddCampoValue('COD_FUNCAO', vCodFuncao);
 
              if vHabVendedorTelevendas then
-               AddCampoValue('VENDEDOR_TLV', vVendedorTelevendas);
+               AddCampoValue('VENDEDOR_TLV', vDadosIni.IfThen(trim(vVendedorTelevendas) = '', Null, vVendedorTelevendas));
 
              if vHabGerente then
-               AddCampoValue('COD_GERENTE', vCodGerente);
+               AddCampoValue('COD_GERENTE', vDadosIni.IfThen(vCodGerente <= 0, Null, vCodGerente));
 
              if vHabJornadaTrabalho then
                AddCampoValue('COD_JORNADA_TRABALHO', vDadosIni.IfThen(vCodJornadaTrabalho <= 0, Null, vCodJornadaTrabalho));
@@ -2499,7 +2499,7 @@ begin
                AddCampoValue('COD_ESCALA_SEMANAL', vDadosIni.IfThen(vCodEscalaSemanal <= 0, Null, vCodEscalaSemanal));
 
              if vHabExecutarTarefas then
-               AddCampoValue('EXEC_TAREFA', vExecutarTarefas);
+               AddCampoValue('EXEC_TAREFA', vDadosIni.IfThen(trim(vExecutarTarefas) = '', Null, vExecutarTarefas));
 
              vUpdate := vUpdate +
                ' WHERE COD_VENDEDOR = :PCOD_VENDEDOR ' +
@@ -2515,8 +2515,7 @@ begin
              buscasU.ParamByName('PCOD_EMPRESA').AsInteger  := StrToInt(vDadosIni.codEmpresa);
              buscasU.ExecSQL;
 
-             vDadosIni.GravaAuditoria('COL064', vtempMensagem, '',
-               'COLABORADOR', oldCodCol, buscas);
+             vDadosIni.GravaAuditoria('COL064', vtempMensagem, '', 'COLABORADOR', oldCodCol, buscas);
 
              Inc(vinc_a_cada_reg);
 

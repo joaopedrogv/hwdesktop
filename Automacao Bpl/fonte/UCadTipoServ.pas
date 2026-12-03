@@ -1097,6 +1097,7 @@ begin
     end;
   finally
     _GravaConfiguracoesDouble(EdCodCFOP.Name, EdCodCFOP.AsValue);
+    _GravaConfiguracoesDouble(DBLCfop.Name, vDadosIni.IfThen(DBLCfop.KeyValue = Null, 0, DBLCfop.KeyValue));
     _GravaConfiguracoesDouble(EdAliqIss.Name, EdAliqIss.AsValue);
     _GravaConfiguracoesInteger(cbServicoIsento.Name, cbServicoIsento.ItemIndex);
     _GravaConfiguracoesInteger(cbNaoIncidencia.Name, cbNaoIncidencia.ItemIndex);
@@ -1406,6 +1407,8 @@ begin
 end;
 
 procedure TFrmCadTipoServ.ckEmpresasClick(Sender: TObject);
+var
+  I: Integer;	
 begin
   inherited;
   SpbSelEmpAll.Enabled := ckEmpresas.Checked;
@@ -1415,15 +1418,40 @@ begin
   begin
   	 pnEmpresas.ParentBackground := False;
 	 pnEmpresas.Color := clYellow;
+
     DBGEmpresas.FixedColor := clYellow;
     DBGEmpresas.Color := clWindow;
+    DBGEmpresas.Options := DBGEmpresas.Options + [dgTitles];
+    DBGEmpresas.Options := DBGEmpresas.Options + [dgIndicator];
+
+    DBGEmpresas.OnDrawColumnCell := DBGridMultiempresaDrawColumnCell;
+    for I := 0 to DBGEmpresas.Columns.Count - 1 do
+      if DBGEmpresas.Columns[I].FieldName = 'SEL' then
+        DBGEmpresas.Columns[I].Visible := True;
+    try
+      DBGEmpresas.DataSource.DataSet.DisableControls;
+      DBGEmpresas.DataSource.DataSet.First;
+      while not DBGEmpresas.DataSource.DataSet.Eof do
+        DBGEmpresas.DataSource.DataSet.Next;
+    finally
+      DBGEmpresas.DataSource.DataSet.First;
+      DBGEmpresas.DataSource.DataSet.EnableControls;
+    end;
   end
   else
   begin
   	 pnEmpresas.ParentBackground := True;
   	 pnEmpresas.Color := clBtnFace;
+    
     DBGEmpresas.FixedColor := clBtnFace;
     DBGEmpresas.Color := clBtnFace;
+    DBGEmpresas.Options := DBGEmpresas.Options - [dgTitles];
+    DBGEmpresas.Options := DBGEmpresas.Options - [dgIndicator];
+
+    DBGEmpresas.OnDrawColumnCell := nil;
+    for I := 0 to DBGEmpresas.Columns.Count - 1 do
+      if DBGEmpresas.Columns[I].FieldName = 'SEL' then
+        DBGEmpresas.Columns[I].Visible := False;
   end;
 
   if (Self.Enabled) and (Self.Visible) and (DBGEmpresas.CanFocus) then
@@ -3098,6 +3126,7 @@ begin
   pnVendaOnline.Visible := vDadosIni.vHwCloudIA.vUsarVendaOnline = 'S';
 
   EdCodCFOP.AsValue := _LerConfiguracoesRegistroDouble(EdCodCFOP.Name);
+  DBLCfop.KeyValue := _LerConfiguracoesRegistroDouble(DBLCfop.Name);
   EdAliqIss.AsValue := _LerConfiguracoesRegistroDouble(EdAliqIss.Name);
   cbServicoIsento.ItemIndex := _LerConfiguracoesRegistroInteger(cbServicoIsento.Name);
   cbNaoIncidencia.ItemIndex := _LerConfiguracoesRegistroInteger(cbNaoIncidencia.Name);

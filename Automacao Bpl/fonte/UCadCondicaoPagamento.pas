@@ -229,8 +229,8 @@ begin
       		ComboBox1.SetFocus;
     SpeedButton1.Visible := true;
     SpeedButton5.Visible := false;
-    SpeedButton6.Visible := true;
-    SpeedButton8.Visible := true;
+    SpeedButton6.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+    SpeedButton8.Visible := vDadosIni.vCliente.vCondPagPorCliente;
     SpeedButton7.Visible := obCondicaoPagamento.vEmpresaDefCondPag.dataSet.RecordCount > 1;
     if obCondicaoPagamento.StatusLixeira then
       SpeedButton25.Visible := true
@@ -864,8 +864,8 @@ begin
         SpeedButton2.Hint := 'Enviar para Lixeira - [BAS090]';
         SpeedButton1.Visible := true;
         SpeedButton5.Visible := false;
-        SpeedButton6.Visible := true;
-        SpeedButton8.Visible := true;
+        SpeedButton6.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+        SpeedButton8.Visible := vDadosIni.vCliente.vCondPagPorCliente;
         SpeedButton7.Visible := obCondicaoPagamento.vEmpresaDefCondPag.dataSet.RecordCount > 1;
       end
       else

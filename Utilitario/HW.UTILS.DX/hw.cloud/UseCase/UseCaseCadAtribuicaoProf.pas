@@ -12,6 +12,7 @@ type
     function Run(
       AParamsList: WideString;
       pCodMens: Integer;
+      pPlataforma: WideString;
       pUuid: WideString;
       pOrigem: WideString;
       pCodTarefa: Integer;
@@ -44,6 +45,7 @@ uses
 function TUseCaseCadAtribuicaoProf.Run(
   AParamsList: WideString;
   pCodMens: Integer;
+  pPlataforma: WideString;
   pUuid: WideString;
   pOrigem: WideString;
   pCodTarefa: Integer;
@@ -170,6 +172,7 @@ begin
                   var useCaseProf := TUseCaseUpdateMensageriaAtribuirProf.Create(AParamsList);
                   Result := useCaseProf.Run(
                     pCodMens,
+                    pPlataforma,
                     pUuid,
                     pOrigem,
                     IntToStr(frmAtribuirProf.DBGrid1.DataSource.DataSet.FieldByName('COD_VENDEDOR').AsInteger),

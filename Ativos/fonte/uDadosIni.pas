@@ -19377,6 +19377,11 @@ begin
       lConsulta := TConsultaEstados.Create;
       vcaption := 'Consulta de Estados';
     end
+    else if UpperCase(tabela) = 'PAISES' then
+    begin
+      lConsulta := TConsultaPaises.Create;
+      vcaption := 'Consulta de País';
+    end
     else if UpperCase(tabela) = 'GRUPOS' then
     begin
       lConsulta := TConsultaGrupo.Create;

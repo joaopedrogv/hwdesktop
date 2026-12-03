@@ -1420,7 +1420,7 @@ type
     SpeedButton75: TSpeedButton;
     BitBtnGerarValeTroca: TBitBtn;
     lnInfEnvAPI: TLabel;
-    lbGerarPontos: TLabel;
+    lbGerarPontosInf: TLabel;
     DBTextGerarPontos: TDBText;
     gr_dadosf_nfse: TGroupBox;
     ed_issretido: TDBLookupComboBox;
@@ -1598,6 +1598,402 @@ type
     SpeedButton64: TSpeedButton;
     bt_contatos_pla_sel_all: TSpeedButton;
     bt_contatos_pla_unsel_all: TSpeedButton;
+    SpeedButton67: TSpeedButton;
+    tsAlterDadosCliente: TTabSheet;
+    tsAlterDadosLote: TTabSheet;
+    Panel94: TPanel;
+    btVoltarDadosCliente: TBitBtn;
+    GroupBox79: TGroupBox;
+    DBText12: TDBText;
+    btVoltarDadosCliente2: TBitBtn;
+    lbNomeFantasiaLote: TLabel;
+    lbRazaoSocialLote: TLabel;
+    DBText13: TDBText;
+    lbCpfCnpjLote: TLabel;
+    DBText14: TDBText;
+    Panel128: TPanel;
+    pnCenterAlterDadosProd: TPanel;
+    SpeedButtonCliente: TSpeedButton;
+    SpeedBSelTodos: TSpeedButton;
+    SpeedBDesmarcarTodos: TSpeedButton;
+    SpeedButtonCliente2: TSpeedButton;
+    lbCorLote: TLabel;
+    btExcluirRegistro: TSpeedButton;
+    btLixeiraVazia: TSpeedButton;
+    btRestaurarRegistro: TSpeedButton;
+    btLixeiraCheia: TSpeedButton;
+    SpeedButton68: TSpeedButton;
+    btSincronizarCliente: TSpeedButton;
+    btSituacaoCaixa: TSpeedButton;
+    btSaldoExtrato: TSpeedButton;
+    pnCorLote: TPanel;
+    ckPermOpcaoMarcadas: TCheckBox;
+    ScrollBox14: TScrollBox;
+    GroupBox53: TGroupBox;
+    Label473: TLabel;
+    pnBairro: TPanel;
+    lbBairro: TLabel;
+    ckBairro: TCheckBox;
+    EdCodBairro: TEditHw;
+    DBLBairro: TDBLookupComboBox;
+    pnCidade: TPanel;
+    lbCidade: TLabel;
+    ckCidade: TCheckBox;
+    EdCodCidade: TEditHw;
+    DBLCidade: TDBLookupComboBox;
+    pnEstado: TPanel;
+    lbEstado: TLabel;
+    ckEstado: TCheckBox;
+    DBLEstado: TDBLookupComboBox;
+    pnCep: TPanel;
+    lbCep: TLabel;
+    ckCep: TCheckBox;
+    mkCep: TMaskEdit;
+    btnOKAlteracaoEmLote: TBitBtn;
+    btnCancelarAlteracaoEmLote: TBitBtn;
+    btSairClienteLote: TBitBtn;
+    EdCodEstado: TEditHw;
+    pnLocalidade: TPanel;
+    lbLocalidade: TLabel;
+    ckLocalidade: TCheckBox;
+    DBLLocalidade: TDBLookupComboBox;
+    EdCodLocalidade: TEditHw;
+    pnPais: TPanel;
+    lbPais: TLabel;
+    ckPais: TCheckBox;
+    DBLPais: TDBLookupComboBox;
+    EdCodPais: TEditHw;
+    pnCarteiraVendedor: TPanel;
+    lbCarteiraVendedor: TLabel;
+    ckCarteiraVendedor: TCheckBox;
+    DBLCarteiraVendedor: TDBLookupComboBox;
+    EdCodCarteiraVendedor: TEditHw;
+    pnCarteiraContador: TPanel;
+    lbCarteiraContador: TLabel;
+    ckCarteiraContador: TCheckBox;
+    DBLCarteiraContador: TDBLookupComboBox;
+    EdCodCarteiraContador: TEditHw;
+    Label409: TLabel;
+    pnRamoAtividade: TPanel;
+    ckRamoAtividade: TCheckBox;
+    cbRamoAtividade: TComboBox;
+    pnTipoPrecoVenda: TPanel;
+    lbTipoPrecoVenda: TLabel;
+    ckTipoPrecoVenda: TCheckBox;
+    cbTipoPrecoVenda: TComboBox;
+    pnPercDesc: TPanel;
+    lbPercDesc: TLabel;
+    ckPercDesc: TCheckBox;
+    EdPercDesc: TEditHw;
+    pnTipoCliente: TPanel;
+    lbTipoCliente: TLabel;
+    ckTipoCliente: TCheckBox;
+    cbTipoCliente: TComboBox;
+    pnCategoria: TPanel;
+    lbCategoria: TLabel;
+    ckCategoria: TCheckBox;
+    cbCategoria: TComboBox;
+    pnTabelaPreco: TPanel;
+    lbTabelaPreco: TLabel;
+    ckTabelaPreco: TCheckBox;
+    EdCodTabelaPreco: TEditHw;
+    DBLTabelaPreco: TDBLookupComboBox;
+    pnLimiteCredito: TPanel;
+    lbLimiteCredito: TLabel;
+    ckLimiteCredito: TCheckBox;
+    EdLimiteCredito: TEditHw;
+    pnVndAcimaLimiteCred: TPanel;
+    lbVndAcimaLimiteCred: TLabel;
+    ckVndAcimaLimiteCred: TCheckBox;
+    cbVndAcimaLimiteCred: TComboBox;
+    pnDesnegClienteQuitar: TPanel;
+    lbDesnegClienteQuitar: TLabel;
+    ckDesnegClienteQuitar: TCheckBox;
+    cbDesnegClienteQuitar: TComboBox;
+    pnBarrarDesbarrar: TPanel;
+    lbBarrarDesbarrar: TLabel;
+    ckBarrarDesbarrar: TCheckBox;
+    cbBarrarDesbarrar: TComboBox;
+    Label233: TLabel;
+    pnCepCob: TPanel;
+    lbCepCob: TLabel;
+    ckCepCob: TCheckBox;
+    mkCepCob: TMaskEdit;
+    pnBairroCob: TPanel;
+    lbBairroCob: TLabel;
+    ckBairroCob: TCheckBox;
+    EdCodBairroCob: TEditHw;
+    DBLBairroCob: TDBLookupComboBox;
+    pnEstadoCob: TPanel;
+    lbEstadoCob: TLabel;
+    ckEstadoCob: TCheckBox;
+    DBLEstadoCob: TDBLookupComboBox;
+    EdCodEstadoCob: TEditHw;
+    pnCidadeCob: TPanel;
+    lbCidadeCob: TLabel;
+    ckCidadeCob: TCheckBox;
+    EdCodCidadeCob: TEditHw;
+    DBLCidadeCob: TDBLookupComboBox;
+    pnClienteEmissao: TPanel;
+    lbClienteEmissao: TLabel;
+    ckClienteEmissao: TCheckBox;
+    EdCodClienteEmissao: TEditHw;
+    pnUsarLibFinanc: TPanel;
+    Label403: TLabel;
+    ckUsarLibFinanc: TCheckBox;
+    cbUsarLibFinanc: TComboBox;
+    lbSClienteEmissao: TLabel;
+    Label407: TLabel;
+    pnAceitaContatoTelevendas: TPanel;
+    lbAceitaContatoTelevendas: TLabel;
+    ckAceitaContatoTelevendas: TCheckBox;
+    cbAceitaContatoTelevendas: TComboBox;
+    pnIntervDiasContato: TPanel;
+    lbIntervDiasContato: TLabel;
+    ckIntervDiasContato: TCheckBox;
+    EdIntervDiasContato: TEditHw;
+    Label405: TLabel;
+    pnGerarPontos: TPanel;
+    lbGerarPontos: TLabel;
+    ckGerarPontos: TCheckBox;
+    cbGerarPontos: TComboBox;
+    lbRamoAtividade: TLabel;
+    pnDiasVencConvenio: TPanel;
+    lbDiasVencConvenio: TLabel;
+    ckDiasVencConvenio: TCheckBox;
+    EdDiasVencConvenio: TEditHw;
+    pnNecessitaAcompanhamento: TPanel;
+    lbNecessitaAcompanhamento: TLabel;
+    ckNecessitaAcompanhamento: TCheckBox;
+    cbNecessitaAcompanhamento: TComboBox;
+    pnDiasAcompanhamento: TPanel;
+    lbDiasAcompanhamento: TLabel;
+    ckDiasAcompanhamento: TCheckBox;
+    EdDiasAcompanhamento: TEditHw;
+    Label406: TLabel;
+    pnConsumidorFinal: TPanel;
+    lbConsumidorFinal: TLabel;
+    ckConsumidorFinal: TCheckBox;
+    cbConsumidorFinal: TComboBox;
+    pnIndicadorInscrEstadual: TPanel;
+    lbIndicadorInscrEstadual: TLabel;
+    ckIndicadorInscrEstadual: TCheckBox;
+    pnCalcularStNfSaida: TPanel;
+    lbCalcularStNfSaida: TLabel;
+    ckCalcularStNfSaida: TCheckBox;
+    cbCalcularStNfSaida: TComboBox;
+    Label410: TLabel;
+    pnIssqnRetido: TPanel;
+    lbIssqnRetido: TLabel;
+    ckIssqnRetido: TCheckBox;
+    DBLIssqnRetido: TDBLookupComboBox;
+    pnTipoObra: TPanel;
+    lbTipoObra: TLabel;
+    ckTipoObra: TCheckBox;
+    DBLTipoObra: TDBLookupComboBox;
+    pnRetencaoFederalNFSe: TPanel;
+    lnRetencaoFederalNFSe: TLabel;
+    ckRetencaoFederalNFSe: TCheckBox;
+    DBLRetencaoFederalNFSe: TDBLookupComboBox;
+    pnFinalidadeEspecifica: TPanel;
+    lbFinalidadeEspecifica: TLabel;
+    ckFinalidadeEspecifica: TCheckBox;
+    pnRetencaoFederalNFe: TPanel;
+    lbRetencaoFederalNFe: TLabel;
+    ckRetencaoFederalNFe: TCheckBox;
+    DBLRetencaoFederalNFe: TDBLookupComboBox;
+    DBLIndicadorInscrEstadual: TDBLookupComboBox;
+    Label408: TLabel;
+    pnCtrlFpIncluir: TPanel;
+    lbCtrlFpIncluir: TLabel;
+    ckCtrlFpIncluir: TCheckBox;
+    DBGCtrlFpIncluir: TDBGrid;
+    pnCtrlFpRemover: TPanel;
+    lbCtrlFpRemover: TLabel;
+    ckCtrlFpRemover: TCheckBox;
+    DBGCtrlFpRemover: TDBGrid;
+    Label411: TLabel;
+    Label414: TLabel;
+    pnCondPagVndIncluir: TPanel;
+    lbCondPagVndIncluir: TLabel;
+    ckCondPagVndIncluir: TCheckBox;
+    DBGCondPagVndIncluir: TDBGrid;
+    pnCondPagVndRemover: TPanel;
+    lbCondPagVndRemover: TLabel;
+    ckCondPagVndRemover: TCheckBox;
+    DBGCondPagVndRemover: TDBGrid;
+    Label412: TLabel;
+    pnCondPagPrestIncluir: TPanel;
+    lbCondPagPrestIncluir: TLabel;
+    ckCondPagPrestIncluir: TCheckBox;
+    DBGCondPagPrestIncluir: TDBGrid;
+    pnCondPagPrestRemover: TPanel;
+    lbCondPagPrestRemover: TLabel;
+    ckCondPagPrestRemover: TCheckBox;
+    DBGCondPagPrestRemover: TDBGrid;
+    btAllCtrlFpIncluir: TSpeedButton;
+    btUnAllCtrlFpIncluir: TSpeedButton;
+    btAllCtrlFpRemover: TSpeedButton;
+    btUnAllCtrlFpRemover: TSpeedButton;
+    btAllCondPagVndIncluir: TSpeedButton;
+    btUnAllCondPagVndIncluir: TSpeedButton;
+    btAllCondPagVndRemover: TSpeedButton;
+    btUnAllCondPagVndRemover: TSpeedButton;
+    btAllCondPagPrestIncluir: TSpeedButton;
+    btUnAllCondPagPrestIncluir: TSpeedButton;
+    btAllCondPagPrestRemover: TSpeedButton;
+    btUnAllCondPagPrestRemover: TSpeedButton;
+    DBLFinalidadeEspecifica: TDBLookupComboBox;
+    procedure EdCodClienteEmissaoKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodClienteEmissaoExit(Sender: TObject);
+    procedure DBGCondPagPrestRemoverCellClick(Column: TColumn);
+    procedure DBGCondPagPrestIncluirCellClick(Column: TColumn);
+    procedure DBGCondPagVndRemoverCellClick(Column: TColumn);
+    procedure DBGCondPagVndIncluirCellClick(Column: TColumn);
+    procedure DBGCtrlFpRemoverCellClick(Column: TColumn);
+    procedure DBGCtrlFpIncluirCellClick(Column: TColumn);
+    procedure EdCodPaisKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodCarteiraContadorKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBEdit63KeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodCarteiraVendedorKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodEstadoCobKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodCidadeCobKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodBairroCobKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodLocalidadeKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodEstadoKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodCidadeKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodBairroKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBEdit90KeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCondPagPrestRemoverKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCondPagPrestIncluirKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCondPagVndRemoverKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCondPagVndIncluirKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCtrlFpRemoverKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBGCtrlFpIncluirKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure btSincronizarClienteClick(Sender: TObject);
+    procedure SpeedButton68Click(Sender: TObject);
+    procedure btnOKAlteracaoEmLoteClick(Sender: TObject);
+    procedure btUnAllCondPagPrestRemoverClick(Sender: TObject);
+    procedure btAllCondPagPrestRemoverClick(Sender: TObject);
+    procedure btUnAllCondPagPrestIncluirClick(Sender: TObject);
+    procedure btAllCondPagPrestIncluirClick(Sender: TObject);
+    procedure btUnAllCondPagVndRemoverClick(Sender: TObject);
+    procedure btAllCondPagVndRemoverClick(Sender: TObject);
+    procedure btUnAllCondPagVndIncluirClick(Sender: TObject);
+    procedure btAllCondPagVndIncluirClick(Sender: TObject);
+    procedure btUnAllCtrlFpRemoverClick(Sender: TObject);
+    procedure btAllCtrlFpRemoverClick(Sender: TObject);
+    procedure btUnAllCtrlFpIncluirClick(Sender: TObject);
+    procedure btAllCtrlFpIncluirClick(Sender: TObject);
+    procedure DBLTabelaPrecoExit(Sender: TObject);
+    procedure EdCodTabelaPrecoExit(Sender: TObject);
+    procedure DBLCarteiraContadorExit(Sender: TObject);
+    procedure EdCodCarteiraContadorExit(Sender: TObject);
+    procedure DBLCarteiraVendedorExit(Sender: TObject);
+    procedure EdCodCarteiraVendedorExit(Sender: TObject);
+    procedure DBLEstadoCobExit(Sender: TObject);
+    procedure EdCodEstadoCobExit(Sender: TObject);
+    procedure DBLBairroCobExit(Sender: TObject);
+    procedure EdCodBairroCobExit(Sender: TObject);
+    procedure DBLCidadeCobExit(Sender: TObject);
+    procedure EdCodCidadeCobExit(Sender: TObject);
+    procedure DBLLocalidadeExit(Sender: TObject);
+    procedure EdCodLocalidadeExit(Sender: TObject);
+    procedure DBLPaisExit(Sender: TObject);
+    procedure EdCodPaisExit(Sender: TObject);
+    procedure DBLEstadoExit(Sender: TObject);
+    procedure DBLCidadeExit(Sender: TObject);
+    procedure DBLBairroExit(Sender: TObject);
+    procedure EdCodEstadoExit(Sender: TObject);
+    procedure EdCodBairroExit(Sender: TObject);
+    procedure EdCodCidadeExit(Sender: TObject);
+    procedure DBGCondPagPrestRemoverDrawColumnCell(Sender: TObject;
+      const Rect: TRect; DataCol: Integer; Column: TColumn;
+      State: TGridDrawState);
+    procedure DBGCondPagPrestIncluirDrawColumnCell(Sender: TObject;
+      const Rect: TRect; DataCol: Integer; Column: TColumn;
+      State: TGridDrawState);
+    procedure DBGCondPagVndRemoverDrawColumnCell(Sender: TObject;
+      const Rect: TRect; DataCol: Integer; Column: TColumn;
+      State: TGridDrawState);
+    procedure DBGCondPagVndIncluirDrawColumnCell(Sender: TObject;
+      const Rect: TRect; DataCol: Integer; Column: TColumn;
+      State: TGridDrawState);
+    procedure DBGCtrlFpRemoverDrawColumnCell(Sender: TObject; const Rect: TRect;
+      DataCol: Integer; Column: TColumn; State: TGridDrawState);
+    procedure DBGCtrlFpIncluirDrawColumnCell(Sender: TObject; const Rect: TRect;
+      DataCol: Integer; Column: TColumn; State: TGridDrawState);
+    procedure ckCondPagPrestRemoverClick(Sender: TObject);
+    procedure ckCondPagPrestIncluirClick(Sender: TObject);
+    procedure ckCondPagVndRemoverClick(Sender: TObject);
+    procedure ckCondPagVndIncluirClick(Sender: TObject);
+    procedure ckCtrlFpRemoverClick(Sender: TObject);
+    procedure ckCtrlFpIncluirClick(Sender: TObject);
+    procedure ckRetencaoFederalNFSeClick(Sender: TObject);
+    procedure ckTipoObraClick(Sender: TObject);
+    procedure ckIssqnRetidoClick(Sender: TObject);
+    procedure ckRetencaoFederalNFeClick(Sender: TObject);
+    procedure ckFinalidadeEspecificaClick(Sender: TObject);
+    procedure ckCalcularStNfSaidaClick(Sender: TObject);
+    procedure ckIndicadorInscrEstadualClick(Sender: TObject);
+    procedure ckConsumidorFinalClick(Sender: TObject);
+    procedure ckDiasAcompanhamentoClick(Sender: TObject);
+    procedure ckNecessitaAcompanhamentoClick(Sender: TObject);
+    procedure ckDiasVencConvenioClick(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure ckGerarPontosClick(Sender: TObject);
+    procedure ckIntervDiasContatoClick(Sender: TObject);
+    procedure ckAceitaContatoTelevendasClick(Sender: TObject);
+    procedure ckUsarLibFinancClick(Sender: TObject);
+    procedure ckClienteEmissaoClick(Sender: TObject);
+    procedure ckBarrarDesbarrarClick(Sender: TObject);
+    procedure ckDesnegClienteQuitarClick(Sender: TObject);
+    procedure ckVndAcimaLimiteCredClick(Sender: TObject);
+    procedure ckLimiteCreditoClick(Sender: TObject);
+    procedure ckTabelaPrecoClick(Sender: TObject);
+    procedure ckCategoriaClick(Sender: TObject);
+    procedure ckTipoClienteClick(Sender: TObject);
+    procedure ckPercDescClick(Sender: TObject);
+    procedure ckTipoPrecoVendaClick(Sender: TObject);
+    procedure ckRamoAtividadeClick(Sender: TObject);
+    procedure ckEstadoCobClick(Sender: TObject);
+    procedure ckCidadeCobClick(Sender: TObject);
+    procedure ckBairroCobClick(Sender: TObject);
+    procedure ckCepCobClick(Sender: TObject);
+    procedure ckCarteiraContadorClick(Sender: TObject);
+    procedure ckCarteiraVendedorClick(Sender: TObject);
+    procedure ckPaisClick(Sender: TObject);
+    procedure ckLocalidadeClick(Sender: TObject);
+    procedure ckEstadoClick(Sender: TObject);
+    procedure ckCidadeClick(Sender: TObject);
+    procedure ckBairroClick(Sender: TObject);
+    procedure ckCepClick(Sender: TObject);
+    procedure SpeedButtonCliente2Click(Sender: TObject);
+    procedure btnCancelarAlteracaoEmLoteClick(Sender: TObject);
+    procedure btVoltarDadosClienteClick(Sender: TObject);
+    procedure SpeedButton67Click(Sender: TObject);
+    procedure SpeedBDesmarcarTodosClick(Sender: TObject);
+    procedure SpeedBSelTodosClick(Sender: TObject);
+    procedure SpeedButtonClienteClick(Sender: TObject);
     procedure bt_contatos_pla_unsel_allClick(Sender: TObject);
     procedure bt_contatos_pla_sel_allClick(Sender: TObject);
     procedure ComboBox12Exit(Sender: TObject);
@@ -2115,6 +2511,7 @@ type
     lk_tipoobranfse: TDadosLookUp_OOP;
     lkRetFed: TDadosLookUp_OOP;
     lkRetFedNFS: TDadosLookUp_OOP;
+    lkIndInscrEstad: TDadosLookUp_OOP;
 
     procedure handleFocusCampoErro(var pNomeCampoErro: string);
 
@@ -2861,25 +3258,69 @@ begin
     
     if ckLixeira.Checked then
     begin
-      BitBtn3.Visible := false;
       SpeedButton1.Visible := false;
       SpeedButton5.Visible := true;
-//        CheckBox7.Checked := false;
-      if Cliente.StatusLixeira then
-        SpeedButton25.Visible := true
-      else
-        SpeedButton25.Visible := false;
+      SpeedButton6.Visible := false;
+      SpeedButton8.Visible := false;
+      SpeedButton7.Visible := false;
+      SpeedButton11.Visible := false;
+      SpeedButton12.Visible := false;
+      SpeedButton23.Visible := false;
+      SpeedButton24.Visible := false;
+      SpeedButton26.Visible := false;
+      SpeedButton36.Visible := false;
+      SpeedButton38.Visible := false;
+      SpeedButton39.Visible := false;
+      SpeedButton40.Visible := false;
+      SpeedButton44.Visible := false;
+      SpeedButton45.Visible := false;
+      SpeedButton54.Visible := false;
+      SpeedButton60.Visible := false;
+      SpeedButton64.Visible := false;
+
+      SpeedButtonCliente2.Visible := false;
+      SpeedButtonCliente.Visible := false;
+      btSituacaoCaixa.Visible := false;
+      btSaldoExtrato.Visible := false;
+      btSincronizarCliente.Visible := false;
+
+      btRestaurarRegistro.Visible := true;
+
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [CLI005]';
+      btExcluirRegistro.Hint := 'Excluir registro permanentemente - [CLI005]';
     end
     else
     begin
-       BitBtn3.Visible := true;
       SpeedButton1.Visible := true;
       SpeedButton5.Visible := false;
-//        CheckBox7.Checked := false;
-      if Cliente.StatusLixeira then
-        SpeedButton25.Visible := true
-      else
-        SpeedButton25.Visible := false;
+      SpeedButton6.Visible := true;
+      SpeedButton8.Visible := true;
+      SpeedButton7.Visible := true;
+      SpeedButton11.Visible := true;
+      SpeedButton12.Visible := true;
+      SpeedButton23.Visible := true;
+      SpeedButton24.Visible := true;
+      SpeedButton26.Visible := true;
+      SpeedButton36.Visible := true;
+      SpeedButton38.Visible := true;
+      SpeedButton39.Visible := true;
+      SpeedButton40.Visible := true;
+      SpeedButton44.Visible := true;
+      SpeedButton45.Visible := true;
+      SpeedButton54.Visible := true;
+      SpeedButton60.Visible := true;
+      SpeedButton64.Visible := true;
+
+      SpeedButtonCliente2.Visible := true;
+      SpeedButtonCliente.Visible := true;
+      btSituacaoCaixa.Visible := true;
+      btSaldoExtrato.Visible := true;
+      btSincronizarCliente.Visible := true;
+
+      btRestaurarRegistro.Visible := false;
+
+      SpeedButton2.Hint := 'Enviar para Lixeira - [CLI033]';
+      btExcluirRegistro.Hint := 'Enviar para Lixeira - [CLI033]';
     end;
     Cliente.ultimasql := Cliente.dataSet.CommandText;
     if (Self.Enabled) and (Self.Visible) and (DBGrid1.CanFocus) then
@@ -3592,6 +4033,14 @@ begin
     begin
       Cliente.Refresh;
       Cliente.FechaQuerys;
+
+      if TelaCadastro = 5 then
+      begin
+        PageControl1.ActivePage := tsAlterDadosCliente;
+        tsAlterDadosCliente.Show;
+        exit;
+      end;
+
       inherited BitBtn4Click(BitBtn4);
     end;
   end;
@@ -3607,6 +4056,14 @@ begin
     Cliente.Cancel;
     Cliente.FechaQuerys;
     Cliente.RollBackTransacao;
+
+    if TelaCadastro = 5 then
+    begin
+      PageControl1.ActivePage := tsAlterDadosCliente;
+      tsAlterDadosCliente.Show;
+      exit;
+    end;
+
     inherited BitBtn5Click(BitBtn5);
     TabSheet2.Show;
 //  end;
@@ -3724,6 +4181,14 @@ begin
     begin
       Cliente.Refresh;
       Cliente.FechaQuerys;
+
+      if TelaCadastro = 5 then
+      begin
+        PageControl1.ActivePage := tsAlterDadosCliente;
+        tsAlterDadosCliente.Show;
+        exit;
+      end;
+
       inherited;
     end;
   end;
@@ -3863,6 +4328,14 @@ begin
   Cliente.Cancel;
   Cliente.FechaQuerys;
   Cliente.RollBackTransacao;
+
+  if TelaCadastro = 5 then
+  begin
+    PageControl1.ActivePage := tsAlterDadosCliente;
+    tsAlterDadosCliente.Show;
+    exit;
+  end;
+
   inherited;
   TabSheet2.Show;
 //  end;
@@ -4411,6 +4884,25 @@ begin
   end;
 end;
 
+procedure TFrmCadClientes.ckCalcularStNfSaidaClick(Sender: TObject);
+begin
+  inherited;
+  cbCalcularStNfSaida.Enabled := ckCalcularStNfSaida.Checked;
+  if ckCalcularStNfSaida.Checked then
+  begin
+  	 pnCalcularStNfSaida.ParentBackground := False;
+	 pnCalcularStNfSaida.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCalcularStNfSaida.ParentBackground := True;
+  	 pnCalcularStNfSaida.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbCalcularStNfSaida.CanFocus) then
+  	cbCalcularStNfSaida.SetFocus;
+end;
+
 procedure TFrmCadClientes.CheckBox1Click(Sender: TObject);
 begin
 	if (not CheckBox1.Checked) and (not CheckBox3.Checked) and (CheckBox7.Checked) then
@@ -4615,6 +5107,776 @@ begin
   end;
 end;
 
+procedure TFrmCadClientes.ckAceitaContatoTelevendasClick(Sender: TObject);
+begin
+  inherited;
+  cbAceitaContatoTelevendas.Enabled := ckAceitaContatoTelevendas.Checked;
+  if ckAceitaContatoTelevendas.Checked then
+  begin
+  	 pnAceitaContatoTelevendas.ParentBackground := False;
+	 pnAceitaContatoTelevendas.Color := clYellow;
+  end
+  else
+  begin
+  	 pnAceitaContatoTelevendas.ParentBackground := True;
+  	 pnAceitaContatoTelevendas.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbAceitaContatoTelevendas.CanFocus) then
+  	cbAceitaContatoTelevendas.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckBairroClick(Sender: TObject);
+begin
+  inherited;
+  EdCodBairro.Enabled := ckBairro.Checked;
+  DBLBairro.Enabled := ckBairro.Checked;
+  if ckBairro.Checked then
+  begin
+  	 pnBairro.ParentBackground := False;
+	 pnBairro.Color := clYellow;
+  end
+  else
+  begin
+  	 pnBairro.ParentBackground := True;
+  	 pnBairro.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodBairro.CanFocus) then
+  	EdCodBairro.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckBairroCobClick(Sender: TObject);
+begin
+  inherited;
+  EdCodBairroCob.Enabled := ckBairroCob.Checked;
+  DBLBairroCob.Enabled := ckBairroCob.Checked;
+  if ckBairroCob.Checked then
+  begin
+  	 pnBairroCob.ParentBackground := False;
+	 pnBairroCob.Color := clYellow;
+  end
+  else
+  begin
+  	 pnBairroCob.ParentBackground := True;
+  	 pnBairroCob.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodBairroCob.CanFocus) then
+  	EdCodBairroCob.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckBarrarDesbarrarClick(Sender: TObject);
+begin
+  inherited;
+  cbBarrarDesbarrar.Enabled := ckBarrarDesbarrar.Checked;
+  if ckBarrarDesbarrar.Checked then
+  begin
+  	 pnBarrarDesbarrar.ParentBackground := False;
+	 pnBarrarDesbarrar.Color := clYellow;
+  end
+  else
+  begin
+  	 pnBarrarDesbarrar.ParentBackground := True;
+  	 pnBarrarDesbarrar.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbBarrarDesbarrar.CanFocus) then
+  	cbBarrarDesbarrar.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCarteiraContadorClick(Sender: TObject);
+begin
+  inherited;
+  EdCodCarteiraContador.Enabled := ckCarteiraContador.Checked;
+  DBLCarteiraContador.Enabled := ckCarteiraContador.Checked;
+  if ckCarteiraContador.Checked then
+  begin
+  	 pnCarteiraContador.ParentBackground := False;
+	 pnCarteiraContador.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCarteiraContador.ParentBackground := True;
+  	 pnCarteiraContador.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodCarteiraContador.CanFocus) then
+  	EdCodCarteiraContador.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCarteiraVendedorClick(Sender: TObject);
+begin
+  inherited;
+  EdCodCarteiraVendedor.Enabled := ckCarteiraVendedor.Checked;
+  DBLCarteiraVendedor.Enabled := ckCarteiraVendedor.Checked;
+  if ckCarteiraVendedor.Checked then
+  begin
+  	 pnCarteiraVendedor.ParentBackground := False;
+	 pnCarteiraVendedor.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCarteiraVendedor.ParentBackground := True;
+  	 pnCarteiraVendedor.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodCarteiraVendedor.CanFocus) then
+  	EdCodCarteiraVendedor.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCategoriaClick(Sender: TObject);
+begin
+  inherited;
+  cbCategoria.Enabled := ckCategoria.Checked;
+  if ckCategoria.Checked then
+  begin
+  	 pnCategoria.ParentBackground := False;
+	 pnCategoria.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCategoria.ParentBackground := True;
+  	 pnCategoria.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbCategoria.CanFocus) then
+  	cbCategoria.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCepClick(Sender: TObject);
+begin
+  inherited;
+  mkCep.Enabled := ckCep.Checked;
+  if ckCep.Checked then
+  begin
+  	 pnCep.ParentBackground := False;
+	 pnCep.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCep.ParentBackground := True;
+  	 pnCep.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (mkCep.CanFocus) then
+  	mkCep.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCepCobClick(Sender: TObject);
+begin
+  inherited;
+  mkCepCob.Enabled := ckCepCob.Checked;
+  if ckCepCob.Checked then
+  begin
+  	 pnCepCob.ParentBackground := False;
+	 pnCepCob.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCepCob.ParentBackground := True;
+  	 pnCepCob.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (mkCepCob.CanFocus) then
+  	mkCepCob.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCidadeClick(Sender: TObject);
+begin
+  inherited;
+  EdCodCidade.Enabled := ckCidade.Checked;
+  DBLCidade.Enabled := ckCidade.Checked;
+  if ckCidade.Checked then
+  begin
+  	 pnCidade.ParentBackground := False;
+	 pnCidade.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCidade.ParentBackground := True;
+  	 pnCidade.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodCidade.CanFocus) then
+  	EdCodCidade.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCidadeCobClick(Sender: TObject);
+begin
+  inherited;
+  EdCodCidadeCob.Enabled := ckCidadeCob.Checked;
+  DBLCidadeCob.Enabled := ckCidadeCob.Checked;
+  if ckCidadeCob.Checked then
+  begin
+  	 pnCidadeCob.ParentBackground := False;
+	 pnCidadeCob.Color := clYellow;
+  end
+  else
+  begin
+  	 pnCidadeCob.ParentBackground := True;
+  	 pnCidadeCob.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodCidadeCob.CanFocus) then
+  	EdCodCidadeCob.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckClienteEmissaoClick(Sender: TObject);
+begin
+  inherited;
+  EdCodClienteEmissao.Enabled := ckClienteEmissao.Checked;
+  if ckClienteEmissao.Checked then
+  begin
+  	 pnClienteEmissao.ParentBackground := False;
+	 pnClienteEmissao.Color := clYellow;
+  end
+  else
+  begin
+  	 pnClienteEmissao.ParentBackground := True;
+  	 pnClienteEmissao.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodClienteEmissao.CanFocus) then
+  	EdCodClienteEmissao.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCondPagPrestIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCondPagPrestIncluir.Enabled := ckCondPagPrestIncluir.Checked;
+  btAllCondPagPrestIncluir.Enabled := ckCondPagPrestIncluir.Checked;
+  btUnAllCondPagPrestIncluir.Enabled := ckCondPagPrestIncluir.Checked;
+  if ckCondPagPrestIncluir.Checked then
+  begin
+  	 pnCondPagPrestIncluir.ParentBackground := False;
+	 pnCondPagPrestIncluir.Color := clYellow;
+
+    DBGCondPagPrestIncluir.Color := clWindow;
+    DBGCondPagPrestIncluir.Options := DBGCondPagPrestIncluir.Options + [dgTitles];
+    DBGCondPagPrestIncluir.Options := DBGCondPagPrestIncluir.Options + [dgIndicator];
+
+    DBGCondPagPrestIncluir.OnDrawColumnCell := DBGCondPagPrestIncluirDrawColumnCell;
+    for I := 0 to DBGCondPagPrestIncluir.Columns.Count - 1 do
+      if DBGCondPagPrestIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCondPagPrestIncluir.Columns[I].Visible := True;
+    try
+      DBGCondPagPrestIncluir.DataSource.DataSet.DisableControls;
+      DBGCondPagPrestIncluir.DataSource.DataSet.First;
+      while not DBGCondPagPrestIncluir.DataSource.DataSet.Eof do
+        DBGCondPagPrestIncluir.DataSource.DataSet.Next;
+    finally
+      DBGCondPagPrestIncluir.DataSource.DataSet.First;
+      DBGCondPagPrestIncluir.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCondPagPrestIncluir.ParentBackground := True;
+  	 pnCondPagPrestIncluir.Color := clBtnFace;
+
+    DBGCondPagPrestIncluir.FixedColor := clBtnFace;
+    DBGCondPagPrestIncluir.Color := clBtnFace;
+    DBGCondPagPrestIncluir.Options := DBGCondPagPrestIncluir.Options - [dgTitles];
+    DBGCondPagPrestIncluir.Options := DBGCondPagPrestIncluir.Options - [dgIndicator];
+
+    DBGCondPagPrestIncluir.OnDrawColumnCell := nil;
+    for I := 0 to DBGCondPagPrestIncluir.Columns.Count - 1 do
+      if DBGCondPagPrestIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCondPagPrestIncluir.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCondPagPrestIncluir.CanFocus) then
+  	DBGCondPagPrestIncluir.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCondPagPrestRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCondPagPrestRemover.Enabled := ckCondPagPrestRemover.Checked;
+  btAllCondPagPrestRemover.Enabled := ckCondPagPrestRemover.Checked;
+  btUnAllCondPagPrestRemover.Enabled := ckCondPagPrestRemover.Checked;
+  if ckCondPagPrestRemover.Checked then
+  begin
+  	 pnCondPagPrestRemover.ParentBackground := False;
+	 pnCondPagPrestRemover.Color := clYellow;
+
+    DBGCondPagPrestRemover.Color := clWindow;
+    DBGCondPagPrestRemover.Options := DBGCondPagPrestRemover.Options + [dgTitles];
+    DBGCondPagPrestRemover.Options := DBGCondPagPrestRemover.Options + [dgIndicator];
+
+    DBGCondPagPrestRemover.OnDrawColumnCell := DBGCondPagPrestRemoverDrawColumnCell;
+    for I := 0 to DBGCondPagPrestRemover.Columns.Count - 1 do
+      if DBGCondPagPrestRemover.Columns[I].FieldName = 'SEL' then
+        DBGCondPagPrestRemover.Columns[I].Visible := True;
+    try
+      DBGCondPagPrestRemover.DataSource.DataSet.DisableControls;
+      DBGCondPagPrestRemover.DataSource.DataSet.First;
+      while not DBGCondPagPrestRemover.DataSource.DataSet.Eof do
+        DBGCondPagPrestRemover.DataSource.DataSet.Next;
+    finally
+      DBGCondPagPrestRemover.DataSource.DataSet.First;
+      DBGCondPagPrestRemover.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCondPagPrestRemover.ParentBackground := True;
+  	 pnCondPagPrestRemover.Color := clBtnFace;
+
+    DBGCondPagPrestRemover.FixedColor := clBtnFace;
+    DBGCondPagPrestRemover.Color := clBtnFace;
+    DBGCondPagPrestRemover.Options := DBGCondPagPrestRemover.Options - [dgTitles];
+    DBGCondPagPrestRemover.Options := DBGCondPagPrestRemover.Options - [dgIndicator];
+
+    DBGCondPagPrestRemover.OnDrawColumnCell := nil;
+    for I := 0 to DBGCondPagPrestRemover.Columns.Count - 1 do
+      if DBGCondPagPrestRemover.Columns[I].FieldName = 'SEL' then
+        DBGCondPagPrestRemover.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCondPagPrestRemover.CanFocus) then
+  	DBGCondPagPrestRemover.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCondPagVndIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCondPagVndIncluir.Enabled := ckCondPagVndIncluir.Checked;
+  btAllCondPagVndIncluir.Enabled := ckCondPagVndIncluir.Checked;
+  btUnAllCondPagVndIncluir.Enabled := ckCondPagVndIncluir.Checked;
+  if ckCondPagVndIncluir.Checked then
+  begin
+  	 pnCondPagVndIncluir.ParentBackground := False;
+	 pnCondPagVndIncluir.Color := clYellow;
+
+    DBGCondPagVndIncluir.Color := clWindow;
+    DBGCondPagVndIncluir.Options := DBGCondPagVndIncluir.Options + [dgTitles];
+    DBGCondPagVndIncluir.Options := DBGCondPagVndIncluir.Options + [dgIndicator];
+
+    DBGCondPagVndIncluir.OnDrawColumnCell := DBGCondPagVndIncluirDrawColumnCell;
+    for I := 0 to DBGCondPagVndIncluir.Columns.Count - 1 do
+      if DBGCondPagVndIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCondPagVndIncluir.Columns[I].Visible := True;
+    try
+      DBGCondPagVndIncluir.DataSource.DataSet.DisableControls;
+      DBGCondPagVndIncluir.DataSource.DataSet.First;
+      while not DBGCondPagVndIncluir.DataSource.DataSet.Eof do
+        DBGCondPagVndIncluir.DataSource.DataSet.Next;
+    finally
+      DBGCondPagVndIncluir.DataSource.DataSet.First;
+      DBGCondPagVndIncluir.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCondPagVndIncluir.ParentBackground := True;
+  	 pnCondPagVndIncluir.Color := clBtnFace;
+
+    DBGCondPagVndIncluir.FixedColor := clBtnFace;
+    DBGCondPagVndIncluir.Color := clBtnFace;
+    DBGCondPagVndIncluir.Options := DBGCondPagVndIncluir.Options - [dgTitles];
+    DBGCondPagVndIncluir.Options := DBGCondPagVndIncluir.Options - [dgIndicator];
+
+    DBGCondPagVndIncluir.OnDrawColumnCell := nil;
+    for I := 0 to DBGCondPagVndIncluir.Columns.Count - 1 do
+      if DBGCondPagVndIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCondPagVndIncluir.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCondPagVndIncluir.CanFocus) then
+  	DBGCondPagVndIncluir.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCondPagVndRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCondPagVndRemover.Enabled := ckCondPagVndRemover.Checked;
+  btAllCondPagVndRemover.Enabled := ckCondPagVndRemover.Checked;
+  btUnAllCondPagVndRemover.Enabled := ckCondPagVndRemover.Checked;
+  if ckCondPagVndRemover.Checked then
+  begin
+  	 pnCondPagVndRemover.ParentBackground := False;
+	 pnCondPagVndRemover.Color := clYellow;
+
+    DBGCondPagVndRemover.Color := clWindow;
+    DBGCondPagVndRemover.Options := DBGCondPagVndRemover.Options + [dgTitles];
+    DBGCondPagVndRemover.Options := DBGCondPagVndRemover.Options + [dgIndicator];
+
+    DBGCondPagVndRemover.OnDrawColumnCell := DBGCondPagVndRemoverDrawColumnCell;
+    for I := 0 to DBGCondPagVndRemover.Columns.Count - 1 do
+      if DBGCondPagVndRemover.Columns[I].FieldName = 'SEL' then
+        DBGCondPagVndRemover.Columns[I].Visible := True;
+    try
+      DBGCondPagVndRemover.DataSource.DataSet.DisableControls;
+      DBGCondPagVndRemover.DataSource.DataSet.First;
+      while not DBGCondPagVndRemover.DataSource.DataSet.Eof do
+        DBGCondPagVndRemover.DataSource.DataSet.Next;
+    finally
+      DBGCondPagVndRemover.DataSource.DataSet.First;
+      DBGCondPagVndRemover.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCondPagVndRemover.ParentBackground := True;
+  	 pnCondPagVndRemover.Color := clBtnFace;
+
+    DBGCondPagVndRemover.FixedColor := clBtnFace;
+    DBGCondPagVndRemover.Color := clBtnFace;
+    DBGCondPagVndRemover.Options := DBGCondPagVndRemover.Options - [dgTitles];
+    DBGCondPagVndRemover.Options := DBGCondPagVndRemover.Options - [dgIndicator];
+
+    DBGCondPagVndRemover.OnDrawColumnCell := nil;
+    for I := 0 to DBGCondPagVndRemover.Columns.Count - 1 do
+      if DBGCondPagVndRemover.Columns[I].FieldName = 'SEL' then
+        DBGCondPagVndRemover.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCondPagVndRemover.CanFocus) then
+  	DBGCondPagVndRemover.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckConsumidorFinalClick(Sender: TObject);
+begin
+  inherited;
+  cbConsumidorFinal.Enabled := ckConsumidorFinal.Checked;
+  if ckConsumidorFinal.Checked then
+  begin
+  	 pnConsumidorFinal.ParentBackground := False;
+	 pnConsumidorFinal.Color := clYellow;
+  end
+  else
+  begin
+  	 pnConsumidorFinal.ParentBackground := True;
+  	 pnConsumidorFinal.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbConsumidorFinal.CanFocus) then
+  	cbConsumidorFinal.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCtrlFpIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCtrlFpIncluir.Enabled := ckCtrlFpIncluir.Checked;
+  btAllCtrlFpIncluir.Enabled := ckCtrlFpIncluir.Checked;
+  btUnAllCtrlFpIncluir.Enabled := ckCtrlFpIncluir.Checked;
+  if ckCtrlFpIncluir.Checked then
+  begin
+  	 pnCtrlFpIncluir.ParentBackground := False;
+	 pnCtrlFpIncluir.Color := clYellow;
+
+    DBGCtrlFpIncluir.Color := clWindow;
+    DBGCtrlFpIncluir.Options := DBGCtrlFpIncluir.Options + [dgTitles];
+    DBGCtrlFpIncluir.Options := DBGCtrlFpIncluir.Options + [dgIndicator];
+
+    DBGCtrlFpIncluir.OnDrawColumnCell := DBGCtrlFpIncluirDrawColumnCell;
+    for I := 0 to DBGCtrlFpIncluir.Columns.Count - 1 do
+      if DBGCtrlFpIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCtrlFpIncluir.Columns[I].Visible := True;
+    try
+      DBGCtrlFpIncluir.DataSource.DataSet.DisableControls;
+      DBGCtrlFpIncluir.DataSource.DataSet.First;
+      while not DBGCtrlFpIncluir.DataSource.DataSet.Eof do
+        DBGCtrlFpIncluir.DataSource.DataSet.Next;
+    finally
+      DBGCtrlFpIncluir.DataSource.DataSet.First;
+      DBGCtrlFpIncluir.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCtrlFpIncluir.ParentBackground := True;
+  	 pnCtrlFpIncluir.Color := clBtnFace;
+
+    DBGCtrlFpIncluir.FixedColor := clBtnFace;
+    DBGCtrlFpIncluir.Color := clBtnFace;
+    DBGCtrlFpIncluir.Options := DBGCtrlFpIncluir.Options - [dgTitles];
+    DBGCtrlFpIncluir.Options := DBGCtrlFpIncluir.Options - [dgIndicator];
+
+    DBGCtrlFpIncluir.OnDrawColumnCell := nil;
+    for I := 0 to DBGCtrlFpIncluir.Columns.Count - 1 do
+      if DBGCtrlFpIncluir.Columns[I].FieldName = 'SEL' then
+        DBGCtrlFpIncluir.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCtrlFpIncluir.CanFocus) then
+  	DBGCtrlFpIncluir.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckCtrlFpRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  DBGCtrlFpRemover.Enabled := ckCtrlFpRemover.Checked;
+  btAllCtrlFpRemover.Enabled := ckCtrlFpRemover.Checked;
+  btUnAllCtrlFpRemover.Enabled := ckCtrlFpRemover.Checked;
+  if ckCtrlFpRemover.Checked then
+  begin
+  	 pnCtrlFpRemover.ParentBackground := False;
+	 pnCtrlFpRemover.Color := clYellow;
+
+    DBGCtrlFpRemover.Color := clWindow;
+    DBGCtrlFpRemover.Options := DBGCtrlFpRemover.Options + [dgTitles];
+    DBGCtrlFpRemover.Options := DBGCtrlFpRemover.Options + [dgIndicator];
+
+    DBGCtrlFpRemover.OnDrawColumnCell := DBGCtrlFpRemoverDrawColumnCell;
+    for I := 0 to DBGCtrlFpRemover.Columns.Count - 1 do
+      if DBGCtrlFpRemover.Columns[I].FieldName = 'SEL' then
+        DBGCtrlFpRemover.Columns[I].Visible := True;
+    try
+      DBGCtrlFpRemover.DataSource.DataSet.DisableControls;
+      DBGCtrlFpRemover.DataSource.DataSet.First;
+      while not DBGCtrlFpRemover.DataSource.DataSet.Eof do
+        DBGCtrlFpRemover.DataSource.DataSet.Next;
+    finally
+      DBGCtrlFpRemover.DataSource.DataSet.First;
+      DBGCtrlFpRemover.DataSource.DataSet.EnableControls;
+    end;
+  end
+  else
+  begin
+  	 pnCtrlFpRemover.ParentBackground := True;
+  	 pnCtrlFpRemover.Color := clBtnFace;
+
+    DBGCtrlFpRemover.FixedColor := clBtnFace;
+    DBGCtrlFpRemover.Color := clBtnFace;
+    DBGCtrlFpRemover.Options := DBGCtrlFpRemover.Options - [dgTitles];
+    DBGCtrlFpRemover.Options := DBGCtrlFpRemover.Options - [dgIndicator];
+
+    DBGCtrlFpRemover.OnDrawColumnCell := nil;
+    for I := 0 to DBGCtrlFpRemover.Columns.Count - 1 do
+      if DBGCtrlFpRemover.Columns[I].FieldName = 'SEL' then
+        DBGCtrlFpRemover.Columns[I].Visible := False;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBGCtrlFpRemover.CanFocus) then
+  	DBGCtrlFpRemover.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckDesnegClienteQuitarClick(Sender: TObject);
+begin
+  inherited;
+  cbDesnegClienteQuitar.Enabled := ckDesnegClienteQuitar.Checked;
+  if ckDesnegClienteQuitar.Checked then
+  begin
+  	 pnDesnegClienteQuitar.ParentBackground := False;
+	 pnDesnegClienteQuitar.Color := clYellow;
+  end
+  else
+  begin
+  	 pnDesnegClienteQuitar.ParentBackground := True;
+  	 pnDesnegClienteQuitar.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbDesnegClienteQuitar.CanFocus) then
+  	cbDesnegClienteQuitar.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckDiasAcompanhamentoClick(Sender: TObject);
+begin
+  inherited;
+  EdDiasAcompanhamento.Enabled := ckDiasAcompanhamento.Checked;
+  if ckDiasAcompanhamento.Checked then
+  begin
+  	 pnDiasAcompanhamento.ParentBackground := False;
+	 pnDiasAcompanhamento.Color := clYellow;
+  end
+  else
+  begin
+  	 pnDiasAcompanhamento.ParentBackground := True;
+  	 pnDiasAcompanhamento.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdDiasAcompanhamento.CanFocus) then
+  	EdDiasAcompanhamento.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckDiasVencConvenioClick(Sender: TObject);
+begin
+  inherited;
+  EdDiasVencConvenio.Enabled := ckDiasVencConvenio.Checked;
+  if ckDiasVencConvenio.Checked then
+  begin
+  	 pnDiasVencConvenio.ParentBackground := False;
+	 pnDiasVencConvenio.Color := clYellow;
+  end
+  else
+  begin
+  	 pnDiasVencConvenio.ParentBackground := True;
+  	 pnDiasVencConvenio.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdDiasVencConvenio.CanFocus) then
+  	EdDiasVencConvenio.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckEstadoClick(Sender: TObject);
+begin
+  inherited;
+  EdCodEstado.Enabled := ckEstado.Checked;
+  DBLEstado.Enabled := ckEstado.Checked;
+  if ckEstado.Checked then
+  begin
+  	 pnEstado.ParentBackground := False;
+	 pnEstado.Color := clYellow;
+  end
+  else
+  begin
+  	 pnEstado.ParentBackground := True;
+  	 pnEstado.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodEstado.CanFocus) then
+  	EdCodEstado.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckEstadoCobClick(Sender: TObject);
+begin
+  inherited;
+  EdCodEstadoCob.Enabled := ckEstadoCob.Checked;
+  DBLEstadoCob.Enabled := ckEstadoCob.Checked;
+  if ckEstadoCob.Checked then
+  begin
+  	 pnEstadoCob.ParentBackground := False;
+	 pnEstadoCob.Color := clYellow;
+  end
+  else
+  begin
+  	 pnEstadoCob.ParentBackground := True;
+  	 pnEstadoCob.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodEstadoCob.CanFocus) then
+  	EdCodEstadoCob.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckFinalidadeEspecificaClick(Sender: TObject);
+begin
+  inherited;
+  DBLFinalidadeEspecifica.Enabled := ckFinalidadeEspecifica.Checked;
+  if ckFinalidadeEspecifica.Checked then
+  begin
+  	 pnFinalidadeEspecifica.ParentBackground := False;
+	 pnFinalidadeEspecifica.Color := clYellow;
+  end
+  else
+  begin
+  	 pnFinalidadeEspecifica.ParentBackground := True;
+  	 pnFinalidadeEspecifica.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLFinalidadeEspecifica.CanFocus) then
+  	DBLFinalidadeEspecifica.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckGerarPontosClick(Sender: TObject);
+begin
+  inherited;
+  cbGerarPontos.Enabled := ckGerarPontos.Checked;
+  if ckGerarPontos.Checked then
+  begin
+  	 pnGerarPontos.ParentBackground := False;
+	 pnGerarPontos.Color := clYellow;
+  end
+  else
+  begin
+  	 pnGerarPontos.ParentBackground := True;
+  	 pnGerarPontos.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbGerarPontos.CanFocus) then
+  	cbGerarPontos.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckIndicadorInscrEstadualClick(Sender: TObject);
+begin
+  inherited;
+  DBLIndicadorInscrEstadual.Enabled := ckIndicadorInscrEstadual.Checked;
+  if ckIndicadorInscrEstadual.Checked then
+  begin
+  	 pnIndicadorInscrEstadual.ParentBackground := False;
+	 pnIndicadorInscrEstadual.Color := clYellow;
+  end
+  else
+  begin
+  	 pnIndicadorInscrEstadual.ParentBackground := True;
+  	 pnIndicadorInscrEstadual.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLIndicadorInscrEstadual.CanFocus) then
+  	DBLIndicadorInscrEstadual.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckIntervDiasContatoClick(Sender: TObject);
+begin
+  inherited;
+  EdIntervDiasContato.Enabled := ckIntervDiasContato.Checked;
+  if ckIntervDiasContato.Checked then
+  begin
+  	 pnIntervDiasContato.ParentBackground := False;
+	 pnIntervDiasContato.Color := clYellow;
+  end
+  else
+  begin
+  	 pnIntervDiasContato.ParentBackground := True;
+  	 pnIntervDiasContato.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdIntervDiasContato.CanFocus) then
+  	EdIntervDiasContato.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckIssqnRetidoClick(Sender: TObject);
+begin
+  inherited;
+  DBLIssqnRetido.Enabled := ckIssqnRetido.Checked;
+  if ckIssqnRetido.Checked then
+  begin
+  	 pnIssqnRetido.ParentBackground := False;
+	 pnIssqnRetido.Color := clYellow;
+  end
+  else
+  begin
+  	 pnIssqnRetido.ParentBackground := True;
+  	 pnIssqnRetido.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLIssqnRetido.CanFocus) then
+  	DBLIssqnRetido.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckLimiteCreditoClick(Sender: TObject);
+begin
+  inherited;
+  EdLimiteCredito.Enabled := ckLimiteCredito.Checked;
+  if ckLimiteCredito.Checked then
+  begin
+  	 pnLimiteCredito.ParentBackground := False;
+	 pnLimiteCredito.Color := clYellow;
+  end
+  else
+  begin
+  	 pnLimiteCredito.ParentBackground := True;
+  	 pnLimiteCredito.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdLimiteCredito.CanFocus) then
+  	EdLimiteCredito.SetFocus;
+end;
+
 procedure TFrmCadClientes.ckLixeiraClick(Sender: TObject);
 begin
   inherited;
@@ -4630,12 +5892,62 @@ begin
   end
   else
   begin
+    if not ckLixeira.Enabled then
+    begin
+      if ckLixeira.Checked then
+      begin
+        SpeedButton2.Hint := 'Excluir registro permanentemente - [CLI005]';
+        btExcluirRegistro.Hint := 'Excluir registro permanentemente - [CLI005]';
+      end
+      else
+      begin
+        SpeedButton2.Hint := 'Enviar para Lixeira - [CLI033]';
+        btExcluirRegistro.Hint := 'Enviar para Lixeira - [CLI033]';
+      end;
+     exit;
+    end;
+
     if ckLixeira.Checked then
-      FrmCadClientes.Caption := 'Manutenção de Clientes e Fornecedores (Lixeira)'
+      SpeedButton2.Hint := 'Excluir registro permanentemente - [CLI005]'
     else
-      FrmCadClientes.Caption := 'Manutenção de Clientes e Fornecedores';
+      SpeedButton2.Hint := 'Enviar para Lixeira - [CLI033]';
+
+    if (PageControl1.ActivePage = tsAlterDadosCliente) then
+    begin
+      if ckLixeira.Checked then
+        FrmCadClientes.Caption := 'Alteração Clientes e Fornecedores em Lote (Lixeira)'
+      else
+        FrmCadClientes.Caption := 'Alteração Clientes e Fornecedores em Lote';
+    end
+    else
+    begin
+      if ckLixeira.Checked then
+        FrmCadClientes.Caption := 'Clientes e Fornecedores (Lixeira)'
+      else
+        FrmCadClientes.Caption := 'Clientes e Fornecedores';
+    end;
   end;
   BitBtn1Click(Sender);
+end;
+
+procedure TFrmCadClientes.ckLocalidadeClick(Sender: TObject);
+begin
+  inherited;
+  EdCodLocalidade.Enabled := ckLocalidade.Checked;
+  DBLLocalidade.Enabled := ckLocalidade.Checked;
+  if ckLocalidade.Checked then
+  begin
+  	 pnLocalidade.ParentBackground := False;
+	 pnLocalidade.Color := clYellow;
+  end
+  else
+  begin
+  	 pnLocalidade.ParentBackground := True;
+  	 pnLocalidade.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodLocalidade.CanFocus) then
+  	EdCodLocalidade.SetFocus;
 end;
 
 procedure TFrmCadClientes.ckMenuLateralClick(Sender: TObject);
@@ -4694,6 +6006,236 @@ begin
       _GravaConfiguracoesBoolean(ckMenuLateral.Name + 'Cl', ckMenuLateral.Checked);
     end;
   end;
+end;
+
+procedure TFrmCadClientes.ckNecessitaAcompanhamentoClick(Sender: TObject);
+begin
+  inherited;
+  cbNecessitaAcompanhamento.Enabled := ckNecessitaAcompanhamento.Checked;
+  if ckNecessitaAcompanhamento.Checked then
+  begin
+  	 pnNecessitaAcompanhamento.ParentBackground := False;
+	 pnNecessitaAcompanhamento.Color := clYellow;
+  end
+  else
+  begin
+  	 pnNecessitaAcompanhamento.ParentBackground := True;
+  	 pnNecessitaAcompanhamento.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbNecessitaAcompanhamento.CanFocus) then
+  	cbNecessitaAcompanhamento.SetFocus;	
+end;
+
+procedure TFrmCadClientes.ckPaisClick(Sender: TObject);
+begin
+  inherited;
+  EdCodPais.Enabled := ckPais.Checked;
+  DBLPais.Enabled := ckPais.Checked;
+  if ckPais.Checked then
+  begin
+  	 pnPais.ParentBackground := False;
+	 pnPais.Color := clYellow;
+  end
+  else
+  begin
+  	 pnPais.ParentBackground := True;
+  	 pnPais.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodPais.CanFocus) then
+  	EdCodPais.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckPercDescClick(Sender: TObject);
+begin
+  inherited;
+  EdPercDesc.Enabled := ckPercDesc.Checked;
+  if ckPercDesc.Checked then
+  begin
+  	 pnPercDesc.ParentBackground := False;
+	 pnPercDesc.Color := clYellow;
+  end
+  else
+  begin
+  	 pnPercDesc.ParentBackground := True;
+  	 pnPercDesc.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdPercDesc.CanFocus) then
+  	EdPercDesc.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckRamoAtividadeClick(Sender: TObject);
+begin
+  inherited;
+  cbRamoAtividade.Enabled := ckRamoAtividade.Checked;
+  if ckRamoAtividade.Checked then
+  begin
+  	 pnRamoAtividade.ParentBackground := False;
+	 pnRamoAtividade.Color := clYellow;
+  end
+  else
+  begin
+  	 pnRamoAtividade.ParentBackground := True;
+  	 pnRamoAtividade.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbRamoAtividade.CanFocus) then
+  	cbRamoAtividade.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckRetencaoFederalNFeClick(Sender: TObject);
+begin
+  inherited;
+  DBLRetencaoFederalNFe.Enabled := ckRetencaoFederalNFe.Checked;
+  if ckRetencaoFederalNFe.Checked then
+  begin
+  	 pnRetencaoFederalNFe.ParentBackground := False;
+	 pnRetencaoFederalNFe.Color := clYellow;
+  end
+  else
+  begin
+  	 pnRetencaoFederalNFe.ParentBackground := True;
+  	 pnRetencaoFederalNFe.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLRetencaoFederalNFe.CanFocus) then
+  	DBLRetencaoFederalNFe.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckRetencaoFederalNFSeClick(Sender: TObject);
+begin
+  inherited;
+  DBLRetencaoFederalNFSe.Enabled := ckRetencaoFederalNFSe.Checked;
+  if ckRetencaoFederalNFSe.Checked then
+  begin
+  	 pnRetencaoFederalNFSe.ParentBackground := False;
+	 pnRetencaoFederalNFSe.Color := clYellow;
+  end
+  else
+  begin
+  	 pnRetencaoFederalNFSe.ParentBackground := True;
+  	 pnRetencaoFederalNFSe.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLRetencaoFederalNFSe.CanFocus) then
+  	DBLRetencaoFederalNFSe.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckTabelaPrecoClick(Sender: TObject);
+begin
+  inherited;
+  EdCodTabelaPreco.Enabled := ckTabelaPreco.Checked;
+  DBLTabelaPreco.Enabled := ckTabelaPreco.Checked;
+  if ckTabelaPreco.Checked then
+  begin
+  	 pnTabelaPreco.ParentBackground := False;
+	 pnTabelaPreco.Color := clYellow;
+  end
+  else
+  begin
+  	 pnTabelaPreco.ParentBackground := True;
+  	 pnTabelaPreco.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (EdCodTabelaPreco.CanFocus) then
+  	EdCodTabelaPreco.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckTipoClienteClick(Sender: TObject);
+begin
+  inherited;
+  cbTipoCliente.Enabled := ckTipoCliente.Checked;
+  if ckTipoCliente.Checked then
+  begin
+  	 pnTipoCliente.ParentBackground := False;
+	 pnTipoCliente.Color := clYellow;
+  end
+  else
+  begin
+  	 pnTipoCliente.ParentBackground := True;
+  	 pnTipoCliente.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbTipoCliente.CanFocus) then
+  	cbTipoCliente.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckTipoObraClick(Sender: TObject);
+begin
+  inherited;
+  DBLTipoObra.Enabled := ckTipoObra.Checked;
+  if ckTipoObra.Checked then
+  begin
+  	 pnTipoObra.ParentBackground := False;
+	 pnTipoObra.Color := clYellow;
+  end
+  else
+  begin
+  	 pnTipoObra.ParentBackground := True;
+  	 pnTipoObra.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (DBLTipoObra.CanFocus) then
+  	DBLTipoObra.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckTipoPrecoVendaClick(Sender: TObject);
+begin
+  inherited;
+  cbTipoPrecoVenda.Enabled := ckTipoPrecoVenda.Checked;
+  if ckTipoPrecoVenda.Checked then
+  begin
+  	 pnTipoPrecoVenda.ParentBackground := False;
+	 pnTipoPrecoVenda.Color := clYellow;
+  end
+  else
+  begin
+  	 pnTipoPrecoVenda.ParentBackground := True;
+  	 pnTipoPrecoVenda.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbTipoPrecoVenda.CanFocus) then
+  	cbTipoPrecoVenda.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckUsarLibFinancClick(Sender: TObject);
+begin
+  inherited;
+  cbUsarLibFinanc.Enabled := ckUsarLibFinanc.Checked;
+  if ckUsarLibFinanc.Checked then
+  begin
+  	 pnUsarLibFinanc.ParentBackground := False;
+	 pnUsarLibFinanc.Color := clYellow;
+  end
+  else
+  begin
+  	 pnUsarLibFinanc.ParentBackground := True;
+  	 pnUsarLibFinanc.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbUsarLibFinanc.CanFocus) then
+  	cbUsarLibFinanc.SetFocus;
+end;
+
+procedure TFrmCadClientes.ckVndAcimaLimiteCredClick(Sender: TObject);
+begin
+  inherited;
+  cbVndAcimaLimiteCred.Enabled := ckVndAcimaLimiteCred.Checked;
+  if ckVndAcimaLimiteCred.Checked then
+  begin
+  	 pnVndAcimaLimiteCred.ParentBackground := False;
+	 pnVndAcimaLimiteCred.Color := clYellow;
+  end
+  else
+  begin
+  	 pnVndAcimaLimiteCred.ParentBackground := True;
+  	 pnVndAcimaLimiteCred.Color := clBtnFace;
+  end;
+
+  if (Self.Enabled) and (Self.Visible) and (cbVndAcimaLimiteCred.CanFocus) then
+  	cbVndAcimaLimiteCred.SetFocus;
 end;
 
 procedure TFrmCadClientes.cliente_enddoc_scroll_rotas;
@@ -6327,6 +7869,26 @@ begin
   //   DBLookupComboBox10.SetFocus;
 end;
 
+procedure TFrmCadClientes.DBEdit63KeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+//    if vDadosIni.PesqPros('CLI012', 'PESQUISAR', '', 'COLABORADOR', '', Cliente.buscas, true) then
+//    begin
+      try
+        Screen.Cursor := crHourGlass;
+        vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CONTADOR');
+        if vDadosIni.vPesquisa <> '' then
+          Cliente.dataSet.FieldByName('COD_CONTADOR').asinteger := strtoint(vDadosIni.vPesquisa);
+      finally
+        Screen.Cursor := crDefault;
+      end;
+//    end;
+  end;
+end;
+
 procedure TFrmCadClientes.DBEdit65Exit(Sender: TObject);
 begin
   inherited;
@@ -6675,6 +8237,19 @@ begin
     end
 end;
 
+procedure TFrmCadClientes.DBEdit90KeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    vDadosIni.vPesquisa := Trim(vDadosIni.pesquisaRapida('PAISES'));
+    if vDadosIni.vPesquisa <> '' then
+      if Cliente.dataSet.State in [dsInsert, dsEdit] then
+        Cliente.dataSet.FieldByName('COD_PAIS').AsString := vDadosIni.vPesquisa;
+  end
+end;
+
 procedure TFrmCadClientes.DBEdit91KeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
@@ -6684,7 +8259,7 @@ begin
     vDadosIni.vPesquisa := Trim(vDadosIni.pesquisaRapida('LOCALIDADE'));
     if vDadosIni.vPesquisa <> '' then
       if Cliente.dataSet.State in [dsInsert, dsEdit] then
-        Cliente.dataSet.FieldByName('cod_localidade').AsString := vDadosIni.vPesquisa;
+        Cliente.dataSet.FieldByName('COD_LOCALIDADE').AsString := vDadosIni.vPesquisa;
   end
   else if Key = VK_F4 then
   begin
@@ -6694,7 +8269,7 @@ begin
       if Cliente.dataSet.State in [dsInsert, dsEdit] then
       begin
         Cliente.vLocal._abreLocalidades;
-        Cliente.dataSet.FieldByName('cod_localidade').AsString := vDadosIni.vPesquisa;
+        Cliente.dataSet.FieldByName('COD_LOCALIDADE').AsString := vDadosIni.vPesquisa;
       end;
   end;
 end;
@@ -6758,6 +8333,408 @@ begin
 
     end;
 
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestIncluirCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCondPagPrestIncluir.DataSource.DataSet.Edit;
+    if DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagPrestIncluir.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestIncluirDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestIncluirKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCondPagPrestIncluir.DataSource.DataSet.Edit;
+    if DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagPrestIncluir.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestRemoverCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCondPagPrestRemover.DataSource.DataSet.Edit;
+    if DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagPrestRemover.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestRemoverDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagPrestRemoverKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCondPagPrestRemover.DataSource.DataSet.Edit;
+    if DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagPrestRemover.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndIncluirCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCondPagVndIncluir.DataSource.DataSet.Edit;
+    if DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagVndIncluir.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndIncluirDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndIncluirKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCondPagVndIncluir.DataSource.DataSet.Edit;
+    if DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagVndIncluir.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndRemoverCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCondPagVndRemover.DataSource.DataSet.Edit;
+    if DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagVndRemover.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndRemoverDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCondPagVndRemoverKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCondPagVndRemover.DataSource.DataSet.Edit;
+    if DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCondPagVndRemover.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpIncluirCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCtrlFpIncluir.DataSource.DataSet.Edit;
+    if DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCtrlFpIncluir.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpIncluirDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpIncluirKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCtrlFpIncluir.DataSource.DataSet.Edit;
+    if DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCtrlFpIncluir.DataSource.DataSet.Post;  
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpRemoverCellClick(Column: TColumn);
+begin
+  inherited;
+  if Column.FieldName = 'SEL' then
+  begin
+    DBGCtrlFpRemover.DataSource.DataSet.Edit;
+    if DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCtrlFpRemover.DataSource.DataSet.Post;
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpRemoverDrawColumnCell(Sender: TObject;
+  const Rect: TRect; DataCol: Integer; Column: TColumn; State: TGridDrawState);
+var
+  Check: Integer;
+  R: TRect;
+begin
+  if TDBGrid(sender).DataSource.dataSet.FieldByName('SEL').AsString = 'S' then
+    if (gdFocused in State) then
+    begin
+      TDBGrid(sender).canvas.brush.color := clWindow;
+      TDBGrid(sender).canvas.Font.color := clWindowText;
+    end
+    else
+    begin
+      TDBGrid(sender).canvas.brush.color := clHighlight;
+      TDBGrid(sender).canvas.Font.color := clWhite;
+    end;
+  TDBGrid(sender).DefaultDrawColumnCell(rect, DataCol, Column, State);
+
+  if Column.FieldName = 'SEL' then
+  begin
+    if Column.Index <> 0 then
+      Column.Index := 0;
+    if Column.Width <> 18 then
+      Column.Width := 18;
+
+    TDBGrid(sender).Canvas.FillRect(Rect);
+    Check := 0;
+    if Column.Field.AsString = 'S' then
+      Check := DFCS_CHECKED
+    else
+      Check := 0;
+    R := Rect;
+    InflateRect(R, 2, 0); //Diminue o tamanho do CheckBox
+    DrawFrameControl(TDBGrid(sender).Canvas.Handle, R, DFC_BUTTON, DFCS_BUTTONCHECK or Check);
+  end;
+end;
+
+procedure TFrmCadClientes.DBGCtrlFpRemoverKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_SPACE then
+  begin
+    DBGCtrlFpRemover.DataSource.DataSet.Edit;
+    if DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString = 'S' then
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := ''
+    else
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+    DBGCtrlFpRemover.DataSource.DataSet.Post;  
+  end;
 end;
 
 procedure TFrmCadClientes.DBGrid10KeyDown(Sender: TObject; var Key: Word;
@@ -7513,6 +9490,87 @@ begin
     Cliente.vContaCorrenteCli.marcarDesmarcaLinha(Cliente.vContaCorrenteCli.vRegrasValeTrocaProgFid.fTempValeTroca);
 end;
 
+procedure TFrmCadClientes.DBLBairroCobExit(Sender: TObject);
+begin
+  inherited;
+  if DBLBairroCob.KeyValue = null then
+  	 EdCodBairroCob.AsValue := 0
+  else
+	 EdCodBairroCob.AsValue := DBLBairroCob.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLBairroExit(Sender: TObject);
+begin
+  inherited;
+  if DBLBairro.KeyValue = null then
+  	 EdCodBairro.AsValue := 0
+  else
+	 EdCodBairro.AsValue := DBLBairro.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLCarteiraContadorExit(Sender: TObject);
+begin
+  inherited;
+  if DBLCarteiraContador.KeyValue = null then
+  	 EdCodCarteiraContador.AsValue := 0
+  else
+	 EdCodCarteiraContador.AsValue := DBLCarteiraContador.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLCarteiraVendedorExit(Sender: TObject);
+begin
+  inherited;
+  if DBLCarteiraVendedor.KeyValue = null then
+  	 EdCodCarteiraVendedor.AsValue := 0
+  else
+	 EdCodCarteiraVendedor.AsValue := DBLCarteiraVendedor.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLCidadeCobExit(Sender: TObject);
+begin
+  inherited;
+  if DBLCidadeCob.KeyValue = null then
+  	 EdCodCidadeCob.AsValue := 0
+  else
+	 EdCodCidadeCob.AsValue := DBLCidadeCob.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLCidadeExit(Sender: TObject);
+begin
+  inherited;
+  if DBLCidade.KeyValue = null then
+  	 EdCodCidade.AsValue := 0
+  else
+	 EdCodCidade.AsValue := DBLCidade.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLEstadoCobExit(Sender: TObject);
+begin
+  inherited;
+  if DBLEstadoCob.KeyValue = null then
+  	 EdCodEstadoCob.AsValue := 0
+  else
+	 EdCodEstadoCob.AsValue := DBLEstadoCob.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLEstadoExit(Sender: TObject);
+begin
+  inherited;
+  if DBLEstado.KeyValue = null then
+  	 EdCodEstado.AsValue := 0
+  else
+	 EdCodEstado.AsValue := DBLEstado.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLLocalidadeExit(Sender: TObject);
+begin
+  inherited;
+  if DBLLocalidade.KeyValue = null then
+  	 EdCodLocalidade.AsValue := 0
+  else
+	 EdCodLocalidade.AsValue := DBLLocalidade.KeyValue;
+end;
+
 procedure TFrmCadClientes.DBLookupComboBox10Exit(Sender: TObject);
 begin
   inherited;
@@ -7926,10 +9984,28 @@ begin
         	DBEdit16.SetFocus;
 end;
 
+procedure TFrmCadClientes.DBLPaisExit(Sender: TObject);
+begin
+  inherited;
+  if DBLPais.KeyValue = null then
+  	 EdCodPais.AsValue := 0
+  else
+	 EdCodPais.AsValue := DBLPais.KeyValue;
+end;
+
+procedure TFrmCadClientes.DBLTabelaPrecoExit(Sender: TObject);
+begin
+  inherited;
+  if DBLTabelaPreco.KeyValue = null then
+  	 EdCodTabelaPreco.AsValue := 0
+  else
+	 EdCodTabelaPreco.AsValue := DBLTabelaPreco.KeyValue;
+end;
+
 procedure TFrmCadClientes.DesmarcarTodosClientesClick(Sender: TObject);
 begin
   inherited;
-	try
+  try
     Screen.Cursor := crHourGlass;
     DBGrid1.Visible := false;
     Cliente._desmarcarTodos;
@@ -7951,6 +10027,490 @@ procedure TFrmCadClientes.DtFotosCliDataChange(Sender: TObject; Field: TField);
 begin
   inherited;
  Cliente._recuperarFotoCliente;
+end;
+
+procedure TFrmCadClientes.EdCodBairroCobExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLBairroCob.KeyValue := EdCodBairroCob.AsInteger;
+
+  if EdCodBairroCob.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarBairro(EdCodBairroCob.AsInteger) then
+  begin
+    Application.MessageBox('Bairro Cobrança não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodBairroCob.CanFocus) then
+    	EdCodBairroCob.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodBairroCobKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreBairrosC;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('BAIRROS');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodBairroCob.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLBairroCob.CanFocus) then
+          DBLBairroCob.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodBairroExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLBairro.KeyValue := EdCodBairro.AsInteger;
+
+  if EdCodBairro.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarBairro(EdCodBairro.AsInteger) then
+  begin
+    Application.MessageBox('Bairro não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodBairro.CanFocus) then
+    	EdCodBairro.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodBairroKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreBairros;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('BAIRROS');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodBairro.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLBairro.CanFocus) then
+          DBLBairro.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCarteiraContadorExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLCarteiraContador.KeyValue := EdCodCarteiraContador.AsInteger;
+
+  if EdCodCarteiraContador.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarContador(EdCodCarteiraContador.AsInteger) then
+  begin
+    Application.MessageBox('Contador não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodCarteiraContador.CanFocus) then
+    	EdCodCarteiraContador.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCarteiraContadorKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CONTADOR');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodCarteiraContador.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLCarteiraContador.CanFocus) then
+          DBLCarteiraContador.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCarteiraVendedorExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLCarteiraVendedor.KeyValue := EdCodCarteiraVendedor.AsInteger;
+
+  if EdCodCarteiraVendedor.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarVendedor(EdCodCarteiraVendedor.AsInteger) then
+  begin
+    Application.MessageBox('Vendedor não encontrado ou se encontra na lixeira ou colaborador não é vendedor', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodCarteiraVendedor.CanFocus) then
+    	EdCodCarteiraVendedor.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCarteiraVendedorKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('COLABORADOR');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodCarteiraVendedor.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLCarteiraVendedor.CanFocus) then
+          DBLCarteiraVendedor.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCidadeCobExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLCidadeCob.KeyValue := EdCodCidadeCob.AsInteger;
+
+  if EdCodCidadeCob.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarCidade(EdCodCidadeCob.AsInteger) then
+  begin
+    Application.MessageBox('Cidade Cobrança não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodCidadeCob.CanFocus) then
+    	EdCodCidadeCob.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCidadeCobKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreCidadesC;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CIDADES');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodCidadeCob.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLCidadeCob.CanFocus) then
+          DBLCidadeCob.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCidadeExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLCidade.KeyValue := EdCodCidade.AsInteger;
+
+  if EdCodCidade.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarCidade(EdCodCidade.AsInteger) then
+  begin
+    Application.MessageBox('Cidade não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodCidade.CanFocus) then
+    	EdCodCidade.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodCidadeKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreCidades;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CIDADES');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodCidade.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLCidade.CanFocus) then
+          DBLCidade.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodClienteEmissaoExit(Sender: TObject);
+begin
+  inherited;
+  lbSClienteEmissao.Caption := Cliente.ChangeClienteFaturamento(Trunc(EdCodClienteEmissao.AsValue));
+end;
+
+procedure TFrmCadClientes.EdCodClienteEmissaoKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+var
+  iCod: Integer;
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CLIENTES');
+
+    if TryStrToInt(vDadosIni.vPesquisa, iCod) then
+    begin
+      lbSClienteEmissao.Caption := Cliente.ChangeClienteFaturamento(iCod);
+
+      EdCodClienteEmissao.AsValue := iCod;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodEstadoCobExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLEstadoCob.KeyValue := EdCodEstadoCob.AsInteger;
+
+  if EdCodEstadoCob.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarEstado(EdCodEstadoCob.AsInteger) then
+  begin
+    Application.MessageBox('Estado Cobrança não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodEstadoCob.CanFocus) then
+    	EdCodEstadoCob.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodEstadoCobKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreEstadosC;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('ESTADOS');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodEstadoCob.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLEstadoCob.CanFocus) then
+          DBLEstadoCob.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodEstadoExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLEstado.KeyValue := EdCodEstado.AsInteger;
+
+  if EdCodEstado.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarEstado(EdCodEstado.AsInteger) then
+  begin
+    Application.MessageBox('Estado não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodEstado.CanFocus) then
+    	EdCodEstado.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodEstadoKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.abreEstados;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('ESTADOS');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodEstado.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLEstado.CanFocus) then
+          DBLEstado.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodLocalidadeExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLLocalidade.KeyValue := EdCodLocalidade.AsInteger;
+
+  if EdCodLocalidade.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarLocalidade(EdCodLocalidade.AsInteger) then
+  begin
+    Application.MessageBox('Localidade não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodLocalidade.CanFocus) then
+    	EdCodLocalidade.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodLocalidadeKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      Cliente.vLocal._abreLocalidades;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('LOCALIDADE');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodLocalidade.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLLocalidade.CanFocus) then
+          DBLLocalidade.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodPaisExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLPais.KeyValue := EdCodPais.AsInteger;
+
+  if EdCodPais.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarPais(EdCodPais.AsInteger) then
+  begin
+    Application.MessageBox('País não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodPais.CanFocus) then
+    	EdCodPais.SetFocus;
+    exit;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodPaisKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('PAISES');
+      if vDadosIni.vPesquisa <> '' then
+      begin
+        EdCodPais.AsValue := StrToInt(vDadosIni.vPesquisa);
+        if (Self.Enabled) and (Self.Visible) and (DBLPais.CanFocus) then
+          DBLPais.SetFocus;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
+procedure TFrmCadClientes.EdCodTabelaPrecoExit(Sender: TObject);
+begin
+  inherited;
+  if ((ActiveControl = btnOKAlteracaoEmLote)
+  	or (ActiveControl = btnCancelarAlteracaoEmLote)
+    or (ActiveControl = btSairClienteLote)) then
+    Exit;
+
+  DBLTabelaPreco.KeyValue := EdCodTabelaPreco.AsInteger;
+
+  if EdCodTabelaPreco.AsInteger <= 0 then
+  	exit;
+
+  if not Cliente.BuscarTabPreco(EdCodTabelaPreco.AsInteger) then
+  begin
+    Application.MessageBox('Tabela de Preço não encontrado ou se encontra na lixeira', 'Informação', MB_OK + MB_ICONINFORMATION + MB_DEFBUTTON1);
+    if (Self.Enabled) and (Self.Visible) and (EdCodTabelaPreco.CanFocus) then
+    	EdCodTabelaPreco.SetFocus;
+    exit;
+  end;
 end;
 
 procedure TFrmCadClientes.Edit10Exit(Sender: TObject);
@@ -8273,6 +10833,18 @@ end;
 
 procedure TFrmCadClientes.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
+  if (PageControl1.ActivePage = tsAlterDadosCliente) then
+  begin
+    GroupBox3.Parent := TabSheet2;
+    tsAlterDadosCliente.Parent := Panel52;
+    BitBtn2.Visible := True;
+    BitBtn3.Visible := True;
+    Panel1.Parent := TabSheet2;
+    Panel2.Visible := True;
+    PageControl1.ActivePage := TabSheet2;
+  end;
+
+  TabSheet2.show;
   inherited;
 
   gravaConfiguracoesFormRegistro;
@@ -8328,6 +10900,9 @@ begin
   if Assigned(lkRetFedNFS) then
     lkRetFedNFS.Free;
 
+  if Assigned(lkIndInscrEstad) then
+    lkIndInscrEstad.Free;
+
   Action := caFree;
   FrmCadClientes := nil;
   {if Cliente.dataSet.State = dsInsert then
@@ -8363,6 +10938,24 @@ begin
     end;
   end;}
 
+end;
+
+procedure TFrmCadClientes.FormCloseQuery(Sender: TObject;
+  var CanClose: Boolean);
+var
+  vAlterDadosCli, vAlterDadosLote: boolean;
+begin
+  vAlterDadosCli   := PageControl1.ActivePage = tsAlterDadosCliente;
+  vAlterDadosLote  := PageControl1.ActivePage = tsAlterDadosLote;
+  inherited;
+
+  if vAlterDadosCli then
+    btVoltarDadosClienteClick(Sender)
+  else if vAlterDadosLote then
+  begin
+    btnCancelarAlteracaoEmLoteClick(Sender);
+    btVoltarDadosClienteClick(Sender);
+  end;
 end;
 
 procedure TFrmCadClientes.FormCreate(Sender: TObject);
@@ -8475,6 +11068,8 @@ begin
   tsResgatarVale.TabVisible := false;
   tsConsContaCorrente.TabVisible := false;
   tsIncluirContaCorrente.TabVisible := false;
+  tsAlterDadosCliente.TabVisible := false;
+  tsAlterDadosLote.TabVisible := false;
 
   MenuLateralExibirObservacaoCl.Checked := _LerConfiguracoesRegistroBoolean(MenuLateralExibirObservacaoCl.Name, True);
   MenuLateralExibirObservacaoSpcCl.Checked := _LerConfiguracoesRegistroBoolean(MenuLateralExibirObservacaoSpcCl.Name);
@@ -8739,7 +11334,7 @@ begin
 
     Cliente.dataSet.Edit;
     Cliente.dataset.FieldByName('SEL').AsString := 'S';
-  	Cliente.dataset.Post;
+  	 Cliente.dataset.Post;
 
     vDadosIni.fechaStatusProcessamento;
 
@@ -8831,6 +11426,7 @@ begin
   PageControl4.ActivePage := tsMsgEmail1;
 
   SpeedButton60.Visible := (vDadosIni.vProgFid.vHabilitarProgFid) or (vDadosIni.vCashback.vHabilitarCashback);
+  btSaldoExtrato.Visible := (vDadosIni.vProgFid.vHabilitarProgFid) or (vDadosIni.vCashback.vHabilitarCashback);
 
   BitBtn73.Visible := False;//nao serve pra nada esse botao
 
@@ -8911,9 +11507,9 @@ var
 	I: Integer;
   vListaTmp: TStringList;
 begin
-	if Cliente.cadastroSimplificado then
+  if Cliente.cadastroSimplificado then
   begin
-  	CheckCadSeq_.Checked := false;
+  	 CheckCadSeq_.Checked := false;
     CheckCadSeq_.Enabled := false;
     CheckCadSeq_.visible := false;
     LabelSeq_.Visible := false;
@@ -8958,12 +11554,12 @@ begin
   end
   else
   begin
-  	CheckCadSeq.Checked := false;
+  	 CheckCadSeq.Checked := false;
     CheckCadSeq.Enabled := false;
     CheckCadSeq.visible := false;
     LabelSeq.Visible := false;
 
-  	PageControl1.ActivePage := TabSheet1;
+  	 PageControl1.ActivePage := TabSheet1;
     TabSheet1.Show;
     PageControl3.ActivePage := TabSheet3;
     TabSheet3.TabVisible := true;
@@ -9332,7 +11928,8 @@ begin
   if not Assigned(lk_issretido) then
   begin
     lk_issretido := TDadosLookUp_OOP.create;
-    lk_issretido.setDadosDataSet(['0', '1', '2'], ['N/A - Não se aplica', 'Sim', 'Nao'], nil);
+    lk_issretido.setDadosDataSet(
+      ['0', '1', '2'], ['N/A - Não se aplica', 'Sim', 'Nao'], nil);
   end;
   if not Assigned(lk_tipoobranfse) then
   begin
@@ -9344,13 +11941,23 @@ begin
 
   if not Assigned(lkRetFed) then
     lkRetFed := TDadosLookUp_OOP.create;
-  lkRetFed.setDadosDataSet(['0', '1', '2'], ['Sem retenção', 'Com Retenção(mín R$10)', 'Com Retenção'], nil);
+  lkRetFed.setDadosDataSet(
+    ['0', '1', '2'],
+    ['Sem retenção', 'Com Retenção(mín R$10)', 'Com Retenção'], nil);
   ed_retfed.Hint := 'Retenção dos tributos federais: IR, CSLL, PIS e COFINS para NFe. Algumas retenções são aplicadas apenas quando o valor chega a R$10,00.' +
                     ' Outras podem reter mesmo se o valor for menor que R$10,00';
 
   if not Assigned(lkRetFedNFS) then
     lkRetFedNFS := TDadosLookUp_OOP.create;
-  lkRetFedNFS.setDadosDataSet(['0', '1', '2', '3'], ['Sem retenção', 'Com Retenção do IR', 'Com Retenção PIS, COFINS e CSLL', 'Com Retenção do IR, PIS, COFINS e CSLL'], nil);
+  lkRetFedNFS.setDadosDataSet(
+    ['0', '1', '2', '3'],
+    ['Sem retenção', 'Com Retenção do IR', 'Com Retenção PIS, COFINS e CSLL', 'Com Retenção do IR, PIS, COFINS e CSLL'], nil);
+
+  if not Assigned(lkIndInscrEstad) then
+    lkIndInscrEstad := TDadosLookUp_OOP.create;
+  lkIndInscrEstad.setDadosDataSet(
+    ['1', '2', '3'],
+    ['Contribuinte ICMS', 'Contribuiente isento de inscrição estadual no cadastro contribuiente ICMS', 'Não contribuiente, que pode ou não possuir inscrição estudal no cadastro do contribuiente ICMS'], nil);
 
   with Cliente.SqlOpen('select descricao from ramo_atividade where cod_empresa = %d', [vDadosIni.cod_empresa]) do
   begin
@@ -10163,7 +12770,7 @@ end;
 procedure TFrmCadClientes.SelecionarTodosClienteClick(Sender: TObject);
 begin
   inherited;
-	try
+  try
     Screen.Cursor := crHourGlass;
     DBGrid1.Visible := false;
     Cliente._marcarTodos;
@@ -10251,6 +12858,34 @@ begin
     _GravaConfiguracoesInteger(pnObservacaoCl.Name, vDadosIni.IfThen(pnObservacaoCl.Height < 60, 60, pnObservacaoCl.Height));
     _GravaConfiguracoesInteger(pnObservacaoSpcCl.Name, vDadosIni.IfThen(pnObservacaoSpcCl.Height < 60, 60, pnObservacaoSpcCl.Height));
     _GravaConfiguracoesInteger(pnObservacaoReqOsCl.Name, vDadosIni.IfThen(pnObservacaoReqOsCl.Height < 60, 60, pnObservacaoReqOsCl.Height));
+  end;
+end;
+
+procedure TFrmCadClientes.SpeedBDesmarcarTodosClick(Sender: TObject);
+begin
+  inherited;
+  try
+    Screen.Cursor := crHourGlass;
+    DBGrid1.Visible := false;
+    Cliente._desmarcarTodos;
+
+  finally
+    Screen.Cursor := crDefault;
+    DBGrid1.Visible := true;
+  end;
+end;
+
+procedure TFrmCadClientes.SpeedBSelTodosClick(Sender: TObject);
+begin
+  inherited;
+  try
+    Screen.Cursor := crHourGlass;
+    DBGrid1.Visible := false;
+    Cliente._marcarTodos;
+
+  finally
+    Screen.Cursor := crDefault;
+    DBGrid1.Visible := true;
   end;
 end;
 
@@ -10467,24 +13102,76 @@ begin
     if vDadosIni.PesqPros('CLI007', 'ABRIR A LIXEIRA', '', 'CLIENTES', '', Cliente.buscas, true) then
     begin
       inherited;
-      if not Cliente.AbrirLixeira then
+      if Cliente.AbrirLixeira then
       begin
-        SpeedButton2.Hint := 'Enviar para Lixeira -  [CLI033]';
-        BitBtn3.Visible := true;
-        SpeedButton1.Visible := true;
-        SpeedButton5.Visible := false;
+        SpeedButton2.Hint := 'Excluir registro permanentemente - [CLI005]';
+        btExcluirRegistro.Hint := 'Excluir registro permanentemente - [CLI005]';
+
+        SpeedButton1.Visible := false;
+        SpeedButton5.Visible := true;
+        SpeedButton6.Visible := false;
+        SpeedButton8.Visible := false;
+        SpeedButton7.Visible := false;
+        SpeedButton11.Visible := false;
+        SpeedButton12.Visible := false;
+        SpeedButton23.Visible := false;
+        SpeedButton24.Visible := false;
+        SpeedButton26.Visible := false;
+        SpeedButton36.Visible := false;
+        SpeedButton38.Visible := false;
+        SpeedButton39.Visible := false;
+        SpeedButton40.Visible := false;
+        SpeedButton44.Visible := false;
+        SpeedButton45.Visible := false;
+        SpeedButton54.Visible := false;
+        SpeedButton60.Visible := false;
+        SpeedButton64.Visible := false;
+
+        SpeedButtonCliente2.Visible := false;
+        SpeedButtonCliente.Visible := false;
+        btSituacaoCaixa.Visible := false;
+        btSaldoExtrato.Visible := false;
+        btSincronizarCliente.Visible := false;
+
+        btRestaurarRegistro.Visible := true;
+
         ckLixeira.Enabled := false;
-        ckLixeira.Checked := false;
+        ckLixeira.Checked := true;
         ckLixeira.Enabled := true;
       end
       else
       begin
-        SpeedButton2.Hint := 'Excluir registro permanentemente -  [CLI005]';
-        BitBtn3.Visible := false;
-        SpeedButton1.Visible := false;
-        SpeedButton5.Visible := true;
+        SpeedButton2.Hint := 'Enviar para Lixeira - [CLI033]';
+        btExcluirRegistro.Hint := 'Enviar para Lixeira - [CLI033]';
+
+        SpeedButton1.Visible := true;
+        SpeedButton5.Visible := false;
+        SpeedButton6.Visible := true;
+        SpeedButton8.Visible := true;
+        SpeedButton7.Visible := true;
+        SpeedButton11.Visible := true;
+        SpeedButton12.Visible := true;
+        SpeedButton23.Visible := true;
+        SpeedButton24.Visible := true;
+        SpeedButton26.Visible := true;
+        SpeedButton36.Visible := true;
+        SpeedButton38.Visible := true;
+        SpeedButton39.Visible := true;
+        SpeedButton40.Visible := true;
+        SpeedButton44.Visible := true;
+        SpeedButton45.Visible := true;
+        SpeedButton54.Visible := true;
+        SpeedButton60.Visible := true;
+        SpeedButton64.Visible := true;
+
+        SpeedButtonCliente2.Visible := true;
+        SpeedButtonCliente.Visible := true;
+        btSituacaoCaixa.Visible := true;
+        btSaldoExtrato.Visible := true;
+        btSincronizarCliente.Visible := true;
+
         ckLixeira.Enabled := false;
-        ckLixeira.Checked := true;
+        ckLixeira.Checked := false;
         ckLixeira.Enabled := true;
       end;
 
@@ -10498,9 +13185,9 @@ begin
       else
       begin
         if ckLixeira.Checked then
-          FrmCadClientes.Caption := 'Manutenção de Clientes e Fornecedores (Lixeira)'
+          FrmCadClientes.Caption := 'Clientes e Fornecedores (Lixeira)'
         else
-          FrmCadClientes.Caption := 'Manutenção de Clientes e Fornecedores';
+          FrmCadClientes.Caption := 'Clientes e Fornecedores';
       end;
 
     end;
@@ -10725,6 +13412,34 @@ begin
   end;
 end;
 
+procedure TFrmCadClientes.btVoltarDadosClienteClick(Sender: TObject);
+begin
+  try
+    inherited;
+    ckLixeira.Visible := True;
+    ckLixeira.Checked := False;
+
+    if ckLixeira.Checked then
+      FrmCadClientes.Caption := 'Clientes e Fornecedores (Lixeira)'
+    else
+      FrmCadClientes.Caption := 'Clientes e Fornecedores';
+
+    Panel2.Visible := true;
+
+    GroupBox3.Parent := TabSheet2;
+
+    btVoltarDadosCliente.Parent := Panel52;
+    BitBtn2.Visible := True;
+	 BitBtn3.Visible := True;
+    Panel1.Parent := TabSheet2;
+    PageControl1.ActivePage := TabSheet2;
+    TelaCadastro := 0;
+    Self.fechar  := False;
+  finally
+
+  end;
+end;
+
 procedure TFrmCadClientes.Button1Click(Sender: TObject);
 begin
   vDadosIni.getPontosProgFidelidade(Cliente.vContaCorrenteCli.dataSet.FieldByName('JSONCLASSES').AsString, TreeView1);
@@ -10784,6 +13499,22 @@ begin
     Screen.Cursor := crHourGlass;
     Cliente.vReds._marcarTodos;
   finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TFrmCadClientes.btSincronizarClienteClick(Sender: TObject);
+begin
+  inherited;
+  try
+  	 Screen.Cursor := crHourGlass;
+    FrmCadClientes.Enabled := false;
+    DBGrid1.Visible := false;
+  	 if not Cliente.sincronizaClienteEmLote then
+      exit;
+  finally
+  	 FrmCadClientes.Enabled := true;
+    DBGrid1.Visible := true;
     Screen.Cursor := crDefault;
   end;
 end;
@@ -11095,6 +13826,270 @@ begin
 	  lixeiraVazia(not Cliente.StatusLixeira);
 end;
 
+procedure TFrmCadClientes.btAllCondPagPrestIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagPrestIncluir.DataSource.DataSet.DisableControls;
+    DBGCondPagPrestIncluir.DataSource.DataSet.First;
+    while not DBGCondPagPrestIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagPrestIncluir.DataSource.DataSet.Edit;
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCondPagPrestIncluir.DataSource.DataSet.Post;
+
+      DBGCondPagPrestIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagPrestIncluir.DataSource.DataSet.First;
+    DBGCondPagPrestIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCondPagPrestIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagPrestIncluir.DataSource.DataSet.DisableControls;
+    DBGCondPagPrestIncluir.DataSource.DataSet.First;
+    while not DBGCondPagPrestIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagPrestIncluir.DataSource.DataSet.Edit;
+      DBGCondPagPrestIncluir.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCondPagPrestIncluir.DataSource.DataSet.Post;
+
+      DBGCondPagPrestIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagPrestIncluir.DataSource.DataSet.First;
+    DBGCondPagPrestIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btAllCondPagPrestRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagPrestRemover.DataSource.DataSet.DisableControls;
+    DBGCondPagPrestRemover.DataSource.DataSet.First;
+    while not DBGCondPagPrestRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagPrestRemover.DataSource.DataSet.Edit;
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCondPagPrestRemover.DataSource.DataSet.Post;
+
+      DBGCondPagPrestRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagPrestRemover.DataSource.DataSet.First;
+    DBGCondPagPrestRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCondPagPrestRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagPrestRemover.DataSource.DataSet.DisableControls;
+    DBGCondPagPrestRemover.DataSource.DataSet.First;
+    while not DBGCondPagPrestRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagPrestRemover.DataSource.DataSet.Edit;
+      DBGCondPagPrestRemover.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCondPagPrestRemover.DataSource.DataSet.Post;
+
+      DBGCondPagPrestRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagPrestRemover.DataSource.DataSet.First;
+    DBGCondPagPrestRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btAllCondPagVndIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagVndIncluir.DataSource.DataSet.DisableControls;
+    DBGCondPagVndIncluir.DataSource.DataSet.First;
+    while not DBGCondPagVndIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagVndIncluir.DataSource.DataSet.Edit;
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCondPagVndIncluir.DataSource.DataSet.Post;
+
+      DBGCondPagVndIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagVndIncluir.DataSource.DataSet.First;
+    DBGCondPagVndIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCondPagVndIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagVndIncluir.DataSource.DataSet.DisableControls;
+    DBGCondPagVndIncluir.DataSource.DataSet.First;
+    while not DBGCondPagVndIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagVndIncluir.DataSource.DataSet.Edit;
+      DBGCondPagVndIncluir.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCondPagVndIncluir.DataSource.DataSet.Post;
+
+      DBGCondPagVndIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagVndIncluir.DataSource.DataSet.First;
+    DBGCondPagVndIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btAllCondPagVndRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagVndRemover.DataSource.DataSet.DisableControls;
+    DBGCondPagVndRemover.DataSource.DataSet.First;
+    while not DBGCondPagVndRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagVndRemover.DataSource.DataSet.Edit;
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCondPagVndRemover.DataSource.DataSet.Post;
+
+      DBGCondPagVndRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagVndRemover.DataSource.DataSet.First;
+    DBGCondPagVndRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCondPagVndRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCondPagVndRemover.DataSource.DataSet.DisableControls;
+    DBGCondPagVndRemover.DataSource.DataSet.First;
+    while not DBGCondPagVndRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCondPagVndRemover.DataSource.DataSet.Edit;
+      DBGCondPagVndRemover.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCondPagVndRemover.DataSource.DataSet.Post;
+
+      DBGCondPagVndRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCondPagVndRemover.DataSource.DataSet.First;
+    DBGCondPagVndRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btAllCtrlFpIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCtrlFpIncluir.DataSource.DataSet.DisableControls;
+    DBGCtrlFpIncluir.DataSource.DataSet.First;
+    while not DBGCtrlFpIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCtrlFpIncluir.DataSource.DataSet.Edit;
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCtrlFpIncluir.DataSource.DataSet.Post;
+
+      DBGCtrlFpIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCtrlFpIncluir.DataSource.DataSet.First;
+    DBGCtrlFpIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCtrlFpIncluirClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCtrlFpIncluir.DataSource.DataSet.DisableControls;
+    DBGCtrlFpIncluir.DataSource.DataSet.First;
+    while not DBGCtrlFpIncluir.DataSource.DataSet.Eof do
+    begin
+      DBGCtrlFpIncluir.DataSource.DataSet.Edit;
+      DBGCtrlFpIncluir.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCtrlFpIncluir.DataSource.DataSet.Post;
+
+      DBGCtrlFpIncluir.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCtrlFpIncluir.DataSource.DataSet.First;
+    DBGCtrlFpIncluir.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btAllCtrlFpRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCtrlFpRemover.DataSource.DataSet.DisableControls;
+    DBGCtrlFpRemover.DataSource.DataSet.First;
+    while not DBGCtrlFpRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCtrlFpRemover.DataSource.DataSet.Edit;
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := 'S';
+      DBGCtrlFpRemover.DataSource.DataSet.Post;
+
+      DBGCtrlFpRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCtrlFpRemover.DataSource.DataSet.First;
+    DBGCtrlFpRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
+procedure TFrmCadClientes.btUnAllCtrlFpRemoverClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  inherited;
+  try
+    DBGCtrlFpRemover.DataSource.DataSet.DisableControls;
+    DBGCtrlFpRemover.DataSource.DataSet.First;
+    while not DBGCtrlFpRemover.DataSource.DataSet.Eof do
+    begin
+      DBGCtrlFpRemover.DataSource.DataSet.Edit;
+      DBGCtrlFpRemover.DataSource.DataSet.FieldByName('SEL').AsString := '';
+      DBGCtrlFpRemover.DataSource.DataSet.Post;
+
+      DBGCtrlFpRemover.DataSource.DataSet.Next;
+    end;
+  finally
+    DBGCtrlFpRemover.DataSource.DataSet.First;
+    DBGCtrlFpRemover.DataSource.DataSet.EnableControls;
+  end;
+end;
+
 procedure TFrmCadClientes.btAlterarCupomECClick(Sender: TObject);
 begin
   inherited;
@@ -11306,6 +14301,17 @@ begin
     pn_pnmemo_botoes.Visible := False;
     spSairGrid.Visible       := True;
   end;
+end;
+
+procedure TFrmCadClientes.btnCancelarAlteracaoEmLoteClick(Sender: TObject);
+begin
+  inherited;
+  Cliente.Cancel;
+  Cliente.CancelUpdates;
+  Cliente.RollBackTransacao;
+
+  PageControl1.ActivePage := tsAlterDadosCliente;
+  tsAlterDadosCliente.Show;
 end;
 
 procedure TFrmCadClientes.btnContatoTelefoneAdClick(Sender: TObject);
@@ -11705,6 +14711,235 @@ begin
   vDadosIni.abreForm('Mais dados - Outros', pnDadosPessoais_Outros, [ofAutoSize, ofEscapeExit]);
 end;
 
+procedure TFrmCadClientes.btnOKAlteracaoEmLoteClick(Sender: TObject);
+begin
+  inherited;
+  try
+  	 Screen.Cursor := crHourGlass;
+    FrmCadClientes.Enabled := false;
+    DBGrid1.Visible := false;
+
+    Cliente.vAtualizarCli.vHabCep := ckCep.Checked;
+    Cliente.vAtualizarCli.vHabBairro := ckBairro.Checked;
+    Cliente.vAtualizarCli.vHabCidade := ckCidade.Checked;
+    Cliente.vAtualizarCli.vHabEstado := ckEstado.Checked;
+    Cliente.vAtualizarCli.vHabLocalidade := ckLocalidade.Checked;
+    Cliente.vAtualizarCli.vHabPais := ckPais.Checked;
+
+    Cliente.vAtualizarCli.vHabCepCob := ckCepCob.Checked;
+    Cliente.vAtualizarCli.vHabBairroCob := ckBairroCob.Checked;
+    Cliente.vAtualizarCli.vHabCidadeCob := ckCidadeCob.Checked;
+    Cliente.vAtualizarCli.vHabEstadoCob := ckBairroCob.Checked;
+
+    Cliente.vAtualizarCli.vHabDiasVencConvenio := ckDiasVencConvenio.Checked;
+    Cliente.vAtualizarCli.vHabNecessitaAcompanhamento := ckNecessitaAcompanhamento.Checked;
+    Cliente.vAtualizarCli.vHabDiasAcompanhamento := ckDiasAcompanhamento.Checked;
+    Cliente.vAtualizarCli.vHabCarteiraVendedor := ckCarteiraVendedor.Checked;
+    Cliente.vAtualizarCli.vHabPercDesc := ckPercDesc.Checked;
+    Cliente.vAtualizarCli.vHabCarteiraContador := ckCarteiraContador.Checked;
+    Cliente.vAtualizarCli.vHabTipoClienteVenda := ckTipoCliente.Checked;
+    Cliente.vAtualizarCli.vHabRamoAtividade := ckRamoAtividade.Checked;
+    Cliente.vAtualizarCli.vHabCategoria := ckCategoria.Checked;
+    Cliente.vAtualizarCli.vHabTipoPrecoVenda := ckTipoPrecoVenda.Checked;
+    Cliente.vAtualizarCli.vHabVndAcimaLimCred := ckVndAcimaLimiteCred.Checked;
+    Cliente.vAtualizarCli.vHabTabPreco := ckTabelaPreco.Checked;
+    Cliente.vAtualizarCli.vHabUsarLibFinanc := ckUsarLibFinanc.Checked;
+    Cliente.vAtualizarCli.vHabLimiteCredito := ckLimiteCredito.Checked;
+    Cliente.vAtualizarCli.vHabClienteEmissao := ckClienteEmissao.Checked;
+    Cliente.vAtualizarCli.vHabDesnegClienteQuitar := ckDesnegClienteQuitar.Checked;
+    Cliente.vAtualizarCli.vHabBarrarDesbarrar := ckBarrarDesbarrar.Checked;    
+
+    Cliente.vAtualizarCli.vHabConsumidorFinal := ckConsumidorFinal.Checked;
+    Cliente.vAtualizarCli.vHabIndicadorInscrEstadual := ckIndicadorInscrEstadual.Checked;
+    Cliente.vAtualizarCli.vHabCalcularStNfSaida := ckCalcularStNfSaida.Checked;
+    Cliente.vAtualizarCli.vHabFinalidadeEspecifica := ckFinalidadeEspecifica.Checked;
+    Cliente.vAtualizarCli.vHabRetencaoFederalNFe := ckRetencaoFederalNFe.Checked;
+
+    Cliente.vAtualizarCli.vHabIssqnRetido := ckIssqnRetido.Checked;
+    Cliente.vAtualizarCli.vHabTipoObra := ckTipoObra.Checked;
+    Cliente.vAtualizarCli.vHabRetencaoFederalNFSe := ckRetencaoFederalNFSe.Checked;
+
+    Cliente.vAtualizarCli.vHabAceitaContatoTelevendas := ckAceitaContatoTelevendas.Checked;
+    Cliente.vAtualizarCli.vHabIntervDiasContato := ckIntervDiasContato.Checked;
+
+    Cliente.vAtualizarCli.vHabGerarPontos := ckGerarPontos.Checked;
+
+    Cliente.vAtualizarCli.vHabCtrlFpInc := ckCtrlFpIncluir.Checked;
+    Cliente.vAtualizarCli.vHabCtrlFpRem := ckCtrlFpRemover.Checked;
+    Cliente.vAtualizarCli.vHabCondPagVndInc := ckCondPagVndIncluir.Checked;
+    Cliente.vAtualizarCli.vHabCondPagVndRem := ckCondPagVndRemover.Checked;
+    Cliente.vAtualizarCli.vHabCondPagPrestInc := ckCondPagPrestIncluir.Checked;
+    Cliente.vAtualizarCli.vHabCondPagPrestRem := ckCondPagPrestRemover.Checked;
+
+    Cliente.vAtualizarCli.vCep := Trim(mkCep.Text);
+    Cliente.vAtualizarCli.vCodBairro := Trunc(EdCodBairro.AsValue);
+    Cliente.vAtualizarCli.vCodCidade := Trunc(EdCodCidade.AsValue);
+	 Cliente.vAtualizarCli.vCodEstado := Trunc(EdCodEstado.AsValue);
+    Cliente.vAtualizarCli.vCodLocalidade := Trunc(EdCodLocalidade.AsValue);
+  	 Cliente.vAtualizarCli.vCodPais := Trunc(EdCodPais.AsValue);
+
+    Cliente.vAtualizarCli.vCepCob := Trim(mkCepCob.Text);
+    Cliente.vAtualizarCli.vCodBairroCob := Trunc(EdCodBairroCob.AsValue);
+    Cliente.vAtualizarCli.vCodCidadeCob := Trunc(EdCodCidadeCob.AsValue);
+	 Cliente.vAtualizarCli.vCodEstadoCob := Trunc(EdCodEstadoCob.AsValue);
+
+    Cliente.vAtualizarCli.vDiasVencConvenio := Trunc(EdDiasVencConvenio.AsValue);
+    Cliente.vAtualizarCli.vNecessitaAcompanhamento := Trim(cbNecessitaAcompanhamento.Text);
+    Cliente.vAtualizarCli.vDiasAcompanhamento := Trunc(EdDiasAcompanhamento.AsValue);
+    Cliente.vAtualizarCli.vCodCarteiraVendedor := Trunc(EdCodCarteiraVendedor.AsValue);
+    Cliente.vAtualizarCli.vPercDesc := EdPercDesc.AsValue;
+    Cliente.vAtualizarCli.vCodCarteiraContador := Trunc(EdCodCarteiraContador.AsValue);
+    Cliente.vAtualizarCli.vTipoClienteVenda := Trim(cbTipoCliente.Text);
+    Cliente.vAtualizarCli.vRamoAtividade := Trim(cbRamoAtividade.Text);
+    Cliente.vAtualizarCli.vCategoria := Trim(cbCategoria.Text);
+    Cliente.vAtualizarCli.vTipoPrecoVenda := Trim(cbTipoPrecoVenda.Text);
+    Cliente.vAtualizarCli.vVndAcimaLimCred := Trim(cbVndAcimaLimiteCred.Text);
+    Cliente.vAtualizarCli.vCodTabPreco := Trunc(EdCodTabelaPreco.AsValue);
+    Cliente.vAtualizarCli.vUsarLibFinanc := Trim(cbUsarLibFinanc.Text);
+    Cliente.vAtualizarCli.vLimiteCredito := EdLimiteCredito.AsValue;
+    Cliente.vAtualizarCli.vCodClienteEmissao := Trunc(EdCodClienteEmissao.AsValue);
+    Cliente.vAtualizarCli.vDesnegClienteQuitar := Trim(cbDesnegClienteQuitar.Text);
+    Cliente.vAtualizarCli.vBarrarDesbarrar := Trim(cbBarrarDesbarrar.Text);
+
+    Cliente.vAtualizarCli.vConsumidorFinal := Trim(cbConsumidorFinal.Text);
+    Cliente.vAtualizarCli.vIndicadorInscrEstadual := vDadosIni.IfThen(DBLIndicadorInscrEstadual.KeyValue = Null, '', DBLIndicadorInscrEstadual.KeyValue);
+    Cliente.vAtualizarCli.vCalcularStNfSaida := Trim(cbCalcularStNfSaida.Text);
+	 Cliente.vAtualizarCli.vFinalidadeEspecifica := vDadosIni.IfThen(DBLFinalidadeEspecifica.KeyValue = Null, '', DBLFinalidadeEspecifica.KeyValue);
+    Cliente.vAtualizarCli.vRetencaoFederalNFe := vDadosIni.IfThen(DBLRetencaoFederalNFe.KeyValue = Null, '', DBLRetencaoFederalNFe.KeyValue);
+
+    Cliente.vAtualizarCli.vIssqnRetido := vDadosIni.IfThen(DBLIssqnRetido.KeyValue = Null, '', DBLIssqnRetido.KeyValue);
+    Cliente.vAtualizarCli.vTipoObra := vDadosIni.IfThen(DBLTipoObra.KeyValue = Null, '', DBLTipoObra.KeyValue);
+    Cliente.vAtualizarCli.vRetencaoFederalNFSe := vDadosIni.IfThen(DBLRetencaoFederalNFSe.KeyValue = Null, '', DBLRetencaoFederalNFSe.KeyValue);
+
+    Cliente.vAtualizarCli.vAceitaContatoTelevendas := Trim(cbAceitaContatoTelevendas.Text);
+    Cliente.vAtualizarCli.vIntervDiasContato := Trunc(EdIntervDiasContato.AsValue);
+
+    Cliente.vAtualizarCli.vGerarPontos := Trim(cbGerarPontos.Text);
+
+    if not Cliente.AtualizarClienteEmLote then
+	 begin
+      setFocusCampoErro(Cliente.vNomeCampoErro, Cliente.vMensagemErro);
+      exit;
+    end;
+  finally
+    _GravaConfiguracoesString(mkCep.Name, mkCep.Text);
+    _GravaConfiguracoesDouble(EdCodBairro.Name, EdCodBairro.AsValue);
+    _GravaConfiguracoesInteger(DBLBairro.Name, vDadosIni.IfThen(DBLBairro.KeyValue = Null, 0, DBLBairro.KeyValue));
+    _GravaConfiguracoesDouble(EdCodCidade.Name, EdCodCidade.AsValue);
+	 _GravaConfiguracoesInteger(DBLCidade.Name, vDadosIni.IfThen(DBLCidade.KeyValue = Null, 0, DBLCidade.KeyValue));
+    _GravaConfiguracoesDouble(EdCodEstado.Name, EdCodEstado.AsValue);
+    _GravaConfiguracoesInteger(DBLEstado.Name, vDadosIni.IfThen(DBLEstado.KeyValue = Null, 0, DBLEstado.KeyValue));
+    _GravaConfiguracoesDouble(EdCodLocalidade.Name, EdCodLocalidade.AsValue);
+    _GravaConfiguracoesInteger(DBLLocalidade.Name, vDadosIni.IfThen(DBLLocalidade.KeyValue = Null, 0, DBLLocalidade.KeyValue));
+  	 _GravaConfiguracoesDouble(EdCodPais.Name, EdCodPais.AsValue);
+    _GravaConfiguracoesInteger(DBLPais.Name, vDadosIni.IfThen(DBLPais.KeyValue = Null, 0, DBLPais.KeyValue));
+
+    _GravaConfiguracoesString(mkCepCob.Name, mkCepCob.Text);
+    _GravaConfiguracoesDouble(EdCodBairroCob.Name, EdCodBairroCob.AsValue);
+    _GravaConfiguracoesInteger(DBLBairroCob.Name, vDadosIni.IfThen(DBLBairroCob.KeyValue = Null, 0, DBLBairroCob.KeyValue));
+    _GravaConfiguracoesDouble(EdCodCidadeCob.Name, EdCodCidadeCob.AsValue);
+    _GravaConfiguracoesInteger(DBLCidadeCob.Name, vDadosIni.IfThen(DBLCidadeCob.KeyValue = Null, 0, DBLCidadeCob.KeyValue));
+	 _GravaConfiguracoesDouble(EdCodEstadoCob.Name, EdCodEstadoCob.AsValue);
+    _GravaConfiguracoesInteger(DBLEstadoCob.Name, vDadosIni.IfThen(DBLEstadoCob.KeyValue = Null, 0, DBLEstadoCob.KeyValue));
+
+    _GravaConfiguracoesDouble(EdDiasVencConvenio.Name, EdDiasVencConvenio.AsValue);
+    _GravaConfiguracoesInteger(cbNecessitaAcompanhamento.Name, cbNecessitaAcompanhamento.ItemIndex);
+    _GravaConfiguracoesDouble(EdDiasAcompanhamento.Name, EdDiasAcompanhamento.AsValue);
+    _GravaConfiguracoesDouble(EdCodCarteiraVendedor.Name, EdCodCarteiraVendedor.AsValue);
+    _GravaConfiguracoesInteger(DBLCarteiraVendedor.Name, vDadosIni.IfThen(DBLCarteiraVendedor.KeyValue = Null, 0, DBLCarteiraVendedor.KeyValue));
+    _GravaConfiguracoesDouble(EdPercDesc.Name, EdPercDesc.AsValue);
+    _GravaConfiguracoesDouble(EdCodCarteiraContador.Name, EdCodCarteiraContador.AsValue);
+    _GravaConfiguracoesInteger(DBLCarteiraContador.Name, vDadosIni.IfThen(DBLCarteiraContador.KeyValue = Null, 0, DBLCarteiraContador.KeyValue));
+    _GravaConfiguracoesInteger(cbTipoCliente.Name, cbTipoCliente.ItemIndex);
+    _GravaConfiguracoesInteger(cbRamoAtividade.Name, cbRamoAtividade.ItemIndex);
+    _GravaConfiguracoesInteger(cbCategoria.Name, cbCategoria.ItemIndex);
+    _GravaConfiguracoesInteger(cbTipoPrecoVenda.Name, cbTipoPrecoVenda.ItemIndex);
+    _GravaConfiguracoesInteger(cbVndAcimaLimiteCred.Name, cbVndAcimaLimiteCred.ItemIndex);
+    _GravaConfiguracoesDouble(EdCodTabelaPreco.Name, EdCodTabelaPreco.AsValue);
+    _GravaConfiguracoesInteger(DBLTabelaPreco.Name, vDadosIni.IfThen(DBLTabelaPreco.KeyValue = Null, 0, DBLTabelaPreco.KeyValue));
+    _GravaConfiguracoesInteger(cbUsarLibFinanc.Name, cbUsarLibFinanc.ItemIndex);
+    _GravaConfiguracoesDouble(EdLimiteCredito.Name, EdLimiteCredito.AsValue);
+    _GravaConfiguracoesDouble(EdCodClienteEmissao.Name, EdCodClienteEmissao.AsValue);
+    _GravaConfiguracoesString(lbSClienteEmissao.Name, lbSClienteEmissao.Caption);
+    _GravaConfiguracoesInteger(cbDesnegClienteQuitar.Name, cbDesnegClienteQuitar.ItemIndex);
+    _GravaConfiguracoesInteger(cbBarrarDesbarrar.Name, cbBarrarDesbarrar.ItemIndex);
+
+    _GravaConfiguracoesInteger(cbAceitaContatoTelevendas.Name, cbAceitaContatoTelevendas.ItemIndex);
+    _GravaConfiguracoesDouble(EdIntervDiasContato.Name, EdIntervDiasContato.AsValue);
+
+    _GravaConfiguracoesInteger(cbGerarPontos.Name, cbGerarPontos.ItemIndex);
+
+    _GravaConfiguracoesInteger(cbConsumidorFinal.Name, cbConsumidorFinal.ItemIndex);
+    _GravaConfiguracoesString(DBLIndicadorInscrEstadual.Name, vDadosIni.IfThen(DBLIndicadorInscrEstadual.KeyValue = Null, '', DBLIndicadorInscrEstadual.KeyValue));
+    _GravaConfiguracoesInteger(cbCalcularStNfSaida.Name, cbCalcularStNfSaida.ItemIndex);
+	 _GravaConfiguracoesString(DBLFinalidadeEspecifica.Name, vDadosIni.IfThen(DBLFinalidadeEspecifica.KeyValue = Null, '', DBLFinalidadeEspecifica.KeyValue));
+    _GravaConfiguracoesString(DBLRetencaoFederalNFe.Name, vDadosIni.IfThen(DBLRetencaoFederalNFe.KeyValue = Null, '', DBLRetencaoFederalNFe.KeyValue));
+
+    _GravaConfiguracoesString(DBLIssqnRetido.Name, vDadosIni.IfThen(DBLIssqnRetido.KeyValue = Null, '', DBLIssqnRetido.KeyValue));
+    _GravaConfiguracoesString(DBLTipoObra.Name, vDadosIni.IfThen(DBLTipoObra.KeyValue = Null, '', DBLTipoObra.KeyValue));
+    _GravaConfiguracoesString(DBLRetencaoFederalNFSe.Name, vDadosIni.IfThen(DBLRetencaoFederalNFSe.KeyValue = Null, '', DBLRetencaoFederalNFSe.KeyValue));
+
+    _GravaConfiguracoesBoolean(ckCep.Name, ckCep.Checked);
+    _GravaConfiguracoesBoolean(ckBairro.Name, ckBairro.Checked);
+    _GravaConfiguracoesBoolean(ckCidade.Name, ckCidade.Checked);
+    _GravaConfiguracoesBoolean(ckEstado.Name, ckEstado.Checked);
+	 _GravaConfiguracoesBoolean(ckLocalidade.Name, ckLocalidade.Checked);
+    _GravaConfiguracoesBoolean(ckPais.Name, ckPais.Checked);
+
+    _GravaConfiguracoesBoolean(ckCepCob.Name, ckCepCob.Checked);
+    _GravaConfiguracoesBoolean(ckBairroCob.Name, ckBairroCob.Checked);
+    _GravaConfiguracoesBoolean(ckCidadeCob.Name, ckCidadeCob.Checked);
+    _GravaConfiguracoesBoolean(ckEstadoCob.Name, ckEstadoCob.Checked);
+
+    _GravaConfiguracoesBoolean(ckDiasVencConvenio.Name, ckDiasVencConvenio.Checked);
+    _GravaConfiguracoesBoolean(ckNecessitaAcompanhamento.Name, ckNecessitaAcompanhamento.Checked);
+    _GravaConfiguracoesBoolean(ckDiasAcompanhamento.Name, ckDiasAcompanhamento.Checked);
+    _GravaConfiguracoesBoolean(ckCarteiraVendedor.Name, ckCarteiraVendedor.Checked);
+	 _GravaConfiguracoesBoolean(ckPercDesc.Name, ckPercDesc.Checked);
+    _GravaConfiguracoesBoolean(ckCarteiraContador.Name, ckCarteiraContador.Checked);
+    _GravaConfiguracoesBoolean(ckTipoCliente.Name, ckTipoCliente.Checked);
+    _GravaConfiguracoesBoolean(ckRamoAtividade.Name, ckRamoAtividade.Checked);
+    _GravaConfiguracoesBoolean(ckCategoria.Name, ckCategoria.Checked);
+    _GravaConfiguracoesBoolean(ckTipoPrecoVenda.Name, ckTipoPrecoVenda.Checked);
+    _GravaConfiguracoesBoolean(ckVndAcimaLimiteCred.Name, ckVndAcimaLimiteCred.Checked);
+    _GravaConfiguracoesBoolean(ckTabelaPreco.Name, ckTabelaPreco.Checked);
+    _GravaConfiguracoesBoolean(ckUsarLibFinanc.Name, ckUsarLibFinanc.Checked);
+    _GravaConfiguracoesBoolean(ckLimiteCredito.Name, ckLimiteCredito.Checked);
+    _GravaConfiguracoesBoolean(ckClienteEmissao.Name, ckClienteEmissao.Checked);
+    _GravaConfiguracoesBoolean(ckDesnegClienteQuitar.Name, ckDesnegClienteQuitar.Checked);
+    _GravaConfiguracoesBoolean(ckBarrarDesbarrar.Name, ckBarrarDesbarrar.Checked);
+
+    _GravaConfiguracoesBoolean(ckAceitaContatoTelevendas.Name, ckAceitaContatoTelevendas.Checked);
+    _GravaConfiguracoesBoolean(ckIntervDiasContato.Name, ckIntervDiasContato.Checked);
+
+    _GravaConfiguracoesBoolean(ckGerarPontos.Name, ckGerarPontos.Checked);
+
+    _GravaConfiguracoesBoolean(ckConsumidorFinal.Name, ckConsumidorFinal.Checked);
+    _GravaConfiguracoesBoolean(ckIndicadorInscrEstadual.Name, ckIndicadorInscrEstadual.Checked);
+    _GravaConfiguracoesBoolean(ckCalcularStNfSaida.Name, ckCalcularStNfSaida.Checked);
+    _GravaConfiguracoesBoolean(ckFinalidadeEspecifica.Name, ckFinalidadeEspecifica.Checked);
+    _GravaConfiguracoesBoolean(ckRetencaoFederalNFe.Name, ckRetencaoFederalNFe.Checked);
+
+    _GravaConfiguracoesBoolean(ckIssqnRetido.Name, ckIssqnRetido.Checked);
+	 _GravaConfiguracoesBoolean(ckTipoObra.Name, ckTipoObra.Checked);
+    _GravaConfiguracoesBoolean(ckRetencaoFederalNFSe.Name, ckRetencaoFederalNFSe.Checked);
+
+    _GravaConfiguracoesBoolean(ckCtrlFpIncluir.Name, ckCtrlFpIncluir.Checked);
+    _GravaConfiguracoesBoolean(ckCtrlFpRemover.Name, ckCtrlFpRemover.Checked);
+    _GravaConfiguracoesBoolean(ckCondPagVndIncluir.Name, ckCondPagVndIncluir.Checked);
+    _GravaConfiguracoesBoolean(ckCondPagVndRemover.Name, ckCondPagVndRemover.Checked);
+    _GravaConfiguracoesBoolean(ckCondPagPrestIncluir.Name, ckCondPagPrestIncluir.Checked);
+    _GravaConfiguracoesBoolean(ckCondPagPrestRemover.Name, ckCondPagPrestRemover.Checked);
+
+    FrmCadClientes.Enabled := true;
+    DBGrid1.Visible := true;
+    Screen.Cursor := crDefault;
+  end;
+
+  PageControl1.ActivePage := tsAlterDadosCliente;
+  tsAlterDadosCliente.Show;
+end;
+
 procedure TFrmCadClientes.btNovoCupomECClick(Sender: TObject);
 begin
   inherited;
@@ -11740,6 +14975,60 @@ begin
 
   Cliente.dataSet.FieldByName('nfe_autxml').AsString := vDadosIni.Join(TStringList(lbSAutXML.Items));
 
+end;
+
+procedure TFrmCadClientes.SpeedButton67Click(Sender: TObject);
+begin
+  inherited;
+  try
+    Screen.Cursor := crHourGlass;
+    GroupBox3.Parent := Panel94;
+    BitBtn2.Visible := False;
+	 BitBtn3.Visible := False;
+    btVoltarDadosCliente.Parent := GroupBox3;
+    Panel1.Visible := true;
+    Panel1.Parent := Panel128;
+	 Panel2.Visible := False;
+
+    Panel94.Visible := false;
+    Panel94.Align := alNone;
+
+    GroupBox79.Visible := false;
+    GroupBox79.Align := alNone;
+
+    Panel94.Visible := True;
+    Panel94.Align := alTop;
+
+//    GroupBox79.Visible := True;
+//    GroupBox79.Align := alTop;
+
+    Panel94.Height := GroupBox3.Height;
+
+    _LerConfiguracoesRegistroBoolean(ckPermOpcaoMarcadas.Name, False);
+
+    PageControl1.ActivePage := tsAlterDadosCliente;
+
+    lbCorLote.Visible := false;
+    pnCorLote.Visible := false;
+
+    TelaCadastro := 5;
+
+    ckPermOpcaoMarcadas.Visible := true;
+    
+    ckLixeira.Visible    := True;
+    if ckLixeira.Checked then
+      FrmCadClientes.Caption := 'Clientes e Fornecedores em Lote (Lixeira)'
+    else
+      FrmCadClientes.Caption := 'Clientes e Fornecedores em Lote';
+  finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TFrmCadClientes.SpeedButton68Click(Sender: TObject);
+begin
+  inherited;
+  vDadosIni.configurarSistema('cl_alt_lote_reg', Cliente.buscas);
 end;
 
 procedure TFrmCadClientes.BitBtnProximoExtratoContaCorrenteClick(Sender: TObject);
@@ -12393,6 +15682,488 @@ begin
   	HabilitarCamposEdicao
   else
   	HabilitarCamposInclusao;
+end;
+
+procedure TFrmCadClientes.SpeedButtonCliente2Click(Sender: TObject);
+var
+  I: Integer;
+  vIndexFieldNames: string;
+  vIndexName: string;
+  vRecNo: Integer;
+begin
+  inherited;
+  if not vDadosIni.PesqPros('CLI299', 'ALTERAR', '', 'CLIENTES', '', Cliente.buscas, true) then
+	 Exit;
+
+  for I := 0 to ComponentCount - 1 do
+    if (Components[I] is TScrollBox) then
+      TScrollBox(Components[I]).VertScrollBar.Position := 0;
+
+  Cliente.AbreQuerysDePesquisa;
+
+  Cliente.montarComboboxRamoAtividade(cbRamoAtividade);
+
+  Cliente.ControleFormPagInc.abreControleFormPag;
+  Cliente.ControleFormPagRem.abreControleFormPag;
+
+  Cliente.CondPagVendaInc.abreCondPagVenda;
+  Cliente.CondPagVendaRem.abreCondPagVenda;
+
+  Cliente.CondPagPrestacaoInc.abreCondPagPrestacao;
+  Cliente.CondPagPrestacaoRem.abreCondPagPrestacao;
+
+  if not Assigned(lk_issretido) then
+  begin
+    lk_issretido := TDadosLookUp_OOP.create;
+    lk_issretido.setDadosDataSet(
+      ['0', '1', '2'],
+      ['N/A - Não se aplica', 'Sim', 'Nao'], nil);
+  end;
+
+  if not Assigned(lk_tipoobranfse) then
+  begin
+    lk_tipoobranfse := TDadosLookUp_OOP.create;
+    lk_tipoobranfse.setDadosDataSet(
+      ['0', '1', '2', '3'],
+      ['', 'Minha Casa Minha Vida', 'Regime Presumido', 'Regime Ordinário'], nil);
+  end;
+
+  if not Assigned(lkRetFed) then
+    lkRetFed := TDadosLookUp_OOP.create;
+  lkRetFed.setDadosDataSet(
+  	 ['0', '1', '2'],
+    ['Sem retenção', 'Com Retenção(mín R$10)', 'Com Retenção'], nil);
+  DBLRetencaoFederalNFe.Hint := 'Retenção dos tributos federais: IR, CSLL, PIS e COFINS para NFe. Algumas retenções são aplicadas apenas quando o valor chega a R$10,00.' +
+                    				  ' Outras podem reter mesmo se o valor for menor que R$10,00';
+
+  if not Assigned(lkRetFedNFS) then
+    lkRetFedNFS := TDadosLookUp_OOP.create;
+  lkRetFedNFS.setDadosDataSet(
+    ['0', '1', '2', '3'],
+    ['Sem retenção', 'Com Retenção do IR', 'Com Retenção PIS, COFINS e CSLL', 'Com Retenção do IR, PIS, COFINS e CSLL'], nil);
+
+  if not Assigned(lkIndInscrEstad) then
+    lkIndInscrEstad := TDadosLookUp_OOP.create;
+  lkIndInscrEstad.setDadosDataSet(
+    ['1', '2', '9'],
+    ['Contribuinte ICMS', 'Contribuiente isento de inscrição estadual no cadastro contribuiente ICMS', 'Não contribuiente, que pode ou não possuir inscrição estudal no cadastro do contribuiente ICMS'], nil);
+
+  if not Assigned(lk_finalidade) then
+    lk_finalidade := TDadosLookUp_OOP.create;
+  lk_finalidade.setDadosDataSet(
+  	 'ID', 'DESCRICAO',
+    Cliente.SqlOpen(' select ID, DESCRICAO from finalidade' +
+                    ' where cod_empresa = ' + vDadosIni.codEmpresa +
+                    ' union ' +
+                    ' select null id, '' Nenhuma finalidade específica'' descricao from rdb$database' +
+                    ' order by 2'), DBLFinalidadeEspecifica);
+
+  lk_issretido.setDBLookupComboBox(DBLIssqnRetido);
+  lk_tipoobranfse.setDBLookupComboBox(DBLTipoObra);
+  lkRetFed.setDBLookupComboBox(DBLRetencaoFederalNFe);
+  lkRetFedNFS.setDBLookupComboBox(DBLRetencaoFederalNFSe);
+  lkIndInscrEstad.setDBLookupComboBox(DBLIndicadorInscrEstadual);
+
+  lbSClienteEmissao.Caption := '';
+
+  Label405.Visible := vDadosIni.vProgFid.vHabilitarProgFid;
+  pnGerarPontos.Visible := vDadosIni.vProgFid.vHabilitarProgFid;
+
+  Label408.Visible := vDadosIni.vEmp.vUsarControlesCliente = 'S';
+  pnCtrlFpIncluir.Visible := vDadosIni.vEmp.vUsarControlesCliente = 'S';
+  pnCtrlFpRemover.Visible := vDadosIni.vEmp.vUsarControlesCliente = 'S';
+
+  Label414.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+  pnCondPagVndIncluir.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+  pnCondPagVndRemover.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+
+  Label412.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+  pnCondPagPrestIncluir.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+  pnCondPagPrestRemover.Visible := vDadosIni.vCliente.vCondPagPorCliente;
+
+  mkCep.Text := _LerConfiguracoesRegistroString(mkCep.Name);
+  EdCodBairro.AsValue := _LerConfiguracoesRegistroDouble(EdCodBairro.Name);
+  DBLBairro.KeyValue := _LerConfiguracoesRegistroInteger(DBLBairro.Name);
+  EdCodCidade.AsValue := _LerConfiguracoesRegistroDouble(EdCodCidade.Name);
+  DBLCidade.KeyValue := _LerConfiguracoesRegistroInteger(DBLCidade.Name);
+  EdCodEstado.AsValue := _LerConfiguracoesRegistroDouble(EdCodEstado.Name);
+  DBLEstado.KeyValue := _LerConfiguracoesRegistroInteger(DBLEstado.Name);
+  EdCodLocalidade.AsValue := _LerConfiguracoesRegistroDouble(EdCodLocalidade.Name);
+  DBLLocalidade.KeyValue := _LerConfiguracoesRegistroInteger(DBLLocalidade.Name);
+  EdCodPais.AsValue := _LerConfiguracoesRegistroDouble(EdCodPais.Name);
+  DBLPais.KeyValue := _LerConfiguracoesRegistroInteger(DBLPais.Name);
+
+  mkCepCob.Text := _LerConfiguracoesRegistroString(mkCepCob.Name);
+  EdCodBairroCob.AsValue := _LerConfiguracoesRegistroDouble(EdCodBairroCob.Name);
+  DBLBairroCob.KeyValue := _LerConfiguracoesRegistroInteger(DBLBairroCob.Name);
+  EdCodCidadeCob.AsValue := _LerConfiguracoesRegistroDouble(EdCodCidadeCob.Name);
+  DBLCidadeCob.KeyValue := _LerConfiguracoesRegistroInteger(DBLCidadeCob.Name);
+  EdCodEstadoCob.AsValue := _LerConfiguracoesRegistroDouble(EdCodEstadoCob.Name);
+  DBLEstadoCob.KeyValue := _LerConfiguracoesRegistroInteger(DBLEstadoCob.Name);
+
+  EdDiasVencConvenio.AsValue := _LerConfiguracoesRegistroDouble(EdDiasVencConvenio.Name);
+  cbNecessitaAcompanhamento.ItemIndex := _LerConfiguracoesRegistroInteger(cbNecessitaAcompanhamento.Name);
+  EdDiasAcompanhamento.AsValue := _LerConfiguracoesRegistroDouble(EdDiasAcompanhamento.Name);
+  EdCodCarteiraVendedor.AsValue := _LerConfiguracoesRegistroDouble(EdCodCarteiraVendedor.Name);
+  DBLCarteiraVendedor.KeyValue := _LerConfiguracoesRegistroInteger(DBLCarteiraVendedor.Name);
+  EdPercDesc.AsValue := _LerConfiguracoesRegistroDouble(EdPercDesc.Name);
+  EdCodCarteiraContador.AsValue := _LerConfiguracoesRegistroDouble(EdCodCarteiraContador.Name);
+  DBLCarteiraContador.KeyValue := _LerConfiguracoesRegistroInteger(DBLCarteiraContador.Name);
+  cbTipoCliente.ItemIndex := _LerConfiguracoesRegistroInteger(cbTipoCliente.Name);
+  cbRamoAtividade.ItemIndex := _LerConfiguracoesRegistroInteger(cbRamoAtividade.Name);
+  cbCategoria.ItemIndex := _LerConfiguracoesRegistroInteger(cbCategoria.Name);
+  cbTipoPrecoVenda.ItemIndex := _LerConfiguracoesRegistroInteger(cbTipoPrecoVenda.Name);
+  cbVndAcimaLimiteCred.ItemIndex := _LerConfiguracoesRegistroInteger(cbVndAcimaLimiteCred.Name);
+  EdCodTabelaPreco.AsValue := _LerConfiguracoesRegistroDouble(EdCodTabelaPreco.Name);
+  DBLTabelaPreco.KeyValue := _LerConfiguracoesRegistroInteger(DBLTabelaPreco.Name);
+  cbUsarLibFinanc.ItemIndex := _LerConfiguracoesRegistroInteger(cbUsarLibFinanc.Name);
+  EdLimiteCredito.AsValue := _LerConfiguracoesRegistroDouble(EdLimiteCredito.Name);
+  EdCodClienteEmissao.AsValue := _LerConfiguracoesRegistroDouble(EdCodClienteEmissao.Name);
+  lbSClienteEmissao.Caption := _LerConfiguracoesRegistroString(lbSClienteEmissao.Name);
+  cbDesnegClienteQuitar.ItemIndex := _LerConfiguracoesRegistroInteger(cbDesnegClienteQuitar.Name);
+  cbBarrarDesbarrar.ItemIndex := _LerConfiguracoesRegistroInteger(cbBarrarDesbarrar.Name);
+
+  cbConsumidorFinal.ItemIndex := _LerConfiguracoesRegistroInteger(cbConsumidorFinal.Name);
+  DBLIndicadorInscrEstadual.KeyValue := _LerConfiguracoesRegistroString(DBLIndicadorInscrEstadual.Name);
+  cbCalcularStNfSaida.ItemIndex := _LerConfiguracoesRegistroInteger(cbCalcularStNfSaida.Name);
+  DBLFinalidadeEspecifica.KeyValue := _LerConfiguracoesRegistroString(DBLFinalidadeEspecifica.Name);
+  DBLRetencaoFederalNFe.KeyValue := _LerConfiguracoesRegistroString(DBLRetencaoFederalNFe.Name);
+
+  DBLIssqnRetido.KeyValue := _LerConfiguracoesRegistroString(DBLIssqnRetido.Name);
+  DBLTipoObra.KeyValue := _LerConfiguracoesRegistroString(DBLTipoObra.Name);
+  DBLRetencaoFederalNFSe.KeyValue := _LerConfiguracoesRegistroString(DBLRetencaoFederalNFSe.Name);
+
+  cbAceitaContatoTelevendas.ItemIndex := _LerConfiguracoesRegistroInteger(cbAceitaContatoTelevendas.Name);
+  EdIntervDiasContato.AsValue := _LerConfiguracoesRegistroDouble(EdIntervDiasContato.Name);
+
+  cbGerarPontos.ItemIndex := _LerConfiguracoesRegistroInteger(cbGerarPontos.Name);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCep.Checked := _LerConfiguracoesRegistroBoolean(ckCep.Name)
+  else
+   ckCep.Checked := false;
+  ckCepClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckBairro.Checked := _LerConfiguracoesRegistroBoolean(ckBairro.Name)
+  else
+   ckBairro.Checked := false;
+  ckBairroClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCidade.Checked := _LerConfiguracoesRegistroBoolean(ckCidade.Name)
+  else
+   ckCidade.Checked := false;
+  ckCidadeClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckEstado.Checked := _LerConfiguracoesRegistroBoolean(ckEstado.Name)
+  else
+   ckEstado.Checked := false;
+  ckEstadoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckLocalidade.Checked := _LerConfiguracoesRegistroBoolean(ckLocalidade.Name)
+  else
+   ckLocalidade.Checked := false;
+  ckLocalidadeClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckPais.Checked := _LerConfiguracoesRegistroBoolean(ckPais.Name)
+  else
+   ckPais.Checked := false;
+  ckPaisClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCepCob.Checked := _LerConfiguracoesRegistroBoolean(ckCepCob.Name)
+  else
+   ckCepCob.Checked := false;
+  ckCepCobClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckBairroCob.Checked := _LerConfiguracoesRegistroBoolean(ckBairroCob.Name)
+  else
+   ckBairroCob.Checked := false;
+  ckBairroCobClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCidadeCob.Checked := _LerConfiguracoesRegistroBoolean(ckCidadeCob.Name)
+  else
+   ckCidadeCob.Checked := false;
+  ckCidadeCobClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckEstadoCob.Checked := _LerConfiguracoesRegistroBoolean(ckEstadoCob.Name)
+  else
+   ckEstadoCob.Checked := false;
+  ckEstadoCobClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckDiasVencConvenio.Checked := _LerConfiguracoesRegistroBoolean(ckDiasVencConvenio.Name)
+  else
+   ckDiasVencConvenio.Checked := false;
+  ckDiasVencConvenioClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckNecessitaAcompanhamento.Checked := _LerConfiguracoesRegistroBoolean(ckNecessitaAcompanhamento.Name)
+  else
+   ckNecessitaAcompanhamento.Checked := false;
+  ckNecessitaAcompanhamentoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckDiasAcompanhamento.Checked := _LerConfiguracoesRegistroBoolean(ckDiasAcompanhamento.Name)
+  else
+   ckDiasAcompanhamento.Checked := false;
+  ckDiasAcompanhamentoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCarteiraVendedor.Checked := _LerConfiguracoesRegistroBoolean(ckCarteiraVendedor.Name)
+  else
+   ckCarteiraVendedor.Checked := false;
+  ckCarteiraVendedorClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckPercDesc.Checked := _LerConfiguracoesRegistroBoolean(ckPercDesc.Name)
+  else
+   ckPercDesc.Checked := false;
+  ckPercDescClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCarteiraContador.Checked := _LerConfiguracoesRegistroBoolean(ckCarteiraContador.Name)
+  else
+   ckCarteiraContador.Checked := false;
+  ckCarteiraContadorClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckTipoCliente.Checked := _LerConfiguracoesRegistroBoolean(ckTipoCliente.Name)
+  else
+   ckTipoCliente.Checked := false;
+  ckTipoClienteClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckRamoAtividade.Checked := _LerConfiguracoesRegistroBoolean(ckRamoAtividade.Name)
+  else
+   ckRamoAtividade.Checked := false;
+  ckRamoAtividadeClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCategoria.Checked := _LerConfiguracoesRegistroBoolean(ckCategoria.Name)
+  else
+   ckCategoria.Checked := false;
+  ckCategoriaClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckTipoPrecoVenda.Checked := _LerConfiguracoesRegistroBoolean(ckTipoPrecoVenda.Name)
+  else
+   ckTipoPrecoVenda.Checked := false;
+  ckTipoPrecoVendaClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckVndAcimaLimiteCred.Checked := _LerConfiguracoesRegistroBoolean(ckVndAcimaLimiteCred.Name)
+  else
+   ckVndAcimaLimiteCred.Checked := false;
+  ckVndAcimaLimiteCredClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckTabelaPreco.Checked := _LerConfiguracoesRegistroBoolean(ckTabelaPreco.Name)
+  else
+   ckTabelaPreco.Checked := false;
+  ckTabelaPrecoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckUsarLibFinanc.Checked := _LerConfiguracoesRegistroBoolean(ckUsarLibFinanc.Name)
+  else
+   ckUsarLibFinanc.Checked := false;
+  ckUsarLibFinancClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckLimiteCredito.Checked := _LerConfiguracoesRegistroBoolean(ckLimiteCredito.Name)
+  else
+   ckLimiteCredito.Checked := false;
+  ckLimiteCreditoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckClienteEmissao.Checked := _LerConfiguracoesRegistroBoolean(ckClienteEmissao.Name)
+  else
+   ckClienteEmissao.Checked := false;
+  ckClienteEmissaoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckDesnegClienteQuitar.Checked := _LerConfiguracoesRegistroBoolean(ckDesnegClienteQuitar.Name)
+  else
+   ckDesnegClienteQuitar.Checked := false;
+  ckDesnegClienteQuitarClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckBarrarDesbarrar.Checked := _LerConfiguracoesRegistroBoolean(ckBarrarDesbarrar.Name)
+  else
+   ckBarrarDesbarrar.Checked := false;
+  ckBarrarDesbarrarClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckConsumidorFinal.Checked := _LerConfiguracoesRegistroBoolean(ckConsumidorFinal.Name)
+  else
+   ckConsumidorFinal.Checked := false;
+  ckConsumidorFinalClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckIndicadorInscrEstadual.Checked := _LerConfiguracoesRegistroBoolean(ckIndicadorInscrEstadual.Name)
+  else
+   ckIndicadorInscrEstadual.Checked := false;
+  ckIndicadorInscrEstadualClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckCalcularStNfSaida.Checked := _LerConfiguracoesRegistroBoolean(ckCalcularStNfSaida.Name)
+  else
+   ckCalcularStNfSaida.Checked := false;
+  ckCalcularStNfSaidaClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckFinalidadeEspecifica.Checked := _LerConfiguracoesRegistroBoolean(ckFinalidadeEspecifica.Name)
+  else
+   ckFinalidadeEspecifica.Checked := false;
+  ckFinalidadeEspecificaClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckRetencaoFederalNFe.Checked := _LerConfiguracoesRegistroBoolean(ckRetencaoFederalNFe.Name)
+  else
+   ckRetencaoFederalNFe.Checked := false;
+  ckRetencaoFederalNFeClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckIssqnRetido.Checked := _LerConfiguracoesRegistroBoolean(ckIssqnRetido.Name)
+  else
+   ckIssqnRetido.Checked := false;
+  ckIssqnRetidoClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckTipoObra.Checked := _LerConfiguracoesRegistroBoolean(ckTipoObra.Name)
+  else
+   ckTipoObra.Checked := false;
+  ckTipoObraClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckRetencaoFederalNFSe.Checked := _LerConfiguracoesRegistroBoolean(ckRetencaoFederalNFSe.Name)
+  else
+   ckRetencaoFederalNFSe.Checked := false;
+  ckRetencaoFederalNFSeClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckAceitaContatoTelevendas.Checked := _LerConfiguracoesRegistroBoolean(ckAceitaContatoTelevendas.Name)
+  else
+   ckAceitaContatoTelevendas.Checked := false;
+  ckAceitaContatoTelevendasClick(Sender);
+
+  if ckPermOpcaoMarcadas.Checked then
+	ckIntervDiasContato.Checked := _LerConfiguracoesRegistroBoolean(ckIntervDiasContato.Name)
+  else
+   ckIntervDiasContato.Checked := false;
+  ckIntervDiasContatoClick(Sender);
+
+  if not pnGerarPontos.Visible then
+   ckGerarPontos.Checked := False
+  else if ckPermOpcaoMarcadas.Checked then
+	ckGerarPontos.Checked := _LerConfiguracoesRegistroBoolean(ckGerarPontos.Name)
+  else
+   ckGerarPontos.Checked := false;
+  ckGerarPontosClick(Sender);
+
+  if not pnCtrlFpIncluir.Visible then
+   ckCtrlFpIncluir.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCtrlFpIncluir.Checked := _LerConfiguracoesRegistroBoolean(ckCtrlFpIncluir.Name)
+  else
+   ckCtrlFpIncluir.Checked := false;
+  ckCtrlFpIncluirClick(Sender);
+
+  if not pnCtrlFpRemover.Visible then
+   ckCtrlFpRemover.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCtrlFpRemover.Checked := _LerConfiguracoesRegistroBoolean(ckCtrlFpRemover.Name)
+  else
+   ckCtrlFpRemover.Checked := false;
+  ckCtrlFpRemoverClick(Sender);
+
+  if not pnCondPagVndIncluir.Visible then
+   ckCondPagVndIncluir.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCondPagVndIncluir.Checked := _LerConfiguracoesRegistroBoolean(ckCondPagVndIncluir.Name)
+  else
+   ckCondPagVndIncluir.Checked := false;
+  ckCondPagVndIncluirClick(Sender);
+
+  if not pnCtrlFpRemover.Visible then
+   ckCondPagVndRemover.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCondPagVndRemover.Checked := _LerConfiguracoesRegistroBoolean(ckCondPagVndRemover.Name)
+  else
+   ckCondPagVndRemover.Checked := false;
+  ckCondPagVndRemoverClick(Sender);
+
+  if not pnCondPagPrestIncluir.Visible then
+   ckCondPagPrestIncluir.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCondPagPrestIncluir.Checked := _LerConfiguracoesRegistroBoolean(ckCondPagPrestIncluir.Name)
+  else
+   ckCondPagPrestIncluir.Checked := false;
+  ckCondPagPrestIncluirClick(Sender);
+
+  if not pnCondPagPrestRemover.Visible then
+   ckCondPagPrestRemover.Checked := false
+  else if ckPermOpcaoMarcadas.Checked then
+	ckCondPagPrestRemover.Checked := _LerConfiguracoesRegistroBoolean(ckCondPagPrestRemover.Name)
+  else
+   ckCondPagPrestRemover.Checked := false;
+  ckCondPagPrestRemoverClick(Sender);
+
+  try
+  	 vIndexFieldNames := Cliente.dataSet.IndexFieldNames;
+    vIndexName       := Cliente.dataSet.IndexName;
+    vRecNo           := Cliente.dataSet.RecNo;
+
+    for I := 0 to Cliente.dataSet.Fields.Count - 1 do
+    begin
+    	if trim(Cliente.dataSet.Fields[I].DisplayName) = trim(ComboBox2.text) then
+      begin
+        vIndexFieldNames := Cliente.dataSet.Fields[I].FieldName;
+        break;
+      end;
+    end;
+
+    Cliente.dataSet.DisableControls;
+    Cliente.dataSet.Filtered := false;
+    Cliente.dataSet.Filter := 'sel = ''S'' ';
+    Cliente.dataSet.Filtered := true;
+
+    if Cliente.dataSet.IsEmpty then
+    begin
+      Application.MessageBox('Nenhum cliente selecionado.', 'Atenção',
+        MB_OK + MB_ICONERROR + MB_DEFBUTTON1);
+      exit;
+    end;
+  finally
+  	 Cliente.dataSet.Filtered        := false;
+    Cliente.dataSet.IndexName       := vIndexName;
+    Cliente.dataSet.IndexFieldNames := vIndexFieldNames;
+    if Cliente.dataSet.RecordCount >= vRecNo then
+	   Cliente.dataSet.RecNo         := vRecNo;
+    Cliente.dataSet.EnableControls;
+  end;
+
+  PageControl1.ActivePage := tsAlterDadosLote;
+  tsAlterDadosLote.Show;
+end;
+
+procedure TFrmCadClientes.SpeedButtonClienteClick(Sender: TObject);
+begin
+  inherited;
+  SpeedButton1Click(Sender);
+
+  if (Cliente.dataSet.State in [dsInsert, dsEdit]) then
+  begin
+  	 if Cliente.dataSet.FieldByName('ativo').AsInteger <> 1 then
+     	Cliente.dataSet.FieldByName('ativo').AsInteger := 1;
+  end;
 end;
 
 procedure TFrmCadClientes.SpeedButtonFichaClick(Sender: TObject);

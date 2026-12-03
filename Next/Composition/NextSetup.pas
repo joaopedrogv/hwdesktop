@@ -48,7 +48,7 @@ implementation
 uses
   // FireDAC.Phys.FB registra o driver Firebird usado na primeira conexao; FireDAC.DApt fornece TFDQuery/TFDTransaction.
   // System.Hash identifica o banco sem reter usuario ou senha.
-  System.Hash, NextFeaturesComposition,
+  System.Hash, NextFeaturesComposition, Winapi.Windows, Winapi.SHFolder, Winapi.ShlObj, System.Classes,
   RegistrarProcessosUseCaseUnit, FireDACDataSetSorterUnit, DatasetResultOperations,
   IConfigReaderAndWriterUnit, IniConfigReaderAndWriterUnit, FileConfigUnit;
 
@@ -235,12 +235,55 @@ begin
   FPreparedCompany := FSessionContext.EmpresaId;
 end;
 
+function GetSysWow64Dir: string;
+var
+  Buffer: array[0..MAX_PATH - 1] of Char;
+begin
+  Result := '';
+  if Succeeded(SHGetFolderPath(0, CSIDL_SYSTEMX86, 0, SHGFP_TYPE_CURRENT, Buffer)) then
+    Result := IncludeTrailingPathDelimiter(Buffer);
+end;
+
+procedure EnsureFbClientAvailable;
+const 
+  FBC_NAME = 'fbclient.dll';
+var  
+  DllSysWow, DllAppPath: string;
+  Res: TResourceStream;
+begin
+  DllAppPath := ExtractFilePath(ParamStr(0)) + FBC_NAME;
+  if FileExists(DllAppPath) then
+    Exit;
+
+  DllSysWow := GetSysWow64Dir + FBC_NAME;
+  if FileExists(DllSysWow) then
+    Exit;
+      
+  Res := TResourceStream.Create(HInstance, 'fbclient', 'DLLFILE');
+  try try
+    try
+      Res.SaveToFile(DllAppPath); 
+      if FileExists(DllAppPath) then
+        Exit;        
+    except      
+    end;
+
+    Res.SaveToFile(DllSysWow);
+  except
+    // Silenciono de proposito, o erro do firedac é com falta da DLL, o suporte é acionado para resolução manual
+  end;
+  finally
+    Res.Free;
+  end;
+end;
+
 procedure TNextSetup.EnsureAvailable;
 begin
   if (not FInfrastructureReady) or (FContainer = nil) then
     raise Exception.Create('A infraestrutura do Next nao foi inicializada.');
   if not IsAvailable then
     raise Exception.Create('O Next nao esta disponivel para a empresa atual.');
+  EnsureFbClientAvailable();
 end;
 
 function TNextSetup.Resolve<T>: T;

@@ -989,7 +989,16 @@ begin
       MudaCor;
     end
     else
+    begin
+      if TelaCadastro = 5 then
+      begin
+        PageControl1.ActivePage := tsAlterDadosKit;
+        tsAlterDadosKit.Show;
+        exit;
+      end;
+
       inherited;
+    end;
   end;
 end;
 
@@ -998,6 +1007,14 @@ begin
   Kit.Cancel;
   Kit.CancelUpdates;
   Kit.RollBackTransacao;
+
+  if TelaCadastro = 5 then
+  begin
+    PageControl1.ActivePage := tsAlterDadosKit;
+    tsAlterDadosKit.Show;
+    exit;
+  end;
+
   inherited;
 end;
 

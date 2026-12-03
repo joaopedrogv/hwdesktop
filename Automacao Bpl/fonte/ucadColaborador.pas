@@ -275,6 +275,19 @@ type
     lbCep: TLabel;
     ckCep: TCheckBox;
     mkCep: TMaskEdit;
+    procedure EdCodEscalaSemanalKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodJornadaTrabalhoKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodGerenteKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure DBEdit39KeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodCidadeKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure EdCodBairroKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure ckCepClick(Sender: TObject);
     procedure SpeedButton68Click(Sender: TObject);
     procedure btSincronizarColaboradorClick(Sender: TObject);
@@ -593,7 +606,16 @@ begin
       MudaCor;
     end
     else
+    begin
+      if TelaCadastro = 5 then
+      begin
+        PageControl1.ActivePage := tsAlterDadosColaborador;
+        tsAlterDadosColaborador.Show;
+        exit;
+      end;
+
       inherited;
+    end;
   end;
 end;
 
@@ -603,6 +625,14 @@ begin
   obColaborador.cadPerfil_colab.Cancel;
   obColaborador.cadIncidenciaColab.Cancel;
   obColaborador.RollBackTransacao;
+
+  if TelaCadastro = 5 then
+  begin
+    PageControl1.ActivePage := tsAlterDadosColaborador;
+    tsAlterDadosColaborador.Show;
+    exit;
+  end;
+  
   inherited;
 end;
 
@@ -688,13 +718,18 @@ begin
   finally
     _GravaConfiguracoesString(mkCep.Name, mkCep.Text);
     _GravaConfiguracoesDouble(EdCodBairro.Name, EdCodBairro.AsValue);
+    _GravaConfiguracoesInteger(DBLBairro.Name, vDadosIni.IfThen(DBLBairro.KeyValue = Null, 0, DBLBairro.KeyValue));
     _GravaConfiguracoesDouble(EdCodCidade.Name, EdCodCidade.AsValue);
+    _GravaConfiguracoesInteger(DBLCidade.Name, vDadosIni.IfThen(DBLCidade.KeyValue = Null, 0, DBLCidade.KeyValue));
     _GravaConfiguracoesInteger(DBLEstado.Name, vDadosIni.IfThen(DBLEstado.KeyValue = Null, 0, DBLEstado.KeyValue));
     _GravaConfiguracoesInteger(DBLFuncao.Name, vDadosIni.IfThen(DBLFuncao.KeyValue = Null, 0, DBLFuncao.KeyValue));
     _GravaConfiguracoesDouble(EdCodGerente.Name, EdCodGerente.AsValue);
+    _GravaConfiguracoesInteger(DBLGerente.Name, vDadosIni.IfThen(DBLGerente.KeyValue = Null, 0, DBLGerente.KeyValue));
     _GravaConfiguracoesInteger(cbVendedorTelevendas.Name, cbVendedorTelevendas.ItemIndex);
     _GravaConfiguracoesDouble(EdCodJornadaTrabalho.Name, EdCodJornadaTrabalho.AsValue);
+    _GravaConfiguracoesInteger(DBLJornadaTrabalho.Name, vDadosIni.IfThen(DBLJornadaTrabalho.KeyValue = Null, 0, DBLJornadaTrabalho.KeyValue));
     _GravaConfiguracoesDouble(EdCodEscalaSemanal.Name, EdCodJornadaTrabalho.AsValue);
+    _GravaConfiguracoesInteger(DBLEscalaSemanal.Name, vDadosIni.IfThen(DBLEscalaSemanal.KeyValue = Null, 0, DBLEscalaSemanal.KeyValue));
     _GravaConfiguracoesInteger(CbExecutarTarefas.Name, CbExecutarTarefas.ItemIndex);
 
     _GravaConfiguracoesBoolean(ckCep.Name, ckCep.Checked);
@@ -1424,6 +1459,26 @@ begin
   DBLookupComboBox5.KeyValue := DBEdit39.DataSource.DataSet.FieldByName(DBEdit39.DataField).AsInteger;
 end;
 
+procedure TfrmCadcolaborador.DBEdit39KeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('COLABORADOR');
+      if vDadosIni.vPesquisa <> '' then
+        obColaborador.dataSet.FieldByName('COD_GERENTE').asinteger := strtoint(vDadosIni.vPesquisa);
+
+      if (Self.Enabled) and (Self.Visible) and (DBLookupComboBox5.CanFocus) then
+        	DBLookupComboBox5.SetFocus;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
 procedure TfrmCadcolaborador.DBEdit3Exit(Sender: TObject);
 var
 ListaCep : TStringList;
@@ -1564,6 +1619,9 @@ begin
     vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('JORNADA_TRABALHO');
     if trim(vDadosIni.vPesquisa) <> '' then
       obColaborador.dataSet.FieldByName('COD_JORNADA_TRABALHO').AsInteger := StrToInt(vDadosIni.vPesquisa);
+
+    if (Self.Enabled) and (Self.Visible) and (DBLookupComboBox6.CanFocus) then
+      DBLookupComboBox6.SetFocus;
   end;
 end;
 
@@ -1590,6 +1648,9 @@ begin
     vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CALEND_ESCALA_SEMANAL');
     if trim(vDadosIni.vPesquisa) <> '' then
       obColaborador.dataSet.FieldByName('COD_ESCALA_SEMANAL').AsInteger := StrToInt(vDadosIni.vPesquisa);
+
+    if (Self.Enabled) and (Self.Visible) and (DBLookupComboBox7.CanFocus) then
+      DBLookupComboBox7.SetFocus;
   end;
 end;
 
@@ -1968,6 +2029,27 @@ begin
   end;
 end;
 
+procedure TfrmCadcolaborador.EdCodBairroKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      obColaborador.vBairro.abreBairro;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('BAIRROS');
+      if vDadosIni.vPesquisa <> '' then
+        EdCodBairro.AsValue := StrToInt(vDadosIni.vPesquisa);
+
+      if (Self.Enabled) and (Self.Visible) and (DBLBairro.CanFocus) then
+       DBLBairro.SetFocus;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
 procedure TfrmCadcolaborador.EdCodCidadeExit(Sender: TObject);
 begin
   inherited;
@@ -1987,6 +2069,27 @@ begin
     if (Self.Enabled) and (Self.Visible) and (EdCodCidade.CanFocus) then
     	EdCodCidade.SetFocus;
     exit;
+  end;
+end;
+
+procedure TfrmCadcolaborador.EdCodCidadeKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      obColaborador.vCidades.abreCidade;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CIDADES');
+      if vDadosIni.vPesquisa <> '' then
+        EdCodCidade.AsValue := StrToInt(vDadosIni.vPesquisa);
+
+      if (Self.Enabled) and (Self.Visible) and (DBLCidade.CanFocus) then
+       DBLCidade.SetFocus;
+    finally
+      Screen.Cursor := crDefault;
+    end;
   end;
 end;
 
@@ -2012,6 +2115,21 @@ begin
   end;
 end;
 
+procedure TfrmCadcolaborador.EdCodEscalaSemanalKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('CALEND_ESCALA_SEMANAL');
+    if trim(vDadosIni.vPesquisa) <> '' then
+      EdCodEscalaSemanal.AsValue := StrToInt(vDadosIni.vPesquisa);
+
+    if (Self.Enabled) and (Self.Visible) and (DBLEscalaSemanal.CanFocus) then
+      DBLEscalaSemanal.SetFocus;
+  end;
+end;
+
 procedure TfrmCadcolaborador.EdCodGerenteExit(Sender: TObject);
 begin
   inherited;
@@ -2034,6 +2152,26 @@ begin
   end;
 end;
 
+procedure TfrmCadcolaborador.EdCodGerenteKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    try
+      Screen.Cursor := crHourGlass;
+      vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('COLABORADOR');
+      if vDadosIni.vPesquisa <> '' then
+        EdCodGerente.AsValue := StrToInt(vDadosIni.vPesquisa);
+
+      if (Self.Enabled) and (Self.Visible) and (DBLGerente.CanFocus) then
+        	DBLGerente.SetFocus;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+end;
+
 procedure TfrmCadcolaborador.EdCodJornadaTrabalhoExit(Sender: TObject);
 begin
   inherited;
@@ -2053,6 +2191,21 @@ begin
     if (Self.Enabled) and (Self.Visible) and (EdCodJornadaTrabalho.CanFocus) then
     	EdCodJornadaTrabalho.SetFocus;
     exit;
+  end;
+end;
+
+procedure TfrmCadcolaborador.EdCodJornadaTrabalhoKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_F3 then
+  begin
+    vDadosIni.vPesquisa := vDadosIni.pesquisaRapida('JORNADA_TRABALHO');
+    if trim(vDadosIni.vPesquisa) <> '' then
+      EdCodJornadaTrabalho.AsValue := StrToInt(vDadosIni.vPesquisa);
+
+    if (Self.Enabled) and (Self.Visible) and (DBLJornadaTrabalho.CanFocus) then
+      DBLJornadaTrabalho.SetFocus;
   end;
 end;
 
@@ -2085,6 +2238,18 @@ end;
 procedure TfrmCadcolaborador.FormClose(Sender: TObject;
   var Action: TCloseAction);
 begin
+  if (PageControl1.ActivePage = tsAlterDadosColaborador) then
+  begin
+    GroupBox3.Parent := TabSheet2;
+    btVoltarDadosColaborador.Parent := Panel52;
+    BitBtn2.Visible := True;
+    BitBtn3.Visible := True;
+    Panel1.Parent := TabSheet2;
+    Panel2.Visible := True;
+    PageControl1.ActivePage := TabSheet2;
+  end;
+
+  TabSheet2.show;
   inherited;
   obColaborador.Cancel;
   obColaborador.cadPerfil_colab.Cancel;
@@ -2099,6 +2264,24 @@ begin
     
   Action := caFree;
   frmCadcolaborador := nil;
+end;
+
+procedure TfrmCadcolaborador.FormCloseQuery(Sender: TObject;
+  var CanClose: Boolean);
+var
+  vAlterDadosCol, vAlterDadosLote: boolean;
+begin
+  vAlterDadosCol   := PageControl1.ActivePage = tsAlterDadosColaborador;
+  vAlterDadosLote  := PageControl1.ActivePage = tsAlterDadosLote;
+  inherited;
+
+  if vAlterDadosCol then
+    btVoltarDadosColaboradorClick(Sender)
+  else if vAlterDadosLote then
+  begin
+    btnCancelarAlteracaoEmLoteClick(Sender);
+    btVoltarDadosColaboradorClick(Sender);
+  end;
 end;
 
 procedure TfrmCadcolaborador.FormCreate(Sender: TObject);
@@ -2626,13 +2809,19 @@ begin
 
   mkCep.Text := _LerConfiguracoesRegistroString(mkCep.Name);
   EdCodBairro.AsValue := _LerConfiguracoesRegistroDouble(EdCodBairro.Name);
+  DBLBairro.KeyValue := _LerConfiguracoesRegistroInteger(DBLBairro.Name);
   EdCodCidade.AsValue := _LerConfiguracoesRegistroDouble(EdCodCidade.Name);
+  DBLCidade.KeyValue := _LerConfiguracoesRegistroInteger(DBLCidade.Name);
   DBLEstado.KeyValue := _LerConfiguracoesRegistroInteger(DBLEstado.Name);
+
   DBLFuncao.KeyValue := _LerConfiguracoesRegistroInteger(DBLFuncao.Name);
   EdCodGerente.AsValue := _LerConfiguracoesRegistroDouble(EdCodGerente.Name);
+  DBLGerente.KeyValue := _LerConfiguracoesRegistroInteger(DBLGerente.Name);
   cbVendedorTelevendas.ItemIndex := _LerConfiguracoesRegistroInteger(cbVendedorTelevendas.Name);
   EdCodJornadaTrabalho.AsValue  := _LerConfiguracoesRegistroDouble(EdCodJornadaTrabalho.Name);
+  DBLJornadaTrabalho.KeyValue := _LerConfiguracoesRegistroInteger(DBLJornadaTrabalho.Name);
   EdCodEscalaSemanal.AsValue  := _LerConfiguracoesRegistroDouble(EdCodEscalaSemanal.Name);
+  DBLEscalaSemanal.KeyValue := _LerConfiguracoesRegistroInteger(DBLEscalaSemanal.Name);
   CbExecutarTarefas.ItemIndex := _LerConfiguracoesRegistroInteger(CbExecutarTarefas.Name);
 
   if ckPermOpcaoMarcadas.Checked then
@@ -2722,7 +2911,7 @@ begin
 
     if obColaborador.dataSet.IsEmpty then
     begin
-      Application.MessageBox('Nenhum produto selecionado.', 'Atenção',
+      Application.MessageBox('Nenhum colaborador selecionado.', 'Atenção',
         MB_OK + MB_ICONERROR + MB_DEFBUTTON1);
       exit;
     end;

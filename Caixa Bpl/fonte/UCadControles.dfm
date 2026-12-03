@@ -5,8 +5,8 @@ inherited frmCadControles: TfrmCadControles
   ClientHeight = 626
   ClientWidth = 881
   Scaled = False
-  ExplicitWidth = 889
-  ExplicitHeight = 660
+  ExplicitWidth = 897
+  ExplicitHeight = 665
   PixelsPerInch = 96
   TextHeight = 13
   inherited PanelFundo: TPanel
@@ -708,7 +708,7 @@ inherited frmCadControles: TfrmCadControles
                     object GroupBox5: TGroupBox
                       Left = 2
                       Top = 15
-                      Width = 854
+                      Width = 837
                       Height = 96
                       Align = alTop
                       Caption = ' Sped Fiscal  - NFC-e'
@@ -900,7 +900,7 @@ inherited frmCadControles: TfrmCadControles
                     object GroupBox9: TGroupBox
                       Left = 2
                       Top = 429
-                      Width = 854
+                      Width = 837
                       Height = 74
                       Align = alTop
                       Caption = 'Cart'#227'o de Cr'#233'dito'
@@ -1006,7 +1006,7 @@ inherited frmCadControles: TfrmCadControles
                     object Panel15: TPanel
                       Left = 2
                       Top = 111
-                      Width = 854
+                      Width = 837
                       Height = 318
                       Align = alTop
                       BevelOuter = bvNone
@@ -1513,7 +1513,7 @@ inherited frmCadControles: TfrmCadControles
                     object GroupBox14: TGroupBox
                       Left = 2
                       Top = 503
-                      Width = 854
+                      Width = 837
                       Height = 40
                       Align = alTop
                       Caption = 'Configura'#231#245'es para o TEF'
@@ -1636,16 +1636,19 @@ inherited frmCadControles: TfrmCadControles
                             item
                               Expanded = False
                               FieldName = 'TIPO_BALANCO'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'CODIGO_INT_BAL'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'DESC_BALANCO'
+                              Width = 64
                               Visible = True
                             end
                             item
@@ -1656,11 +1659,13 @@ inherited frmCadControles: TfrmCadControles
                             item
                               Expanded = False
                               FieldName = 'SUBTIPO'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'SINAL'
+                              Width = 64
                               Visible = True
                             end
                             item
@@ -1708,36 +1713,42 @@ inherited frmCadControles: TfrmCadControles
                               Expanded = False
                               FieldName = 'COD_EMPRESA'
                               Title.Caption = 'Cod. Empresa'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'TIPO_BALANCO'
                               Title.Caption = 'Balan'#231'o'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'CODIGO_INT_BAL'
                               Title.Caption = 'Seq. Interna Balan'#231'o'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'DESC_BALANCO'
                               Title.Caption = 'Descri'#231#227'o Balan'#231'o'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'SUBTIPO'
                               Title.Caption = 'Sub Tipo do Balan'#231'o'
+                              Width = 64
                               Visible = True
                             end
                             item
                               Expanded = False
                               FieldName = 'SINAL'
                               Title.Caption = 'Sinal'
+                              Width = 64
                               Visible = True
                             end
                             item
@@ -1755,6 +1766,7 @@ inherited frmCadControles: TfrmCadControles
                             item
                               Expanded = False
                               FieldName = 'IDENTIFICACAO_EMP'
+                              Width = 64
                               Visible = True
                             end>
                         end
@@ -3283,11 +3295,13 @@ inherited frmCadControles: TfrmCadControles
                 item
                   Expanded = False
                   FieldName = 'COD_EMPRESA'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'IDENTIFICACAO_EMP'
+                  Width = 64
                   Visible = True
                 end>
             end
@@ -3575,6 +3589,7 @@ inherited frmCadControles: TfrmCadControles
                   Expanded = False
                   FieldName = 'TAXA_FRETE'
                   Title.Caption = 'Comiss'#227'o sobre valor do frete (%)'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -3586,6 +3601,7 @@ inherited frmCadControles: TfrmCadControles
                 item
                   Expanded = False
                   FieldName = 'VL_TAXA_POR_PEDIDO'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -3597,6 +3613,7 @@ inherited frmCadControles: TfrmCadControles
                   Expanded = False
                   FieldName = 'VL_TAXA_POR_ITEM'
                   Title.Caption = 'Taxa por item (R$)'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -3607,16 +3624,19 @@ inherited frmCadControles: TfrmCadControles
                 item
                   Expanded = False
                   FieldName = 'VL_TAXA_POR_UNIDADE'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'FRETE_CONTA_SMART_PLACE'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'CONS_FRETE_REGRA'
+                  Width = 64
                   Visible = True
                 end>
             end
@@ -4434,7 +4454,7 @@ inherited frmCadControles: TfrmCadControles
                     Width = 94
                     Height = 21
                     TabOrder = 0
-                    Text = '0'
+                    Text = '0,00'
                     OnExit = EditHwVlProdExit
                     Formato = fNumber
                     FormatSize = '0.2'
@@ -4445,7 +4465,7 @@ inherited frmCadControles: TfrmCadControles
                     Width = 94
                     Height = 21
                     TabOrder = 1
-                    Text = '0'
+                    Text = '0,00'
                     OnExit = EditHwVlFreteExit
                     Formato = fNumber
                     FormatSize = '0.2'
