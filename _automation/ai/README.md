@@ -105,8 +105,11 @@ um por vez e preservando as atribuições ainda ativas.
 ### Preferências por papel
 
 Crie `.ai/local/orchestration.md` no clone que coordena o trabalho. O Git ignora
-esse arquivo. O coordenador o consulta ao delegar, então mudar as preferências
-dispensa reaplicar os adaptadores.
+esse arquivo. O coordenador o lê antes de cada delegação (também ao retomar uma
+sessão ou depois de compactar o contexto) e registra no `state.json`, por
+atribuição, a origem da decisão, o harness, o modelo e o mecanismo. Mudar as
+preferências dispensa reaplicar os adaptadores. Uma atribuição sem esse registro,
+ou cujo resultado não informe o harness e o modelo que a executaram, não é aceita.
 
 ```markdown
 - Para implementação (`increment-implementer`), use Claude Code (`claude`).
@@ -119,7 +122,8 @@ Por exemplo, pode escolher um modelo específico apenas nas revisões fiscais.
 
 O pedido na conversa tem prioridade. Por exemplo, “neste Workflow, use delegação
 nativa” prevalece sobre o arquivo. Sem preferência, a sessão usa a delegação
-nativa. Orca executa as atribuições em outra ferramenta e as que pedem um modelo
+nativa, apenas depois de ler o arquivo e constatar que nenhuma preferência se aplica.
+Orca executa as atribuições em outra ferramenta e as que pedem um modelo
 específico. O [protocolo](../../.ai/agents/orchestration-protocol.md#orchestrated-mode)
 define como o coordenador decide.
 
