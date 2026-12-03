@@ -157,7 +157,10 @@ Present a process inventory containing each protected action, its purpose, audit
 coverage, expected manager-approval behavior, proposed process family, and open
 registration decision. Never invent the final process code or sequence. The
 developer approves the inventory and supplies or approves the identifiers and
-registration mechanism.
+registration mechanism. Verify the affected registration once and include it in
+the feature's normal smoke check when available. A separate catalog certification
+or database lookup requires a concrete conflict, evidence gap, or approved
+acceptance criterion.
 
 ### Conceptual model before physical schema
 
@@ -174,7 +177,9 @@ Modern, use Modern/.ai/context/testing-strategy.md. Other areas use their verifi
 projects and procedures; do not assume the Modern runner covers them. Associate
 each planned test with the increment that introduces its behavior. Distinguish test
 creation from execution capability, and keep the specialized `Fiscal.Calculos`
-strategy outside the default ERP feature path.
+strategy outside the default ERP feature path. Test the business rule or the
+changed integration. Avoid tests whose only purpose is to demonstrate native
+database constraint enforcement or unchanged behavior of a control or component.
 
 ## 3. Human Approval Gate
 
@@ -234,11 +239,12 @@ to `increment-implementer` and then assigns its completed scope to an independen
 7. record completed behavior, review findings, validation evidence, and remaining
    work.
 
-When review returns `changes-required`, create a separate correction assignment for
-the implementer and review it again. After two unsuccessful correction cycles, stop
-and present the unresolved findings to the developer unless the approved plan sets a
-stricter limit. A `material-change-required` result returns to the human approval
-gate.
+Use `changes-required` only for blocking findings under
+`.ai/agents/increment-reviewer.md`. Assign the needed correction and review its
+delta and directly affected behavior. Record non-blocking observations for handoff.
+After two unsuccessful correction cycles, stop and present the unresolved findings to the
+developer unless the approved plan sets a stricter limit. A
+`material-change-required` result returns to the human approval gate.
 
 The developer may correct or implement the affected scope manually and then resume
 the run. Record the intervention and assign the resulting changes to
@@ -361,6 +367,15 @@ serialize shared test outputs, and reuse valid evidence until relevant changes o
 failures justify another run. When execution falls outside available authority,
 record the pending validation.
 
+### Development migration SQL
+
+During authorized implementation, the assigned Agent may validate the demand
+scripts and recreate the verified disposable database from the repository
+schema under the standing grant. Follow database-safety.md and the
+database-migration Skill. Record the result for the increment or state the
+concrete reason validation remains pending. Release scripts and integration
+test execution follow their own authorization boundaries.
+
 ### Integration tests
 
 Integration tests may be created when included in the approved plan. Execution
@@ -380,11 +395,10 @@ accepted.
 
 ## 10. Validation and Status
 
-After all increments pass their independent reviews, assign `increment-reviewer` a
-final integrated review. Validate the feature against the approved plan and
-applicable canonical guidance. Confirm acceptance criteria, architectural boundaries,
-compatibility, security, transactions, ownership, persistence, composition, planned
-tests, authorized test results, and required integration or manual UI validation.
+After the increments pass their independent reviews, assign `increment-reviewer` a
+final integrated review. Use accepted increment results and validation evidence.
+Check the approved end-to-end behavior, cross-increment interactions, and any
+unresolved evidence needed for release.
 
 Report failures rather than weakening production behavior or assertions. A material
 corrective design change returns to the approval gate.

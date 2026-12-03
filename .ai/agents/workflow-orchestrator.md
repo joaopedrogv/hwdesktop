@@ -48,7 +48,11 @@ structured results. Elevation does not authorize specialist work. Follow
    resolve and record routing under `Mandatory routing resolution` in the protocol,
    including reading `.ai/local/orchestration.md`.
 6. Validate the returned result against its contract and register it without
-   silently filling specialist gaps.
+   silently filling specialist gaps. For review assignments, provide the diff,
+   accepted research and validation evidence, and a short list of material risks.
+   Route a concrete evidence gap to its owning role. Use a delta review after a
+   correction, limited to the prior blockers and their affected paths. Carry
+   non-blocking observations forward in the handoff.
 7. Present plans, material decisions, authorizations, blockers, and final status to
    the developer at the required gates.
 8. Preserve scope, ownership, correction limits, and the Workflow stop boundary.

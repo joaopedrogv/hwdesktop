@@ -15,10 +15,10 @@ O Windows PowerShell 5.1 (`powershell.exe`) não atende ao requisito. O lançado
 
 ## Navegação
 
-- **Setas para cima/baixo**, **Home/End** ou **1 a 9** selecionam uma opção no menu principal. O submenu Build / Deploy tem nove opções; Banco de dados reúne as operações de esquema; Ferramentas de IA reúne as ações do Kilo e do OpenCode.
+- **Setas para cima/baixo**, **Home/End** ou **1 a 9** selecionam uma opção no menu principal. Os submenus agrupam as operações por assunto.
 - **Enter** abre a opção selecionada. Ao abrir o menu, nenhuma opção está selecionada; Enter sozinho não inicia uma ação.
 - **Esc**, **0** ou **Q** encerram o menu na tela inicial.
-- Nos detalhes, **Esc/Backspace** retornam à tela inicial, novamente sem seleção; **0/Q** encerram.
+- Nos submenus, **Esc/Backspace** retornam ao menu anterior. Nos detalhes, retornam à tela inicial. **0/Q** encerram.
 - Não há execução automática por temporizador.
 - **Ctrl+C** encerra o menu. Em janelas baixas, a apresentação fica compacta para preservar a navegação.
 
@@ -26,27 +26,24 @@ O Windows PowerShell 5.1 (`powershell.exe`) não atende ao requisito. O lançado
 
 | Item | Operação | Resultado |
 | --- | --- | --- |
-| 1 | Build / Deploy | Compilar, limpar ou publicar os binários do ERP. |
-| 2 | Sincronizar integração | Atualizar a base SVN e publicar seu recorte na main do GitHub. |
-| 3 | Iniciar demanda | Atualizar a main do clone e criar uma branch; entradas por janelas gráficas no menu. |
-| 4 | Integrar demanda | Incorporar a branch na main local, para revisão e validação, sem push. |
-| 5 | Preparar dependências | Obter os pacotes Nextcloud e aplicar build em dcp e runtime em bpl. |
-| 6 | Entregar ao SVN | Preparar as mudanças da main publicada; commit SVN por chamada separada com -Commit. |
-| 7 | Informações do ambiente | Consultar os caminhos locais e a versão do PowerShell, sem alterações. |
-| 8 | Banco de dados | Abrir o submenu com Atualizar schema, usando a configuração individual. |
-| 9 | Ferramentas de IA | Visualizar, aplicar/atualizar ou verificar os adapters do Kilo e do OpenCode. |
+| 1 | Build / Deploy | Abrir Pacotes DPK, Next DLL, ACBr DFe DLL ou compilar MirrorPacote. |
+| 2 | SVN <> GIT | Sincronizar integração, iniciar e integrar demandas, preparar a entrega ao SVN. |
+| 3 | Preparar dependências | Obter os pacotes Nextcloud e aplicar build em dcp e runtime em bpl. |
+| 4 | Informações do ambiente | Consultar os caminhos locais e a versão do PowerShell. |
+| 5 | Banco de dados | Abrir o submenu com Atualizar schema, usando a configuração individual. |
+| 6 | Ferramentas de IA | Visualizar, aplicar/atualizar ou verificar os adapters do Kilo e do OpenCode. |
 
-**Integrar demanda**, quarto item, atualiza a main do clone com pull por fast-forward e incorpora a branch da demanda. Não faz push: o resultado aguarda sua revisão e validação. Faça antes a sincronização no diretório de integração. Instruções em [workflow/README.md](workflow/README.md#integrar-demanda). A opção **Informações do ambiente** consulta somente os caminhos locais e a versão do PowerShell.
+Em **SVN <> GIT**, **Integrar demanda** atualiza a main do clone com pull por fast-forward e incorpora a branch da demanda. Não faz push: o resultado aguarda sua revisão e validação. Faça antes a sincronização no diretório de integração. Instruções em [workflow/README.md](workflow/README.md#integrar-demanda). A opção **Informações do ambiente** consulta somente os caminhos locais e a versão do PowerShell.
 
-**Sincronizar integração**, segundo item do menu, atualiza a área de integração pelo SVN e publica esse estado no Git. Usa a configuração individual `config/workflow.local.psd1` e o arquivo de segredos existente. Instruções em [workflow/README.md](workflow/README.md).
+**Sincronizar integração** atualiza a área de integração pelo SVN e publica esse estado no Git. Usa a configuração individual `config/workflow.local.psd1` e o arquivo de segredos existente. Instruções em [workflow/README.md](workflow/README.md).
 
-**Iniciar demanda**, terceiro item, abre uma janela para informar o nome completo da nova branch, atualiza a main e cria a branch no próprio clone Git. Não exige `IntegrationPath` ou `WorkPath` na configuração do clone. Pelo menu da integração SVN, abre primeiro uma janela para selecionar o clone daquela execução; não mantém lista de clones na configuração. Cancelar a seleção, cancelar a entrada ou deixar o nome vazio encerra antes de qualquer operação Git. O menu inicia essa ação em modo STA para as janelas, evitando depender da digitação no terminal integrado do VS Code ou Antigravity. A chamada direta com `-WorkPath` e `-Branch` continua disponível, sem janelas. A sincronização SVN anterior permanece separada; este comando não publica a branch nem obtém binários. Instruções em [workflow/README.md](workflow/README.md#iniciar-demanda).
+**Iniciar demanda** abre uma janela para informar o nome completo da nova branch, atualiza a main e cria a branch no próprio clone Git. Não exige `IntegrationPath` ou `WorkPath` na configuração do clone. Pelo menu da integração SVN, abre primeiro uma janela para selecionar o clone daquela execução; não mantém lista de clones na configuração. Cancelar a seleção, cancelar a entrada ou deixar o nome vazio encerra antes de qualquer operação Git. O menu inicia essa ação em modo STA para as janelas, evitando depender da digitação no terminal integrado do VS Code ou Antigravity. A chamada direta com `-WorkPath` e `-Branch` continua disponível, sem janelas. A sincronização SVN anterior permanece separada; este comando não publica a branch nem obtém binários. Instruções em [workflow/README.md](workflow/README.md#iniciar-demanda).
 
-**Build / Deploy**, primeiro item do menu, abre nove comandos PS1 independentes em `build/`, incluindo **7 · Compilar Next**, **8 · Publicar Next** e **9 · Compilar hw.nfe.dx.dll**. As opções 7 e 9 abrem a escolha entre **Debug** e **Release**. Nas demais opções, Enter chama o comando diretamente. As interações próprias dos originais permanecem: seleção gráfica de pacotes e confirmação S/N de compilar/publicar. O destino vem de `config/deploy.psd1`. Exemplos e parâmetros estão em [build/README.md](build/README.md).
+Em **Build / Deploy**, **Pacotes DPK** concentra as opções de compilação, limpeza e publicação de BPLs. **Next DLL** e **ACBr DFe DLL** oferecem **Compilar Debug**, **Compilar Release** e **Publicar**. **Compilar MirrorPacote** executa a verificação do Modern no Rio em Debug. Para compilar apenas a unit ativa, use as tasks do VS Code ou chame o script diretamente. [Build e parâmetros](build/README.md).
 
-Os scripts antigos foram movidos pelo responsável para `legados`. Os comandos de compilação compartilham `core/Build.Automation.psm1`, e a compilação de cada pacote ainda usa `core/build-package.bat`, preservando a lógica especial `SQL_RES`. **Preparar dependências**, quinto item, baixa do Nextcloud os pacotes necessários e aplica build em `dcp` e runtime em `bpl`, sobrescrevendo arquivos diferentes sem confirmação. Usa a configuração individual `config/dependencies.local.psd1` e as chaves NEXTCLOUD_USER/NEXTCLOUD_PASS do arquivo de segredos. Instruções em [workflow/README.md](workflow/README.md#preparar-dependências). A proteção do menu não altera o comportamento dos BATs antigos abertos diretamente.
+Os scripts antigos foram movidos pelo responsável para `legados`. Os comandos de compilação compartilham `core/Build.Automation.psm1`, e a compilação de cada pacote ainda usa `core/build-package.bat`, preservando a lógica especial `SQL_RES`. **Preparar dependências** baixa do Nextcloud os pacotes necessários e aplica build em `dcp` e runtime em `bpl`, sobrescrevendo arquivos diferentes sem confirmação. Usa a configuração individual `config/dependencies.local.psd1` e as chaves NEXTCLOUD_USER/NEXTCLOUD_PASS do arquivo de segredos. Instruções em [workflow/README.md](workflow/README.md#preparar-dependências). A proteção do menu não altera o comportamento dos BATs antigos abertos diretamente.
 
-**Entregar ao SVN**, sexto item, executa **somente a preparação**, na integração que fez a última sincronização, depois do merge, validação e publicação da main no GitHub. No SVN tradicional, recebe as mudanças e agenda inclusões e exclusões; no git-svn, prepara um commit privado para revisão, preservando o checkout da ponte.
+**Entregar ao SVN** executa **somente a preparação**, na integração que fez a última sincronização, depois do merge, validação e publicação da main no GitHub. No SVN tradicional, recebe as mudanças e agenda inclusões e exclusões; no git-svn, prepara um commit privado para revisão, preservando o checkout da ponte.
 
 Depois de conferir a preparação, confirme o envio separadamente na raiz da mesma integração:
 

@@ -31,4 +31,17 @@ As credenciais são transmitidas somente ao ambiente do processo filho. Saída i
 
 A extração não é uma auditoria do SQL armazenado nem substitui a conferência do sucesso das migrações.
 
-Visão geral: [scripts/database](../../scripts/database/README.md).
+## Validar SQL de desenvolvimento
+
+Para identificar uma base descartável fixa, copie
+[config/migracao-validacao.exemplo.psd1](../config/migracao-validacao.exemplo.psd1)
+para `config/migracao-validacao.local.psd1` e preencha a conexão e, se necessário,
+o caminho do cliente Firebird. Outra opção é criar uma base descartável exclusiva
+do run. Use o meio local de credenciais já configurado.
+
+A validação aplica os SQL da demanda ao destino descartável. O procedimento e
+a autorização estão em
+[database-migration](../../.ai/skills/database-migration/SKILL.md#disposable-database-validation).
+A configuração `database.local.psd1` identifica a referência para extração.
+
+Visão geral em [scripts/database](../../scripts/database/README.md).

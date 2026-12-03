@@ -105,6 +105,7 @@ _automation/config/segredos.md
 _automation/config/build.local.psd1
 _automation/config/workflow.local.psd1
 _automation/config/database.local.psd1
+_automation/config/migracao-validacao.local.psd1
 _automation/config/dependencies.local.psd1
 _automation/temp/
 Next/Projects/hw.next.prjmgc

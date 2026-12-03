@@ -116,6 +116,67 @@
         "isDefault": true
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Compilar UNIT - D2006",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/_automation/build/build-unit.ps1",
+        "-UnitFile",
+        "${file}",
+        "-Compiler",
+        "Delphi2006"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Compilar UNIT- Next",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/_automation/build/build-unit.ps1",
+        "-UnitFile",
+        "${file}",
+        "-Compiler",
+        "Rio",
+        "-ProjectFile",
+        "${workspaceFolder}/Next/Projects/hw.next.dproj"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Compilar UNIT - ACBrDFe DLL",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/_automation/build/build-unit.ps1",
+        "-UnitFile",
+        "${file}",
+        "-Compiler",
+        "Rio",
+        "-ProjectFile",
+        "${workspaceFolder}/HWNFeDX/hw.nfe.dx.dproj"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
     }
   ]
 }

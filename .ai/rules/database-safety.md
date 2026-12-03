@@ -35,9 +35,31 @@ do not assert that every unrelated project in the checkout uses the same engine.
 - Prepare general demand SQL under scripts/database/changes/<demand-id>/, separate
   from the generated schema and released history. This area contains migrations
   pending incorporation. A refreshed schema alone does not authorize their removal.
-- Do not execute SQL, extract a new schema, or run integration tests implicitly.
+- Execute development validation only within the grant below. Other SQL execution,
+  schema extraction, and integration tests require their own authorization.
 - Runtime values must be parameterized; preserve existing query semantics and
   company isolation unless the approved change explicitly modifies them.
+
+## Validate Development SQL on a Disposable Database
+
+The standing grant in repository-safety.md permits Agents to use a designated
+disposable database during an authorized implementation. Use a disposable
+database explicitly identified by the developer or marked with
+`Disposable = $true` in the ignored `_automation/config/migracao-validacao.local.psd1`,
+or provision a new database owned by the run. Production, reference, and databases with customer data are
+outside this grant. A connection from the schema export or integration test
+configuration is not evidence that a database is disposable.
+
+Identify the exact database before connecting, creating, or recreating it.
+Recreate only the verified disposable target. Use the schema through a temporary
+copy that points exclusively to that target. Serialize operations sharing a
+disposable database, or use an isolated database for each run.
+
+Apply only the demand scripts in scope and use synthetic data as needed to verify
+affected behavior. If a safe target, usable baseline, or required tooling is
+unavailable, report the concrete validation gap. Record the baseline, SQL files,
+method and outcome in the existing run evidence, with no credentials or private
+data. Follow the database-migration Skill for the procedure.
 
 ## Released migration history
 

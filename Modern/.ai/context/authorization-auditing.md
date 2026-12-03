@@ -37,8 +37,11 @@ developer to decide:
   `../Ativos/fonte/ProcessosSetupUnit.pas` or another developer-approved mechanism.
 
 The legacy setup unit is the preferred known registration point, but version scripts
-also exist in current practice. Verify the selected mechanism for the feature and
-perform a final duplicate/sequence consistency check before handoff.
+also exist in current practice. Check the approved codes and their registration
+in the affected catalog. For routine changes, this local check covers consistency
+of the new codes and sequence. Use the normal feature smoke check to exercise
+authorization and audit. Investigate beyond that scope when evidence shows a
+specific conflict or the approved plan requires it.
 
 ## Manager Approval
 

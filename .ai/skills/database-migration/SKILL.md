@@ -28,11 +28,13 @@ procedure below.
   explicitly covers that activity. Use Task Inputs and Standalone Incorporation
   and the Procedure for a Production Migration Change. The paired source removal
   belongs to this incorporation path.
-- Execute SQL only under its own execution authority and identified environment.
+- Validate the demand SQL on a disposable database under the standing grant
+  during authorized implementation. Follow the procedure below.
+- Other SQL execution uses its own authority and identified environment.
 
-Loading this Skill, completing implementation, or refreshing the schema does not
-advance from preparation to incorporation or execution. A request covering more
-than one activity must establish the scope and authority for each.
+Preparation, disposable validation, production incorporation, and release
+application are distinct activities. The standing grant covers only the
+disposable validation described below.
 
 ## Task Inputs and Standalone Incorporation
 
@@ -213,9 +215,9 @@ Developers normally prepare and test migration SQL outside:
 scripts/versoes/
 ```
 
-Development SQL is prepared and validated against an identified development/test
-database under the applicable execution authority. Incorporation into version
-scripts is a separately requested delivery step.
+Development SQL can be validated in the implementation run on an identified
+disposable database. Incorporation into version scripts is a separately
+requested delivery step.
 
 The requested task establishes the checkout, branch, source scripts and preferred
 destination. Apply repository-preservation rules within that context. Prepare
@@ -246,8 +248,9 @@ delivery migration commands.
 
 An unexecuted draft may be revised. SQL already applied to a shared database needs
 an identifiable subsequent change; editing an old file does not update that database.
-Do not execute SQL, refresh the schema snapshot, or incorporate commands into
-scripts/versoes/ implicitly during implementation.
+Use only the disposable validation procedure for SQL execution under the
+standing grant. Schema refresh and incorporation into scripts/versoes/ require
+their own requests.
 
 This directory contains pending incorporation work. In a requested incorporation,
 append the final commands and remove their fully incorporated delivery files as
@@ -269,6 +272,28 @@ database application and schema refresh are separate recorded events.
 Prepare commands with the documented pkReestrutura interpreter in mind. A DDL
 extraction or a script containing client directives is not automatically valid input
 for that interpreter; review the statement boundaries at incorporation time.
+
+### Disposable Database Validation
+
+1. Resolve the disposable target according to database-safety.md. For a local
+   designated database, see the configuration example in
+   `_automation/config/migracao-validacao.exemplo.psd1`. No further approval is
+   needed for validation within the standing implementation grant.
+2. Use a baseline that matches the demand's prerequisites. When a clean
+   database is needed, create or recreate the verified disposable target using
+   a temporary working copy of `scripts/database/schema/schema.sql`. Replace
+   the exported database-creation target in that copy before execution, or
+   create the intended database separately and omit the exported creation
+   statement. Keep the versioned snapshot as supplied and use an input charset
+   matching the temporary file.
+3. Apply only the SQL files of the approved demand in order. Use an available
+   Firebird client for executed SQL validation. If needed, prepare temporary
+   client input with statement boundaries equivalent to the documented
+   `pkReestrutura` syntax. Check the resulting objects or changed data.
+4. Record what was executed and the outcome in the run result. Distinguish
+   Firebird SQL validation from verification of the `pkReestrutura`
+   interpreter itself. When a failed attempt changes the baseline, recreate
+   the disposable database as needed and rerun the corrected demand scripts.
 
 ### Fiscal.Calculos version-range scripts
 

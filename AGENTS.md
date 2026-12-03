@@ -78,9 +78,9 @@ boundary matters.
 
 For database work, read .ai/rules/database-safety.md and
 scripts/database/schema/README.md, then search only the required schema definitions.
-For migration preparation or requested production incorporation, also read
-.ai/skills/database-migration/SKILL.md. Incorporation and SQL execution retain
-their separate authorization boundaries.
+For migration preparation, disposable database validation, or requested production
+incorporation, also read .ai/skills/database-migration/SKILL.md. Follow the standing
+development validation grant and the separate boundaries for other database work.
 
 Automation starts at _automation/README.md. Setup entry point:
 _automation/ai/Sync-AIProfiles.ps1. Build parameters are in _automation/build/README.md;

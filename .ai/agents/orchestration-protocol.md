@@ -94,6 +94,12 @@ A mismatch, or a result that omits them, is a wrong-mechanism dispatch under the
 fail-closed contract: do not accept it, and tell the developer. An independent
 review is never accepted from a mechanism other than the resolved one.
 
+Before invoking the worker, verify the actual dispatch parameters against the
+resolved effort for this assignment. Resolve effort afresh, including for a
+correction review. When the tool reports effective effort, compare it with the
+recorded value, record any discrepancy, and correct the routing before another
+dispatch.
+
 #### Orca delegation
 
 Use the Orca installation available to the coordinating session. Read its current

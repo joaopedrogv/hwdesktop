@@ -29,7 +29,8 @@ read ../.ai/rules/delphi-coding-standards.md and .ai/rules/coding-standards.md.
 Shared implementation quality is loaded by the root entry. Delphi compatibility,
 database and testing Rules apply according to their scope. Fiscal.Calculos has an
 explicit architectural and naming exception; load its specialized guidance when
-that module is affected.
+that module is affected. Use the dedicated
+`.ai/rules/fiscal-calculos-sn-conformance.md` for `Fiscal.Calculos.SN` and its tests.
 
 Before asking the developer about Java-to-Delphi correspondence in Fiscal.Calculos,
 read .ai/rules/fiscal-calculos-conformance.md and the decision tables in

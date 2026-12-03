@@ -13,6 +13,9 @@ Requerem PowerShell 7.5+. Abra `..\menu.bat` e escolha **Build / Deploy** ou exe
 | `build-next.ps1` | Compila a DLL do Next em Delphi Rio/Win32. |
 | `deploy-next.ps1` | Copia apenas a DLL do Next para o destino indicado ou configurado. |
 | `build-nfe-dx.ps1` | Compila `hw.nfe.dx.dll` em Delphi Rio/Win32 com a revisão do ACBr selecionada. |
+| `deploy-nfe-dx.ps1` | Publica a DLL fiscal no destino configurado. |
+| `build-mirror.ps1` | Compila `MirrorPacote` em Delphi Rio/Win32 para conferir o Modern. |
+| `build-unit.ps1` | Compila um `.pas` com Delphi 2006 ou Rio a partir da linha de comando ou de uma task. |
 
 ## Parâmetros opcionais para testes por linha de comando
 
@@ -66,7 +69,7 @@ Use `-DelphiBin` para indicar outra instalação do Delphi Rio e `SPRING4D_ROOT`
 
 O projeto `Next/Projects/hw.next.dproj` declara as dependências do ACBr NFe: a biblioteca compilada em `D:\Hw\pac\acbrnfe_dx\Lib\Delphi\LibD26\Win32\Debug` entra no caminho de unidades e a pasta de recursos `D:\Hw\pac\acbrnfe_dx\Fontes\ACBrDFe\ACBrNFe` entra no caminho de recursos. Em uma estação sem essas pastas, a compilação ou o carregamento da DLL falha; instale o ACBr nesses caminhos ou ajuste o `.dproj`.
 
-No submenu **Build / Deploy**, escolha **7 · Compilar Next** e selecione **Debug** ou **Release**. A opção **8 · Publicar Next** usa a DLL de `bpl/hw.next.dll`. A publicação usa o mesmo destino configurado para **Publicar BPLs** e copia apenas `hw.next.dll`. Pela linha de comando, `deploy-next.ps1` também aceita `-Destination` e `-WhatIf`.
+Em **Build / Deploy → Next DLL**, use **Compilar Debug**, **Compilar Release** ou **Publicar**. A publicação usa a DLL de `bpl/hw.next.dll`. A publicação usa o mesmo destino configurado para **Publicar BPLs** e copia apenas `hw.next.dll`. Pela linha de comando, `deploy-next.ps1` também aceita `-Destination` e `-WhatIf`.
 
 ## Compilar hw.nfe.dx.dll
 
@@ -75,9 +78,8 @@ Copie `config/build.exemplo.psd1` para `config/build.local.psd1`. Ajuste
 relativo em `ACBrDcuPath` é resolvido a partir da raiz do ACBr. Os demais
 caminhos relativos usam a pasta do arquivo de configuração.
 
-No submenu **Build / Deploy**, a opção **9 · Compilar hw.nfe.dx.dll** oferece
-**Debug** e **Release**. Ambas usam `DefaultProfile`. Pela linha de comando,
-escolha o perfil para cada build:
+Em **Build / Deploy → ACBr DFe DLL**, **Compilar Debug** e **Compilar Release**
+usam `DefaultProfile`. Pela linha de comando, informe o perfil para cada build.
 
 ```powershell
 .\_automation\build\build-nfe-dx.ps1 -Profile anterior
@@ -93,9 +95,49 @@ essa DLL com o perfil e a configuração escolhidos. Os DCUs ficam em
 Para mudar o diretório da DLL, configure `OutputDirectory` em
 `build.local.psd1`. Esse caminho, quando relativo, usa a raiz do clone.
 
+**Publicar** copia apenas `hw.nfe.dx.dll` da saída configurada para o mesmo
+destino de publicação usado pelo Next e pelas BPLs.
+`deploy-nfe-dx.ps1` também aceita `-Destination`, `-ConfigPath` e `-WhatIf`.
+
+## Compilar MirrorPacote
+
+**Build / Deploy → Compilar MirrorPacote** compila `Modern/package/MirrorPacote.dproj`
+em Rio/Win32, por padrão em Debug. O script usa `DefaultProfile`, os DCUs do
+ACBr e `AdditionalUnitPaths` de `build.local.psd1`. Obtém os outros caminhos
+da biblioteca Win32 da IDE ou de `MirrorUnitPaths` nessa configuração.
+A saída padrão é `.temp/build-mirror/<perfil>/<configuração>/`.
+
+```powershell
+.\_automation\build\build-mirror.ps1 -Configuration Release
+```
+
+Use `-Profile` para outra revisão de dependências, `-OutRoot` para outra pasta
+de saída e `-WhatIf` para conferir o destino antes de compilar.
+
+## Compilar a unit ativa
+
+No VS Code, salve a unit e escolha **Compilar unit ativa - Delphi 2006**,
+**Compilar unit ativa - Next (Rio)** ou **Compilar unit ativa - ACBr DFe
+(Rio)**. As tasks Rio passam o `.dproj`. A task Delphi 2006 atende os
+pacotes que usam o diretório `dcu` na raiz.
+
+```powershell
+.\_automation\build\build-unit.ps1 -UnitFile $arquivoPas -Compiler Rio -ProjectFile .\Next\Projects\hw.next.dproj
+```
+
+O script busca as dependências pelos DCUs disponíveis. No Delphi 2006,
+também carrega os DCPs de `pkUtils`, `enterHw` e `QR5RunD2006` disponíveis
+em `dcp` ou na biblioteca do Delphi. Grava o DCU da unit ativa no diretório
+do build correspondente. Em Rio, usa Debug por padrão.
+Para ACBr DFe, também usa o perfil padrão da configuração local de build.
+O Delphi ainda pode recompilar um fonte que ele encontre pelo caminho
+absoluto gravado em um DCU. Se o compilador reportar uma dependência ausente
+ou incompatível, execute o build completo correspondente. Use `-UnitPath`
+para indicar outros diretórios com DCUs e `-IncludePath` para includes.
+
 ## Compatibilidade com a implementação existente
 
-Os novos pontos de entrada compartilham `..\core\Build.Automation.psm1`. A compilação de cada pacote ainda utiliza **`..\core\build-package.bat`**, preservando `SQL_RES`, manifesto, CRC e preparação de recursos. Mantenha esse BAT e o diretório `config` ao retirar futuramente os lançadores antigos da raiz. O núcleo necessita de `config\config-paths.bat` com os valores já usados no ambiente.
+Os pontos de entrada de Pacotes DPK compartilham `..\core\Build.Automation.psm1`. A compilação de cada pacote ainda utiliza **`..\core\build-package.bat`**, preservando `SQL_RES`, manifesto, CRC e preparação de recursos. Mantenha esse BAT e o diretório `config` ao retirar futuramente os lançadores antigos da raiz. O núcleo necessita de `config\config-paths.bat` com os valores já usados no ambiente.
 
 O formato de `package-list.txt` e `reestrutura-params.txt` permanece igual. Os caminhos do catálogo são resolvidos contra `_automation`, mantendo sua interpretação atual. As verificações de entrada falham antes da limpeza se não encontrarem a configuração, o núcleo ou um DPK esperado.
 

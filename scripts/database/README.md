@@ -32,7 +32,9 @@ O arquivo é gerado: não editar seu DDL manualmente para representar mudanças 
 
 Comando e configuração: [_automation/database](../../_automation/database/README.md). A atualização automatizada pelo motor do ERP ficou para uma demanda futura.
 
-A extração é material de consulta; não é uma migração nem um comando de recriação a executar automaticamente.
+A extração serve como referência e pode fornecer o estado inicial de uma base
+descartável para validar SQL de desenvolvimento. Use uma cópia temporária com
+o destino da criação ajustado, conforme a [validação em base descartável](../../.ai/skills/database-migration/SKILL.md#disposable-database-validation).
 
 ## Desenvolver e integrar alterações
 
@@ -42,7 +44,10 @@ Registre a referência de esquema usada, a ordem de aplicação e o estado de
 validação no resultado da tarefa ou nas notas existentes da demanda. Diferencie
 comandos de entrega de consultas de diagnóstico, dados de teste e tentativas descartadas.
 
-Preparar SQL não autoriza executá-lo. Uma revisão de um rascunho ainda não aplicado pode substituir o texto anterior; depois de aplicado em uma base compartilhada, evolua por novos comandos identificáveis.
+Durante a implementação autorizada, os scripts da demanda podem ser validados
+em uma base descartável identificada. Uma revisão de um rascunho ainda não aplicado
+pode substituir o texto anterior. Depois de aplicado em uma base compartilhada,
+evolua por novos comandos identificáveis.
 
 A incorporação dos comandos aprovados em `scripts/versoes` é uma tarefa solicitada
 para esse fim. Ela pode ser pedida em uma nova sessão, informando a demanda, os

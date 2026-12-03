@@ -22,7 +22,9 @@ que ainda existirem na base. O responsável mantém a base sem os comentários a
 que foram informados como incompletos e desatualizados. Não há filtro automático
 de COMMENT ON neste comando.
 
-Leia somente os objetos pertinentes. O DDL é referência gerada, não uma migração
-a executar automaticamente. Mantenha separadas as alterações pendentes da demanda.
+Leia somente os objetos pertinentes. Para criar uma base descartável para
+validação, use uma cópia temporária do DDL com o destino de `CREATE DATABASE`
+ajustado. Mantenha separadas as alterações pendentes da demanda.
+[Procedimento de validação](../../../.ai/skills/database-migration/SKILL.md#disposable-database-validation).
 
 [Procedimento](../README.md).

@@ -790,7 +790,23 @@ exit $LASTEXITCODE
         Assert-Check ($LASTEXITCODE -eq 0 -and ($preview -join [Environment]::NewLine).Contains('Atualizar schema')) 'Submenu Banco de dados abre em preview sem configuração ou acesso a banco'
         Assert-Check (($preview -join [Environment]::NewLine).Contains('Esc / Backspace: voltar')) 'Submenu Banco de dados apresenta navegação de retorno'
         $preview = @(& $engine -NoLogo -NoProfile -File (Join-Path $integration '_automation/menu-real.ps1') -Preview -NoColor -Section Build 2>&1)
-        Assert-Check ($LASTEXITCODE -eq 0 -and ($preview -join [Environment]::NewLine).Contains('Compilar todos')) 'Submenu Build / Deploy continua disponível'
+        $buildPreview = $preview -join [Environment]::NewLine
+        Assert-Check ($LASTEXITCODE -eq 0 -and $buildPreview.Contains('Pacotes DPK') -and
+            $buildPreview.Contains('Next DLL') -and $buildPreview.Contains('ACBr DFe DLL') -and
+            $buildPreview.Contains('Compilar MirrorPacote') -and -not $buildPreview.Contains('Compilar todos')) 'Build / Deploy apresenta os grupos e o MirrorPacote'
+        $groups = @{
+            Packages = @('Compilar todos', 'Compilar selecionados', 'Publicar BPLs')
+            Next = @('Compilar Debug', 'Compilar Release', 'Publicar')
+            AcbrDfe = @('Compilar Debug', 'Compilar Release', 'Publicar')
+            SvnGit = @('Sincronizar integração', 'Iniciar demanda', 'Integrar demanda', 'Entregar ao SVN')
+        }
+        foreach ($section in $groups.Keys) {
+            $rows = & $engine -NoLogo -NoProfile -File (Join-Path $integration '_automation/menu-real.ps1') -Preview -NoColor -Section $section 2>&1
+            $exitCode = $LASTEXITCODE
+            $screen = $rows -join [Environment]::NewLine
+            $missing = @($groups[$section] | Where-Object { -not $screen.Contains($_) })
+            Assert-Check ($exitCode -eq 0 -and $missing.Count -eq 0) "Submenu $section apresenta suas operações"
+        }
         $result = Invoke-Launcher $integrationLauncher $integration
         Assert-Check ($result.Code -eq 0 -and (Test-Directory $result $integration)) 'Chamada a partir da raiz da integração mantém a raiz'
         $result = Invoke-Launcher $workLauncher (Join-Path $work '_automation')

@@ -16,8 +16,8 @@ always_apply: true
   Report broader cleanup or refactoring as a separate demand.
 - Planning, implementation, test creation, build/test execution, SQL execution,
   setup changes and publication have distinct authorization boundaries. The
-  standing validation grants below cover isolated ERP.UnitTests and the local
-  Next DLL build.
+  standing validation grants below cover isolated ERP.UnitTests, the local
+  Next DLL build, and development migration validation on a disposable database.
 - Preserve existing authentication, authorization, company isolation and audit.
   Never weaken a control to simplify a task or bypass an error.
 - Do not infer a uniform architecture or stack from this checkout's directory tree.
@@ -108,8 +108,9 @@ always_apply: true
   until a change or failure justifies another run.
 - Research, planning, standalone review and documentation requests use their own
   stated authority. Builds outside the standing grants, ERP.IntegrationTests,
-  Fiscal.Calculos.Tests, database operations, infrastructure setup and publication
-  retain their separate authorization requirements.
+  Fiscal.Calculos.Tests, database operations outside the disposable validation
+  grant, infrastructure setup and publication retain their separate authorization
+  requirements.
 - Report the actual invocation, build/test outcome and available result artifacts.
   Preserve runner or environment failure evidence and route technical diagnosis
   within the authorized scope. A successful compile alone is build evidence.
@@ -130,8 +131,22 @@ always_apply: true
   that share the DLL's sources or outputs. Report the command, result and any
   concrete blocker.
 - A narrower developer instruction takes precedence. Legacy BPL builds, ERP
-  execution, database operations, deployment and publication require their own
-  authorization. A successful DLL build is compilation evidence.
+  execution, database operations outside the disposable validation grant,
+  deployment and publication require their own authorization. A successful
+  DLL build is compilation evidence.
+
+## Standing Development Migration Validation
+
+During an authorized implementation run, the assigned Agent may validate that
+demand's SQL under scripts/database/changes/<demand-id>/ on an identified
+disposable Firebird database, following database-safety.md and the
+database-migration Skill. This covers creating or recreating the disposable
+database from the repository schema, running the demand scripts, checking their
+result, and retrying after a correction. Record this grant in the assignment.
+
+Production incorporation and execution of release scripts, schema extraction from
+the reference database, ERP.IntegrationTests, and operations against other
+databases retain their separate authorization requirements.
 
 ## Validation and local tooling
 
