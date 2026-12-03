@@ -34,6 +34,8 @@ Skill. A bounded maintenance task does not automatically require a full feature
 Workflow. Agents may handle explicit bounded assignments under their role contracts.
 When a Workflow requires role separation, follow .ai/agents/README.md and
 .ai/agents/orchestration-protocol.md; do not impersonate an unavailable Specialist.
+Before every delegation, resolve and record routing as that protocol requires; it
+reads .ai/local/orchestration.md when present, and a summary does not replace it.
 
 For Modern/ work, read Modern/AGENTS.md. For Next/ work or a Modern source marked
 with a Next compatibility header, read Next/AGENTS.md. For Modern and Next Delphi

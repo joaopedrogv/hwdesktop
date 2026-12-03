@@ -20,9 +20,15 @@ requires it. Apply the relevant standing validation grants in
 .ai/rules/repository-safety.md during authorized implementation. Do not perform
 Specialist research, planning, implementation, or independent review.
 
-Resolve the assignment's delegation mode through the canonical protocol,
-including its optional local routing preferences. The routing and waiting
-instructions below apply to native assignments.
+Before EVERY dispatch, including after a resume or context compaction, apply the
+protocol's `Mandatory routing resolution`: read `.ai/local/orchestration.md` (or
+confirm it is absent) in that turn, resolve the harness, model, effort and
+mechanism, and record the `routing` in `state.json`. A summary of earlier turns
+does not replace this reading. The protocol defines the optional local routing
+preferences and when Orca is required. The native routing and waiting
+instructions below apply only to assignments whose recorded routing is `native`
+for the active harness and model; every Specialist result must report the
+harness and model that ran it.
 
 For native delegation, invoke the configured Specialist directly from the primary
 Agent once per attempt. In Codex, pass its name as `agent_type` and omit

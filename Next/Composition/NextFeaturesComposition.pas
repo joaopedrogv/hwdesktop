@@ -70,7 +70,15 @@ uses
   IOperacoesFiscaisIsRepositoryUnit, OperacoesFiscaisIsRepositoryUnit,
   SalvarOperacaoFiscalIsUseCaseUnit, ObterOperacaoFiscalIsPorIdUseCaseUnit,
   RemoverOperacaoFiscalIsUseCaseUnit, ListarGruposFiscaisIsUseCaseUnit,
-  ObterClassificacaoTributariaIsUseCaseUnit;
+  ObterClassificacaoTributariaIsUseCaseUnit,
+  IRegimesSimplesRepositoryUnit, RegimesSimplesRepositoryUnit,
+  IDataAtualProviderUnit, DataAtualProviderUnit,
+  ObterRegimeSimplesPorIdUseCaseUnit, AvaliarSalvarRegimeSimplesUseCaseUnit,
+  SalvarRegimeSimplesUseCaseUnit, ExcluirRegimeSimplesUseCaseUnit,
+  ResolverRegimeSimplesUseCaseUnit, RegimesSimplesNacionalQueryDefinition,
+  IAliquotasEfetivasSimplesRepositoryUnit, AliquotasEfetivasSimplesRepositoryUnit,
+  ObterAliquotasEfetivasSimplesPorIdUseCaseUnit, SalvarAliquotasEfetivasSimplesUseCaseUnit,
+  ExcluirAliquotasEfetivasSimplesUseCaseUnit, AliquotasSimplesNacionalQueryDefinition;
 
 procedure RegisterNextFeatures(const AContainer: TContainer);
 begin
@@ -197,6 +205,36 @@ begin
     TEventosDFeQueryDefinition>.AsTransient;
 
   TEventosDFeComposition.Registrar(AContainer);
+
+  // Regimes do Simples Nacional: repositorio e relogio compartilhados; os casos de uso sao transientes e o
+  // apresentador mantem a instancia pela interface ate a tela ser liberada.
+  AContainer.RegisterType<IRegimesSimplesRepository, RegimesSimplesRepository>.AsSingleton;
+  AContainer.RegisterType<IDataAtualProvider, DataAtualProvider>.AsSingleton;
+  AContainer.RegisterType<IObterRegimeSimplesPorIdUseCase, ObterRegimeSimplesPorIdUseCase>.AsTransient;
+  AContainer.RegisterType<IAvaliarSalvarRegimeSimplesUseCase, AvaliarSalvarRegimeSimplesUseCase>.AsTransient;
+  AContainer.RegisterType<ISalvarRegimeSimplesUseCase, SalvarRegimeSimplesUseCase>.AsTransient;
+  AContainer.RegisterType<IExcluirRegimeSimplesUseCase, ExcluirRegimeSimplesUseCase>.AsTransient;
+  // O contrato A usa o repositorio de regimes e o de empresas, ambos registrados acima; sem estado, e transiente.
+  AContainer.RegisterType<IResolverRegimeSimplesUseCase, ResolverRegimeSimplesUseCase>.AsTransient;
+
+  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
+  AContainer.RegisterType<INextDatasetDefinition<TRegimeSimplesSelecionado>,
+    TRegimesSimplesNacionalQueryDefinition>.AsTransient;
+
+  // Aliquotas efetivas do Simples Nacional: o repositorio nao guarda estado entre chamadas; os casos de uso sao
+  // transientes e recebem a conexao e a sessao do Setup.
+  AContainer.RegisterType<IAliquotasEfetivasSimplesRepository,
+    AliquotasEfetivasSimplesRepository>.AsSingleton;
+  AContainer.RegisterType<IObterAliquotasEfetivasSimplesPorIdUseCase,
+    ObterAliquotasEfetivasSimplesPorIdUseCase>.AsTransient;
+  AContainer.RegisterType<ISalvarAliquotasEfetivasSimplesUseCase,
+    SalvarAliquotasEfetivasSimplesUseCase>.AsTransient;
+  AContainer.RegisterType<IExcluirAliquotasEfetivasSimplesUseCase,
+    ExcluirAliquotasEfetivasSimplesUseCase>.AsTransient;
+
+  // A definicao e transiente: cada tela recebe a propria instancia com o leitor da consulta; o container nao a compartilha.
+  AContainer.RegisterType<INextDatasetDefinition<TAliquotasSimplesNacionalSelecionado>,
+    TAliquotasSimplesNacionalQueryDefinition>.AsTransient;
 
   // A validacao do item nao guarda estado; a instancia transiente e entregue a fabrica do editor.
   AContainer.RegisterType<IValidadorItemEventoDFe211130, ValidadorItemEventoDFe211130>.AsTransient;

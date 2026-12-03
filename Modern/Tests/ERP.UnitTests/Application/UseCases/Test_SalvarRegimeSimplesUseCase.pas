@@ -1,0 +1,634 @@
+unit Test_SalvarRegimeSimplesUseCase;
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  Contnrs,
+  ISessionContextUnit,
+  IDataAtualProviderUnit,
+  CreateEntityUseCaseOutputUnit,
+  RegimeSimplesTypesUnit,
+  RegimeSimplesEtdUnit,
+  SalvarRegimeSimplesUseCaseUnit,
+  FakeTransactionUnit,
+  FakeDatabaseConnectionUnit,
+  FakeDataAtualProviderUnit,
+  StubSessionContextUnit,
+  StubRegimesSimplesRepositoryUnit;
+
+type
+  [TestFixture]
+  TTestSalvarRegimeSimplesUseCase = class
+  private
+    FTransactionState: TTransactionSpyState;
+    FConnection: TFakeDatabaseConnection;
+    FSession: ISessionContext;
+    FRegimesRepo: TRegimesSimplesRepositoryStub;
+    FDataAtual: TFakeDataAtualProvider;
+    FDataAtualIntf: IDataAtualProvider;
+    FUseCase: ISalvarRegimeSimplesUseCase;
+    FRascunhos: TObjectList;
+    function Rascunho(const AId: string; AInicio: TDate; AFim: TDateTime;
+      ARegime: RegimeApuracaoSimples = rasIbsCbsNoDAS; AEmpresaId: Integer = 0): RegimeSimplesEtd;
+    procedure Semear(const AId: string; AEmpresaId: Integer; AInicio: TDate; AFim: TDateTime;
+      ARegime: RegimeApuracaoSimples = rasIbsCbsNoDAS);
+    function Salvar(ARascunho: RegimeSimplesEtd; AImpacto: ImpactoSalvarRegime): CreateEntityUseCaseOutPut;
+  public
+    [Setup]
+    procedure Setup;
+
+    [TearDown]
+    procedure TearDown;
+
+    [Test]
+    procedure DeveRegistrarNovaVigenciaFutura;
+
+    [Test]
+    procedure DeveEncerrarVigenciaIniciadaQuandoImpactoAutorizado;
+
+    [Test]
+    procedure DeveRejeitarEncerramentoQuandoImpactoNaoFoiAutorizado;
+
+    [Test]
+    procedure DeveRejeitarQuandoODiaVirouEntreAvaliacaoEGravacao;
+
+    [Test]
+    procedure DeveRejeitarQuandoODiaViraDentroDaTransacao;
+
+    [Test]
+    procedure DeveAlterarVigenciaFutura;
+
+    [Test]
+    procedure DeveRejeitarAlteracaoDeVigenciaIniciadaAberta;
+
+    [Test]
+    procedure DeveRejeitarFimInformadoNaInclusao;
+
+    [Test]
+    procedure DevePreservarFimArmazenadoAoAlterarVigenciaFutura;
+
+    [Test]
+    procedure DeveDevolverValidacaoSemAbrirTransacaoQuandoCamposInvalidos;
+
+    [Test]
+    procedure DeveDesfazerQuandoRegistrarSobrepoeOutraVigencia;
+
+    [Test]
+    procedure DeveDesfazerQuandoAlterarFuturaSobrepoeOutraVigencia;
+
+    [Test]
+    [Test]
+    procedure DeveDesfazerTransacaoQuandoInserirFalha;
+
+    [Test]
+    procedure DeveDesfazerTransacaoQuandoDefinirFimNaoAtualizaNenhumaLinha;
+
+    [Test]
+    procedure DeveUsarEmpresaDaSessaoEIgnorarAEmpresaDoRascunho;
+
+    [Test]
+    procedure DeveRejeitarAlteracaoDeVigenciaDeOutraEmpresa;
+
+    [Test]
+    procedure NaoDeveConsiderarVigenciasDeOutraEmpresaNaSobreposicao;
+
+    [Test]
+    procedure DeveLerHojeUmaVezPorGravacao;
+
+    [Test]
+    procedure DeveConfirmarELiberarTransacao;
+
+    [Test]
+    procedure DevePropagarFalhaDoCommitELiberarSaida;
+  end;
+
+  TDataAtualQueViraNaGravacao = class(TInterfacedObject, IDataAtualProvider)
+  private
+    FRegimesRepo: TRegimesSimplesRepositoryStub;
+  public
+    constructor Create(ARegimesRepo: TRegimesSimplesRepositoryStub);
+    function Hoje: TDate;
+  end;
+
+  TContadorDeLiberacao = class
+  public
+    Liberacoes: Integer;
+  end;
+
+  TEntidadeRastreada = class(RegimeSimplesEtd)
+  private
+    FContador: TContadorDeLiberacao;
+  public
+    constructor CreateRastreada(const AOrigem: RegimeSimplesEtd; AContador: TContadorDeLiberacao);
+    destructor Destroy; override;
+  end;
+
+  TStubComSaidaRastreada = class(TRegimesSimplesRepositoryStub)
+  private
+    FContador: TContadorDeLiberacao;
+  public
+    constructor Create(AContador: TContadorDeLiberacao);
+    function Inserir(const AVigencia: RegimeSimplesEtd): RegimeSimplesEtd; override;
+  end;
+
+implementation
+
+uses
+  SysUtils,
+  EValidacaoNegocioUnit,
+  AvaliarSalvarRegimeSimplesUseCaseUnit;
+
+const
+  EMPRESA_ID = 3;
+  OUTRA_EMPRESA_ID = 4;
+
+{ TTestSalvarRegimeSimplesUseCase }
+
+procedure TTestSalvarRegimeSimplesUseCase.Setup;
+begin
+  FTransactionState := TTransactionSpyState.Create;
+  FConnection := TFakeDatabaseConnection.Create(FTransactionState);
+  FSession := TSessionContextStub.Create(EMPRESA_ID);
+  FSession.SetEmpresa(EMPRESA_ID, 'Alfa', '');
+  FRegimesRepo := TRegimesSimplesRepositoryStub.Create;
+  FDataAtual := TFakeDataAtualProvider.Create(DataDeTeste(2026, 12, 2));
+  FDataAtualIntf := FDataAtual;
+  FUseCase := SalvarRegimeSimplesUseCase.Create(FConnection, FSession, FRegimesRepo, FDataAtualIntf);
+  FRascunhos := TObjectList.Create(True);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.TearDown;
+begin
+  FRascunhos.Free;
+  FUseCase := nil;
+  FDataAtualIntf := nil;
+  FDataAtual := nil;
+  FRegimesRepo.Free;
+  FSession := nil;
+  FConnection.Free;
+  FTransactionState.Free;
+end;
+
+function TTestSalvarRegimeSimplesUseCase.Rascunho(const AId: string; AInicio: TDate;
+  AFim: TDateTime; ARegime: RegimeApuracaoSimples; AEmpresaId: Integer): RegimeSimplesEtd;
+begin
+  if AEmpresaId = 0 then
+    AEmpresaId := EMPRESA_ID;
+
+  Result := NovaVigenciaDeTeste(AId, AEmpresaId, AInicio, AFim, ARegime);
+  FRascunhos.Add(Result);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.Semear(const AId: string; AEmpresaId: Integer;
+  AInicio: TDate; AFim: TDateTime; ARegime: RegimeApuracaoSimples);
+var
+  vigencia: RegimeSimplesEtd;
+begin
+  vigencia := NovaVigenciaDeTeste(AId, AEmpresaId, AInicio, AFim, ARegime);
+  try
+    FRegimesRepo.Semear(vigencia);
+  finally
+    vigencia.Free;
+  end;
+end;
+
+function TTestSalvarRegimeSimplesUseCase.Salvar(ARascunho: RegimeSimplesEtd;
+  AImpacto: ImpactoSalvarRegime): CreateEntityUseCaseOutPut;
+begin
+  Result := FUseCase.Executar(ARascunho, AImpacto);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRegistrarNovaVigenciaFutura;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.IsTrue(saida.OutputObj is RegimeSimplesEtd);
+    Assert.IsTrue(RegimeSimplesEtd(saida.OutputObj).Id <> '');
+    Assert.AreEqual(1, FRegimesRepo.InserirChamadas);
+    Assert.AreEqual(0, FRegimesRepo.AtualizarChamadas);
+    Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+    Assert.AreEqual(1, FRegimesRepo.ListarParaGravacaoChamadas);
+    Assert.AreEqual(0, FRegimesRepo.ListarChamadas);
+    Assert.IsTrue(FTransactionState.CommitCalled);
+    Assert.IsFalse(FTransactionState.RollbackCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveEncerrarVigenciaIniciadaQuandoImpactoAutorizado;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 1, 1), SEM_FIM);
+
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM, rasAmbosRegulares),
+    isrEncerraVigenciaIniciada);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(1, FRegimesRepo.DefinirFimChamadas);
+    Assert.AreEqual('A1', FRegimesRepo.UltimoIdFimDefinido);
+    Assert.IsTrue(Trunc(FRegimesRepo.UltimoFimDefinido) = Trunc(DataDeTeste(2026, 12, 31)));
+    Assert.AreEqual(1, FRegimesRepo.InserirChamadas);
+    Assert.IsTrue(FRegimesRepo.Armazenada('A1').FimVigencia.HasValue);
+    Assert.IsTrue(FTransactionState.CommitCalled);
+    Assert.IsFalse(FTransactionState.RollbackCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarEncerramentoQuandoImpactoNaoFoiAutorizado;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 1, 1), SEM_FIM);
+
+  Assert.WillRaise(
+    procedure
+    begin
+      Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+    end,
+    EValidacaoNegocio
+  );
+
+  Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+  Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+  Assert.AreEqual(1, FRegimesRepo.Quantidade);
+  Assert.IsFalse(FRegimesRepo.Armazenada('A1').FimVigencia.HasValue);
+  Assert.IsTrue(FTransactionState.RollbackCalled);
+  Assert.IsFalse(FTransactionState.CommitCalled);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarQuandoODiaVirouEntreAvaliacaoEGravacao;
+var
+  avaliar: IAvaliarSalvarRegimeSimplesUseCase;
+  rascunhoAvaliado: RegimeSimplesEtd;
+  impacto: ImpactoSalvarRegime;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 12, 2), SEM_FIM);
+  rascunhoAvaliado := Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM);
+
+  avaliar := AvaliarSalvarRegimeSimplesUseCase.Create(FSession, FRegimesRepo, FDataAtualIntf);
+  try
+    FDataAtual.DataAtual := DataDeTeste(2026, 12, 1);
+    impacto := avaliar.Executar(rascunhoAvaliado).Impacto;
+  finally
+    avaliar := nil;
+  end;
+
+  Assert.IsTrue(impacto = isrNenhum, 'Na vespera a vigencia aberta ainda e futura');
+
+  FDataAtual.DataAtual := DataDeTeste(2026, 12, 2);
+
+  Assert.WillRaise(
+    procedure
+    begin
+      Salvar(rascunhoAvaliado, impacto).Free;
+    end,
+    EValidacaoNegocio
+  );
+
+  Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+  Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+  Assert.IsTrue(FTransactionState.RollbackCalled);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarQuandoODiaViraDentroDaTransacao;
+var
+  dataAtual: IDataAtualProvider;
+  useCase: ISalvarRegimeSimplesUseCase;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 12, 2), SEM_FIM);
+
+  // Impacto autorizado na vespera (isrNenhum); o relogio vira apos a listagem bloqueada.
+  dataAtual := TDataAtualQueViraNaGravacao.Create(FRegimesRepo);
+  useCase := SalvarRegimeSimplesUseCase.Create(FConnection, FSession, FRegimesRepo, dataAtual);
+  try
+    Assert.WillRaise(
+      procedure
+      begin
+        useCase.Executar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+      end,
+      EValidacaoNegocio
+    );
+
+    Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+    Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+    Assert.IsTrue(FTransactionState.RollbackCalled);
+    Assert.IsFalse(FTransactionState.CommitCalled);
+  finally
+    useCase := nil;
+    dataAtual := nil;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveAlterarVigenciaFutura;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('F1', EMPRESA_ID, DataDeTeste(2027, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
+
+  saida := Salvar(Rascunho('F1', DataDeTeste(2027, 2, 1), SEM_FIM, rasAmbosRegulares), isrNenhum);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(1, FRegimesRepo.AtualizarChamadas);
+    Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+    Assert.IsTrue(FRegimesRepo.Armazenada('F1').Regime = rasAmbosRegulares);
+    Assert.IsTrue(Trunc(FRegimesRepo.Armazenada('F1').InicioVigencia) = Trunc(DataDeTeste(2027, 2, 1)));
+    Assert.IsTrue(FTransactionState.CommitCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarAlteracaoDeVigenciaIniciadaAberta;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 1, 1), SEM_FIM);
+
+  saida := Salvar(Rascunho('A1', DataDeTeste(2026, 1, 1), SEM_FIM), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.AreEqual(0, FRegimesRepo.AtualizarChamadas);
+    Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+    Assert.IsTrue(FTransactionState.RollbackCalled);
+    Assert.IsFalse(FTransactionState.CommitCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarFimInformadoNaInclusao;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 1, 1), DataDeTeste(2027, 12, 31)), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.IsTrue(saida.OutputObj = nil);
+    Assert.IsFalse(FConnection.BeginTransactionCalled);
+    Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DevePreservarFimArmazenadoAoAlterarVigenciaFutura;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('F1', EMPRESA_ID, DataDeTeste(2027, 1, 1), DataDeTeste(2027, 3, 31), rasIbsCbsNoDAS);
+
+  saida := Salvar(Rascunho('F1', DataDeTeste(2027, 2, 1), DataDeTeste(2027, 12, 31), rasIbsCbsNoDAS), isrNenhum);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(1, FRegimesRepo.AtualizarChamadas);
+    Assert.IsTrue(Trunc(FRegimesRepo.Armazenada('F1').InicioVigencia) = Trunc(DataDeTeste(2027, 2, 1)));
+    Assert.IsTrue(FRegimesRepo.Armazenada('F1').FimVigencia.HasValue);
+    Assert.IsTrue(Trunc(FRegimesRepo.Armazenada('F1').FimVigencia.Value) = Trunc(DataDeTeste(2027, 3, 31)));
+    Assert.IsTrue(FTransactionState.CommitCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveDevolverValidacaoSemAbrirTransacaoQuandoCamposInvalidos;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  saida := Salvar(Rascunho('', 0, SEM_FIM), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.IsTrue(saida.OutputObj = nil);
+    Assert.IsFalse(FConnection.BeginTransactionCalled);
+    Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveDesfazerQuandoRegistrarSobrepoeOutraVigencia;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('E1', EMPRESA_ID, DataDeTeste(2027, 1, 1), DataDeTeste(2027, 12, 31));
+
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 6, 1), SEM_FIM), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.IsTrue(saida.OutputObj = nil);
+    Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+    Assert.IsTrue(FTransactionState.RollbackCalled);
+    Assert.IsFalse(FTransactionState.CommitCalled);
+    Assert.IsTrue(FTransactionState.FreeTransactionCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveDesfazerQuandoAlterarFuturaSobrepoeOutraVigencia;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('E1', EMPRESA_ID, DataDeTeste(2027, 1, 1), DataDeTeste(2027, 3, 31));
+  Semear('E2', EMPRESA_ID, DataDeTeste(2027, 4, 1), DataDeTeste(2027, 6, 30));
+
+  saida := Salvar(Rascunho('E2', DataDeTeste(2027, 3, 1), DataDeTeste(2027, 6, 30)), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.AreEqual(0, FRegimesRepo.AtualizarChamadas);
+    Assert.IsTrue(FTransactionState.RollbackCalled);
+    Assert.IsFalse(FTransactionState.CommitCalled);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveDesfazerTransacaoQuandoInserirFalha;
+begin
+  FRegimesRepo.FalharNoInserir := True;
+
+  Assert.WillRaise(
+    procedure
+    begin
+      Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+    end,
+    Exception
+  );
+
+  Assert.IsTrue(FTransactionState.RollbackCalled);
+  Assert.IsFalse(FTransactionState.CommitCalled);
+  Assert.IsTrue(FTransactionState.FreeTransactionCalled);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveDesfazerTransacaoQuandoDefinirFimNaoAtualizaNenhumaLinha;
+begin
+  Semear('A1', EMPRESA_ID, DataDeTeste(2026, 1, 1), SEM_FIM);
+  FRegimesRepo.RetornarFalsoNoDefinirFim := True;
+
+  Assert.WillRaise(
+    procedure
+    begin
+      Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrEncerraVigenciaIniciada).Free;
+    end,
+    EValidacaoNegocio
+  );
+
+  Assert.AreEqual(0, FRegimesRepo.InserirChamadas);
+  Assert.IsTrue(FTransactionState.RollbackCalled);
+  Assert.IsFalse(FTransactionState.CommitCalled);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveUsarEmpresaDaSessaoEIgnorarAEmpresaDoRascunho;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM, rasIbsCbsNoDAS, 99), isrNenhum);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(EMPRESA_ID, RegimeSimplesEtd(saida.OutputObj).CodEmpresa);
+    Assert.AreEqual(EMPRESA_ID, FRegimesRepo.UltimaEmpresaListada);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveRejeitarAlteracaoDeVigenciaDeOutraEmpresa;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('X1', OUTRA_EMPRESA_ID, DataDeTeste(2027, 1, 1), SEM_FIM);
+
+  saida := Salvar(Rascunho('X1', DataDeTeste(2027, 2, 1), SEM_FIM), isrNenhum);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.AreEqual(0, FRegimesRepo.AtualizarChamadas);
+    Assert.IsTrue(Trunc(FRegimesRepo.Armazenada('X1').InicioVigencia) = Trunc(DataDeTeste(2027, 1, 1)));
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.NaoDeveConsiderarVigenciasDeOutraEmpresaNaSobreposicao;
+var
+  saida: CreateEntityUseCaseOutPut;
+begin
+  Semear('X1', OUTRA_EMPRESA_ID, DataDeTeste(2027, 1, 1), SEM_FIM, rasAmbosRegulares);
+
+  saida := Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(0, FRegimesRepo.DefinirFimChamadas);
+    Assert.IsFalse(FRegimesRepo.Armazenada('X1').FimVigencia.HasValue);
+  finally
+    saida.Free;
+  end;
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveLerHojeUmaVezPorGravacao;
+begin
+  Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+
+  Assert.AreEqual(1, FDataAtual.Chamadas);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DeveConfirmarELiberarTransacao;
+begin
+  Salvar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+
+  Assert.IsTrue(FTransactionState.CommitCalled);
+  Assert.IsFalse(FTransactionState.RollbackCalled);
+  Assert.IsTrue(FTransactionState.FreeTransactionCalled);
+  Assert.AreEqual(0, FTransactionState.TransacoesAbertas);
+end;
+
+procedure TTestSalvarRegimeSimplesUseCase.DevePropagarFalhaDoCommitELiberarSaida;
+var
+  contador: TContadorDeLiberacao;
+  stub: TStubComSaidaRastreada;
+  useCase: ISalvarRegimeSimplesUseCase;
+  mensagem: string;
+begin
+  contador := TContadorDeLiberacao.Create;
+  stub := TStubComSaidaRastreada.Create(contador);
+  try
+    FTransactionState.FalharNoCommit := True;
+
+    useCase := SalvarRegimeSimplesUseCase.Create(FConnection, FSession, stub, FDataAtualIntf);
+    try
+      mensagem := '';
+      try
+        useCase.Executar(Rascunho('', DataDeTeste(2027, 1, 1), SEM_FIM), isrNenhum).Free;
+      except
+        on E: Exception do
+          mensagem := E.Message;
+      end;
+
+      Assert.AreEqual('Falha simulada no commit', mensagem);
+      Assert.AreEqual(1, FTransactionState.CommitChamadas);
+      Assert.AreEqual(1, FTransactionState.RollbackChamadas);
+      Assert.AreEqual(1, contador.Liberacoes, 'a saida deve ser liberada');
+      Assert.AreEqual(0, FTransactionState.TransacoesAbertas);
+    finally
+      useCase := nil;
+    end;
+  finally
+    stub.Free;
+    contador.Free;
+  end;
+end;
+
+constructor TEntidadeRastreada.CreateRastreada(const AOrigem: RegimeSimplesEtd;
+  AContador: TContadorDeLiberacao);
+begin
+  inherited Create(AOrigem.Id, AOrigem.CodEmpresa, AOrigem.InicioVigencia,
+    AOrigem.FimVigencia, AOrigem.Regime, AOrigem.DataCadastro, AOrigem.DataAlteracao);
+  FContador := AContador;
+end;
+
+destructor TEntidadeRastreada.Destroy;
+begin
+  Inc(FContador.Liberacoes);
+  inherited;
+end;
+
+constructor TStubComSaidaRastreada.Create(AContador: TContadorDeLiberacao);
+begin
+  inherited Create;
+  FContador := AContador;
+end;
+
+function TStubComSaidaRastreada.Inserir(const AVigencia: RegimeSimplesEtd): RegimeSimplesEtd;
+var
+  armazenada: RegimeSimplesEtd;
+begin
+  armazenada := inherited Inserir(AVigencia);
+  try
+    Result := TEntidadeRastreada.CreateRastreada(armazenada, FContador);
+  finally
+    armazenada.Free;
+  end;
+end;
+
+constructor TDataAtualQueViraNaGravacao.Create(ARegimesRepo: TRegimesSimplesRepositoryStub);
+begin
+  inherited Create;
+  FRegimesRepo := ARegimesRepo;
+end;
+
+function TDataAtualQueViraNaGravacao.Hoje: TDate;
+begin
+  if FRegimesRepo.ListarParaGravacaoChamadas > 0 then
+    Result := DataDeTeste(2026, 12, 2)
+  else
+    Result := DataDeTeste(2026, 12, 1);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestSalvarRegimeSimplesUseCase);
+
+end.

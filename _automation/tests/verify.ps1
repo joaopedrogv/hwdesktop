@@ -1995,6 +1995,7 @@ function Test-AISetup {
             Assert-Check ($antigravity.Contains('subagent: true') -and $antigravity.Contains('mainAgent: false') -and $antigravity.Contains('.ai/agents/increment-reviewer.md')) 'Antigravity gera o agente de revisão para delegação nativa'
             Assert-Check ($codex.Contains('model = "fixture-model"') -and $sharedCommand.Contains('native Codex invocation')) 'Codex preserva o mapeamento de modelos e a espera nativa'
             Assert-Check ($claudeCommand -ceq $sharedCommand -and $sharedCommand.Contains('optional local routing preferences') -and $sharedCommand.Contains('invoke_subagent')) 'Wrappers compartilham roteamento nativo e encaminham a delegação Orca ao protocolo'
+            Assert-Check ($sharedCommand.Contains('Mandatory routing resolution') -and $sharedCommand.Contains('.ai/local/orchestration.md') -and $sharedCommand.Contains('harness and model')) 'Wrappers exigem a leitura das preferencias locais e o registro do roteamento antes de delegar'
             $result = InvokeSetup @('-Action','Check') All
             Assert-Check ($result.Code -eq 0) 'Check confirma todos os clientes e Shared'
             $hashes = InstalledHashes

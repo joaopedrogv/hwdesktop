@@ -63,6 +63,37 @@ follow the fail-closed contract. Use supervised manual mode when the selected
 mechanism cannot run the assignment. If an attempt may have started, confirm it
 has settled before retrying or handing off.
 
+#### Mandatory routing resolution
+
+Routing resolution is a precondition of every dispatch, never an optimization
+or a step that prior context can stand in for. Before invoking any Specialist,
+for each assignment, the Orchestrator MUST:
+
+1. Read `.ai/local/orchestration.md` in the coordinating checkout during that
+   same turn, or confirm that it is absent. Do this again on every resume, after
+   context compaction or a new session, and for each new assignment. A summary,
+   memory or earlier reading does not satisfy this step.
+2. Match the role and requested execution profile against the developer's
+   choices and the local preferences, in the order defined above. A preference
+   that names a harness other than the active one, or a model other than the
+   active session's, requires Orca.
+3. Record the resolution on the assignment in `state.json` before dispatch:
+   `routing` with `source` (`developer`, `local-preference` or `default`),
+   `preferenceFile` (`read` or `absent`), `harness`, `model`, `effort`,
+   `mechanism` (`native` or `orca`) and `unhonored` (preferences that cannot be
+   honored, with the reason). An assignment without this record is not valid for
+   dispatch (fail closed).
+
+An adapter's native routing table only selects the named subagent after the
+record resolves to `native` for the harness and model of the active session. It
+never replaces steps 1 to 3.
+
+Every Specialist result MUST state the harness and model that executed it. The
+Orchestrator compares them with the `routing` record before accepting the result.
+A mismatch, or a result that omits them, is a wrong-mechanism dispatch under the
+fail-closed contract: do not accept it, and tell the developer. An independent
+review is never accepted from a mechanism other than the resolved one.
+
 #### Orca delegation
 
 Use the Orca installation available to the coordinating session. Read its current
@@ -70,7 +101,15 @@ guide with `orca skills get orchestration` and follow its placement, dispatch,
 result and recovery instructions. In a local Orca worktree, dispatch with
 `orca orchestration worker-start --environment local --worktree current --agent <harness> --spec-file <assignment> --json`.
 For example, `--agent claude`, `--agent codex` and `--agent antigravity` select
-harnesses. Pass a selected model ID as the separate argument `--model <id>`.
+harnesses. Pass the selected model ID as the separate argument `--model <id>`, exactly as the
+routing record spells it. The record may embed provider and effort in the ID
+(for example `provider/model#effort`); then do not add `--effort`, which the
+harness may refuse. The Orca guide and `orca orchestration worker-start --help`
+are authoritative for syntax: if Orca rejects the command (`invalid_argument`),
+fix the flags as its message says and record in `routing.unhonored` any
+preference that could not be honored. An agent that exits with code 0 without
+output usually received an ID the harness does not recognize; verify the ID
+before retrying.
 The assignment identifies the canonical role and execution profile. Check the
 worker's capability before accepting it for the assignment.
 
@@ -252,6 +291,8 @@ Every specialist assignment must identify:
 - applicable canonical sources already known to be required;
 - owned files or directories and allowed related changes;
 - requested execution profile;
+- resolved `routing` record, and the requirement that the result report its harness
+  and model;
 - validation authority and scope, identifying the applicable standing validation
   grant, explicit developer approval, or absent authority;
 - expected output;

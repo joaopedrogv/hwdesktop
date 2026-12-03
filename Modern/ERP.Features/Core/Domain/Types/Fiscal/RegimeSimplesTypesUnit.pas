@@ -1,0 +1,129 @@
+unit RegimeSimplesTypesUnit;
+
+interface
+
+uses
+  TipoComunsUnit,
+  DateAndTimeNullableUnit;
+
+type
+  RegimeApuracaoSimples = (
+    rasNaoDefinido = 0,
+    rasIbsCbsNoDAS = 1,
+    rasCbsNoDASIbsRegular = 2,
+    rasAmbosRegulares = 3
+  );
+
+  EstadoVigenciaSimples = (evsFutura, evsIniciadaAberta, evsIniciadaComFim);
+
+  ImpactoSalvarRegime = (isrNenhum, isrEncerraVigenciaIniciada);
+
+  SituacaoRegimeSimples = (srsDesligado, srsHabilitado, srsErro);
+
+  ResultadoRegimeSimples = record
+  private
+    FSituacao: SituacaoRegimeSimples;
+    FEmpresaId: Integer;
+    FDataFiscal: TDate;
+    FRegime: RegimeApuracaoSimples;
+    FInicioVigencia: TDate;
+    FFimVigencia: DateNullable;
+    FMensagem: string;
+    function GetHabilitado: Boolean;
+  public
+    class function CriarHabilitado(AEmpresaId: Integer; ADataFiscal: TDate;
+      ARegime: RegimeApuracaoSimples; AInicioVigencia: TDate;
+      const AFimVigencia: DateNullable): ResultadoRegimeSimples; static;
+    class function CriarDesligado(AEmpresaId: Integer; ADataFiscal: TDate;
+      const AMensagem: string): ResultadoRegimeSimples; static;
+    class function CriarErro(AEmpresaId: Integer; ADataFiscal: TDate;
+      const AMensagem: string): ResultadoRegimeSimples; static;
+
+    property Situacao: SituacaoRegimeSimples read FSituacao;
+    property EmpresaId: Integer read FEmpresaId;
+    property DataFiscal: TDate read FDataFiscal;
+    property Regime: RegimeApuracaoSimples read FRegime;
+    property InicioVigencia: TDate read FInicioVigencia;
+    property FimVigencia: DateNullable read FFimVigencia;
+    property Mensagem: string read FMensagem;
+    property Habilitado: Boolean read GetHabilitado;
+  end;
+
+function RegimeApuracaoSimplesDeCodigo(ACodigo: Integer): RegimeApuracaoSimples;
+function RegimeApuracaoSimplesCodigo(ARegime: RegimeApuracaoSimples): Integer;
+function RegimeApuracaoSimplesDescricao(ARegime: RegimeApuracaoSimples): string;
+
+implementation
+
+function RegimeApuracaoSimplesDeCodigo(ACodigo: Integer): RegimeApuracaoSimples;
+begin
+  case ACodigo of
+    1: Result := rasIbsCbsNoDAS;
+    2: Result := rasCbsNoDASIbsRegular;
+    3: Result := rasAmbosRegulares;
+  else
+    Result := rasNaoDefinido;
+  end;
+end;
+
+function RegimeApuracaoSimplesCodigo(ARegime: RegimeApuracaoSimples): Integer;
+begin
+  Result := Ord(ARegime);
+end;
+
+function RegimeApuracaoSimplesDescricao(ARegime: RegimeApuracaoSimples): string;
+begin
+  case ARegime of
+    rasIbsCbsNoDAS: Result := 'IBS e CBS no DAS';
+    rasCbsNoDASIbsRegular: Result := 'IBS regular e CBS no DAS';
+    rasAmbosRegulares: Result := 'IBS e CBS no regime regular';
+  else
+    Result := '';
+  end;
+end;
+
+{ ResultadoRegimeSimples }
+
+class function ResultadoRegimeSimples.CriarHabilitado(AEmpresaId: Integer;
+  ADataFiscal: TDate; ARegime: RegimeApuracaoSimples; AInicioVigencia: TDate;
+  const AFimVigencia: DateNullable): ResultadoRegimeSimples;
+begin
+  Result.FSituacao := srsHabilitado;
+  Result.FEmpresaId := AEmpresaId;
+  Result.FDataFiscal := ADataFiscal;
+  Result.FRegime := ARegime;
+  Result.FInicioVigencia := AInicioVigencia;
+  Result.FFimVigencia := AFimVigencia;
+  Result.FMensagem := '';
+end;
+
+class function ResultadoRegimeSimples.CriarDesligado(AEmpresaId: Integer;
+  ADataFiscal: TDate; const AMensagem: string): ResultadoRegimeSimples;
+begin
+  Result.FSituacao := srsDesligado;
+  Result.FEmpresaId := AEmpresaId;
+  Result.FDataFiscal := ADataFiscal;
+  Result.FRegime := rasNaoDefinido;
+  Result.FInicioVigencia := 0;
+  Result.FFimVigencia := DateNullable.NullInstance();
+  Result.FMensagem := AMensagem;
+end;
+
+class function ResultadoRegimeSimples.CriarErro(AEmpresaId: Integer;
+  ADataFiscal: TDate; const AMensagem: string): ResultadoRegimeSimples;
+begin
+  Result.FSituacao := srsErro;
+  Result.FEmpresaId := AEmpresaId;
+  Result.FDataFiscal := ADataFiscal;
+  Result.FRegime := rasNaoDefinido;
+  Result.FInicioVigencia := 0;
+  Result.FFimVigencia := DateNullable.NullInstance();
+  Result.FMensagem := AMensagem;
+end;
+
+function ResultadoRegimeSimples.GetHabilitado: Boolean;
+begin
+  Result := FSituacao = srsHabilitado;
+end;
+
+end.

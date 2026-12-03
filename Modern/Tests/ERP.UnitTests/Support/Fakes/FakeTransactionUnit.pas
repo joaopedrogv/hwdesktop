@@ -16,6 +16,11 @@ type
     TransactionDestroyed: Boolean;
     TransactionId: string;
     TransacoesAbertas: Integer;
+    CommitChamadas: Integer;
+    RollbackChamadas: Integer;
+    FalharNoCommit: Boolean;
+    FalharNoRollback: Boolean;
+    FalharNaFreeTransaction: Boolean;
 
     constructor Create;
     destructor Destroy; override;
@@ -134,12 +139,22 @@ end;
 procedure TFakeTransaction.Commit;
 begin
   FState.CommitCalled := True;
+  Inc(FState.CommitChamadas);
+
+  if FState.FalharNoCommit then
+    raise Exception.Create('Falha simulada no commit');
+
   RegistrarFechamento('Commit');
 end;
 
 procedure TFakeTransaction.Rollback;
 begin
   FState.RollbackCalled := True;
+  Inc(FState.RollbackChamadas);
+
+  if FState.FalharNoRollback then
+    raise Exception.Create('Falha simulada no rollback');
+
   RegistrarFechamento('Rollback');
 end;
 
@@ -149,10 +164,16 @@ begin
 end;
 
 procedure TFakeTransaction.FreeTransaction;
+var
+  estado: TTransactionSpyState;
 begin
   FState.FreeTransactionCalled := True;
   FState.Registrar('FreeTransaction');
+  estado := FState;
   Self.Free();
+
+  if estado.FalharNaFreeTransaction then
+    raise Exception.Create('Falha simulada na liberacao da transacao');
 end;
 
 end.
