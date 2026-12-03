@@ -156,7 +156,19 @@ uses
   Test_SincronizacaoRotinaRepository in 'Adapters\Test_SincronizacaoRotinaRepository.pas',
   Test_MarcoFiscalRepositoryUnit in 'Adapters\Test_MarcoFiscalRepositoryUnit.pas',
   Test_MarcoFiscalSincronizacaoConfiguracao in 'Adapters\Test_MarcoFiscalSincronizacaoConfiguracao.pas',
-  Test_NextCallMarcoFiscal in 'Contracts\Test_NextCallMarcoFiscal.pas';
+  Test_NextCallMarcoFiscal in 'Contracts\Test_NextCallMarcoFiscal.pas',
+  InsumoSimplesFixturesUnit in 'Support\Fakes\InsumoSimplesFixturesUnit.pas',
+  Test_DecimalCalculoNullable in 'Domain\Services\SimplesNacional\Test_DecimalCalculoNullable.pas',
+  Test_SimplesNacionalCalculoService in 'Domain\Services\SimplesNacional\Test_SimplesNacionalCalculoService.pas',
+  CargaSimplesNacional173Unit in 'Support\Fakes\CargaSimplesNacional173Unit.pas',
+  FakeParametrizacaoSimplesNacionalRepositoryUnit in 'Support\Fakes\FakeParametrizacaoSimplesNacionalRepositoryUnit.pas',
+  StubClassificacaoTributariaSimplesRepositoryUnit in 'Support\Fakes\StubClassificacaoTributariaSimplesRepositoryUnit.pas',
+  Test_ParametroCalculoSimplesService in 'Domain\Services\SimplesNacional\Test_ParametroCalculoSimplesService.pas',
+  FakeFonteRequisicaoSimplesUnit in 'Support\Fakes\FakeFonteRequisicaoSimplesUnit.pas',
+  Test_CalculoSimplesUnificadoService in 'Application\UseCases\SimplesNacional\Test_CalculoSimplesUnificadoService.pas',
+  Test_EscolhaParAliquotasService in 'Domain\Services\SimplesNacional\Test_EscolhaParAliquotasService.pas',
+  Test_SimplesNacionalNaoAssistidoService in 'Application\UseCases\SimplesNacional\Test_SimplesNacionalNaoAssistidoService.pas',
+  Test_ClassificacaoTributariaSimplesRepositoryGuard in 'Application\UseCases\SimplesNacional\Test_ClassificacaoTributariaSimplesRepositoryGuard.pas';
 
 { Keep this comment to prevent the IDE from removing the conditional below when adding a unit. }
 {$IFNDEF USE_TESTINSIGHT}
