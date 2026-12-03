@@ -21,6 +21,8 @@ uses
   Teste_SincronizacaoFiscal in 'Synchronization\Teste_SincronizacaoFiscal.pas',
   Test_OperacoesFiscaisIbsCbsRepository in 'OperacoesFiscaisIbsCbs\Test_OperacoesFiscaisIbsCbsRepository.pas',
   Test_EventosDFeRepository in 'EventosDFe\Test_EventosDFeRepository.pas',
+  Test_RegimesSimplesRepository in 'RegimesSimples\Test_RegimesSimplesRepository.pas',
+  Test_AliquotasEfetivasSimplesRepository in 'AliquotasSimples\Test_AliquotasEfetivasSimplesRepository.pas',
   Test_MarcoFiscalRepository in 'Fiscal\Test_MarcoFiscalRepository.pas',
   Test_SincronizarMarcosFiscaisTransacao in 'Fiscal\Test_SincronizarMarcosFiscaisTransacao.pas';
 

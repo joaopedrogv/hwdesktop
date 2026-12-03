@@ -36,7 +36,7 @@ type
 implementation
 
 uses
-  GuidServiceUnit;
+  GuidServiceUnit, FireDAC.Stan.Option;
 
 { FireDACTransaction }
 
@@ -72,6 +72,7 @@ begin
   FTransaction.Options.Params.Add('read_committed');
   FTransaction.Options.Params.Add('rec_version');
   FTransaction.Options.Params.Add('nowait');
+  FTransaction.Options.DisconnectAction := xdRollback;
   FTransaction.StartTransaction;
 end;
 

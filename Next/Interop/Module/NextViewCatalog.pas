@@ -11,7 +11,8 @@ implementation
 
 uses
   NextViewRegistry, OperacoesFiscaisRtcComposition, GruposFiscaisComposition,
-  RegrasFiscaisRtcComposition, EventosDFeComposition;
+  RegrasFiscaisRtcComposition, EventosDFeComposition, RegimesSimplesNacionalComposition,
+  AliquotasSimplesNacionalComposition;
 
 var
   FRegistry: TNextViewRegistry;
@@ -27,6 +28,8 @@ initialization
   FRegistry.Register('grupos.fiscais', TGruposFiscaisComposition.CriarConsulta);
   FRegistry.Register('regras.fiscais.rtc', TRegrasFiscaisRtcComposition.CriarConsulta);
   FRegistry.Register('eventos.dfe', TEventosDFeComposition.CriarConsulta);
+  FRegistry.Register('simples.nacional.regimes', TRegimesSimplesNacionalComposition.CriarConsulta);
+  FRegistry.Register('simples.nacional.aliquotas', TAliquotasSimplesNacionalComposition.CriarConsulta);
 
 finalization
   FRegistry.Free;

@@ -4822,6 +4822,16 @@ object frmPrincipalS: TfrmPrincipalS
           Caption = 'Opera'#231#245'es Fiscais da RTC'
           OnClick = RTC_OperacoesFiscaisdoIBSeCBS1Click
         end
+        object RTC_RegimesSimples1: TMenuItem
+          Tag = 9
+          Caption = 'Regimes IBS/CBS do Simples'
+          OnClick = RTC_RegimesSimples1Click
+        end
+        object RTC_AliquotasSimples1: TMenuItem
+          Tag = 9
+          Caption = 'Al'#237'quotas Efetivas do Simples'
+          OnClick = RTC_AliquotasSimples1Click
+        end
         object N31: TMenuItem
           Caption = '-'
         end

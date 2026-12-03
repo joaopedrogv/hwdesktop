@@ -469,6 +469,8 @@ type
     RTC_GruposFiscais1: TMenuItem;
     RTC_RegrasFiscaisdoIBSeCBS1: TMenuItem;
     RTC_OperacoesFiscaisdoIBSeCBS1: TMenuItem; 
+    RTC_RegimesSimples1: TMenuItem;
+    RTC_AliquotasSimples1: TMenuItem;
     NFSeDPS1: TMenuItem;
     GruposResumoFinanceiro: TMenuItem;
     RTC_CentraldeInformacoesFiscais1: TMenuItem;
@@ -529,6 +531,8 @@ type
     procedure RTC_RegrasFiscaisdoIBSeCBS1Click(Sender: TObject);
     procedure RTC_OperaccoesInternas1Click(Sender: TObject);
     procedure RTC_GruposFiscais1Click(Sender: TObject);
+    procedure RTC_RegimesSimples1Click(Sender: TObject);
+    procedure RTC_AliquotasSimples1Click(Sender: TObject);
     procedure cbMensagensCategories0Items0Click(Sender: TObject);
     procedure PedidoCompraClienteNFe1Click(Sender: TObject);
     procedure timerAvisoFechTimer(Sender: TObject);
@@ -8571,6 +8575,24 @@ begin
   Options := NextQueryOptions();
   Options.DisplayTitle := 'Operações Fiscais da RTC';
   OpenNextView(Self, 'operacoes.fiscais.ibscbs', Options);
+end;
+
+procedure TfrmPrincipalS.RTC_RegimesSimples1Click(Sender: TObject);
+var
+  Options: THwNextOpenOptions;
+begin
+  Options := NextQueryOptions();
+  Options.DisplayTitle := 'Regimes IBS/CBS do Simples';
+  OpenNextView(Self, 'simples.nacional.regimes', Options);
+end;
+
+procedure TfrmPrincipalS.RTC_AliquotasSimples1Click(Sender: TObject);
+var
+  Options: THwNextOpenOptions;
+begin
+  Options := NextQueryOptions();
+  Options.DisplayTitle := 'Alíquotas Efetivas do Simples';
+  OpenNextView(Self, 'simples.nacional.aliquotas', Options);
 end;
 
 procedure TfrmPrincipalS.RTC_RegrasFiscaisdoIBSeCBS1Click(Sender: TObject);
