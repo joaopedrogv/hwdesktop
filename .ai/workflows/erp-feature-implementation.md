@@ -296,6 +296,10 @@ Select the implementation profile using `execution-profiles.md` and the develope
 request. A Skill is not required to use `fast-routine`. Report concrete execution
 limitations without silently replacing the requested Agent.
 
+Before each dispatch, including after a resume or context compaction, apply the
+protocol's `Mandatory routing resolution` and record the result in `state.json`.
+Do not dispatch natively merely because it is the available default.
+
 The Orchestrator chooses sequential or parallel task scheduling using the
 protocol's dependency and ownership criteria. Independent ready work within the
 current approved increment may use multiple implementation assignments, including

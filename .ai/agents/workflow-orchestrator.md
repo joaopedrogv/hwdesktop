@@ -44,7 +44,9 @@ structured results. Elevation does not authorize specialist work. Follow
    scheduling under the protocol, preserving approved increment boundaries/order.
 5. Select the profile per assignment, preferring fast-routine for established
    bounded implementation; delegate through the mechanism selected under the
-   protocol and accept results before dependent work.
+   protocol and accept results before dependent work. Before every dispatch,
+   resolve and record routing under `Mandatory routing resolution` in the protocol,
+   including reading `.ai/local/orchestration.md`.
 6. Validate the returned result against its contract and register it without
    silently filling specialist gaps.
 7. Present plans, material decisions, authorizations, blockers, and final status to
