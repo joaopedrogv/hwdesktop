@@ -48,7 +48,9 @@ type
     [TearDown]
     procedure TearDown;
 
+    // Custo unico de inicializacao do ACBr/DFe; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveGravarXInfCompQuandoPreenchido;
     [Test]
     procedure NaoDeveGravarXInfCompQuandoVazio;

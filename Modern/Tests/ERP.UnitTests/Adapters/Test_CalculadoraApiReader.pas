@@ -210,6 +210,7 @@ begin
   FReader := nil;
   FHttpIntf := nil;
   FHttp := nil;
+  FToken := '';
 end;
 
 function TTestCalculadoraApiReader.Url(const ATabela: string): string;

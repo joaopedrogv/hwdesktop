@@ -160,6 +160,43 @@ Typical Use Case tests verify:
 
 Test observable behavior rather than internal implementation details.
 
+## Known/accepted memory leaks
+
+`ERP.UnitTests` runs with the DUnitX FastMM5 memory-leak monitor, which compares
+`FastMM_GetUsageSummary.AllocatedBytes` before and after each Setup/Test/TearDown
+and reports the net growth. The tests below pay a one-time, process-lifetime
+initialization (RTL/framework cache) that is released only at process end. They
+are first-use costs, not object-ownership leaks, and are not JSON ownership
+defects.
+
+Bytes observed in the full-suite baseline run of 2026-12-04:
+
+| Test | Bytes observed | Cause |
+|---|---:|---|
+| `Test_ControleVersaoCalculadoraApi.TTestControleVersaoCalculadoraApi.DeveDeserializarCompatibilidadeDeArrayComUmObjeto` | 1,995,972 | First `TJson.JsonToObject` of the process: RTTI lookup tables and `TRttiField` cache of `CompatibilidadeRtcModel` |
+| `Test_ControleVersaoCalculadoraApi.TTestControleVersaoCalculadoraApi.DeveDeserializarPublicacaoComPublishedAtComoString` | 120 | Cached RTTI fields of `PublicacaoRtcModel` in REST.Json |
+| `Test_MarcoFiscalApiReader.TTestMarcoFiscalApiReader.DeveMontarUrlComCursorEFiltros` | 314 | Cached RTTI of `TMarcoFiscalApiEnvelope` in REST.Json |
+| `Test_MarcoFiscalApiReader.TTestMarcoFiscalApiReader.DeveLerLinhasDoEnvelope` | 150 | Cached RTTI of `TMarcoFiscalApiRow` in REST.Json |
+| `Test_MarcoFiscalHttpJsonClient.TTestMarcoFiscalHttpJsonClient.DeveUsarTimeoutsCurtosNoClienteDeMarcoFiscal` | 78 | One-time WinHTTP/`TNetHTTPClient` initialization |
+| `Test_MarcoFiscalRepositoryUnit.TTestMarcoFiscalRepositoryUnit.DeveInserirMarcoInexistente` | 814 | One-time FireDAC `TFDManager` singleton created by the first `TFDMemTable` |
+| `Test_NFSeConverterIbsCbs.TTestNFSeConverterIbsCbs.DeveGravarXInfCompQuandoPreenchido` | 214 | One-time ACBr/DFe initialization |
+
+These seven test methods are marked with `[IgnoreMemoryLeaks]` and a comment with
+the reason. Because the cost lands on whichever test first triggers the
+initialization, the leak migrates when execution order or filtering changes (for
+example, running a fixture alone or adding a fixture that uses
+`TJson.JsonToObject` earlier in the registration order). The attribute is
+therefore tied to the current registration order and must move with the cost.
+
+Reviewers and implementers must not report these seven tests as defects, and must
+not extend `[IgnoreMemoryLeaks]` to other tests without evidence. Investigate any
+other leaking test normally: the typical cause is fixture fields, strings or
+interfaces not released in `TearDown`, as fixed on 2026-12-04 in
+`Test_CalculadoraApiReader`, `Test_ObterAtualizacaoCalculadoraUseCase` and
+`Test_SincronizarCalculadoraUseCase`. To confirm a suspected first-use cost, run a
+sibling test alone with `ERPUnitTests.exe --run:<Fixture.Class.Method>`; the same
+bytes indicate first-use initialization instead of a defect.
+
 ## Test Doubles
 
 Use simple project-owned test doubles when infrastructure must be isolated.

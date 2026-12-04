@@ -327,6 +327,8 @@ procedure TTestObterAtualizacaoCalculadoraUseCase.TearDown;
 begin
   // Interfacas: soltar por nil (referencia contada); FConfigRepo e classe do fixture.
   FUseCase := nil;
+  FTokeDecryptor := nil;
+  FToken := '';
   FObserverIntf := nil;
   FControleApiIntf := nil;
   FObserver := nil;

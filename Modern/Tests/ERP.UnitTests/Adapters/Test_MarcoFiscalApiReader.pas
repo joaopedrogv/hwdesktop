@@ -30,10 +30,14 @@ type
     [TearDown]
     procedure TearDown;
 
+    // Custo unico do cache RTTI de TMarcoFiscalApiEnvelope no REST.Json; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveMontarUrlComCursorEFiltros;
 
+    // Custo unico do cache RTTI de TMarcoFiscalApiRow no REST.Json; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveLerLinhasDoEnvelope;
 
     [Test]
