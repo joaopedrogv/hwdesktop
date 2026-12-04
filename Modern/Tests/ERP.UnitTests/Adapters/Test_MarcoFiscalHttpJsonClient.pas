@@ -11,7 +11,9 @@ type
   [TestFixture]
   TTestMarcoFiscalHttpJsonClient = class
   public
+    // Custo unico de inicializacao do WinHTTP/TNetHTTPClient; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveUsarTimeoutsCurtosNoClienteDeMarcoFiscal;
 
     [Test]

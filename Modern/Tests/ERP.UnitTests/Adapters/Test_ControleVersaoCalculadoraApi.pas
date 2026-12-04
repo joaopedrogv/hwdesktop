@@ -30,7 +30,9 @@ type
     [TearDown]
     procedure TearDown;
 
+    // Custo unico das tabelas RTTI do primeiro TJson.JsonToObject; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveDeserializarCompatibilidadeDeArrayComUmObjeto;
 
     [Test]
@@ -54,7 +56,9 @@ type
     [Test]
     procedure DeveFalharQuandoRespostaHttpNaoTemSucesso;
 
+    // Custo unico do cache RTTI de PublicacaoRtcModel no REST.Json; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveDeserializarPublicacaoComPublishedAtComoString;
 
     [Test]

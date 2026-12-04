@@ -636,6 +636,8 @@ begin
   // Interfaces: soltar por nil (referencia contada). As classes do fixture
   // (connection/repo/estado) sao liberadas explicitamente apos soltar o use case.
   FUseCase := nil;
+  FTokeDecryptor := nil;
+  FToken := '';
   FObserverIntf := nil;
   FControleApi := nil;
   FSincronizador := nil;

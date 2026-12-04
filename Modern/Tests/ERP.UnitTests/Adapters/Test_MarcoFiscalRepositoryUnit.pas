@@ -88,7 +88,9 @@ type
     [TearDown]
     procedure TearDown;
 
+    // Custo unico do singleton TFDManager do FireDAC; ver Modern/.ai/context/testing-strategy.md.
     [Test]
+    [IgnoreMemoryLeaks]
     procedure DeveInserirMarcoInexistente;
 
     [Test]
