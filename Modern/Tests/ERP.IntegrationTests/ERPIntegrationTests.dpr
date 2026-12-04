@@ -17,6 +17,7 @@ uses
   CalculoInputTestModel in '..\Common\Models\CalculoInputTestModel.pas',
   ConfigurationTestUnit in '..\Common\Models\ConfigurationTestUnit.pas',
   JsonResourceUnit in '..\Common\Services\JsonResourceUnit.pas',
+  BcdTestSupportUnit in '..\Common\Services\BcdTestSupportUnit.pas',
   SetupTestUnit in 'SetupTestUnit.pas',
   Teste_SincronizacaoFiscal in 'Synchronization\Teste_SincronizacaoFiscal.pas',
   Test_OperacoesFiscaisIbsCbsRepository in 'OperacoesFiscaisIbsCbs\Test_OperacoesFiscaisIbsCbsRepository.pas',

@@ -8,12 +8,14 @@ uses
   ISessionContextUnit,
   TipoComunsUnit,
   BooleanNullableUnit,
-  CurrencyNullableUnit,
+  BcdNullableUnit,
+  BcdTestSupportUnit,
   RegimeSimplesTypesUnit,
   RegimeSimplesEtdUnit,
   AliquotasSimplesTypesUnit,
   AliquotasEfetivasSimplesEtdUnit,
   AliquotasEfetivasSimplesSalvarOutputUnit,
+  ValidationEntityOutputUnit,
   SalvarAliquotasEfetivasSimplesUseCaseUnit,
   FakeTransactionUnit,
   FakeDatabaseConnectionUnit,
@@ -107,6 +109,15 @@ type
 
     [Test]
     procedure DevePropagarFalhaDoCommitELiberarSaida;
+
+    [Test]
+    procedure DeveGravarAliquotasComCincoCasasSemPerda;
+
+    [Test]
+    procedure DeveAtualizarAliquotasComCincoCasasSemPerda;
+
+    [Test]
+    procedure NaoDeveGravarAliquotaComPrecisaoInvalida;
   end;
 
   TContadorDeLiberacao = class
@@ -297,12 +308,12 @@ var
 begin
   SemearAliquota('L1', EMPRESA_ID, '202701');
   armazenada := FAliquotasRepo.Armazenada('L1');
-  armazenada.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1),
-    CurrencyNullable.NullInstance());
+  armazenada.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1'),
+    BcdNullable.NullInstance());
 
   rascunho := Aliquota('L1', '202701');
-  rascunho.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(2),
-    CurrencyNullable.Create(3));
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('2'),
+    BcdNullableDe('3'));
   rascunho.FatorR := BooleanNullable.Create(True);
 
   saida := Salvar(rascunho);
@@ -310,8 +321,8 @@ begin
     Assert.IsTrue(saida.Validation.IsValid());
     Assert.AreEqual(0, FAliquotasRepo.InserirChamadas);
     Assert.AreEqual(1, FAliquotasRepo.AtualizarChamadas);
-    Assert.IsTrue(FAliquotasRepo.Armazenada('L1').AnexoI.PCBS.Value = 2);
-    Assert.IsTrue(FAliquotasRepo.Armazenada('L1').AnexoI.PIBS.Value = 3);
+    Assert.IsTrue(FAliquotasRepo.Armazenada('L1').AnexoI.PCBS.IsEqualTo(BcdNullableDe('2')));
+    Assert.IsTrue(FAliquotasRepo.Armazenada('L1').AnexoI.PIBS.IsEqualTo(BcdNullableDe('3')));
     Assert.IsTrue(FAliquotasRepo.Armazenada('L1').FatorR.Value);
     Assert.AreEqual('202701', FAliquotasRepo.Armazenada('L1').Periodo);
     Assert.IsTrue(FTransactionState.CommitCalled);
@@ -399,8 +410,8 @@ begin
   SemearRegime('R1', DataDeTeste(2027, 1, 1), SEM_FIM, rasCbsNoDASIbsRegular);
 
   rascunho := Aliquota('', '202701');
-  rascunho.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(1.5));
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('1.5'));
 
   saida := Salvar(rascunho);
   try
@@ -421,8 +432,8 @@ begin
   SemearRegime('R2', DataDeTeste(2027, 1, 31), SEM_FIM, rasCbsNoDASIbsRegular);
 
   rascunho := Aliquota('', '202701');
-  rascunho.AnexoII := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(2));
+  rascunho.AnexoII := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('2'));
 
   saida := Salvar(rascunho);
   try
@@ -474,8 +485,8 @@ begin
   SemearRegime('R1', DataDeTeste(2026, 1, 1), SEM_FIM, rasCbsNoDASIbsRegular);
 
   rascunho := Aliquota('', '202701');
-  rascunho.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1),
-    CurrencyNullable.NullInstance());
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1'),
+    BcdNullable.NullInstance());
 
   saida := Salvar(rascunho);
   try
@@ -494,8 +505,8 @@ begin
   SemearRegime('R1', DataDeTeste(2026, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
 
   rascunho := Aliquota('', '202701');
-  rascunho.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(1));
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('1'));
 
   saida := Salvar(rascunho);
   try
@@ -574,15 +585,15 @@ var
   armazenada: AliquotasEfetivasSimplesEtd;
 begin
   rascunho := Aliquota('', '202701');
-  rascunho.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(0),
-    CurrencyNullable.NullInstance());
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0'),
+    BcdNullable.NullInstance());
 
   saida := Salvar(rascunho);
   try
     Assert.IsTrue(saida.Validation.IsValid());
     armazenada := FAliquotasRepo.Armazenada(saida.Aliquotas.Id);
     Assert.IsTrue(armazenada.AnexoI.PCBS.HasValue);
-    Assert.IsTrue(armazenada.AnexoI.PCBS.Value = 0);
+    Assert.IsTrue(armazenada.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0')));
     Assert.IsFalse(armazenada.AnexoI.PIBS.HasValue);
   finally
     saida.Free();
@@ -622,6 +633,102 @@ begin
   finally
     stub.Free;
     contador.Free;
+  end;
+end;
+
+procedure TTestSalvarAliquotasEfetivasSimplesUseCase.DeveGravarAliquotasComCincoCasasSemPerda;
+var
+  rascunho: AliquotasEfetivasSimplesEtd;
+  saida: AliquotasEfetivasSimplesSalvarOutput;
+  armazenada: AliquotasEfetivasSimplesEtd;
+begin
+  rascunho := Aliquota('', '202701');
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+    BcdNullableDe('0.00001'));
+  rascunho.AnexoV := ParAliquotasSimples.Create(BcdNullableDe('999.99999'),
+    BcdNullable.NullInstance());
+
+  saida := Salvar(rascunho);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.IsTrue(saida.Aliquotas <> nil);
+    Assert.IsTrue(saida.Aliquotas.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+    Assert.IsTrue(saida.Aliquotas.AnexoI.PIBS.IsEqualTo(BcdNullableDe('0.00001')));
+    Assert.IsTrue(saida.Aliquotas.AnexoV.PCBS.IsEqualTo(BcdNullableDe('999.99999')));
+    Assert.IsFalse(saida.Aliquotas.AnexoV.PIBS.HasValue);
+
+    armazenada := FAliquotasRepo.Armazenada(saida.Aliquotas.Id);
+    Assert.IsTrue(armazenada.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+    Assert.IsTrue(armazenada.AnexoI.PIBS.IsEqualTo(BcdNullableDe('0.00001')));
+    Assert.IsTrue(armazenada.AnexoV.PCBS.IsEqualTo(BcdNullableDe('999.99999')));
+    Assert.IsFalse(armazenada.AnexoV.PIBS.HasValue);
+  finally
+    saida.Free();
+  end;
+end;
+
+procedure TTestSalvarAliquotasEfetivasSimplesUseCase.DeveAtualizarAliquotasComCincoCasasSemPerda;
+var
+  rascunho: AliquotasEfetivasSimplesEtd;
+  saida: AliquotasEfetivasSimplesSalvarOutput;
+  armazenada: AliquotasEfetivasSimplesEtd;
+begin
+  SemearAliquota('L1', EMPRESA_ID, '202701');
+
+  rascunho := Aliquota('L1', '202701');
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+    BcdNullableDe('0.00001'));
+  rascunho.AnexoV := ParAliquotasSimples.Create(BcdNullableDe('999.99999'),
+    BcdNullable.NullInstance());
+
+  saida := Salvar(rascunho);
+  try
+    Assert.IsTrue(saida.Validation.IsValid());
+    Assert.AreEqual(0, FAliquotasRepo.InserirChamadas);
+    Assert.AreEqual(1, FAliquotasRepo.AtualizarChamadas);
+
+    armazenada := FAliquotasRepo.Armazenada('L1');
+    Assert.IsTrue(armazenada.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+    Assert.IsTrue(armazenada.AnexoI.PIBS.IsEqualTo(BcdNullableDe('0.00001')));
+    Assert.IsTrue(armazenada.AnexoV.PCBS.IsEqualTo(BcdNullableDe('999.99999')));
+    Assert.IsFalse(armazenada.AnexoV.PIBS.HasValue);
+  finally
+    saida.Free();
+  end;
+end;
+
+procedure TTestSalvarAliquotasEfetivasSimplesUseCase.NaoDeveGravarAliquotaComPrecisaoInvalida;
+var
+  rascunho: AliquotasEfetivasSimplesEtd;
+  saida: AliquotasEfetivasSimplesSalvarOutput;
+begin
+  rascunho := Aliquota('', '202701');
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1000'),
+    BcdNullable.NullInstance());
+
+  saida := Salvar(rascunho);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.AreEqual(1, Length(saida.Validation.Validations));
+    Assert.IsTrue(saida.Validation.Validations[0].Problem = vepPrecision);
+    Assert.AreEqual(0, FAliquotasRepo.InserirChamadas);
+  finally
+    saida.Free();
+  end;
+
+  rascunho := Aliquota('', '202701');
+  rascunho.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.234567'),
+    BcdNullable.NullInstance());
+
+  saida := Salvar(rascunho);
+  try
+    Assert.IsFalse(saida.Validation.IsValid());
+    Assert.AreEqual(1, Length(saida.Validation.Validations));
+    Assert.IsTrue(saida.Validation.Validations[0].Problem = vepPrecision);
+    Assert.AreEqual(0, FAliquotasRepo.InserirChamadas);
+    Assert.AreEqual(0, FAliquotasRepo.Quantidade);
+  finally
+    saida.Free();
   end;
 end;
 

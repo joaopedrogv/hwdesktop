@@ -5,7 +5,8 @@ interface
 uses
   DUnitX.TestFramework,
   BooleanNullableUnit,
-  CurrencyNullableUnit,
+  BcdNullableUnit,
+  BcdTestSupportUnit,
   RegimeSimplesTypesUnit,
   RegimeSimplesEtdUnit,
   EmpresaEtdUnit,
@@ -80,6 +81,9 @@ type
 
     [Test]
     procedure DeveConsultarSomenteAEmpresaInformada;
+
+    [Test]
+    procedure DeveCopiarAliquotasComCincoCasasParaOModelo;
   end;
 
 implementation
@@ -166,8 +170,8 @@ begin
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
   aliquotas.FatorR := BooleanNullable.Create(True);
-  aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(0.0001),
-    CurrencyNullable.Create(999.9999));
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0.0001'),
+    BcdNullableDe('999.9999'));
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
@@ -175,8 +179,8 @@ begin
     Assert.AreEqual('202701', model.Periodo);
     Assert.IsTrue(model.FatorR.Value);
     Assert.IsFalse(model.ImpedimentoSublimite);
-    Assert.IsTrue(model.AnexoI.PCBS.IsEqualTo(CurrencyNullable.Create(0.0001)));
-    Assert.IsTrue(model.AnexoI.PIBS.IsEqualTo(CurrencyNullable.Create(999.9999)));
+    Assert.IsTrue(model.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0.0001')));
+    Assert.IsTrue(model.AnexoI.PIBS.IsEqualTo(BcdNullableDe('999.9999')));
   finally
     model.Free();
   end;
@@ -190,13 +194,13 @@ begin
   SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(0),
-    CurrencyNullable.NullInstance());
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0'),
+    BcdNullable.NullInstance());
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
     Assert.IsTrue(model.AnexoI.PCBS.HasValue);
-    Assert.IsTrue(model.AnexoI.PCBS.Value = 0);
+    Assert.IsTrue(model.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0')));
     Assert.IsFalse(model.AnexoI.PIBS.HasValue);
   finally
     model.Free();
@@ -281,8 +285,8 @@ begin
   SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasCbsNoDASIbsRegular);
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(1));
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('1'));
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
@@ -302,12 +306,12 @@ begin
   SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1),
-    CurrencyNullable.NullInstance());
-  aliquotas.AnexoIII := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(2));
-  aliquotas.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(CurrencyNullable.Create(3),
-    CurrencyNullable.NullInstance());
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1'),
+    BcdNullable.NullInstance());
+  aliquotas.AnexoIII := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('2'));
+  aliquotas.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(BcdNullableDe('3'),
+    BcdNullable.NullInstance());
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
@@ -366,8 +370,8 @@ begin
   SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasCbsNoDASIbsRegular);
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoII := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(2));
+  aliquotas.AnexoII := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('2'));
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
@@ -387,8 +391,8 @@ begin
   SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
   SemearAliquota('L1', EMPRESA_ALFA, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoII := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-    CurrencyNullable.Create(2));
+  aliquotas.AnexoII := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+    BcdNullableDe('2'));
 
   model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
   try
@@ -447,6 +451,27 @@ begin
     Assert.IsTrue(model.Situacao = slaNaoSeAplica);
     Assert.AreEqual(EMPRESA_BETA, FRegimesRepo.UltimaEmpresaListada);
     Assert.AreEqual(0, FAliquotasRepo.ObterPorPeriodoChamadas);
+  finally
+    model.Free();
+  end;
+end;
+
+procedure TTestObterLinhaAliquotasSimplesUseCase.DeveCopiarAliquotasComCincoCasasParaOModelo;
+var
+  aliquotas: AliquotasEfetivasSimplesEtd;
+  model: LinhaAliquotasSimplesModel;
+begin
+  SemearRegime('R1', EMPRESA_ALFA, DataDeTeste(2025, 1, 1), SEM_FIM, rasIbsCbsNoDAS);
+  SemearAliquota('L1', EMPRESA_ALFA, '202701');
+  aliquotas := FAliquotasRepo.Armazenada('L1');
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+    BcdNullableDe('0.00001'));
+
+  model := Obter(EMPRESA_ALFA, DataDeTeste(2027, 1, 15));
+  try
+    Assert.IsTrue(model.Situacao = slaEncontrada);
+    Assert.IsTrue(model.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+    Assert.IsTrue(model.AnexoI.PIBS.IsEqualTo(BcdNullableDe('0.00001')));
   finally
     model.Free();
   end;
