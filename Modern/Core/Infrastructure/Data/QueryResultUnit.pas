@@ -10,6 +10,7 @@ uses
   StringNullableUnit,
   DoubleNullableUnit,
   CurrencyNullableUnit,
+  BcdNullableUnit,
   ScalarResultUnit;
 
 type
@@ -39,6 +40,7 @@ type
     function FieldAsInt64Nullable(const FieldName: string): Int64Nullable;
     function FieldAsCurrency(const FieldName: string): Currency;
     function FieldAsCurrencyNullable(const FieldName: string): CurrencyNullable;
+    function FieldAsBcdNullable(const FieldName: string): BcdNullable;
     function FieldAsDate(const FieldName: string): TDate;
     function FieldAsDateNullable(const FieldName: string): DateNullable;
     function FieldAsDateTimeNullable(const FieldName: string): DateTimeNullable;
@@ -113,6 +115,17 @@ begin
     Result := CurrencyNullable.NullInstance()
   else
     Result := CurrencyNullable.Create(Field.AsCurrency);
+end;
+
+function QueryResult.FieldAsBcdNullable(const FieldName: string): BcdNullable;
+var
+  Field: TField;
+begin
+  Field := FDataSet.FieldByName(FieldName);
+  if Field.IsNull then
+    Result := BcdNullable.NullInstance()
+  else
+    Result := BcdNullable.Create(Field.AsBCD);
 end;
 
 function QueryResult.FieldAsDate(const FieldName: string): TDate;

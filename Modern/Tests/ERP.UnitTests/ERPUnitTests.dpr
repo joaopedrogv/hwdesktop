@@ -168,7 +168,15 @@ uses
   Test_CalculoSimplesUnificadoService in 'Application\UseCases\SimplesNacional\Test_CalculoSimplesUnificadoService.pas',
   Test_EscolhaParAliquotasService in 'Domain\Services\SimplesNacional\Test_EscolhaParAliquotasService.pas',
   Test_SimplesNacionalNaoAssistidoService in 'Application\UseCases\SimplesNacional\Test_SimplesNacionalNaoAssistidoService.pas',
-  Test_ClassificacaoTributariaSimplesRepositoryGuard in 'Application\UseCases\SimplesNacional\Test_ClassificacaoTributariaSimplesRepositoryGuard.pas';
+  Test_ClassificacaoTributariaSimplesRepositoryGuard in 'Application\UseCases\SimplesNacional\Test_ClassificacaoTributariaSimplesRepositoryGuard.pas',
+  BcdTestSupportUnit in '..\Common\Services\BcdTestSupportUnit.pas',
+  BaseSqlLoggerUnit in '..\..\Core\Infrastructure\Logging\BaseSqlLoggerUnit.pas',
+  Test_BcdNullable in 'Domain\Types\Test_BcdNullable.pas',
+  Test_BcdService in 'Domain\Types\Test_BcdService.pas',
+  Test_ParametersBuilderBcd in 'Core\Infrastructure\Data\Test_ParametersBuilderBcd.pas',
+  Test_QueryResultBcd in 'Core\Infrastructure\Data\Test_QueryResultBcd.pas',
+  Test_BaseSqlLoggerBcd in 'Core\Infrastructure\Logging\Test_BaseSqlLoggerBcd.pas',
+  Test_EntityValidatorBcd in 'Core\Infrastructure\Services\Test_EntityValidatorBcd.pas';
 
 { Keep this comment to prevent the IDE from removing the conditional below when adding a unit. }
 {$IFNDEF USE_TESTINSIGHT}

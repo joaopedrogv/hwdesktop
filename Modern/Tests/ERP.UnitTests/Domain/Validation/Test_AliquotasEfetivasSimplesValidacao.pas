@@ -4,7 +4,9 @@ interface
 
 uses
   DUnitX.TestFramework,
-  CurrencyNullableUnit,
+  FmtBcd,
+  BcdNullableUnit,
+  BcdTestSupportUnit,
   ValidationEntityOutputUnit,
   IEntityValidatorUnit,
   AliquotasSimplesTypesUnit,
@@ -45,6 +47,15 @@ type
 
     [Test]
     procedure DeveAceitarSubconjuntoDeAnexos;
+
+    [Test]
+    procedure DeveAceitarAliquotasComAteCincoCasas;
+
+    [Test]
+    procedure DeveRejeitarAliquotasComMaisDeCincoCasas;
+
+    [Test]
+    procedure DeveRejeitarNegativosComOsItensEsperados;
   end;
 
 implementation
@@ -126,13 +137,13 @@ begin
   aliquotas := Aliquota('202701');
   try
     aliquotas.AnexoI := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(0), CurrencyNullable.NullInstance());
+      BcdNullableDe('0'), BcdNullable.NullInstance());
     aliquotas.AnexoII := ParAliquotasSimples.Create(
-      CurrencyNullable.NullInstance(), CurrencyNullable.Create(0));
+      BcdNullable.NullInstance(), BcdNullableDe('0'));
 
     Assert.IsTrue(Validar(aliquotas).IsValid());
     Assert.IsTrue(aliquotas.AnexoI.PCBS.HasValue);
-    Assert.IsTrue(aliquotas.AnexoI.PCBS.Value = 0);
+    Assert.IsTrue(aliquotas.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0')));
     Assert.IsFalse(aliquotas.AnexoI.PIBS.HasValue);
     Assert.IsFalse(aliquotas.AnexoII.PCBS.HasValue);
     Assert.IsTrue(aliquotas.AnexoII.PIBS.HasValue);
@@ -145,9 +156,9 @@ procedure TTestAliquotasEfetivasSimplesValidacao.DeveRejeitarValorNegativoEmCada
 var
   aliquotas: AliquotasEfetivasSimplesEtd;
   validacao: ValidationEntityOutput;
-  negativo: CurrencyNullable;
+  negativo: BcdNullable;
 begin
-  negativo := CurrencyNullable.Create(-0.0001);
+  negativo := BcdNullableDe('-0.00001');
   aliquotas := Aliquota('202701');
   try
     aliquotas.AnexoI := ParAliquotasSimples.Create(negativo, negativo);
@@ -162,6 +173,7 @@ begin
     validacao := Validar(aliquotas);
     Assert.IsFalse(validacao.IsValid());
     Assert.AreEqual(16, Length(validacao.Validations));
+    Assert.IsTrue(validacao.Validations[0].Problem = vepHasMin);
     Assert.AreEqual('Anexo III - CBS (%)', validacao.Validations[4].Display);
     Assert.AreEqual('Anexo V sem redistribuição do ISS - IBS (%)', validacao.Validations[15].Display);
   finally
@@ -173,19 +185,28 @@ procedure TTestAliquotasEfetivasSimplesValidacao.DeveRejeitarValorMaiorOuIgualAM
 var
   aliquotas: AliquotasEfetivasSimplesEtd;
   validacao: ValidationEntityOutput;
+  valores: array[0..1] of string;
+  indice: Integer;
 begin
-  aliquotas := Aliquota('202701');
-  try
-    aliquotas.AnexoV := ParAliquotasSimples.Create(
-      CurrencyNullable.NullInstance(), CurrencyNullable.Create(1000));
+  valores[0] := '1000';
+  valores[1] := '1000.00001';
 
-    validacao := Validar(aliquotas);
-    Assert.IsFalse(validacao.IsValid());
-    Assert.AreEqual(1, Length(validacao.Validations));
-    Assert.AreEqual('AnexoV.PIBS', validacao.Validations[0].FieldName);
-    Assert.AreEqual('Anexo V - IBS (%)', validacao.Validations[0].Display);
-  finally
-    aliquotas.Free();
+  for indice := Low(valores) to High(valores) do
+  begin
+    aliquotas := Aliquota('202701');
+    try
+      aliquotas.AnexoV := ParAliquotasSimples.Create(
+        BcdNullable.NullInstance(), BcdNullableDe(valores[indice]));
+
+      validacao := Validar(aliquotas);
+      Assert.IsFalse(validacao.IsValid());
+      Assert.AreEqual(1, Length(validacao.Validations));
+      Assert.AreEqual('AnexoV.PIBS', validacao.Validations[0].FieldName);
+      Assert.AreEqual('Anexo V - IBS (%)', validacao.Validations[0].Display);
+      Assert.IsTrue(validacao.Validations[0].Problem = vepPrecision);
+    finally
+      aliquotas.Free();
+    end;
   end;
 end;
 
@@ -196,7 +217,7 @@ begin
   aliquotas := Aliquota('202701');
   try
     aliquotas.AnexoI := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(999.9999), CurrencyNullable.Create(999.9999));
+      BcdNullableDe('999.99999'), BcdNullableDe('999.99999'));
 
     Assert.IsTrue(Validar(aliquotas).IsValid());
   finally
@@ -211,39 +232,39 @@ begin
   aliquotas := Aliquota('202701');
   try
     aliquotas.AnexoI := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(0.0001), CurrencyNullable.NullInstance());
+      BcdNullableDe('0.0001'), BcdNullable.NullInstance());
 
     Assert.IsTrue(Validar(aliquotas).IsValid());
     Assert.IsTrue(aliquotas.AnexoI.PCBS.HasValue);
-    Assert.IsTrue(aliquotas.AnexoI.PCBS.Value = 0.0001);
+    Assert.IsTrue(aliquotas.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0.0001')));
     Assert.IsFalse(aliquotas.AnexoI.PIBS.HasValue);
     Assert.IsFalse(aliquotas.AnexoII.PCBS.HasValue);
     Assert.IsFalse(aliquotas.AnexoVSemRedistribuicao.PIBS.HasValue);
 
     aliquotas.AnexoI := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(1), CurrencyNullable.Create(2));
+      BcdNullableDe('1'), BcdNullableDe('2'));
     aliquotas.AnexoII := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(3), CurrencyNullable.Create(4));
+      BcdNullableDe('3'), BcdNullableDe('4'));
     aliquotas.AnexoIII := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(5), CurrencyNullable.Create(6));
+      BcdNullableDe('5'), BcdNullableDe('6'));
     aliquotas.AnexoIIISemRedistribuicao := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(7), CurrencyNullable.Create(8));
+      BcdNullableDe('7'), BcdNullableDe('8'));
     aliquotas.AnexoIV := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(9), CurrencyNullable.Create(10));
+      BcdNullableDe('9'), BcdNullableDe('10'));
     aliquotas.AnexoIVSemRedistribuicao := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(11), CurrencyNullable.Create(12));
+      BcdNullableDe('11'), BcdNullableDe('12'));
     aliquotas.AnexoV := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(13), CurrencyNullable.Create(14));
+      BcdNullableDe('13'), BcdNullableDe('14'));
     aliquotas.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(
-      CurrencyNullable.Create(15), CurrencyNullable.Create(16));
+      BcdNullableDe('15'), BcdNullableDe('16'));
 
     Assert.IsTrue(Validar(aliquotas).IsValid());
-    Assert.IsTrue(aliquotas.AnexoI.PCBS.Value = 1);
-    Assert.IsTrue(aliquotas.AnexoI.PIBS.Value = 2);
-    Assert.IsTrue(aliquotas.AnexoV.PCBS.Value = 13);
-    Assert.IsTrue(aliquotas.AnexoV.PIBS.Value = 14);
-    Assert.IsTrue(aliquotas.AnexoVSemRedistribuicao.PCBS.Value = 15);
-    Assert.IsTrue(aliquotas.AnexoVSemRedistribuicao.PIBS.Value = 16);
+    Assert.IsTrue(aliquotas.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1')));
+    Assert.IsTrue(aliquotas.AnexoI.PIBS.IsEqualTo(BcdNullableDe('2')));
+    Assert.IsTrue(aliquotas.AnexoV.PCBS.IsEqualTo(BcdNullableDe('13')));
+    Assert.IsTrue(aliquotas.AnexoV.PIBS.IsEqualTo(BcdNullableDe('14')));
+    Assert.IsTrue(aliquotas.AnexoVSemRedistribuicao.PCBS.IsEqualTo(BcdNullableDe('15')));
+    Assert.IsTrue(aliquotas.AnexoVSemRedistribuicao.PIBS.IsEqualTo(BcdNullableDe('16')));
   finally
     aliquotas.Free();
   end;
@@ -255,14 +276,134 @@ var
 begin
   aliquotas := Aliquota('202701');
   try
-    aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1.25),
-      CurrencyNullable.NullInstance());
-    aliquotas.AnexoIII := ParAliquotasSimples.Create(CurrencyNullable.NullInstance(),
-      CurrencyNullable.Create(2.5));
-    aliquotas.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(CurrencyNullable.Create(3.75),
-      CurrencyNullable.NullInstance());
+    aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.25'),
+      BcdNullable.NullInstance());
+    aliquotas.AnexoIII := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+      BcdNullableDe('2.5'));
+    aliquotas.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(BcdNullableDe('3.75'),
+      BcdNullable.NullInstance());
 
     Assert.IsTrue(Validar(aliquotas).IsValid());
+  finally
+    aliquotas.Free();
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesValidacao.DeveAceitarAliquotasComAteCincoCasas;
+var
+  aliquotas: AliquotasEfetivasSimplesEtd;
+  valores: array[0..3] of string;
+  indice: Integer;
+  valor: BcdNullable;
+begin
+  valores[0] := '0';
+  valores[1] := '0.00001';
+  valores[2] := '1.23456';
+  valores[3] := '999.99999';
+
+  for indice := Low(valores) to High(valores) do
+  begin
+    aliquotas := Aliquota('202701');
+    try
+      aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe(valores[indice]),
+        BcdNullable.NullInstance());
+      Assert.IsTrue(Validar(aliquotas).IsValid(), valores[indice]);
+    finally
+      aliquotas.Free();
+    end;
+  end;
+
+  aliquotas := Aliquota('202701');
+  try
+    aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullable.NullInstance(),
+      BcdNullable.NullInstance());
+    Assert.IsTrue(Validar(aliquotas).IsValid());
+  finally
+    aliquotas.Free();
+  end;
+
+  valor := BcdNullable.Create(BcdComEscalaDe('1.23456', 8, 11));
+  Assert.IsTrue(BcdScale(valor.Value) = 8);
+
+  aliquotas := Aliquota('202701');
+  try
+    aliquotas.AnexoI := ParAliquotasSimples.Create(valor, BcdNullable.NullInstance());
+    Assert.IsTrue(Validar(aliquotas).IsValid());
+  finally
+    aliquotas.Free();
+  end;
+
+  valor := BcdNullableDe('1.23456000');
+  Assert.IsTrue(BcdScale(valor.Value) = 9);
+
+  aliquotas := Aliquota('202701');
+  try
+    aliquotas.AnexoI := ParAliquotasSimples.Create(valor, BcdNullable.NullInstance());
+    Assert.IsTrue(Validar(aliquotas).IsValid());
+  finally
+    aliquotas.Free();
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesValidacao.DeveRejeitarAliquotasComMaisDeCincoCasas;
+var
+  aliquotas: AliquotasEfetivasSimplesEtd;
+  validacao: ValidationEntityOutput;
+  valores: array[0..3] of string;
+  indice: Integer;
+begin
+  valores[0] := '0.123456';
+  valores[1] := '1.234567';
+  valores[2] := '1.234560001';
+  valores[3] := '1.23456001';
+
+  for indice := Low(valores) to High(valores) do
+  begin
+    aliquotas := Aliquota('202701');
+    try
+      aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe(valores[indice]),
+        BcdNullable.NullInstance());
+
+      validacao := Validar(aliquotas);
+      Assert.IsFalse(validacao.IsValid());
+      Assert.AreEqual(1, Length(validacao.Validations));
+      Assert.AreEqual('AnexoI.PCBS', validacao.Validations[0].FieldName);
+      Assert.IsTrue(validacao.Validations[0].Problem = vepPrecision);
+    finally
+      aliquotas.Free();
+    end;
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesValidacao.DeveRejeitarNegativosComOsItensEsperados;
+var
+  aliquotas: AliquotasEfetivasSimplesEtd;
+  validacao: ValidationEntityOutput;
+begin
+  aliquotas := Aliquota('202701');
+  try
+    aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('-0.00001'),
+      BcdNullable.NullInstance());
+
+    validacao := Validar(aliquotas);
+    Assert.IsFalse(validacao.IsValid());
+    Assert.AreEqual(1, Length(validacao.Validations));
+    Assert.AreEqual('AnexoI.PCBS', validacao.Validations[0].FieldName);
+    Assert.IsTrue(validacao.Validations[0].Problem = vepHasMin);
+  finally
+    aliquotas.Free();
+  end;
+
+  aliquotas := Aliquota('202701');
+  try
+    aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('-1000.5'),
+      BcdNullable.NullInstance());
+
+    validacao := Validar(aliquotas);
+    Assert.IsFalse(validacao.IsValid());
+    Assert.AreEqual(2, Length(validacao.Validations));
+    Assert.IsTrue(validacao.Validations[0].Problem = vepHasMin);
+    Assert.IsTrue(validacao.Validations[1].Problem = vepPrecision);
   finally
     aliquotas.Free();
   end;

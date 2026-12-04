@@ -189,6 +189,8 @@
         <DCCReference Include="..\Modern\Core\Infrastructure\Base\BaseUseCaseUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Ports\Shared\ISessionContextUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Types\Shared\BooleanNullableUnit.pas"/>
+        <DCCReference Include="..\Modern\Core\Domain\Types\Shared\BcdServiceUnit.pas"/>
+        <DCCReference Include="..\Modern\Core\Domain\Types\Shared\BcdNullableUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Types\Shared\CurrencyNullableUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Types\Shared\DateAndTimeNullableUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Types\Shared\DoubleNullableUnit.pas"/>

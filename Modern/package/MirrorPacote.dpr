@@ -56,6 +56,8 @@ uses
   IZipCompressorServiceUnit in '..\Core\Domain\Services\Shared\IZipCompressorServiceUnit.pas',
   ZipCompressorServiceUnit in '..\Core\Domain\Services\Shared\ZipCompressorServiceUnit.pas',
   BooleanNullableUnit in '..\Core\Domain\Types\Shared\BooleanNullableUnit.pas',
+  BcdServiceUnit in '..\Core\Domain\Types\Shared\BcdServiceUnit.pas',
+  BcdNullableUnit in '..\Core\Domain\Types\Shared\BcdNullableUnit.pas',
   CurrencyNullableUnit in '..\Core\Domain\Types\Shared\CurrencyNullableUnit.pas',
   DateAndTimeNullableUnit in '..\Core\Domain\Types\Shared\DateAndTimeNullableUnit.pas',
   DoubleNullableUnit in '..\Core\Domain\Types\Shared\DoubleNullableUnit.pas',

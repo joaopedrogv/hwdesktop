@@ -3,21 +3,21 @@ unit AliquotasSimplesTypesUnit;
 interface
 
 uses
-  CurrencyNullableUnit;
+  BcdNullableUnit;
 
 type
   ParAliquotasSimples = record
   private
-    FPCBS: CurrencyNullable;
-    FPIBS: CurrencyNullable;
+    FPCBS: BcdNullable;
+    FPIBS: BcdNullable;
   public
-    class function Create(const APCBS, APIBS: CurrencyNullable): ParAliquotasSimples; static;
+    class function Create(const APCBS, APIBS: BcdNullable): ParAliquotasSimples; static;
     class function Vazio: ParAliquotasSimples; static;
 
     function TemValor: Boolean;
 
-    property PCBS: CurrencyNullable read FPCBS write FPCBS;
-    property PIBS: CurrencyNullable read FPIBS write FPIBS;
+    property PCBS: BcdNullable read FPCBS write FPCBS;
+    property PIBS: BcdNullable read FPIBS write FPIBS;
   end;
 
 function PeriodoSimplesExibicao(const APeriodo: string): string;
@@ -28,7 +28,7 @@ implementation
 
 { ParAliquotasSimples }
 
-class function ParAliquotasSimples.Create(const APCBS, APIBS: CurrencyNullable): ParAliquotasSimples;
+class function ParAliquotasSimples.Create(const APCBS, APIBS: BcdNullable): ParAliquotasSimples;
 begin
   Result.FPCBS := APCBS;
   Result.FPIBS := APIBS;
@@ -36,8 +36,8 @@ end;
 
 class function ParAliquotasSimples.Vazio: ParAliquotasSimples;
 begin
-  Result.FPCBS := CurrencyNullable.NullInstance();
-  Result.FPIBS := CurrencyNullable.NullInstance();
+  Result.FPCBS := BcdNullable.NullInstance();
+  Result.FPIBS := BcdNullable.NullInstance();
 end;
 
 function ParAliquotasSimples.TemValor: Boolean;

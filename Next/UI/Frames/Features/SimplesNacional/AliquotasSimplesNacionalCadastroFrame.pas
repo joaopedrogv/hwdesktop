@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Classes, Vcl.StdCtrls, Vcl.Mask, hw_edits_dx, CadastroEditorFrame, EditorCadastro,
   AliquotasSimplesNacionalCadastroView, AliquotasSimplesNacionalCadastroPresenter,
   AliquotasEfetivasSimplesEtdUnit, ValidationPanelFrame,
-  CurrencyNullableUnit, BooleanNullableUnit, Vcl.Controls, System.ImageList, Vcl.ImgList, Vcl.Forms, Vcl.ExtCtrls;
+  BcdNullableUnit, FmtBcd, BooleanNullableUnit, Vcl.Controls, System.ImageList, Vcl.ImgList, Vcl.Forms, Vcl.ExtCtrls;
 
 type
   TfrmAliquotasSimplesNacionalCadastroFrame = class(TfrmCadastroEditor,
@@ -74,17 +74,33 @@ implementation
 {$R *.dfm}
 
 uses
-  AliquotasSimplesTypesUnit;
+  AliquotasSimplesTypesUnit, ValidationEntityOutputUnit, AliquotasEfetivasSimplesMetadataUnit;
 
-function ValorAliquota(const AEdit: TEditHw): CurrencyNullable;
+function LerAliquota(const AAtributo: string; const AEdit: TEditHw;
+  var AInvalidos: ValidationEntityOutput): BcdNullable;
+var
+  valor: TBcd;
 begin
   if AEdit.IsNull then
-    Result := CurrencyNullable.NullInstance()
+    Result := BcdNullable.NullInstance()
+  else if AEdit.TryGetBcd(valor) then
+    Result := BcdNullable.Create(valor)
   else
-    Result := CurrencyNullable.Create(AEdit.AsCurrency);
+  begin
+    AInvalidos.Add(AAtributo, 'Informe um número válido, com até 3 inteiros e 5 casas decimais.');
+    Result := BcdNullable.NullInstance();
+  end;
 end;
 
-procedure CarregarAliquota(const AEdit: TEditHw; const AValor: CurrencyNullable);
+function LerPar(const AAtributo: string; const AEditCbs, AEditIbs: TEditHw;
+  var AInvalidos: ValidationEntityOutput): ParAliquotasSimples;
+begin
+  Result := ParAliquotasSimples.Create(
+    LerAliquota(AAtributo + '.PCBS', AEditCbs, AInvalidos),
+    LerAliquota(AAtributo + '.PIBS', AEditIbs, AInvalidos));
+end;
+
+procedure CarregarAliquota(const AEdit: TEditHw; const AValor: BcdNullable);
 begin
   AEdit.UpdateValue(AValor.Value, AValor.IsNull);
 end;
@@ -261,26 +277,37 @@ begin
 end;
 
 function TfrmAliquotasSimplesNacionalCadastroFrame.AplicarCamposAoRascunho: Boolean;
+var
+  invalidos: ValidationEntityOutput;
 begin
   Result := False;
   if FRascunho = nil then
     Exit;
 
+  invalidos := ValidationEntityOutput.Create(TAliquotasEfetivasSimplesMetadata.GetMetadata());
+
   if not edPeriodo.ReadOnly then
     FRascunho.Periodo := edPeriodo.Text;
 
   FRascunho.FatorR := FatorRSelecionado;
-  FRascunho.AnexoI := ParAliquotasSimples.Create(ValorAliquota(edAnexo1Cbs), ValorAliquota(edAnexo1Ibs));
-  FRascunho.AnexoII := ParAliquotasSimples.Create(ValorAliquota(edAnexo2Cbs), ValorAliquota(edAnexo2Ibs));
-  FRascunho.AnexoIII := ParAliquotasSimples.Create(ValorAliquota(edAnexo3Cbs), ValorAliquota(edAnexo3Ibs));
-  FRascunho.AnexoIIISemRedistribuicao := ParAliquotasSimples.Create(ValorAliquota(edAnexo3SemRedistribuicaoCbs),
-    ValorAliquota(edAnexo3SemRedistribuicaoIbs));
-  FRascunho.AnexoIV := ParAliquotasSimples.Create(ValorAliquota(edAnexo4Cbs), ValorAliquota(edAnexo4Ibs));
-  FRascunho.AnexoIVSemRedistribuicao := ParAliquotasSimples.Create(ValorAliquota(edAnexo4SemRedistribuicaoCbs),
-    ValorAliquota(edAnexo4SemRedistribuicaoIbs));
-  FRascunho.AnexoV := ParAliquotasSimples.Create(ValorAliquota(edAnexo5Cbs), ValorAliquota(edAnexo5Ibs));
-  FRascunho.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(ValorAliquota(edAnexo5SemRedistribuicaoCbs),
-    ValorAliquota(edAnexo5SemRedistribuicaoIbs));
+  FRascunho.AnexoI := LerPar('AnexoI', edAnexo1Cbs, edAnexo1Ibs, invalidos);
+  FRascunho.AnexoII := LerPar('AnexoII', edAnexo2Cbs, edAnexo2Ibs, invalidos);
+  FRascunho.AnexoIII := LerPar('AnexoIII', edAnexo3Cbs, edAnexo3Ibs, invalidos);
+  FRascunho.AnexoIIISemRedistribuicao := LerPar('AnexoIIISemRedistribuicao',
+    edAnexo3SemRedistribuicaoCbs, edAnexo3SemRedistribuicaoIbs, invalidos);
+  FRascunho.AnexoIV := LerPar('AnexoIV', edAnexo4Cbs, edAnexo4Ibs, invalidos);
+  FRascunho.AnexoIVSemRedistribuicao := LerPar('AnexoIVSemRedistribuicao',
+    edAnexo4SemRedistribuicaoCbs, edAnexo4SemRedistribuicaoIbs, invalidos);
+  FRascunho.AnexoV := LerPar('AnexoV', edAnexo5Cbs, edAnexo5Ibs, invalidos);
+  FRascunho.AnexoVSemRedistribuicao := LerPar('AnexoVSemRedistribuicao',
+    edAnexo5SemRedistribuicaoCbs, edAnexo5SemRedistribuicaoIbs, invalidos);
+
+  if not invalidos.IsValid() then
+  begin
+    ShowValidation(invalidos);
+    Exit;
+  end;
+
   Result := True;
 end;
 

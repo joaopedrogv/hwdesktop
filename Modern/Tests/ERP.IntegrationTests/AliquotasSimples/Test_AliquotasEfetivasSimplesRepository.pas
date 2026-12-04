@@ -8,7 +8,8 @@ uses
   ConfigurationTestUnit,
   IDataBaseConnectionUnit,
   BooleanNullableUnit,
-  CurrencyNullableUnit,
+  BcdNullableUnit,
+  BcdTestSupportUnit,
   AliquotasSimplesTypesUnit,
   AliquotasEfetivasSimplesEtdUnit,
   AliquotasEfetivasSimplesRepositoryUnit;
@@ -44,6 +45,15 @@ type
 
     [Test]
     procedure DeveGravarELerZeroAusenteEQuatroCasas;
+
+    [Test]
+    procedure DeveGravarELerCincoCasasNosDezesseisCampos;
+
+    [Test]
+    procedure DeveAtualizarELerCincoCasas;
+
+    [Test]
+    procedure DeveGravarELerLimitesDaColuna;
 
     [Test]
     procedure DeveLerFatorRTriEstado;
@@ -280,8 +290,8 @@ var
 begin
   base := NovaLinha(FEmpresaId, PERIODO_A);
   try
-    base.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1.5),
-      CurrencyNullable.Create(2.5));
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.5'),
+      BcdNullableDe('2.5'));
     criada := Inserir(base);
   finally
     base.Free();
@@ -294,8 +304,8 @@ begin
       Assert.IsNotNull(lida);
       Assert.AreEqual(FEmpresaId, lida.CodEmpresa);
       Assert.AreEqual(PERIODO_A, lida.Periodo);
-      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(CurrencyNullable.Create(1.5)));
-      Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(CurrencyNullable.Create(2.5)));
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.5')));
+      Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(BcdNullableDe('2.5')));
       Assert.IsTrue(lida.DataCadastro > 0, 'DATA_CADASTRO preenchida pelo banco');
     finally
       lida.Free();
@@ -313,10 +323,10 @@ var
 begin
   base := NovaLinha(FEmpresaId, PERIODO_B);
   try
-    base.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(0),
-      CurrencyNullable.NullInstance());
-    base.AnexoII := ParAliquotasSimples.Create(CurrencyNullable.Create(0.0001),
-      CurrencyNullable.Create(999.9999));
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0'),
+      BcdNullable.NullInstance());
+    base.AnexoII := ParAliquotasSimples.Create(BcdNullableDe('0.0001'),
+      BcdNullableDe('999.9999'));
     criada := Inserir(base);
   finally
     base.Free();
@@ -327,10 +337,156 @@ begin
     try
       Assert.IsNotNull(lida);
       Assert.IsTrue(lida.AnexoI.PCBS.HasValue, 'zero deve voltar presente');
-      Assert.IsTrue(lida.AnexoI.PCBS.Value = 0);
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0')));
       Assert.IsFalse(lida.AnexoI.PIBS.HasValue, 'ausente deve voltar nulo');
-      Assert.IsTrue(lida.AnexoII.PCBS.IsEqualTo(CurrencyNullable.Create(0.0001)));
-      Assert.IsTrue(lida.AnexoII.PIBS.IsEqualTo(CurrencyNullable.Create(999.9999)));
+      Assert.IsTrue(lida.AnexoII.PCBS.IsEqualTo(BcdNullableDe('0.0001')));
+      Assert.IsTrue(lida.AnexoII.PIBS.IsEqualTo(BcdNullableDe('999.9999')));
+    finally
+      lida.Free();
+    end;
+  finally
+    criada.Free();
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesRepository.DeveGravarELerCincoCasasNosDezesseisCampos;
+var
+  base: AliquotasEfetivasSimplesEtd;
+  criada: AliquotasEfetivasSimplesEtd;
+  lida: AliquotasEfetivasSimplesEtd;
+begin
+  base := NovaLinha(FEmpresaId, PERIODO_A);
+  try
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+      BcdNullableDe('2.34567'));
+    base.AnexoII := ParAliquotasSimples.Create(BcdNullableDe('3.45678'),
+      BcdNullableDe('4.56789'));
+    base.AnexoIII := ParAliquotasSimples.Create(BcdNullableDe('5.67891'),
+      BcdNullableDe('6.78912'));
+    base.AnexoIIISemRedistribuicao := ParAliquotasSimples.Create(BcdNullableDe('7.89123'),
+      BcdNullableDe('8.91234'));
+    base.AnexoIV := ParAliquotasSimples.Create(BcdNullableDe('9.12345'),
+      BcdNullableDe('10.23456'));
+    base.AnexoIVSemRedistribuicao := ParAliquotasSimples.Create(BcdNullableDe('11.34567'),
+      BcdNullableDe('12.45678'));
+    base.AnexoV := ParAliquotasSimples.Create(BcdNullableDe('13.56789'),
+      BcdNullableDe('14.67891'));
+    base.AnexoVSemRedistribuicao := ParAliquotasSimples.Create(BcdNullableDe('15.78912'),
+      BcdNullableDe('16.89123'));
+    criada := Inserir(base);
+  finally
+    base.Free();
+  end;
+
+  try
+    lida := FRepo.ObterPorId(criada.Id, FEmpresaId);
+    try
+      Assert.IsNotNull(lida);
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+      Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(BcdNullableDe('2.34567')));
+      Assert.IsTrue(lida.AnexoII.PCBS.IsEqualTo(BcdNullableDe('3.45678')));
+      Assert.IsTrue(lida.AnexoII.PIBS.IsEqualTo(BcdNullableDe('4.56789')));
+      Assert.IsTrue(lida.AnexoIII.PCBS.IsEqualTo(BcdNullableDe('5.67891')));
+      Assert.IsTrue(lida.AnexoIII.PIBS.IsEqualTo(BcdNullableDe('6.78912')));
+      Assert.IsTrue(lida.AnexoIIISemRedistribuicao.PCBS.IsEqualTo(BcdNullableDe('7.89123')));
+      Assert.IsTrue(lida.AnexoIIISemRedistribuicao.PIBS.IsEqualTo(BcdNullableDe('8.91234')));
+      Assert.IsTrue(lida.AnexoIV.PCBS.IsEqualTo(BcdNullableDe('9.12345')));
+      Assert.IsTrue(lida.AnexoIV.PIBS.IsEqualTo(BcdNullableDe('10.23456')));
+      Assert.IsTrue(lida.AnexoIVSemRedistribuicao.PCBS.IsEqualTo(BcdNullableDe('11.34567')));
+      Assert.IsTrue(lida.AnexoIVSemRedistribuicao.PIBS.IsEqualTo(BcdNullableDe('12.45678')));
+      Assert.IsTrue(lida.AnexoV.PCBS.IsEqualTo(BcdNullableDe('13.56789')));
+      Assert.IsTrue(lida.AnexoV.PIBS.IsEqualTo(BcdNullableDe('14.67891')));
+      Assert.IsTrue(lida.AnexoVSemRedistribuicao.PCBS.IsEqualTo(BcdNullableDe('15.78912')));
+      Assert.IsTrue(lida.AnexoVSemRedistribuicao.PIBS.IsEqualTo(BcdNullableDe('16.89123')));
+    finally
+      lida.Free();
+    end;
+  finally
+    criada.Free();
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesRepository.DeveAtualizarELerCincoCasas;
+var
+  base: AliquotasEfetivasSimplesEtd;
+  criada: AliquotasEfetivasSimplesEtd;
+  atualizada: AliquotasEfetivasSimplesEtd;
+  lida: AliquotasEfetivasSimplesEtd;
+begin
+  base := NovaLinha(FEmpresaId, PERIODO_A);
+  try
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.5'),
+      BcdNullableDe('2.5'));
+    base.AnexoII := ParAliquotasSimples.Create(BcdNullableDe('0.0001'),
+      BcdNullableDe('999.9999'));
+    base.FatorR := BooleanNullable.Create(True);
+    criada := Inserir(base);
+  finally
+    base.Free();
+  end;
+
+  try
+    criada.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+      BcdNullableDe('2.34567'));
+
+    atualizada := Atualizar(criada);
+    try
+      Assert.IsTrue(atualizada.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+      Assert.IsTrue(atualizada.AnexoI.PIBS.IsEqualTo(BcdNullableDe('2.34567')));
+      Assert.IsTrue(atualizada.AnexoII.PCBS.IsEqualTo(BcdNullableDe('0.0001')));
+      Assert.IsTrue(atualizada.AnexoII.PIBS.IsEqualTo(BcdNullableDe('999.9999')));
+      Assert.IsFalse(atualizada.FatorR.IsNull);
+      Assert.IsTrue(atualizada.FatorR.Value);
+    finally
+      atualizada.Free();
+    end;
+
+    lida := FRepo.ObterPorId(criada.Id, FEmpresaId);
+    try
+      Assert.IsNotNull(lida);
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+      Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(BcdNullableDe('2.34567')));
+      Assert.IsTrue(lida.AnexoII.PCBS.IsEqualTo(BcdNullableDe('0.0001')));
+      Assert.IsTrue(lida.AnexoII.PIBS.IsEqualTo(BcdNullableDe('999.9999')));
+    finally
+      lida.Free();
+    end;
+  finally
+    criada.Free();
+  end;
+end;
+
+procedure TTestAliquotasEfetivasSimplesRepository.DeveGravarELerLimitesDaColuna;
+var
+  base: AliquotasEfetivasSimplesEtd;
+  criada: AliquotasEfetivasSimplesEtd;
+  lida: AliquotasEfetivasSimplesEtd;
+begin
+  base := NovaLinha(FEmpresaId, PERIODO_A);
+  try
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0.00001'),
+      BcdNullableDe('999.99999'));
+    base.AnexoII := ParAliquotasSimples.Create(BcdNullableDe('0'),
+      BcdNullable.NullInstance());
+    base.AnexoIII := ParAliquotasSimples.Create(BcdNullableDe('0.12345678'),
+      BcdNullable.NullInstance());
+    criada := Inserir(base);
+  finally
+    base.Free();
+  end;
+
+  try
+    lida := FRepo.ObterPorId(criada.Id, FEmpresaId);
+    try
+      Assert.IsNotNull(lida);
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0.00001')));
+      Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(BcdNullableDe('999.99999')));
+      Assert.IsTrue(lida.AnexoII.PCBS.HasValue, 'zero deve voltar presente');
+      Assert.IsTrue(lida.AnexoII.PCBS.IsEqualTo(BcdNullableDe('0')));
+      Assert.IsTrue(lida.AnexoII.PIBS.IsNull, 'ausente deve voltar nulo');
+      Assert.IsTrue(lida.AnexoIII.PCBS.IsEqualTo(BcdNullableDe('0.12345678')),
+        'mede a fidelidade de persistencia de oito casas decimais pelo repositorio; ' +
+        'nao e caso de negocio (o dominio aceita 5 casas)');
     finally
       lida.Free();
     end;
@@ -431,24 +587,24 @@ var
 begin
   base := NovaLinha(FEmpresaId, PERIODO_A);
   try
-    base.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(1),
-      CurrencyNullable.NullInstance());
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1'),
+      BcdNullable.NullInstance());
     criada := Inserir(base);
   finally
     base.Free();
   end;
 
   try
-    criada.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(3.5),
-      CurrencyNullable.Create(4.5));
+    criada.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('3.5'),
+      BcdNullableDe('4.5'));
     criada.FatorR := BooleanNullable.Create(False);
     criada.Periodo := PERIODO_B;
 
     atualizada := Atualizar(criada);
     try
       Assert.AreEqual(PERIODO_A, atualizada.Periodo, 'o periodo nao pode ser alterado');
-      Assert.IsTrue(atualizada.AnexoI.PCBS.IsEqualTo(CurrencyNullable.Create(3.5)));
-      Assert.IsTrue(atualizada.AnexoI.PIBS.IsEqualTo(CurrencyNullable.Create(4.5)));
+      Assert.IsTrue(atualizada.AnexoI.PCBS.IsEqualTo(BcdNullableDe('3.5')));
+      Assert.IsTrue(atualizada.AnexoI.PIBS.IsEqualTo(BcdNullableDe('4.5')));
       Assert.IsFalse(atualizada.FatorR.IsNull);
       Assert.IsFalse(atualizada.FatorR.Value);
     finally
@@ -458,7 +614,7 @@ begin
     lida := FRepo.ObterPorId(criada.Id, FEmpresaId);
     try
       Assert.AreEqual(PERIODO_A, lida.Periodo);
-      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(CurrencyNullable.Create(3.5)));
+      Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('3.5')));
     finally
       lida.Free();
     end;
@@ -561,8 +717,8 @@ var
 begin
   base := NovaLinha(FEmpresaId, PERIODO_A);
   try
-    base.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(-0.0001),
-      CurrencyNullable.NullInstance());
+    base.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('-0.0001'),
+      BcdNullable.NullInstance());
 
     Assert.IsTrue(ViolacaoAoInserir(base, codigo, mensagem),
       'CK_ALIQ_EFET_SIMPLES_FAIXA deve rejeitar valor negativo');

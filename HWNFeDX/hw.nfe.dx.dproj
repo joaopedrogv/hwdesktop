@@ -387,6 +387,8 @@
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Types\DFe\ResultadoOperacaoDFeUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Ports\INFSeRepositoryUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\NFSe\NFSeEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Core\Domain\Types\Shared\BcdServiceUnit.pas"/>
+        <DCCReference Include="..\Modern\Core\Domain\Types\Shared\BcdNullableUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Types\Shared\CurrencyNullableUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TipoServicoEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\ValueObjects\DFe\NFSeTypesUnit.pas"/>

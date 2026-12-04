@@ -77,6 +77,8 @@ uses
   BaseUseCaseUnit in '..\Modern\Core\Infrastructure\Base\BaseUseCaseUnit.pas',
   ISessionContextUnit in '..\Modern\Core\Domain\Ports\Shared\ISessionContextUnit.pas',
   BooleanNullableUnit in '..\Modern\Core\Domain\Types\Shared\BooleanNullableUnit.pas',
+  BcdServiceUnit in '..\Modern\Core\Domain\Types\Shared\BcdServiceUnit.pas',
+  BcdNullableUnit in '..\Modern\Core\Domain\Types\Shared\BcdNullableUnit.pas',
   CurrencyNullableUnit in '..\Modern\Core\Domain\Types\Shared\CurrencyNullableUnit.pas',
   DateAndTimeNullableUnit in '..\Modern\Core\Domain\Types\Shared\DateAndTimeNullableUnit.pas',
   DoubleNullableUnit in '..\Modern\Core\Domain\Types\Shared\DoubleNullableUnit.pas',

@@ -46,8 +46,8 @@ end;
 procedure ValidarPar(const AValidator: IEntityValidator; const AAtributo: string;
   const APar: ParAliquotasSimples);
 begin
-  AValidator.Field(AAtributo + '.PCBS', APar.PCBS).HasMinValue(0).HasMaxValue(999.9999);
-  AValidator.Field(AAtributo + '.PIBS', APar.PIBS).HasMinValue(0).HasMaxValue(999.9999);
+  AValidator.Field(AAtributo + '.PCBS', APar.PCBS).HasMinValue(0).HasPrecision(3, 5);
+  AValidator.Field(AAtributo + '.PIBS', APar.PIBS).HasMinValue(0).HasPrecision(3, 5);
 end;
 
 { AliquotasEfetivasSimplesValidacaoFactory }

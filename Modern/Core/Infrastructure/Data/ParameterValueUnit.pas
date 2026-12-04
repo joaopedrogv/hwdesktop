@@ -7,10 +7,12 @@ uses
   IntegerNullableUnit,
   StringNullableUnit,
   DoubleNullableUnit,
-  CurrencyNullableUnit;
+  CurrencyNullableUnit,
+  FmtBcd,
+  BcdNullableUnit;
 
 type
-  ParameterType = (ptNull, ptInteger, ptInt64, ptCurrency, ptDouble, ptString, ptDate, ptDateTime, ptMemo, ptMemoUTF8);
+  ParameterType = (ptNull, ptInteger, ptInt64, ptCurrency, ptDouble, ptString, ptDate, ptDateTime, ptMemo, ptMemoUTF8, ptBcd);
 
   ParameterValue = record
   private
@@ -22,6 +24,7 @@ type
     FStringValue: string;
     FDateTimeValue: TDateTime;
     FName: string;
+    FBcdValue: TBcd;
   public
     class function GetNull: ParameterValue; static;
     class function GetInt(Value: Integer): ParameterValue; static;
@@ -30,6 +33,7 @@ type
     class function GetInt64OrNull(Value: Int64; NullValue: Int64 = 0): ParameterValue; static;
     class function GetDouble(Value: Double): ParameterValue; static;
     class function GetCurrency(Value: Currency): ParameterValue; static;
+    class function GetBcd(const Value: TBcd): ParameterValue; static;
     class function GetString(const Value: string; Size: SmallInt = 0): ParameterValue; static;
     class function GetStringOrNull(const Value: string; const NullValue: string = ''): ParameterValue; static;
     class function GetMemo(const Value: string; ConvertToUTF8: Boolean = False): ParameterValue; static;
@@ -41,6 +45,7 @@ type
     property AsInt64: Int64 read FInt64Value;
     property AsDouble: Double read FDoubleValue;
     property AsCurrency: Currency read FCurrencyValue;
+    property AsBcd: TBcd read FBcdValue;
     property AsString: string read FStringValue;
     property AsDateTime: TDateTime read FDateTimeValue;
     property Name: string read FName;
@@ -62,6 +67,7 @@ type
     function Add(const Value: StringNullable; Size: SmallInt = 0): IParametersBuilder; overload;
     function Add(const Value: DoubleNullable): IParametersBuilder; overload;
     function Add(const Value: CurrencyNullable): IParametersBuilder; overload;
+    function Add(const Value: BcdNullable): IParametersBuilder; overload;
     function AddFloat(Value: Double): IParametersBuilder;
     function AddCurr(Value: Currency): IParametersBuilder;
     function AddDate(Value: TDateTime): IParametersBuilder;
@@ -77,6 +83,7 @@ type
     function ByName(const Name: string; const Value: Int64Nullable): IParametersBuilder; overload;
     function ByName(const Name: string; const Value: DateNullable): IParametersBuilder; overload;
     function ByName(const Name: string; const Value: DateTimeNullable): IParametersBuilder; overload;
+    function ByName(const Name: string; const Value: BcdNullable): IParametersBuilder; overload;
     function ByNameC(const Name: string; Value: Currency): IParametersBuilder;
     function ByNameF(const Name: string; Value: Double): IParametersBuilder;
     function ByNameI64(const Name: string; Value: Int64): IParametersBuilder;
@@ -102,6 +109,7 @@ type
     function Add(const Value: StringNullable; Size: SmallInt = 0): IParametersBuilder; overload;
     function Add(const Value: DoubleNullable): IParametersBuilder; overload;
     function Add(const Value: CurrencyNullable): IParametersBuilder; overload;
+    function Add(const Value: BcdNullable): IParametersBuilder; overload;
     function AddFloat(Value: Double): IParametersBuilder;
     function AddCurr(Value: Currency): IParametersBuilder;
     function AddMemo(const Value: string; ConvertToUTF8: Boolean = False): IParametersBuilder;
@@ -117,6 +125,7 @@ type
     function ByName(const Name: string; const Value: Int64Nullable): IParametersBuilder; overload;
     function ByName(const Name: string; const Value: DateNullable): IParametersBuilder; overload;
     function ByName(const Name: string; const Value: DateTimeNullable): IParametersBuilder; overload;
+    function ByName(const Name: string; const Value: BcdNullable): IParametersBuilder; overload;
     function ByNameC(const Name: string; Value: Currency): IParametersBuilder;
     function ByNameF(const Name: string; Value: Double): IParametersBuilder;
     function ByNameI64(const Name: string; Value: Int64): IParametersBuilder;
@@ -146,6 +155,12 @@ class function ParameterValue.GetDateTime(Value: TDateTime): ParameterValue;
 begin
   Result.FType := ptDateTime;
   Result.FDateTimeValue := Value;
+end;
+
+class function ParameterValue.GetBcd(const Value: TBcd): ParameterValue;
+begin
+  Result.FType := ptBcd;
+  Result.FBcdValue := Value;
 end;
 
 class function ParameterValue.GetDouble(Value: Double): ParameterValue;
@@ -441,7 +456,7 @@ begin
   Add( prm );
 
   Result := Self;
-end;      
+end;
 
 function ParametersBuilder.Add(const Value: DoubleNullable): IParametersBuilder;
 begin
@@ -563,6 +578,32 @@ var
   prm: ParameterValue;
 begin
   prm := ParameterValue.GetCurrency( Value );
+  prm.FName := Trim(Name);
+
+  Add( prm );
+
+  Result := Self;
+end;
+
+function ParametersBuilder.Add(const Value: BcdNullable): IParametersBuilder;
+begin
+  if Value.IsNull then
+    Add( ParameterValue.GetNull() )
+  else
+    Add( ParameterValue.GetBcd( Value.Value ));
+
+  Result := Self;
+end;
+
+function ParametersBuilder.ByName(const Name: string; const Value: BcdNullable): IParametersBuilder;
+var
+  prm: ParameterValue;
+begin
+  if Value.IsNull then
+    prm := ParameterValue.GetNull()
+  else
+    prm := ParameterValue.GetBcd( Value.Value );
+
   prm.FName := Trim(Name);
 
   Add( prm );

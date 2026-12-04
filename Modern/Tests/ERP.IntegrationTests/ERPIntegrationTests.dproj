@@ -120,6 +120,7 @@
         <DCCReference Include="..\Common\Models\CalculoInputTestModel.pas"/>
         <DCCReference Include="..\Common\Models\ConfigurationTestUnit.pas"/>
         <DCCReference Include="..\Common\Services\JsonResourceUnit.pas"/>
+        <DCCReference Include="..\Common\Services\BcdTestSupportUnit.pas"/>
         <DCCReference Include="SetupTestUnit.pas"/>
         <DCCReference Include="Synchronization\Teste_SincronizacaoFiscal.pas"/>
         <DCCReference Include="EventosDFe\Test_EventosDFeRepository.pas"/>

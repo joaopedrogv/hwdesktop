@@ -5,7 +5,8 @@ interface
 uses
   DUnitX.TestFramework,
   ISessionContextUnit,
-  CurrencyNullableUnit,
+  BcdNullableUnit,
+  BcdTestSupportUnit,
   AliquotasSimplesTypesUnit,
   AliquotasEfetivasSimplesEtdUnit,
   ObterAliquotasEfetivasSimplesPorIdUseCaseUnit,
@@ -38,6 +39,9 @@ type
 
     [Test]
     procedure DeveDevolverNuloParaLinhaDeOutraEmpresa;
+
+    [Test]
+    procedure DeveLerAliquotasComCincoCasas;
   end;
 
 implementation
@@ -82,8 +86,8 @@ var
 begin
   Semear('L1', EMPRESA_ID, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoIII := ParAliquotasSimples.Create(CurrencyNullable.Create(1.25),
-    CurrencyNullable.Create(2.5));
+  aliquotas.AnexoIII := ParAliquotasSimples.Create(BcdNullableDe('1.25'),
+    BcdNullableDe('2.5'));
 
   lida := FUseCase.Executar('L1');
   try
@@ -91,8 +95,8 @@ begin
     Assert.AreEqual('L1', lida.Id);
     Assert.AreEqual(EMPRESA_ID, lida.CodEmpresa);
     Assert.AreEqual('202701', lida.Periodo);
-    Assert.IsTrue(lida.AnexoIII.PCBS.Value = 1.25);
-    Assert.IsTrue(lida.AnexoIII.PIBS.Value = 2.5);
+    Assert.IsTrue(lida.AnexoIII.PCBS.IsEqualTo(BcdNullableDe('1.25')));
+    Assert.IsTrue(lida.AnexoIII.PIBS.IsEqualTo(BcdNullableDe('2.5')));
   finally
     lida.Free();
   end;
@@ -105,13 +109,13 @@ var
 begin
   Semear('L1', EMPRESA_ID, '202701');
   aliquotas := FAliquotasRepo.Armazenada('L1');
-  aliquotas.AnexoI := ParAliquotasSimples.Create(CurrencyNullable.Create(0),
-    CurrencyNullable.NullInstance());
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('0'),
+    BcdNullable.NullInstance());
 
   lida := FUseCase.Executar('L1');
   try
     Assert.IsTrue(lida.AnexoI.PCBS.HasValue);
-    Assert.IsTrue(lida.AnexoI.PCBS.Value = 0);
+    Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('0')));
     Assert.IsFalse(lida.AnexoI.PIBS.HasValue);
   finally
     lida.Free();
@@ -128,6 +132,30 @@ begin
   Semear('X1', OUTRA_EMPRESA_ID, '202701');
 
   Assert.IsTrue(FUseCase.Executar('X1') = nil);
+end;
+
+procedure TTestObterAliquotasEfetivasSimplesPorIdUseCase.DeveLerAliquotasComCincoCasas;
+var
+  aliquotas: AliquotasEfetivasSimplesEtd;
+  lida: AliquotasEfetivasSimplesEtd;
+begin
+  Semear('L1', EMPRESA_ID, '202701');
+  aliquotas := FAliquotasRepo.Armazenada('L1');
+  aliquotas.AnexoI := ParAliquotasSimples.Create(BcdNullableDe('1.23456'),
+    BcdNullableDe('0.00001'));
+  aliquotas.AnexoV := ParAliquotasSimples.Create(BcdNullableDe('999.99999'),
+    BcdNullable.NullInstance());
+
+  lida := FUseCase.Executar('L1');
+  try
+    Assert.IsTrue(lida <> nil);
+    Assert.IsTrue(lida.AnexoI.PCBS.IsEqualTo(BcdNullableDe('1.23456')));
+    Assert.IsTrue(lida.AnexoI.PIBS.IsEqualTo(BcdNullableDe('0.00001')));
+    Assert.IsTrue(lida.AnexoV.PCBS.IsEqualTo(BcdNullableDe('999.99999')));
+    Assert.IsFalse(lida.AnexoV.PIBS.HasValue);
+  finally
+    lida.Free();
+  end;
 end;
 
 initialization

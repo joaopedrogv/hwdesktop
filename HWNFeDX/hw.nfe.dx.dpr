@@ -264,6 +264,8 @@ uses
   ResultadoOperacaoDFeUnit in '..\Modern\ERP.Features\Core\Domain\Types\DFe\ResultadoOperacaoDFeUnit.pas',
   INFSeRepositoryUnit in '..\Modern\ERP.Features\Core\Domain\Ports\INFSeRepositoryUnit.pas',
   NFSeEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\NFSe\NFSeEtdUnit.pas',
+  BcdServiceUnit in '..\Modern\Core\Domain\Types\Shared\BcdServiceUnit.pas',
+  BcdNullableUnit in '..\Modern\Core\Domain\Types\Shared\BcdNullableUnit.pas',
   CurrencyNullableUnit in '..\Modern\Core\Domain\Types\Shared\CurrencyNullableUnit.pas',
   TipoServicoEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TipoServicoEtdUnit.pas',
   NFSeTypesUnit in '..\Modern\ERP.Features\Core\Domain\ValueObjects\DFe\NFSeTypesUnit.pas',

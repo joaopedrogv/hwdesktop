@@ -130,7 +130,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 82
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 3
@@ -138,6 +138,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo1Ibs: TEditHw
@@ -145,7 +147,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 82
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 4
@@ -153,6 +155,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo2Cbs: TEditHw
@@ -160,7 +164,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 110
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 5
@@ -168,6 +172,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo2Ibs: TEditHw
@@ -175,7 +181,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 110
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 6
@@ -183,6 +189,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo3Cbs: TEditHw
@@ -190,7 +198,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 138
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 7
@@ -198,6 +206,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo3Ibs: TEditHw
@@ -205,7 +215,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 138
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 8
@@ -213,6 +223,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo3SemRedistribuicaoCbs: TEditHw
@@ -220,7 +232,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 166
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 9
@@ -228,6 +240,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo3SemRedistribuicaoIbs: TEditHw
@@ -235,7 +249,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 166
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 10
@@ -243,6 +257,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo4Cbs: TEditHw
@@ -250,7 +266,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 194
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 11
@@ -258,6 +274,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo4Ibs: TEditHw
@@ -265,7 +283,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 194
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 12
@@ -273,6 +291,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo4SemRedistribuicaoCbs: TEditHw
@@ -280,7 +300,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 222
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 13
@@ -288,6 +308,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo4SemRedistribuicaoIbs: TEditHw
@@ -295,7 +317,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 222
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 14
@@ -303,6 +325,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo5Cbs: TEditHw
@@ -310,7 +334,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 250
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 15
@@ -318,6 +342,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo5Ibs: TEditHw
@@ -325,7 +351,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 250
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 16
@@ -333,6 +359,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo5SemRedistribuicaoCbs: TEditHw
@@ -340,7 +368,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 278
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 17
@@ -348,6 +376,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
       object edAnexo5SemRedistribuicaoIbs: TEditHw
@@ -355,7 +385,7 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Top = 278
         Width = 90
         Height = 21
-        Hint = 'At'#233' 3 inteiros e 4 casas; use ponto'
+        Hint = 'At'#233' 3 inteiros e 5 casas; use ponto'
         ParentShowHint = False
         ShowHint = True
         TabOrder = 18
@@ -363,6 +393,8 @@ inherited frmAliquotasSimplesNacionalCadastroFrame: TfrmAliquotasSimplesNacional
         Formato = fNumber
         FormatSize = '0.5'
         Nullable = True
+        ExactValue = True
+        StrictDecimals = True
         Alignment = taLeftJustify
       end
     end
