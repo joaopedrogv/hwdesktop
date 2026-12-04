@@ -287,6 +287,8 @@ begin
         qParam.AsDateTime := Params[I].AsDateTime;
       ptDateTime:
         qParam.AsDateTime := Params[I].AsDateTime;
+      ptBcd:
+        qParam.AsFMTBCD := Params[I].AsBcd;
       else
         qParam.Clear();
     end;

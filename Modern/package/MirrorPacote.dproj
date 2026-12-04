@@ -147,6 +147,8 @@
         <DCCReference Include="..\Core\Domain\Services\Shared\IZipCompressorServiceUnit.pas"/>
         <DCCReference Include="..\Core\Domain\Services\Shared\ZipCompressorServiceUnit.pas"/>
         <DCCReference Include="..\Core\Domain\Types\Shared\BooleanNullableUnit.pas"/>
+        <DCCReference Include="..\Core\Domain\Types\Shared\BcdServiceUnit.pas"/>
+        <DCCReference Include="..\Core\Domain\Types\Shared\BcdNullableUnit.pas"/>
         <DCCReference Include="..\Core\Domain\Types\Shared\CurrencyNullableUnit.pas"/>
         <DCCReference Include="..\Core\Domain\Types\Shared\DateAndTimeNullableUnit.pas"/>
         <DCCReference Include="..\Core\Domain\Types\Shared\DoubleNullableUnit.pas"/>

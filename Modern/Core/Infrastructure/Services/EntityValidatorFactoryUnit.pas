@@ -15,7 +15,7 @@ type
   EntityValidatorFactory = class
   public
     class function Builder(): IEntityValidator; overload; static;
-    class function Builder(const Metadata: EntityMetadata): IEntityValidator; overload; static; 
+    class function Builder(const Metadata: EntityMetadata): IEntityValidator; overload; static;
   end;
 
 implementation
@@ -25,7 +25,8 @@ uses
   TipoComunsUnit,
   ArrayServiceUnit,
   StringServiceUnit,
-  DateTimeServiceUnit, EValidacaoNegocioUnit;
+  DateTimeServiceUnit, EValidacaoNegocioUnit,
+  BcdNullableUnit, BcdServiceUnit, FmtBcd;
 
 type
   EntityValidator = class(TInterfacedObject, IEntityValidator)
@@ -47,6 +48,7 @@ type
     function Field(const FieldName: string; const Value: DateTimeNullable): IDateTimeFieldValidator; overload;
     function Field(const FieldName: string; const Value: IntegerNullable): IIntegerFieldValidator; overload;
     function Field(const FieldName: string; const Value: Int64Nullable): IIntegerFieldValidator; overload;
+    function Field(const FieldName: string; const Value: BcdNullable): INumericFieldValidator; overload;
     function FieldD(const FieldName: string; Value: TDate): IDateFieldValidator;
     function FieldDT(const FieldName: string; Value: TDateTime): IDateTimeFieldValidator;
     function FieldEnum(const FieldName: string; Value: Cardinal): IEnumFieldValidator;
@@ -78,10 +80,17 @@ type
   private
     FField: string;
     FValue: CurrencyNullable;
+    FBcdValue: BcdNullable;
+    FUsesBcd: Boolean;
     FOwner: EntityValidator;
+    function ValueIsNull: Boolean;
+    function CompareToLimit(const ALimit: Currency): Integer;
+    function ValueAsFloatText: string;
+    function ValueAsCurrencyText: string;
   public
     constructor Create(Owner: EntityValidator; const Field: string; Value: Currency); overload;
     constructor Create(Owner: EntityValidator; const Field: string; const Value: CurrencyNullable); overload;
+    constructor Create(Owner: EntityValidator; const Field: string; const Value: BcdNullable); overload;
 
     function IsRequired(const Detail: string = ''): INumericFieldValidator;
     function IsNull(): INumericFieldValidator;
@@ -89,6 +98,7 @@ type
     function HasMaxValue(MaxValue: Currency): INumericFieldValidator;
     function HasToBeGreaterThan(MinValue: Currency; const Detail: string = DEFAULT_DISPLAY_GREATER_OR_EQUALS_THAN): INumericFieldValidator;
     function HasToBeGreaterOrEqualsThan(MinValue: Currency; const Detail: string = DEFAULT_DISPLAY_GREATER_OR_EQUALS_THAN): INumericFieldValidator;
+    function HasPrecision(AMaxIntegerDigits, AMaxDecimalDigits: Integer): INumericFieldValidator;
   end;
 
   DateFieldValidator = class(TInterfacedObject, IDateFieldValidator)
@@ -347,9 +357,9 @@ procedure EntityValidator.CheckMetadata;
 begin
   if Length(FMetadataProblems) > 0 then
     raise EValidacaoNegocio.Create(
-      'EntityValidator. No attributes in ' + FMetadata.DisplayName + ' for:' + sLineBreak 
+      'EntityValidator. No attributes in ' + FMetadata.DisplayName + ' for:' + sLineBreak
       + StringService.Join( sLineBreak, FMetadataProblems )
-    );  
+    );
 end;
 
 constructor EntityValidator.Create(const Metadata: EntityMetadata);
@@ -364,6 +374,13 @@ function EntityValidator.Field(const FieldName: string; const Value: Int64Nullab
 begin
   CheckFieldMetadata(FieldName);
   Result := IntegerOrEnumFieldValidator.Create( Self, FieldName, Value );
+end;
+
+function EntityValidator.Field(const FieldName: string;
+  const Value: BcdNullable): INumericFieldValidator;
+begin
+  CheckFieldMetadata(FieldName);
+  Result := NumericFieldValidator.Create( Self, FieldName, Value );
 end;
 
 { EntityValidatorFactory }
@@ -500,11 +517,62 @@ begin
   FValue := Value;
 end;
 
+constructor NumericFieldValidator.Create(Owner: EntityValidator;
+  const Field: string; const Value: BcdNullable);
+begin
+  if Owner = nil then
+    raise Exception.Create('NumericFieldValidator Owner is nil');
+
+  if Trim(Field) = '' then
+    raise Exception.Create('NumericFieldValidator Field is empty');
+
+  FOwner := Owner;
+  FField := Field;
+  FBcdValue := Value;
+  FUsesBcd := True;
+end;
+
+function NumericFieldValidator.ValueIsNull: Boolean;
+begin
+  if FUsesBcd then
+    Result := FBcdValue.IsNull
+  else
+    Result := FValue.IsNull;
+end;
+
+function NumericFieldValidator.CompareToLimit(const ALimit: Currency): Integer;
+begin
+  if FUsesBcd then
+    Result := BcdService.Compare(FBcdValue.Value, BcdService.FromCurrency(ALimit))
+  else if FValue.Value < ALimit then
+    Result := -1
+  else if FValue.Value > ALimit then
+    Result := 1
+  else
+    Result := 0;
+end;
+
+function NumericFieldValidator.ValueAsFloatText: string;
+begin
+  if FUsesBcd then
+    Result := BcdToStr(FBcdValue.Value)
+  else
+    Result := FloatToStr(FValue.Value);
+end;
+
+function NumericFieldValidator.ValueAsCurrencyText: string;
+begin
+  if FUsesBcd then
+    Result := BcdToStr(FBcdValue.Value)
+  else
+    Result := CurrToStr(FValue.Value);
+end;
+
 function NumericFieldValidator.HasMaxValue(MaxValue: Currency): INumericFieldValidator;
 begin
-  if not FValue.IsNull and ( FValue.Value > MaxValue ) then
+  if not ValueIsNull and ( CompareToLimit(MaxValue) > 0 ) then
     FOwner.FValidations.Add(ValidationEntityItem
-      .CreateProblem(FField, vepHasMax, Format('Valor informado %s maior que o máximo permitido %s', [ FloatToStr(FValue.Value), FloatToStr(MaxValue) ]))
+      .CreateProblem(FField, vepHasMax, Format('Valor informado %s maior que o máximo permitido %s', [ ValueAsFloatText(), FloatToStr(MaxValue) ]))
     );
 
   Result := Self;
@@ -512,9 +580,9 @@ end;
 
 function NumericFieldValidator.HasMinValue(MinValue: Currency): INumericFieldValidator;
 begin
-  if not FValue.IsNull and ( FValue.Value < MinValue ) then
+  if not ValueIsNull and ( CompareToLimit(MinValue) < 0 ) then
     FOwner.FValidations.Add(ValidationEntityItem
-      .CreateProblem(FField, vepHasMin, Format('Valor informado %s menor que o mínimo permitido %s', [ FloatToStr(FValue.Value), FloatToStr(MinValue) ]))
+      .CreateProblem(FField, vepHasMin, Format('Valor informado %s menor que o mínimo permitido %s', [ ValueAsFloatText(), FloatToStr(MinValue) ]))
     );
 
   Result := Self;
@@ -525,9 +593,9 @@ function NumericFieldValidator.HasToBeGreaterOrEqualsThan(MinValue: Currency;
 var
   S: string;
 begin
-  if not FValue.IsNull and ( FValue.Value < MinValue ) then
+  if not ValueIsNull and ( CompareToLimit(MinValue) < 0 ) then
   begin
-    S := StringReplace( Detail, '[@Value]', CurrToStr(FValue.Value), [rfReplaceAll, rfIgnoreCase]);
+    S := StringReplace( Detail, '[@Value]', ValueAsCurrencyText(), [rfReplaceAll, rfIgnoreCase]);
     S := StringReplace( S     , '[@MinValue]', CurrToStr(MinValue), [rfReplaceAll, rfIgnoreCase]);
 
     FOwner.FValidations.Add(ValidationEntityItem
@@ -542,9 +610,9 @@ function NumericFieldValidator.HasToBeGreaterThan(MinValue: Currency; const Deta
 var
   S: string;
 begin
-  if not FValue.IsNull and ( FValue.Value <= MinValue ) then
+  if not ValueIsNull and ( CompareToLimit(MinValue) <= 0 ) then
   begin
-    S := StringReplace( Detail, '[@Value]', CurrToStr(FValue.Value), [rfReplaceAll, rfIgnoreCase]);
+    S := StringReplace( Detail, '[@Value]', ValueAsCurrencyText(), [rfReplaceAll, rfIgnoreCase]);
     S := StringReplace( S     , '[@MinValue]', CurrToStr(MinValue), [rfReplaceAll, rfIgnoreCase]);
 
     FOwner.FValidations.Add(ValidationEntityItem
@@ -557,7 +625,7 @@ end;
 
 function NumericFieldValidator.IsNull: INumericFieldValidator;
 begin
-  if not FValue.IsNull then
+  if not ValueIsNull then
     FOwner.FValidations.Add(ValidationEntityItem.CreateProblem(FField, vepIsNull));
 
   Result := Self;
@@ -565,10 +633,39 @@ end;
 
 function NumericFieldValidator.IsRequired(const Detail: string): INumericFieldValidator;
 begin
-  if FValue.IsNull then
+  if ValueIsNull then
     FOwner.FValidations.Add(ValidationEntityItem.CreateProblem(FField, vepRequired, Detail));
 
-  Result := Self;  
+  Result := Self;
+end;
+
+function NumericFieldValidator.HasPrecision(AMaxIntegerDigits,
+  AMaxDecimalDigits: Integer): INumericFieldValidator;
+var
+  Valor: TBcd;
+  IntegerDigits, DecimalDigits: Integer;
+begin
+  if (AMaxIntegerDigits < 0) or (AMaxDecimalDigits < 0) then
+    raise Exception.Create('HasPrecision arguments cannot be negative');
+
+  if not ValueIsNull then
+  begin
+    if FUsesBcd then
+      Valor := FBcdValue.Value
+    else
+      Valor := BcdService.FromCurrency(FValue.Value);
+
+    BcdService.CountDigits(Valor, IntegerDigits, DecimalDigits);
+
+    if (IntegerDigits > AMaxIntegerDigits) or (DecimalDigits > AMaxDecimalDigits) then
+      FOwner.FValidations.Add(ValidationEntityItem
+        .CreateProblem(FField, vepPrecision, Format(
+          'Valor informado %s excede o permitido: até %d dígitos inteiros e %d casas decimais',
+          [ ValueAsCurrencyText(), AMaxIntegerDigits, AMaxDecimalDigits ]))
+      );
+  end;
+
+  Result := Self;
 end;
 
 { DateTimeFieldValidator }

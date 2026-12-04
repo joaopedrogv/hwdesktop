@@ -100,6 +100,8 @@ begin
         qParam.AsDateTime := Params[I].AsDateTime;
       ptDateTime:
         qParam.AsDateTime := Params[I].AsDateTime;
+      ptBcd:
+        raise Exception.Create('Parâmetro decimal exato (ptBcd) não suportado pelo adaptador ZeosLib.');
       else
         qParam.Clear();
     end;

@@ -238,6 +238,14 @@
         <DCCReference Include="Domain\Services\SimplesNacional\Test_EscolhaParAliquotasService.pas"/>
         <DCCReference Include="Application\UseCases\SimplesNacional\Test_SimplesNacionalNaoAssistidoService.pas"/>
         <DCCReference Include="Application\UseCases\SimplesNacional\Test_ClassificacaoTributariaSimplesRepositoryGuard.pas"/>
+        <DCCReference Include="..\Common\Services\BcdTestSupportUnit.pas"/>
+        <DCCReference Include="..\..\Core\Infrastructure\Logging\BaseSqlLoggerUnit.pas"/>
+        <DCCReference Include="Domain\Types\Test_BcdNullable.pas"/>
+        <DCCReference Include="Domain\Types\Test_BcdService.pas"/>
+        <DCCReference Include="Core\Infrastructure\Data\Test_ParametersBuilderBcd.pas"/>
+        <DCCReference Include="Core\Infrastructure\Data\Test_QueryResultBcd.pas"/>
+        <DCCReference Include="Core\Infrastructure\Logging\Test_BaseSqlLoggerBcd.pas"/>
+        <DCCReference Include="Core\Infrastructure\Services\Test_EntityValidatorBcd.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

@@ -6,6 +6,7 @@ uses
   ValidationEntityOutputUnit,
   TipoComunsUnit,
   CurrencyNullableUnit,
+  BcdNullableUnit,
   DateAndTimeNullableUnit,
   IntegerNullableUnit,
   StringNullableUnit;
@@ -49,6 +50,8 @@ type
     function HasMaxValue(MaxValue: Currency): INumericFieldValidator;
     function HasToBeGreaterThan(MinValue: Currency; const Detail: string = DEFAULT_DISPLAY_GREATER_THAN): INumericFieldValidator;
     function HasToBeGreaterOrEqualsThan(MinValue: Currency; const Detail: string = DEFAULT_DISPLAY_GREATER_OR_EQUALS_THAN): INumericFieldValidator;
+    // Novos métodos acrescentados ao final das interfaces preservam a ordem da vtable existente.
+    function HasPrecision(AMaxIntegerDigits, AMaxDecimalDigits: Integer): INumericFieldValidator;
   end;
 
   IDateFieldValidator = interface
@@ -75,6 +78,7 @@ type
     function Field(const FieldName: string; const Value: DateTimeNullable): IDateTimeFieldValidator; overload;
     function Field(const FieldName: string; const Value: IntegerNullable): IIntegerFieldValidator; overload;
     function Field(const FieldName: string; const Value: Int64Nullable): IIntegerFieldValidator; overload;
+    function Field(const FieldName: string; const Value: BcdNullable): INumericFieldValidator; overload;
     function FieldD(const FieldName: string; Value: TDate): IDateFieldValidator;
     function FieldDT(const FieldName: string; Value: TDateTime): IDateTimeFieldValidator;
     function FieldEnum(const FieldName: string; Value: Cardinal): IEnumFieldValidator;

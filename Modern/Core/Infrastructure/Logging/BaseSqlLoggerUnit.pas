@@ -40,7 +40,7 @@ type
 implementation
 
 uses
-  StrUtils, DateUtils;
+  StrUtils, DateUtils, FmtBcd;
 
 { BaseSqlLogger }
 
@@ -115,6 +115,8 @@ begin
         sParams := '''' + FormatDateTime('yyyy-mm-dd', Params[I].AsDateTime) + '''';
       ptDateTime:
         sParams := '''' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Params[I].AsDateTime) + '''';
+      ptBcd:
+        sParams := BcdToStr(Params[I].AsBcd);
       else
         sParams := 'UNKNOWN';
     end;

@@ -491,6 +491,8 @@ contains
   ITiposServicosRepositoryUnit in '..\ERP.Features\Core\Domain\Ports\ITiposServicosRepositoryUnit.pas',
   TiposServicosRepositoryUnit in '..\ERP.Features\Adapters\Secondary\Repositories\TiposServicosRepositoryUnit.pas',
   NFSeIbsCbsFactoryUnit in '..\ERP.Features\Core\Domain\Services\NFSe\NFSeIbsCbsFactoryUnit.pas',
+  BcdServiceUnit in '..\Core\Domain\Types\Shared\BcdServiceUnit.pas',
+  BcdNullableUnit in '..\Core\Domain\Types\Shared\BcdNullableUnit.pas',
   CurrencyNullableUnit in '..\Core\Domain\Types\Shared\CurrencyNullableUnit.pas',
   CalcularISSQNServiceUnit in '..\ERP.Features\Core\Domain\Services\CalculoTributos\CalcularISSQNServiceUnit.pas',
   CalcularTributosNFSeUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\NFSe\CalcularTributosNFSeUseCaseUnit.pas',

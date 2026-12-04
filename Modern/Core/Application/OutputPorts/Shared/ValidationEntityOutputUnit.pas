@@ -6,7 +6,7 @@ uses
   SysUtils, EntityMetadataUnit;
 
 type
-  ValidationEntityProblem = (vepRequired, vepHasMin, vepHasMax, vepOutOffRange, vepIsNull, vepOuthers);
+  ValidationEntityProblem = (vepRequired, vepHasMin, vepHasMax, vepOutOffRange, vepIsNull, vepOuthers, vepPrecision);
 
   ValidationEntityItem = record
   private
