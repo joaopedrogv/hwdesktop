@@ -295,7 +295,7 @@ uses
   udtmImportPDVFinan, uDadosIni, uDtmAtivo, uDataSet_OOP, udatasrelatorioimportacao, config_sistema_class, 
   Clipbrd;
 
-procedure plugboleto_uploadretorno(paramsList: WideString; diretorioarquivo: WideString; idconvenio: integer); stdcall; external 'hw.utils.dx.dll';
+function plugboleto_uploadretorno(paramsList: WideString; diretorioarquivo: WideString; idconvenio: integer): Boolean; stdcall; external 'hw.utils.dx.dll';
 
 procedure TfrmImportRetorno.BitBtnVincTitNaoEncClick(Sender: TObject);
 begin

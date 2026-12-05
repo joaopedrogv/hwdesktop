@@ -11,85 +11,88 @@ uses
   UseCaseImprimirBoleto,
   UseCaseConsultaBoletoIntegrado,
   UseCaseEmitirBoletos,
-  UseCaseGerarRemessa,
   UseCaseDescartarBoletos,
-  UseCaseUploadArquivoRetorno, UseCaseDownloadBoletoViaUrl;
+  UseCaseUploadArquivoRetorno,
+  UseCaseDownloadBoletoViaUrl,
+  UseCaseGerarRemessa,
+  UseCaseGerarRemessaAlteracao,
+  UseCaseGerarRemessaBaixa;
 
-procedure plugboleto_cedente(paramsList: WideString); stdcall;
+function plugboleto_cedente(paramsList: WideString): Boolean; stdcall;
 begin
   var useCase := TUseCaseCedente.Create(paramsList);
   try
-    useCase.Run;
+    Result := useCase.Run;
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_conta(paramsList: WideString; idconvenio: Integer); stdcall;
+function plugboleto_conta(paramsList: WideString; idconvenio: Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseConta.Create(paramsList);
   try
-    useCase.Run(idconvenio);
+    Result := useCase.Run(idconvenio);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_convenio(paramsList: WideString; idconvenio: Integer); stdcall;
+function plugboleto_convenio(paramsList: WideString; idconvenio: Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseConvenio.Create(paramsList);
   try
-    useCase.Run(idconvenio);
+    Result := useCase.Run(idconvenio);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_consultar(paramsList: WideString; ids: array of Integer); stdcall;
+function plugboleto_consultar(paramsList: WideString; ids: array of Integer): Boolean; stdcall;
 begin
   var useCase :=  TUseCaseConsultaBoletoIntegrado.Create(paramsList, False);
   try
-    useCase.Run(ids);
+    Result := useCase.Run(ids);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_emitir(paramsList: WideString; ids: array of Integer); stdcall;
+function plugboleto_emitir(paramsList: WideString; ids: array of Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseEmitirBoletos.Create(paramsList);
   try
-    useCase.Run(ids);
+    Result := useCase.Run(ids);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_remessa(paramsList: WideString; ids: array of Integer; diretorio: WideString); stdcall;
+function plugboleto_remessa(paramsList: WideString; ids: array of Integer; diretorio: WideString): Boolean; stdcall;
 begin
   var useCase := TUseCaseGerarRemessa.Create(paramsList);
   try
-    useCase.Run(ids, diretorio);
+    Result := useCase.Run(ids, diretorio);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_descartar(paramsList: WideString; ids: array of Integer); stdcall;
+function plugboleto_descartar(paramsList: WideString; ids: array of Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseDescartarBoletos.Create(paramsList);
   try
-    useCase.Run(ids);
+    Result := useCase.Run(ids);
   finally
     useCase.Free;
   end;
 end;
 
-procedure plugboleto_imprimir(paramsList: WideString; ids: array of Integer); stdcall;
+function plugboleto_imprimir(paramsList: WideString; ids: array of Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseImprimirBoleto.Create(paramsList);
   try
-    useCase.Run(ids);
+    Result := useCase.Run(ids);
   finally
     useCase.Free;
   end;
@@ -105,15 +108,36 @@ begin
   end;
 end;
 
-procedure plugboleto_uploadretorno(paramsList: WideString; diretorioarquivo: WideString; idconvenio: Integer); stdcall;
+function plugboleto_uploadretorno(paramsList: WideString; diretorioarquivo: WideString; idconvenio: Integer): Boolean; stdcall;
 begin
   var useCase := TUseCaseUploadArquivoRetorno.Create(paramsList);
   try
-    useCase.Run(idconvenio, diretorioarquivo);
+    Result := useCase.Run(idconvenio, diretorioarquivo);
   finally
     useCase.Free;
   end;
 end;
+
+function plugboleto_remessa_alteracao(paramsList: WideString; ids: array of Integer; qtdediasaddvenc: Integer; datavenc: WideString; diretorio: WideString): Boolean; stdcall;
+begin
+  var useCase := TUseCaseGerarRemessaAlteracao.Create(paramsList);
+  try
+    Result := useCase.Run(ids, qtdediasaddvenc, datavenc, diretorio);
+  finally
+    useCase.Free;
+  end;
+end;
+
+function plugboleto_remessa_baixa(paramsList: WideString; ids: array of Integer; diretorio: WideString): Boolean; stdcall;
+begin
+  var useCase := TUseCaseGerarRemessaBaixa.Create(paramsList);
+  try
+    Result := useCase.Run(ids, diretorio);
+  finally
+    useCase.Free;
+  end;
+end;
+
 
 exports
   plugboleto_cedente,
@@ -125,7 +149,9 @@ exports
   plugboleto_emitir,
   plugboleto_remessa,
   plugboleto_descartar,
-  plugboleto_uploadretorno;
+  plugboleto_uploadretorno,
+  plugboleto_remessa_alteracao,
+  plugboleto_remessa_baixa;
 
 end.
 

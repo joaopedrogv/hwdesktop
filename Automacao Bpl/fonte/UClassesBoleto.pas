@@ -20,11 +20,18 @@ const
 
 type
 
-  RConsultaCTP = record
+  RConsultaBol = record
     vSqlAdicional: AnsiString;
     vDataIni, vDataFim, vDataIniAd, vDataFimAd, vCondicao, vCondicaoAd, vCampo, vCampoAd, vValor, vValorAd: string;
-    vPorData, vAdicional, vPorDataAd, vLancDiferenca: boolean;
+    vPorData, vAdicional, vPorDataAd: boolean;
   end;
+
+  RConsultaArqBol = record
+    vSqlAdicional: AnsiString;
+    vDataIni, vDataFim, vDataIniAd, vDataFimAd, vCondicao, vCondicaoAd, vCampo, vCampoAd, vValor, vValorAd: string;
+    vPorData, vAdicional, vPorDataAd, vRemessa, vRetorno, vTipoRemessaRegistro, vTipoRemessaAlteracao, vTipoRemessaBaixa: boolean;
+  end;
+
   TTipoConvenio = (tcVazio, tcArquivoLicenca, tcAPI);
 
   TBoleto = class;
@@ -70,6 +77,9 @@ type
     function abreArquivosBol: Boolean;
     procedure cadArqBoleto(TipoForm: Integer);
     function CarregaPacote(NomeBPL: string; var pNumPacote: THandle): boolean;
+    function _defineSqlAdicional: boolean;
+  var
+    rArqBol: RConsultaArqBol;
   end;
 
   RBoletosSelecionados = record
@@ -78,15 +88,20 @@ type
     ConvenioId: Integer;
   end;
 
+  TRemessa = class(TDataSet_OOP)
+  private
+    constructor create;
+    function abreRemessa(pId: Integer; pIdConvenio: Integer): boolean;
+  end;
+
   TBoleto = class(TDataSet_OOP)
   private
     procedureCodigo: TIBStoredProc;
     FlocDemaisBoletos: TNotifyEvent;
     function _PegarProxNossoNumero(Cod_Cobrebem: string): string;
     procedure _PreencheCampos();
-    function _abreFormRemessa: Boolean;
   public
-  	Fsql_campos, Fsql_inner: string;
+  	 Fsql_campos, Fsql_inner: string;
     destructor Destroy; override;
     constructor create;
     function insert: boolean; override;
@@ -101,7 +116,7 @@ type
     function ImprimeBoletoPreImpresso: boolean;
     function criaBoletoCobreBemX: boolean;
     function AlterDadosRemessa(arquivo: string; nomecedente: string; cpfcnpjcedente: string): boolean;
-    function SalvarDadosRemessa(arquivo: string): boolean;
+    function SalvarDadosRemessa(seqrem: Integer; arquivo: string): boolean;
     function GerarArquivoRemessa: boolean;
     function EnviarBoletoEmail: boolean;
     procedure cadBoleto(TipoForm: Integer);
@@ -226,6 +241,9 @@ type
       pConfEmailWhatsApp: boolean): boolean;
     function GetBoletosMesmoDocumento: TDataSet_OOP;
     procedure SetBoletosMesmoDocumento(Aboletos: TDataSet_OOP; AfieldsChange: TStrings);
+    function _abreFormRemessa: Boolean;
+    function _abreFormVisualizarRemessa: Boolean;
+    function _abreFormVisualizarArquivoRemessa: Boolean;
     function abreFormConfEmail(pArrayAplicativo: arrayaplicativo; var pArrayContato: arraycontato; var pEnviar: Boolean): Boolean;
 
     function HandleBoletos: RBoletosSelecionados;
@@ -239,7 +257,8 @@ type
     vBanco: TBanco;
     vCobreBem: TCobreBem;
     vAbortar: boolean;
-    vRemessaBoleto: tRemessaBoleto;
+    vRemessaBoleto: TRemessaBoleto;
+    vRemessa: TRemessa;
     vVoltarImpressaoBoleto: boolean;
     vBoletoNossoNumeroRepetido: tboletoNossonumerorepetido;
     vVerificarComitar: boolean;
@@ -257,7 +276,7 @@ type
     vIndicadorImpressao: Integer; //0: Pre configurado; 1: Empresa imprime; 2: banco imprime
     vDataIni, vDataFim, vDataIniAd, vDataFimAd, vCondicaoAd, vCampo, vCampoAd, vValorAd: string;
     vPorData, vAdicional, vPorDataAd, vLancDiferenca: boolean;
-    rBOL: RConsultaCTP;
+    rBOL: RConsultaBol;
     ultimasql: string;
     vCodSeqBoleto: Integer;
   end;
@@ -458,13 +477,15 @@ uses
   MaskUtils, hw_utils, uArquivosBoleto, Math, hw_win_utils, Query_OOP,
   hw_doc_utils;
 
-procedure plugboleto_cedente(paramsList: WideString); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_conta(paramsList: WideString; idconvenio: integer); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_convenio(paramsList: WideString; idconvenio: integer); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_consultar(paramsList: WideString; ids: array of integer); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_emitir(paramsList: WideString; ids: array of integer); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_descartar(paramsList: WideString; ids: array of integer); stdcall; external 'hw.utils.dx.dll';
-procedure plugboleto_remessa(paramsList: WideString; ids: array of integer; diretorio: WideString); stdcall; external 'hw.utils.dx.dll';
+function plugboleto_cedente(paramsList: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_conta(paramsList: WideString; idconvenio: integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_convenio(paramsList: WideString; idconvenio: integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_consultar(paramsList: WideString; ids: array of integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_emitir(paramsList: WideString; ids: array of integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_descartar(paramsList: WideString; ids: array of integer): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_remessa(paramsList: WideString; ids: array of integer; diretorio: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_remessa_alteracao(paramsList: WideString; ids: array of Integer; qtdediasaddvenc: Integer; datavenc: WideString; diretorio: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
+function plugboleto_remessa_baixa(paramsList: WideString; ids: array of Integer; diretorio: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
 
 function cert_obter_dados(Parametros: WideString): WideString; stdcall; external 'hw.nfe.dx.dll';
 
@@ -1283,6 +1304,7 @@ begin
   vCobreBem.abreCobreBem(0);
 
   vRemessaBoleto := TRemessaBoleto.create;
+  vRemessa := TRemessa.create;
   vBoletoNossoNumeroRepetido := TBoletoNossoNumeroRepetido.create;
 
   vBoletosNFVenda := TBoletosNFVenda.create;
@@ -1499,16 +1521,29 @@ end;
 destructor TBoleto.Destroy;
 begin
   vCliente.Free;
-  vConfigBol.Free;
-  vCamposBol.Free;
-  vBanco.Free;
-  vCobreBem.Free;
-
   vCliente := nil;
+
+  vConfigBol.Free;
   vConfigBol := nil;
+
+  vCamposBol.Free;
   vCamposBol := nil;
+
+  vBanco.Free;
   vBanco := nil;
+
+  vCobreBem.Free;
   vCobreBem := nil;
+
+  vRemessaBoleto.Free;
+  vRemessaBoleto := nil;
+
+  vRemessa.Free;
+  vRemessa := nil;
+
+  vBoletoNossoNumeroRepetido.Free;
+  vBoletoNossoNumeroRepetido := nil;
+
   vAbortar := True;
   inherited;
 end;
@@ -1810,14 +1845,14 @@ var
   linha: string;
   vlistaLicenca: TStringList;
   ImageLogo, ImageBanco: TImage;
-	MemoryStreamLogo, MemoryStreamBanco: TMemoryStream;
+  MemoryStreamLogo, MemoryStreamBanco: TMemoryStream;
   ids: array of Integer;
   ids2: array of Integer;
 begin
   try
   	Result := False;
 
-		vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - begin', 'boleto');
+	 vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - begin', 'boleto');
 
     dataSet.Filter := 'SelecionaBoleto = ''S''';
     dataSet.Filtered := True;
@@ -1833,8 +1868,7 @@ begin
     vCorrRemessa := vCobreBem.dataSet.FieldByName('CORR_REMESSA').AsString;
 
     vTemPath := vCobreBem.dataSet.FieldByName('ENDERECOREMESSARETORNO').AsString;
-    //vTemPath := StringReplace(vTemPath, '\\', '\', [rfReplaceAll]);
-
+    
     {1}if DirectoryExists(vTemPath) then
     begin
       {2}if not DirectoryExists(vTemPath + 'REMESSA\') then
@@ -1883,6 +1917,7 @@ begin
       if not DirectoryExists(vTemPath + 'REMESSA\') then
         CreateDir(vTemPath + 'REMESSA\');
     end; {1}
+    
     BoletoSelectionado := 0;
     try
       dataSet.DisableControls;
@@ -1907,7 +1942,7 @@ begin
             begin
               Result := false;
               Application.MessageBox(pchar('Configuração de convênio não encontrada.' + #13 +
-              	'Não pode gerar remessa deste boleto.' + #13 +
+              	 'Não pode gerar remessa.' + #13 +
                 'Favor verificar'), 'Atenção', 0 + 64);
               exit;
             end; {4}
@@ -1932,7 +1967,7 @@ begin
                 'Favor verificar'), 'Atenção', 0 + 64);
               exit;
             end;
-        	end; {4}
+        	 end; {4}
 
           {3}if trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').asString) = '' then
           begin
@@ -1941,7 +1976,7 @@ begin
             begin
               Result := false;
               Application.MessageBox(pchar('Existe(m) boleto(s) sem nosso número.' + #13 +
-                'Não pode gerar remessa deste(s) boleto(s).' + #13 +
+                'Não pode gerar remessa.' + #13 +
                 'Favor verificar'), 'Atenção', 0 + 64);
               exit;
             end;
@@ -1955,25 +1990,7 @@ begin
             exit;
           end; {3}
 
-          {3}if (trim(dataSet.FieldByName('remessa_enviada').asString) = 'S') then
-          begin
-            Result := false;
-            Application.MessageBox(pchar('Boleto(s) com remessa enviada.' + #13 +
-            	'Não pode gerar remessa deste boleto.' + #13 +
-              'Favor verificar'), 'Atenção', 0 + 64);
-            exit;
-          end; {3}
-
-          {3}if (trim(dataSet.FieldByName('data_remessa').asString) <> '') then
-          begin
-            Result := false;
-            Application.MessageBox(pchar('Boleto(s) com remessa enviada.' + #13 +
-            	'Não pode gerar remessa deste boleto.' + #13 +
-              'Favor verificar'), 'Atenção', 0 + 64);
-            exit;
-          end; {3}
-
-          if dataSet.FieldByName('cod_carga').AsInteger > 0 then
+          if dataSet.FieldByName('COD_CARGA').AsInteger > 0 then
           begin
             if (Pos('(', vTmpCarga) = 0) then
               vTmpCarga := '(' + vTmpCarga + IntToStr(dataSet.FieldByName('cod_carga').AsInteger) + ','
@@ -2062,9 +2079,144 @@ begin
         exit;
       end;
 
-      if vCobreBem.dataSet.FieldByName('TIPO_API').AsString = 'S' then
+      BoletoSelectionado := 0;
+      try
+        dataSet.DisableControls;
+        dataSet.First;
+        {w - 1}while not dataSet.Eof do
+        begin
+          Application.ProcessMessages;
+          if (vAbortar) then
+          begin
+            Application.MessageBox(pchar('Operação paralizada.' + #13 +
+              ''), 'Atenção', 0 + 64);
+            Result := false;
+            exit;
+          end;
+          {2}if dataSet.FieldByName('SelecionaBoleto').Value = 'S' then
+          begin
+            if frmCadBoletos.PageControl4.ActivePage = frmCadBoletos.tsRemessaRegistro then
+            begin
+              {3}if (trim(dataSet.FieldByName('REMESSA_ENVIADA').asString) = 'S') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) com remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+
+              {3}if (trim(dataSet.FieldByName('DATA_REMESSA').asString) <> '') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) com remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+            end
+            else if frmCadBoletos.PageControl4.ActivePage = frmCadBoletos.tsRemessaAlteracao then
+            begin
+              {3}if (trim(dataSet.FieldByName('REMESSA_ENVIADA').asString) <> 'S') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) sem remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+
+              {3}if (trim(dataSet.FieldByName('DATA_REMESSA').asString) = '') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) sem remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+
+              {3}if (trim(dataSet.FieldByName('API_SITUACAO').asString) = ST_API_LIQUIDADO) then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) já liquidado(s).' + #13 +
+                  'Não pode gerar remessa de alteração.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end {3}
+              else if (trim(dataSet.FieldByName('API_SITUACAO').asString) = ST_API_BAIXADO) then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) já baixado(s).' + #13 +
+                  'Não pode gerar remessa de alteração.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+            end
+            else if frmCadBoletos.PageControl4.ActivePage = frmCadBoletos.tsRemessaBaixa then
+            begin
+              {3}if (trim(dataSet.FieldByName('REMESSA_ENVIADA').asString) <> 'S') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) sem remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+
+              {3}if (trim(dataSet.FieldByName('DATA_REMESSA').asString) = '') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) sem remessa enviada.' + #13 +
+                  'Não pode gerar remessa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+
+              {3}if (trim(dataSet.FieldByName('API_SITUACAO').asString) = ST_API_LIQUIDADO) then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) já liquidado(s).' + #13 +
+                  'Não pode gerar remessa de baixa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end {3}
+              else if (trim(dataSet.FieldByName('API_SITUACAO').asString) = ST_API_BAIXADO) then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) já baixado(s).' + #13 +
+                  'Não pode gerar remessa de baixa' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end {3}
+              else if (trim(dataSet.FieldByName('VIA_WS').asString) = 'S') then
+              begin
+                Result := false;
+                Application.MessageBox(pchar('Boleto(s) gerado(s) via WS.' + #13 +
+                  'Não pode gerar remessa de baixa.' + #13 +
+                  'Favor verificar'), 'Atenção', 0 + 64);
+                exit;
+              end; {3}
+            end;
+          end;  {2}
+          dataSet.Next;
+        end;  {w - 1}
+      finally
+        dataSet.First;
+        dataSet.EnableControls;
+      end;
+
+      if frmCadBoletos.PageControl4.ActivePage = frmCadBoletos.tsRemessaBaixa then
       begin
-      	SetLength(ids, 0);
+        {3}if vCobreBem.dataSet.FieldByName('TIPO_API').AsString <> 'S' then
+        begin
+          Result := false;
+          Application.MessageBox(pchar('Convênio não disponível para gerar remessa de baixa.' + #13 +
+            'Não pode gerar remessa baixa para este convênio.' + #13 +
+            'Favor verificar'), 'Atenção', 0 + 64);
+          exit;
+        end; {3}
+
+        SetLength(ids, 0);
         SetLength(ids2, 0);
 
         if not dataSet.IsEmpty then
@@ -2104,8 +2256,9 @@ begin
               vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_consultar', 'boleto');
 
               plugboleto_consultar(
-				        Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-			                 [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), ids2);
+                    Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                          [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                    ids2);
 
             finally
               vDadosIni.fechaStatusProcessamento;
@@ -2113,302 +2266,555 @@ begin
             end;
           end;
         end;
-
-        if not testarGerarRemessaSituacaoAPI then
+        
+        if not dataSet.IsEmpty then
         begin
-        	vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - end', 'boleto');
-		    	exit;
-        end;
+          try
+            dataSet.DisableControls;
+            dataSet.Filter := 'SelecionaBoleto = ''S''';
+            dataSet.Filtered := True;
 
-        try
-          dataSet.DisableControls;
-          dataSet.First;
-          while not dataSet.Eof do
-          begin
-          	if (dataSet.FieldByName('SelecionaBoleto').Value = 'S')
-            	and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
-              and (dataSet.FieldByName('TIPO_API').AsString = 'S')
-              and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
+            dataSet.First;
+            {w - 1}while not dataSet.Eof do
             begin
-              SetLength(ids, Length(ids) + 1);
-              ids[High(ids)] := dataSet.FieldByName('N_SEQ_BOL').AsInteger;
+              if (dataSet.FieldByName('SelecionaBoleto').AsString = 'S')
+                and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
+                and (dataSet.FieldByName('TIPO_API').AsString = 'S')
+                and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
+              begin
+                SetLength(ids, Length(ids) + 1);
+                ids[High(ids)] := fint('n_seq_bol');
 
-              vDadosIni.GravaAuditoria(
-                'BOL013',
-                'REMESSA',
-                dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
-                vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
-                  trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
-                  trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
-                'BOLETAS',
-                dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
+                vDadosIni.GravaAuditoria(
+                  'BOL013',
+                  'REMESSA',
+                  dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
+                  vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
+                    trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
+                    trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
+                  'BOLETAS',
+                  dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
+              end;
+
+              dataSet.Next;
+            end; {w - 1}
+
+            if Length(ids) > 0 then
+            begin
+              try
+                Screen.Cursor := crHourGlass;
+                vDadosIni.abreStatusProcessamento('Consultando dados boleto API', 'Processando informações...');
+
+                vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_remessa_baixa', 'boleto');
+
+                if not plugboleto_remessa_baixa(
+                  Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                        [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                  ids,
+                  vTemPath) then
+                begin
+                  Result := False;
+                  Exit;
+                end;
+
+              finally
+                vDadosIni.fechaStatusProcessamento;
+                Screen.Cursor := crDefault;
+              end;
             end;
-
-            dataSet.Next;
-          end;
-        finally
-        	dataSet.First;
-		      dataSet.EnableControls;
-        end;
-
-        if Length(ids) > 0 then
-        begin
-        	try
-          	Screen.Cursor := crHourGlass;
-          	vDadosIni.abreStatusProcessamento('Gerando remessa', 'Processando informações...');
-
-            vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_remessa', 'boleto');
-
-            plugboleto_remessa(
-              Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-                     [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), ids, vTemPath);
           finally
-          	vDadosIni.fechaStatusProcessamento;
-            Screen.Cursor := crDefault;
-	        end;
+            dataSet.EnableControls;
+            dataSet.Filter := '';
+            dataSet.Filtered := False;
+            vDadosIni.fechaStatusProcessamento;
+          end;
+        end;
+      end
+      else if frmCadBoletos.PageControl4.ActivePage = frmCadBoletos.tsRemessaAlteracao then
+      begin
+        {3}if vCobreBem.dataSet.FieldByName('TIPO_API').AsString <> 'S' then
+        begin
+          Result := false;
+          Application.MessageBox(pchar('Convênio não disponível para gerar remessa de alteração.' + #13 +
+            'Não pode gerar remessa alteração para este convênio.' + #13 +
+            'Favor verificar'), 'Atenção', 0 + 64);
+          exit;
+        end; {3}
+
+        SetLength(ids, 0);
+        SetLength(ids2, 0);
+
+        if not dataSet.IsEmpty then
+        begin
+          try
+            dataSet.DisableControls;
+            dataSet.Filter := 'SelecionaBoleto = ''S''';
+            dataSet.Filtered := True;
+
+            dataSet.First;
+            {w - 1}while not dataSet.Eof do
+            begin
+              if (dataSet.FieldByName('SelecionaBoleto').AsString = 'S')
+                and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
+                and (dataSet.FieldByName('TIPO_API').AsString = 'S')
+                and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
+              begin
+                SetLength(ids2, Length(ids2) + 1);
+                ids2[High(ids2)] := fint('n_seq_bol');
+              end;
+
+              dataSet.Next;
+            end; {w - 1}
+          finally
+            dataSet.EnableControls;
+            dataSet.Filter := '';
+            dataSet.Filtered := False;
+            vDadosIni.fechaStatusProcessamento;
+          end;
+
+          if Length(ids2) > 0 then
+          begin
+            try
+              Screen.Cursor := crHourGlass;
+              vDadosIni.abreStatusProcessamento('Consultando dados boleto API', 'Processando informações...');
+
+              vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_consultar', 'boleto');
+
+              plugboleto_consultar(
+                    Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                          [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                    ids2);
+
+            finally
+              vDadosIni.fechaStatusProcessamento;
+              Screen.Cursor := crDefault;
+            end;
+          end;
+        end;
+        
+        if not dataSet.IsEmpty then
+        begin
+          try
+            dataSet.DisableControls;
+            dataSet.Filter := 'SelecionaBoleto = ''S''';
+            dataSet.Filtered := True;
+
+            dataSet.First;
+            {w - 1}while not dataSet.Eof do
+            begin
+              if (dataSet.FieldByName('SelecionaBoleto').AsString = 'S')
+                and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
+                and (dataSet.FieldByName('TIPO_API').AsString = 'S')
+                and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
+              begin
+                SetLength(ids, Length(ids) + 1);
+                ids[High(ids)] := fint('n_seq_bol');
+
+                vDadosIni.GravaAuditoria(
+                  'BOL013',
+                  'REMESSA',
+                  dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
+                  vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
+                    trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
+                    trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
+                  'BOLETAS',
+                  dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
+              end;
+
+              dataSet.Next;
+            end; {w - 1}
+
+            if Length(ids) > 0 then
+            begin
+              try
+                Screen.Cursor := crHourGlass;
+                vDadosIni.abreStatusProcessamento('Consultando dados boleto API', 'Processando informações...');
+
+                vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_remessa_alteracao', 'boleto');
+
+                if not plugboleto_remessa_alteracao(
+                  Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                        [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                  ids,
+                  vDadosIni.IfThen(frmCadBoletos.ckDiasAdcDataVenc.Checked, Trunc(frmCadBoletos.EdDiasAdcDataVenc.AsValue), 0),
+                  vDadosIni.IfThen(frmCadBoletos.ckDataVenc.Checked, Trim(frmCadBoletos.meAlterarDataVenc.Text), ''),
+                  vTemPath) then
+                begin
+                  Result := False;
+                  Exit;
+                end;
+
+              finally
+                vDadosIni.fechaStatusProcessamento;
+                Screen.Cursor := crDefault;
+              end;
+            end;
+          finally
+            dataSet.EnableControls;
+            dataSet.Filter := '';
+            dataSet.Filtered := False;
+            vDadosIni.fechaStatusProcessamento;
+          end;
         end;
       end
       else
       begin
-      	try
-          Screen.Cursor := crHourGlass;
-          vDadosIni.abreStatusProcessamento('Gerando remessa', 'Processando informações...');
-          {1}if _AdicionarBoleto then
+        if vCobreBem.dataSet.FieldByName('TIPO_API').AsString = 'S' then
+        begin
+          SetLength(ids, 0);
+          SetLength(ids2, 0);
+
+          if not dataSet.IsEmpty then
           begin
-            if vCobreBem.dataSet.FieldByName('MULTAS').AsFloat <= 0 then
-              CobreBemX.ArquivoRemessa.NaoGerarRegistroDetalhe3 := true
-            else
-              CobreBemX.ArquivoRemessa.NaoGerarRegistroDetalhe3 := false;
-
-            CobreBemX.ArquivoRemessa.Sequencia :=
-              vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger;
-
-            if vIndicadorImpressao <> 1 then
-              CobreBemX.ArquivoRemessa.TipoImpressao := vTipoImpressao;
-
-            if (AtivarConfiguracoesImporRet = 'S') and (DesconsiderarDigVerImpBoletoR = 'S') then
-              for I := 0 to CobreBemX.DocumentosCobranca.Count - 1 do
-                CobreBemX.DocumentosCobranca[I].NossoNumero :=
-                  Copy(CobreBemX.DocumentosCobranca[I].NossoNumero, 1 , Length(CobreBemX.DocumentosCobranca[I].NossoNumero) - 1);
-
-            CobreBemX.GravaArquivoRemessa;
-
-            vDataAtual := vDadosIni.getDataBanco(buscas);
-            dataset.IndexFieldNames := '';
             try
               dataSet.DisableControls;
+              dataSet.Filter := 'SelecionaBoleto = ''S''';
+              dataSet.Filtered := True;
+
               dataSet.First;
-              dataSet.RecordCount;
               {w - 1}while not dataSet.Eof do
               begin
-                if (vAbortar) then
+                if (dataSet.FieldByName('SelecionaBoleto').AsString = 'S')
+                  and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
+                  and (dataSet.FieldByName('TIPO_API').AsString = 'S')
+                  and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
                 begin
-                  Application.MessageBox(pchar('Operação paralizada.' + #13 +
-                    ''), 'Atenção', MB_ICONWARNING + MB_OK + MB_DEFBUTTON1);
-                  Result := false;
-                  exit;
+                  SetLength(ids2, Length(ids2) + 1);
+                  ids2[High(ids2)] := fint('n_seq_bol');
                 end;
-                {2}if dataSet.FieldByName('SelecionaBoleto').Value = 'S' then
-                begin
-                  {3}for I := 0 to CobreBemX.DocumentosCobranca.Count - 1 do
-                  begin
-                    {4}if CobreBemX.DocumentosCobranca[I].MinhaChave =
-                      dataSet.FieldByName('N_SEQ_BOL').asString then
-                    begin
-                      dataSet.Edit;
-                      dataSet.FieldByName('COD_SEQ_REMESSA').AsInteger :=
-                        vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger;
-                      dataSet.FieldByName('TIPOIMPRESSAO').AsString :=
-                        vCobreBem.dataSet.FieldByName('TIPOIMPRESSAO').AsString;
-                      dataSet.FieldByName('DATA_REMESSA').AsDateTime := vDataAtual;
-                      dataSet.FieldByName('REMESSA_ENVIADA').AsString := 'S';
-                      dataSet.Post;
 
-                      vDadosIni.GravaAuditoria(
-                        'BOL013',
-                        'REMESSA',
-                        dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
-                        vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
-                          trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
-                          trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
-                        'BOLETAS',
-                        dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
-                      vVerificarComitar := true;
-                      //  if Apply then
-                       //   CommitaTransacao
-                       // else
-                      //  begin
-                       //   Cancel;
-                       //   RollBackTransacao;
-                       // end;
-                    end; {4}
-                  end; {3}
-                end; {2}
                 dataSet.Next;
               end; {w - 1}
             finally
-              dataSet.First;
               dataSet.EnableControls;
+              dataSet.Filter := '';
+              dataSet.Filtered := False;
+              vDadosIni.fechaStatusProcessamento;
             end;
-            vCobreBem.Edit;
-            vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger :=
-              vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger + 1;
 
-            // Salvar licença cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('LICENCA').AsString) = '') then
+            if Length(ids2) > 0 then
             begin
-              if (trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').AsString))) then
-              begin
-                try
-                  vlistaLicenca := TStringList.Create;
-                  vlistaLicenca.Clear;
-                  // Lendo arquivo
-                  AssignFile(arq, trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').asString));
-                  Reset(arq);
-                  while not System.Eof(arq) do
-                  begin
-                    Readln(arq, linha);
-                    vlistaLicenca.Add(linha);
-                  end;
-                  vCobreBem.dataSet.FieldByName('LICENCA').AsString := vlistaLicenca.Text;
-                finally
-                  closeFile(arq);
-                  if Assigned(vlistaLicenca) then
-                    vlistaLicenca.Free;
-                end;
+              try
+                Screen.Cursor := crHourGlass;
+                vDadosIni.abreStatusProcessamento('Consultando dados boleto API', 'Processando informações...');
+
+                vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_consultar', 'boleto');
+
+                plugboleto_consultar(
+                      Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                            [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                      ids2);
+
+              finally
+                vDadosIni.fechaStatusProcessamento;
+                Screen.Cursor := crDefault;
               end;
             end;
+          end;
 
-            // Salvar logotipo do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('LOGOTIPO').asString) = '') then
+          if not testarGerarRemessaSituacaoAPI then
+          begin
+           vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - end', 'boleto');
+              exit;
+          end;
+
+          try
+            dataSet.DisableControls;
+            dataSet.First;
+            while not dataSet.Eof do
             begin
-              if (trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').AsString))) then
+              if (dataSet.FieldByName('SelecionaBoleto').Value = 'S')
+                and (dataSet.FieldByName('COD_COBREBEM').AsInteger > 0)
+                and (dataSet.FieldByName('TIPO_API').AsString = 'S')
+                and (trim(dataSet.FieldByName('API_IDINTEGRACAO').AsString) <> '') then
               begin
-                vCobreBem.dataSet.FieldByName('LOGOTIPO').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').AsString));
+                SetLength(ids, Length(ids) + 1);
+                ids[High(ids)] := dataSet.FieldByName('N_SEQ_BOL').AsInteger;
+
+                vDadosIni.GravaAuditoria(
+                  'BOL013',
+                  'REMESSA',
+                  dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
+                  vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
+                    trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
+                    trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
+                  'BOLETAS',
+                  dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
               end;
+
+              dataSet.Next;
             end;
+          finally
+            dataSet.First;
+            dataSet.EnableControls;
+          end;
 
-            // Salvar logobanco do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('LOGOBANCO').asString) = '') then
-            begin
-              if (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\' + trim(vCobreBem.dataSet.FieldByName('BANCO').AsString) + '.jpg')) then
-              begin
-                vCobreBem.dataSet.FieldByName('LOGOBANCO').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\' +
-                    trim(vCobreBem.dataSet.FieldByName('BANCO').AsString) + '.jpg');
-              end;
-            end;
+          if Length(ids) > 0 then
+          begin
+           try
+              Screen.Cursor := crHourGlass;
+              vDadosIni.abreStatusProcessamento('Gerando remessa', 'Processando informações...');
 
-            // Salvar codbarras_a do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_A').asString) = '') then
-            begin
-              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_A').AsString) = '')
-                and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\a.gif')) then
-              begin
-                vCobreBem.dataSet.FieldByName('CODBARRAS_A').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\a.gif');
-              end;
-            end;
+              vDadosIni.logsBoleto(Self.ClassName + '.GerarArquivoRemessa - plugboleto_remessa', 'boleto');
 
-            // Salvar codbarras_b do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_B').asString) = '') then
-            begin
-              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_B').AsString) = '')
-                and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\b.gif')) then
-              begin
-                vCobreBem.dataSet.FieldByName('CODBARRAS_B').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\b.gif');
-              end;
-            end;
-
-            // Salvar codbarras_c do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_C').asString) = '') then
-            begin
-              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_C').AsString) = '')
-                and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\c.gif')) then
-              begin
-                vCobreBem.dataSet.FieldByName('CODBARRAS_C').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\c.gif');
-              end;
-            end;
-
-            // Salvar codbarras_d do cobrebem no BD
-            if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_D').asString) = '') then
-            begin
-              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_D').AsString) = '')
-                and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
-                and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\d.gif')) then
-              begin
-                vCobreBem.dataSet.FieldByName('CODBARRAS_D').AsString :=
-                  _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\d.gif');
-              end;
-            end;
-
-            vCobreBem.dataset.Post;
-            vCobreBem.Apply;
-
-      //      if trim(vCorrRemessa) = 'S' then
-            AlterDadosRemessa(
-              vTemPath + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo,
-              CobreBemX.NomeCedente,
-              CobreBemX.CnpjCpfCedente);
-            SalvarDadosRemessa(
-              vTemPath + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo);
-
-            try
-              if (trim(vAtivarConfiguracoesRemessaGeral) = 'S') and (trim(vExtensaoArquivoRemessa) <> '')
-                and (vDadosIni.apenasLetraseNumeros(UpperCase(trim(vExtensaoArquivoRemessa))) <> 'REM') then
-              begin
-                vOrigemArq := vCobreBem.dataSet.FieldByName('ENDERECOREMESSARETORNO').AsString + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo;
-                vDestinoArq := vCobreBem.dataSet.FieldByName('ENDERECOREMESSARETORNO').AsString + 'REMESSA\' +
-                  StringReplace(CobreBemX.ArquivoRemessa.Arquivo, ExtractFileExt(CobreBemX.ArquivoRemessa.Arquivo), '', [rfReplaceAll]) +
-                  '.' + vDadosIni.apenasLetraseNumeros(trim(vExtensaoArquivoRemessa));
-
-                if FileExists(vOrigemArq) then
-                begin
-                  RenameFile(vOrigemArq, vDestinoArq);
-
-                  if not FileExists(vDestinoArq) then
-                    Application.MessageBox(PChar('Não foi possível renomear a remessa.' + #13 +
-                      'De: ' + vOrigemArq + #13 +
-                      'Para:' + vDestinoArq), 'Atenção', MB_ICONERROR + MB_OK);
-                end;
-              end;
-            except on E: Exception do
+              if not plugboleto_remessa(
+                Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
+                       [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                ids,
+                vTemPath) then
               begin
                 Result := False;
-                Application.MessageBox(PChar('Erro ao renomear arquivo de remessa.' + #13 +
-                  'De: ' + vOrigemArq + #13 +
-                  'Para: ' + vDestinoArq + ' ' + pchar(e.Message)), 'Atenção', MB_ICONERROR + MB_OK);
-                registraErro('Erro ao renomear arquivo de remessa.' + #13 +
-                  'De: ' + vOrigemArq + #13 +
-                  'Para: ' + vDestinoArq + ' ' + e.Message);
+                Exit;
               end;
-            end;
+            finally
+              vDadosIni.fechaStatusProcessamento;
+              Screen.Cursor := crDefault;
+             end;
+          end;
+        end
+        else
+        begin
+           try
+            Screen.Cursor := crHourGlass;
+            vDadosIni.abreStatusProcessamento('Gerando remessa', 'Processando informações...');
+            {1}if _AdicionarBoleto then
+            begin
+              if vCobreBem.dataSet.FieldByName('MULTAS').AsFloat <= 0 then
+                CobreBemX.ArquivoRemessa.NaoGerarRegistroDetalhe3 := true
+              else
+                CobreBemX.ArquivoRemessa.NaoGerarRegistroDetalhe3 := false;
 
-            vVerificarComitar := true;
-            Result := True;
-          end
-          else {1}
-          begin
-            Result := false;
-            exit;
-          end; {1}
-        finally
-          vDadosIni.fechaStatusProcessamento;
-           Screen.Cursor := crDefault;
+              CobreBemX.ArquivoRemessa.Sequencia :=
+                vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger;
+
+              if vIndicadorImpressao <> 1 then
+                CobreBemX.ArquivoRemessa.TipoImpressao := vTipoImpressao;
+
+              if (AtivarConfiguracoesImporRet = 'S') and (DesconsiderarDigVerImpBoletoR = 'S') then
+                for I := 0 to CobreBemX.DocumentosCobranca.Count - 1 do
+                  CobreBemX.DocumentosCobranca[I].NossoNumero :=
+                    Copy(CobreBemX.DocumentosCobranca[I].NossoNumero, 1 , Length(CobreBemX.DocumentosCobranca[I].NossoNumero) - 1);
+
+              CobreBemX.GravaArquivoRemessa;
+
+              vDataAtual := vDadosIni.getDataBanco(buscas);
+              dataset.IndexFieldNames := '';
+              try
+                dataSet.DisableControls;
+                dataSet.First;
+                dataSet.RecordCount;
+                {w - 1}while not dataSet.Eof do
+                begin
+                  if (vAbortar) then
+                  begin
+                    Application.MessageBox(pchar('Operação paralizada.' + #13 +
+                      ''), 'Atenção', MB_ICONWARNING + MB_OK + MB_DEFBUTTON1);
+                    Result := false;
+                    exit;
+                  end;
+                  {2}if dataSet.FieldByName('SelecionaBoleto').Value = 'S' then
+                  begin
+                    {3}for I := 0 to CobreBemX.DocumentosCobranca.Count - 1 do
+                    begin
+                      {4}if CobreBemX.DocumentosCobranca[I].MinhaChave =
+                        dataSet.FieldByName('N_SEQ_BOL').asString then
+                      begin
+                        dataSet.Edit;
+                        dataSet.FieldByName('COD_SEQ_REMESSA').AsInteger :=
+                          vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger;
+                        dataSet.FieldByName('TIPOIMPRESSAO').AsString :=
+                          vCobreBem.dataSet.FieldByName('TIPOIMPRESSAO').AsString;
+                        dataSet.FieldByName('DATA_REMESSA').AsDateTime := vDataAtual;
+                        dataSet.FieldByName('REMESSA_ENVIADA').AsString := 'S';
+                        dataSet.Post;
+
+                        vDadosIni.GravaAuditoria(
+                          'BOL013',
+                          'REMESSA',
+                          dataSet.FieldByName('N_DOC_BOL').AsString + ' | ' +
+                          vDadosIni.IfThen(trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString) <> '',
+                            trim(dataSet.FieldByName('NOSSO_NUMERO_BANCO').AsString),
+                            trim(dataSet.FieldByName('API_NOSSONUMERO').AsString)),
+                          'BOLETAS',
+                          dataSet.FieldByName('N_SEQ_BOL').AsString, buscas);
+                        vVerificarComitar := true;
+                        //  if Apply then
+                         //   CommitaTransacao
+                         // else
+                        //  begin
+                         //   Cancel;
+                         //   RollBackTransacao;
+                         // end;
+                      end; {4}
+                    end; {3}
+                  end; {2}
+                  dataSet.Next;
+                end; {w - 1}
+              finally
+                dataSet.First;
+                dataSet.EnableControls;
+              end;
+              vCobreBem.Edit;
+              vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger :=
+                vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger + 1;
+
+              // Salvar licença cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('LICENCA').AsString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').AsString))) then
+                begin
+                  try
+                    vlistaLicenca := TStringList.Create;
+                    vlistaLicenca.Clear;
+                    // Lendo arquivo
+                    AssignFile(arq, trim(vCobreBem.dataSet.FieldByName('ARQUIVOLICENCA').asString));
+                    Reset(arq);
+                    while not System.Eof(arq) do
+                    begin
+                      Readln(arq, linha);
+                      vlistaLicenca.Add(linha);
+                    end;
+                    vCobreBem.dataSet.FieldByName('LICENCA').AsString := vlistaLicenca.Text;
+                  finally
+                    closeFile(arq);
+                    if Assigned(vlistaLicenca) then
+                      vlistaLicenca.Free;
+                  end;
+                end;
+              end;
+
+              // Salvar logotipo do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('LOGOTIPO').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').AsString))) then
+                begin
+                  vCobreBem.dataSet.FieldByName('LOGOTIPO').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSLOGOTIPO').AsString));
+                end;
+              end;
+
+              // Salvar logobanco do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('LOGOBANCO').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\' + trim(vCobreBem.dataSet.FieldByName('BANCO').AsString) + '.jpg')) then
+                begin
+                  vCobreBem.dataSet.FieldByName('LOGOBANCO').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\' +
+                      trim(vCobreBem.dataSet.FieldByName('BANCO').AsString) + '.jpg');
+                end;
+              end;
+
+              // Salvar codbarras_a do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_A').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_A').AsString) = '')
+                  and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\a.gif')) then
+                begin
+                  vCobreBem.dataSet.FieldByName('CODBARRAS_A').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\a.gif');
+                end;
+              end;
+
+              // Salvar codbarras_b do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_B').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_B').AsString) = '')
+                  and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\b.gif')) then
+                begin
+                  vCobreBem.dataSet.FieldByName('CODBARRAS_B').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\b.gif');
+                end;
+              end;
+
+              // Salvar codbarras_c do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_C').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_C').AsString) = '')
+                  and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\c.gif')) then
+                begin
+                  vCobreBem.dataSet.FieldByName('CODBARRAS_C').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\c.gif');
+                end;
+              end;
+
+              // Salvar codbarras_d do cobrebem no BD
+              if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_D').asString) = '') then
+              begin
+                if (trim(vCobreBem.dataSet.FieldByName('CODBARRAS_D').AsString) = '')
+                  and (trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').asString) <> '')
+                  and (FileExists(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\d.gif')) then
+                begin
+                  vCobreBem.dataSet.FieldByName('CODBARRAS_D').AsString :=
+                    _strImagetoBase64(trim(vCobreBem.dataSet.FieldByName('IMAGENSBOLETO').AsString) + '\d.gif');
+                end;
+              end;
+
+              vCobreBem.dataset.Post;
+              vCobreBem.Apply;
+
+        //      if trim(vCorrRemessa) = 'S' then
+              AlterDadosRemessa(
+                vTemPath + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo,
+                CobreBemX.NomeCedente,
+                CobreBemX.CnpjCpfCedente);
+              SalvarDadosRemessa(
+                vCobreBem.dataSet.FieldByName('SEQUENCIA_REMESSA').AsInteger,
+                vTemPath + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo);
+
+              try
+                if (trim(vAtivarConfiguracoesRemessaGeral) = 'S') and (trim(vExtensaoArquivoRemessa) <> '')
+                  and (vDadosIni.apenasLetraseNumeros(UpperCase(trim(vExtensaoArquivoRemessa))) <> 'REM') then
+                begin
+                  vOrigemArq := vCobreBem.dataSet.FieldByName('ENDERECOREMESSARETORNO').AsString + 'REMESSA\' + CobreBemX.ArquivoRemessa.Arquivo;
+                  vDestinoArq := vCobreBem.dataSet.FieldByName('ENDERECOREMESSARETORNO').AsString + 'REMESSA\' +
+                    StringReplace(CobreBemX.ArquivoRemessa.Arquivo, ExtractFileExt(CobreBemX.ArquivoRemessa.Arquivo), '', [rfReplaceAll]) +
+                    '.' + vDadosIni.apenasLetraseNumeros(trim(vExtensaoArquivoRemessa));
+
+                  if FileExists(vOrigemArq) then
+                  begin
+                    RenameFile(vOrigemArq, vDestinoArq);
+
+                    if not FileExists(vDestinoArq) then
+                      Application.MessageBox(PChar('Não foi possível renomear a remessa.' + #13 +
+                        'De: ' + vOrigemArq + #13 +
+                        'Para:' + vDestinoArq), 'Atenção', MB_ICONERROR + MB_OK);
+                  end;
+                end;
+              except on E: Exception do
+                begin
+                  Result := False;
+                  Application.MessageBox(PChar('Erro ao renomear arquivo de remessa.' + #13 +
+                    'De: ' + vOrigemArq + #13 +
+                    'Para: ' + vDestinoArq + ' ' + pchar(e.Message)), 'Atenção', MB_ICONERROR + MB_OK);
+                  registraErro('Erro ao renomear arquivo de remessa.' + #13 +
+                    'De: ' + vOrigemArq + #13 +
+                    'Para: ' + vDestinoArq + ' ' + e.Message);
+                end;
+              end;
+
+              vVerificarComitar := true;
+              Result := True;
+            end
+            else {1}
+            begin
+              Result := false;
+              exit;
+            end; {1}
+          finally
+            vDadosIni.fechaStatusProcessamento;
+             Screen.Cursor := crDefault;
+          end;
         end;
       end;
     finally
     	if Assigned(Aconf) then
-      	FreeAndNil(Aconf);
+        FreeAndNil(Aconf);
     end;
   finally
     CobreBemX := Unassigned;
@@ -2892,7 +3298,8 @@ begin
 
               plugboleto_consultar(
                 Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-                       [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), ids2);
+                       [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                ids2);
 
             finally
               vDadosIni.fechaStatusProcessamento;
@@ -3137,7 +3544,8 @@ begin
 
               plugboleto_descartar(
                 Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-                       [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), ids);
+                       [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+                ids);
             finally
               vDadosIni.fechaStatusProcessamento;
               Screen.Cursor := crDefault;
@@ -3514,7 +3922,7 @@ begin
   Result := trim(buscas.FieldByName('email').AsString);
 end;
 
-function TBoleto.SalvarDadosRemessa(arquivo: string): boolean;
+function TBoleto.SalvarDadosRemessa(seqrem: Integer; arquivo: string): boolean;
 var
 	Arq: TextFile;
   linha: string;
@@ -3566,11 +3974,13 @@ begin
     end;
 
     buscas.Close;
-    buscas.SQL.Text := ' INSERT INTO ARQ_BOLETO (SEQID, COD_EMPRESA, COD_COBREBEM, DESCRICAO_ARQ, TIPO, DOC) ' +
-      ' VALUES (:SEQID, :COD_EMPRESA, :COD_COBREBEM, :DESCRICAO_ARQ, :TIPO, :DOC)';
+    buscas.SQL.Text := ' INSERT INTO ARQ_BOLETO (SEQID, COD_EMPRESA, COD_COBREBEM, SEQUENCIA_REMESSA, TIPO_REM, TIPO, DESCRICAO_ARQ, DOC) ' +
+      ' VALUES (:SEQID, :COD_EMPRESA, :COD_COBREBEM, :SEQUENCIA_REMESSA, :TIPO_REM, :TIPO, :DESCRICAO_ARQ, :DOC)';
     buscas.ParamByName('SEQID').AsInteger := vSeqId;
     buscas.ParamByName('COD_EMPRESA').AsInteger := StrToInt(vDadosIni.codEmpresa);
     buscas.ParamByName('COD_COBREBEM').AsInteger := vCobreBem.dataSet.FieldByName('COD_COBREBEM').AsInteger;
+    buscas.ParamByName('SEQUENCIA_REMESSA').AsInteger := seqrem;
+    buscas.ParamByName('TIPO_REM').AsInteger := 0;
     buscas.ParamByName('TIPO').AsString := 'REMESSA';
     buscas.ParamByName('DESCRICAO_ARQ').AsString := ExtractFileName(arquivo);
     buscas.ParamByName('DOC').AsString := vlista.Text;
@@ -4341,6 +4751,7 @@ begin
     formulario.Position := poScreenCenter;
     formulario.Caption := 'Gerar Remessa';
     frmCadBoletos.pnRemessa.Parent := formulario;
+    formulario.ShowHint := True;
     formulario.AutoSize := True;
     formulario.AutoScroll := False;
     frmCadBoletos.Edit2.Text := vTipoImpressao;
@@ -4348,10 +4759,81 @@ begin
     frmCadBoletos.DBText1.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
     frmCadBoletos.Label24.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
 
+    frmCadBoletos.Label45.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
+    frmCadBoletos.DBText3.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
+
+    frmCadBoletos.Label46.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
+    frmCadBoletos.DBText4.Visible      := trim(vCobreBem.dataSet.FieldByName('TIPO_API').AsString) = '';
+
+    frmCadBoletos.ckDataVenc.Enabled := False;
+    frmCadBoletos.ckDiasAdcDataVenc.Enabled := False;
+
+    frmCadBoletos.ckDataVenc.Checked := False;
+    frmCadBoletos.ckDiasAdcDataVenc.Checked := False;
+
+    frmCadBoletos.meAlterarDataVenc.Enabled := False;
+    frmCadBoletos.EdDiasAdcDataVenc.Enabled := False;
+
+    frmCadBoletos.meAlterarDataVenc.Text := '';
+    frmCadBoletos.EdDiasAdcDataVenc.AsValue := 0;
+
+    frmCadBoletos.ckDataVenc.Enabled := True;
+    frmCadBoletos.ckDiasAdcDataVenc.Enabled := True;
+
+    frmCadBoletos.PageControl4.ActivePage := frmCadBoletos.tsRemessaRegistro;
+
     result := (formulario.ShowModal = IDOK);
     vTipoImpressao := Trim(frmCadBoletos.Edit2.Text);
   finally
     frmCadBoletos.pnRemessa.Parent := frmCadBoletos.tsRemessa;
+    formulario.Free;
+    formulario := nil;
+  end;
+end;
+
+function TBoleto._abreFormVisualizarArquivoRemessa: Boolean;
+var
+  formulario: TfrmPadrao;
+begin
+  try
+    formulario := TfrmPadrao.Create(Application);
+    formulario.Width := 620;
+    formulario.Height := 500;
+    formulario.Position := poScreenCenter;
+    formulario.Caption := 'Visualizar Arquivo Remessa';
+    frmCadBoletos.pnVisualizarRemessaBoleto.Parent := formulario;
+    formulario.ShowHint := True;
+    formulario.AutoSize := True;
+    formulario.AutoScroll := False;
+
+    result := (formulario.ShowModal = IDOK);
+  finally
+    frmCadBoletos.pnVisualizarRemessaBoleto.Parent := frmCadBoletos.tsRemessaBoleto;
+    formulario.Free;
+    formulario := nil;
+  end;
+end;
+
+function TBoleto._abreFormVisualizarRemessa: Boolean;
+var
+  formulario: TfrmPadrao;
+begin
+  try
+    formulario := TfrmPadrao.Create(Application);
+    formulario.Width := 620;
+    formulario.Height := 500;
+    formulario.Position := poScreenCenter;
+    formulario.Caption := 'Visualizar Remessa';
+    frmCadBoletos.pnRemessaBoleto.Parent := formulario;
+    formulario.ShowHint := True;
+    formulario.AutoSize := True;
+    formulario.AutoScroll := False;
+
+    vRemessa.abreRemessa(dataSet.FieldByName('N_SEQ_BOL').AsInteger, dataSet.FieldByName('COD_COBREBEM').AsInteger);
+
+    result := (formulario.ShowModal = IDOK);
+  finally
+    frmCadBoletos.pnRemessaBoleto.Parent := frmCadBoletos.tsRemessaBoleto;
     formulario.Free;
     formulario := nil;
   end;
@@ -7062,7 +7544,6 @@ begin
         rBOL.vSqlAdicional := tempSql;
     end;
   end;
-
 end;
 
 procedure TBoleto._DesmarcaTodosBoletos;
@@ -7768,7 +8249,8 @@ begin
 
         plugboleto_emitir(
           Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10;print=%s',
-                 [vDadosIni.vBancoHW, vDadosIni.codEmpresa, BoolToStr(pImprimir, True)]), pIds);
+                 [vDadosIni.vBancoHW, vDadosIni.codEmpresa, BoolToStr(pImprimir, True)]),
+          pIds);
 
         if trim(sqlIn) <> '' then
         begin
@@ -11359,13 +11841,15 @@ begin
 
         plugboleto_conta(
           Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), vCodCobrebem);
+                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+          vCodCobrebem);
 
         vDadosIni.logsBoleto(Self.ClassName + '.post - plugboleto_convenio', 'boleto');
 
         plugboleto_convenio(
           Format(';databaseName=%s;empresaid=%s;silent=true;userHW=HW;userLevel=10',
-                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]), vCodCobrebem);
+                [vDadosIni.vBancoHW, vDadosIni.codEmpresa]),
+          vCodCobrebem);
       end;
 
       Refresh;
@@ -11958,6 +12442,12 @@ end;
 function TArqBoleto.abreArquivosBol: Boolean;
 begin
 	Result := montaSelect(' SELECT ARQ_BOLETO.*, ' +
+   ' CASE WHEN (ARQ_BOLETO.TIPO = ''REMESSA'') THEN ' +
+   '	     CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' ' +
+   '				 WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ' +
+   '				 ELSE ''REGISTRO'' ' +
+   '		  END ' +
+   ' END TIPO_REMESSA, ' +
   	' COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO FROM ARQ_BOLETO ' +
   	' LEFT JOIN COBREBEM ON COBREBEM.COD_COBREBEM = ARQ_BOLETO.COD_COBREBEM AND COBREBEM.COD_EMPRESA = ARQ_BOLETO.COD_EMPRESA ' +
     ' WHERE ARQ_BOLETO.COD_EMPRESA = 0 ');
@@ -12028,6 +12518,110 @@ begin
     result := True;
 end;
 
+function TArqBoleto._defineSqlAdicional: boolean;
+var
+  I, erro: Integer;
+  //  vsqlAdicional: string;
+  formatodata: string;
+  tempTipo: string;
+  tempSql: string;
+begin
+  result := true;
+  rArqBol.vSqlAdicional := '';
+  rArqBol.vValor   := Trim(rArqBol.vValor);
+
+  tempSql := '';
+
+  if Trim(rArqBol.vValor) <> '' then
+    for I := 0 to dataSet.FieldCount - 1 do
+      if Dataset.Fields[I].FieldKind = fkData then
+        if ContainsText(dataset.Fields[I].DisplayName, rArqBol.vCampo) then
+        begin
+          rArqBol.vValor := ajustar_consulta_incasesensitive(DataSet.Fields[I], '', rArqBol.vValor);
+          Break;
+        end;
+
+  if (rArqBol.vRemessa) or (rArqBol.vRetorno) then
+  begin
+    if (rArqBol.vRemessa and rArqBol.vRetorno) then
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + '(';
+
+    if rArqBol.vRemessa then
+    begin
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + '(';
+
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' (ARQ_BOLETO.TIPO = ''REMESSA'') ';
+
+      if (rArqBol.vTipoRemessaRegistro) or (rArqBol.vTipoRemessaAlteracao) or (rArqBol.vTipoRemessaBaixa) then
+      begin
+        rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' AND (';
+
+        rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' COALESCE(ARQ_BOLETO.TIPO_REM, 0) IN (';
+
+        if (rArqBol.vTipoRemessaRegistro) then
+          rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + '0,';
+        if (rArqBol.vTipoRemessaAlteracao) then
+          rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + '1,';
+        if (rArqBol.vTipoRemessaBaixa) then
+          rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + '2,';
+        rArqBol.vSqlAdicional := Copy(rArqBol.vSqlAdicional, 1, Length(rArqBol.vSqlAdicional) - 1) + ')';
+
+        rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ')';
+      end;
+
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ')';
+    end;
+
+    if (rArqBol.vRemessa and rArqBol.vRetorno) then
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' or ';
+
+    if rArqBol.vRetorno then
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' (ARQ_BOLETO.TIPO = ''RETORNO'') ';
+
+    if (rArqBol.vRemessa and rArqBol.vRetorno) then
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ')';
+  end;
+
+  if rArqBol.vCampo = 'Tipo Remessa' then
+    tempSql := 'CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ELSE ''REGISTRO'' END ';
+
+  if tempSql  <> '' then
+  begin
+    if rArqBol.vCondicao = 'Igual' then
+      tempTipo := ' = '
+    else if rArqBol.vCondicao = 'Maior' then
+      tempTipo := ' > '
+    else if rArqBol.vCondicao = 'Maior ou Igual' then
+      tempTipo := ' >= '
+    else if rArqBol.vCondicao = 'Menor' then
+      tempTipo := ' < '
+    else if rArqBol.vCondicao = 'Menor ou Igual' then
+      tempTipo := ' <= '
+    else if rArqBol.vCondicao = 'Diferente' then
+      tempTipo := ' <> '
+    else if (rArqBol.vCondicao = 'Esta contido') then
+      tempTipo := ' like '
+    else if (rArqBol.vCondicao = 'Começa') then
+      tempTipo := ' Começa'
+    else
+      tempTipo := '= ';
+
+    if trim(tempTipo) = 'like' then
+      tempSql := tempSql + tempTipo + QuotedStr('%' + rArqBol.vValor + '%')
+    else if trim(tempTipo) = 'Começa' then
+      tempSql := tempSql + ' like ' + QuotedStr(rArqBol.vValor + '%')
+    else
+      tempSql := tempSql + tempTipo + QuotedStr(rArqBol.vValor);
+    rArqBol.vValor := '';
+    rArqBol.vDataIni := '';
+    rArqBol.vDataFim := '';
+    if Trim(rArqBol.vSqlAdicional) <> '' then
+      rArqBol.vSqlAdicional := rArqBol.vSqlAdicional + ' and ' + tempSql
+    else
+      rArqBol.vSqlAdicional := tempSql;
+  end;
+end;
+
 { TBancosHomologados }
 
 function TBancosHomologados.abreBancosHomologados: boolean;
@@ -12039,7 +12633,7 @@ end;
 
 constructor TBancosHomologados.create;
 begin
-	dataSet := TClientDataSet(DtmBoletos.cdsBancosHomologados);
+  dataSet := TClientDataSet(DtmBoletos.cdsBancosHomologados);
   buscas := TIBQuery(DtmBoletos.qrBuscas);
   transacao := TIBTransaction(DtmBoletos.IBTransBoletos);
 end;
@@ -12050,6 +12644,40 @@ constructor TConfEmail.create;
 begin
 	transacao := TIBTransaction(DtmBoletos.IBTransBoletos);
   Buscas := TIBQuery(DtmBoletos.qrConfEmail);
+end;
+
+{ TRemessa }
+
+function TRemessa.abreRemessa(pId: Integer; pIdConvenio: Integer): boolean;
+begin
+  Result := montaSelect(
+    ' SELECT ARQ_BOLETO.*, ' +
+    ' CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' ' +
+    '      WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ' +
+    '      ELSE ''REGISTRO'' ' +
+    ' END TIPO_REMESSA ' +
+    ' from ARQ_BOLETO_BOL ' +
+    ' INNER JOIN ARQ_BOLETO ON ARQ_BOLETO.SEQID = ARQ_BOLETO_BOL.SEQID AND ARQ_BOLETO.COD_EMPRESA = ARQ_BOLETO_BOL.COD_EMPRESA ' +
+    ' where ARQ_BOLETO_BOL.N_SEQ_BOL = ' + IntToStr(pId) +
+    ' AND ARQ_BOLETO_BOL.COD_EMPRESA = ' + vDadosIni.codEmpresa +
+    ' AND ARQ_BOLETO.TIPO = ''REMESSA'' ' +
+    ' UNION ' +
+    ' SELECT ARQ_BOLETO.*, ' +
+    ' CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' ' +
+    '      WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ' +
+    '      ELSE ''REGISTRO'' ' +
+    ' END TIPO_REMESSA FROM BOLETAS ' +
+    ' INNER JOIN ARQ_BOLETO ON ARQ_BOLETO.SEQUENCIA_REMESSA = BOLETAS.COD_SEQ_REMESSA AND ARQ_BOLETO.COD_EMPRESA = BOLETAS.COD_EMPRESA ' +
+    ' WHERE BOLETAS.N_SEQ_BOL = ' + IntToStr(pId) +
+    ' AND BOLETAS.COD_EMPRESA = ' + vDadosIni.codEmpresa +
+    ' AND ARQ_BOLETO.TIPO = ''REMESSA'' ');
+end;
+
+constructor TRemessa.create;
+begin
+  dataSet := TClientDataSet(DtmBoletos.cdsRemessas);
+  buscas := TIBQuery(DtmBoletos.qrBuscas);
+  transacao := TIBTransaction(DtmBoletos.IBTransBoletos);
 end;
 
 end.

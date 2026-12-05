@@ -35,8 +35,15 @@ type
     DBEdit7: TDBEdit;
     Label13: TLabel;
     DBEdit8: TDBEdit;
-    ckbRetorno: TCheckBox;
-    ckbRemessa: TCheckBox;
+    GroupBoxAvancado: TGroupBox;
+    GroupBox5: TGroupBox;
+    ckRetorno: TCheckBox;
+    ckRemessa: TCheckBox;
+    ckTipoRemRegistro: TCheckBox;
+    ckTipoRemAlteracao: TCheckBox;
+    ckTipoRemBaixa: TCheckBox;
+    procedure ckRemessaClick(Sender: TObject);
+    procedure CheckBox3Click(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure DBGrid1KeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
@@ -48,6 +55,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure BitBtn1Click(Sender: TObject);
+    procedure gravaConfiguracoesFormRegistro;
+    procedure leConfiguracoesFormRegistro;
+
   private
     { Private declarations }
   public
@@ -68,7 +78,6 @@ uses
 procedure TfrmArquivosBoleto.BitBtn1Click(Sender: TObject);
 var
   I: Integer;
-  vSqlAdicional: string;
 begin
   try
     Screen.Cursor := crHourGlass;
@@ -76,32 +85,50 @@ begin
     if not vDadosIni.PesqPros('COB012', 'PESQUISAR', '', 'ARQ_BOLETO', '', ArqBoleto.buscas, true) then
      exit;
 
-    vSqlAdicional := '';
-    if (ckbRemessa.Checked <> ckbRetorno.Checked) then
-    begin
-      if ckbRemessa.Checked then
-        vSqlAdicional := ' ARQ_BOLETO.TIPO = ''REMESSA'' '
-      else if ckbRetorno.Checked then
-        vSqlAdicional := ' ARQ_BOLETO.TIPO = ''RETORNO'' ';
-    end;
+     ArqBoleto.rArqBol.vCampo := ComboBox1.Text;
+    ArqBoleto.rArqBol.vCondicao := ComboBox3.Text;
+    ArqBoleto.rArqBol.vValor := trim(MaskEdit3.Text);
+    ArqBoleto.rArqBol.vDataIni := vDadosIni.IfThen(MaskEdit1.Visible, MaskEdit1.Text, '');
+    ArqBoleto.rArqBol.vDataFim := vDadosIni.IfThen(MaskEdit1.Visible, MaskEdit2.Text, '');
+
+    ArqBoleto.rArqBol.vRemessa := ckRemessa.Checked;
+    ArqBoleto.rArqBol.vRetorno := ckRetorno.Checked;
+    ArqBoleto.rArqBol.vTipoRemessaRegistro := (ckRemessa.Checked) and (ckTipoRemRegistro.Checked);
+    ArqBoleto.rArqBol.vTipoRemessaAlteracao := (ckRemessa.Checked) and (ckTipoRemAlteracao.Checked);
+    ArqBoleto.rArqBol.vTipoRemessaBaixa := (ckRemessa.Checked) and (ckTipoRemBaixa.Checked);
+    ArqBoleto._defineSqlAdicional;
 
     inherited;
     if MaskEdit2.Visible then
     begin
       if not ArqBoleto.ConsultaCampos('ARQ_BOLETO', ComboBox1.Text,
         ' ARQ_BOLETO.SEQID', maskedit1.text, maskedit2.text, vDadosIni.codEmpresa, 1,
-        ' ARQ_BOLETO.*, COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO ',
+        ' ARQ_BOLETO.*, ' +
+        ' CASE WHEN (ARQ_BOLETO.TIPO = ''REMESSA'') THEN ' +
+        '	     CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' ' +
+        '				 WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ' +
+        '				 ELSE ''REGISTRO'' ' +
+        '		  END ' +
+        ' END TIPO_REMESSA, ' +
+        ' COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO ',
         ' LEFT JOIN COBREBEM ON ARQ_BOLETO.COD_COBREBEM = COBREBEM.COD_COBREBEM AND ARQ_BOLETO.COD_EMPRESA = COBREBEM.COD_EMP_MULT ',
-        vSqlAdicional) then
+        ArqBoleto.rArqBol.vSqlAdicional) then
            if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
               combobox1.setfocus;
     end
     else
-      if not ArqBoleto.ConsultaCampos('ARQ_BOLETO', MaskEdit3.text, ComboBox1.Text,
-        combobox3.Text, 'ARQ_BOLETO.SEQID', true, vDadosIni.codEmpresa,
-        ' ARQ_BOLETO.*, COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO ',
+      if not ArqBoleto.ConsultaCampos('ARQ_BOLETO', ArqBoleto.rArqBol.vValor, ComboBox1.Text,
+        ComboBox3.Text, 'ARQ_BOLETO.SEQID', true, vDadosIni.codEmpresa,
+        ' ARQ_BOLETO.*, ' +
+        ' CASE WHEN (ARQ_BOLETO.TIPO = ''REMESSA'') THEN ' +
+        '	     CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN ''ALTERACAO'' ' +
+        '				 WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN ''BAIXA'' ' +
+        '				 ELSE ''REGISTRO'' ' +
+        '		  END ' +
+        ' END TIPO_REMESSA, ' +
+        ' COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO ',
         ' LEFT JOIN COBREBEM ON ARQ_BOLETO.COD_COBREBEM = COBREBEM.COD_COBREBEM AND ARQ_BOLETO.COD_EMPRESA = COBREBEM.COD_EMP_MULT ',
-        vSqlAdicional) then
+        ArqBoleto.rArqBol.vSqlAdicional) then
            if (Self.Enabled) and (Self.Visible) and (combobox1.CanFocus) then
               ComboBox1.setfocus;
 
@@ -115,8 +142,7 @@ begin
     if (Self.Enabled) and (Self.Visible) and (DBGrid1.CanFocus) then
       DBGrid1.SetFocus;
   finally
-    _GravaConfiguracoesBoolean(ckbRemessa.Name, ckbRemessa.Checked);	
-    _GravaConfiguracoesBoolean(ckbRetorno.Name, ckbRetorno.Checked);
+    gravaConfiguracoesFormRegistro;
     Screen.Cursor := crDefault;
   end;
 end;
@@ -180,6 +206,32 @@ begin
   TabSheet2.Show;
 end;
 
+procedure TfrmArquivosBoleto.CheckBox3Click(Sender: TObject);
+begin
+  inherited;
+  if CheckBox3.Checked then
+  	GroupBox3.Height := 212
+  else
+  	GroupBox3.Height := 90;
+
+  GroupBoxAvancado.Visible := CheckBox3.Checked;
+
+  ckTipoRemRegistro.Enabled := ckRemessa.Checked;
+  ckTipoRemAlteracao.Enabled := ckRemessa.Checked;
+  ckTipoRemBaixa.Enabled := ckRemessa.Checked;
+
+  if (Self.Enabled) and (Self.Visible) and (GroupBoxAvancado.CanFocus) then
+    GroupBoxAvancado.SetFocus;
+end;
+
+procedure TfrmArquivosBoleto.ckRemessaClick(Sender: TObject);
+begin
+  inherited;
+  ckTipoRemRegistro.Enabled := ckRemessa.Checked;
+  ckTipoRemAlteracao.Enabled := ckRemessa.Checked;
+  ckTipoRemBaixa.Enabled := ckRemessa.Checked;
+end;
+
 procedure TfrmArquivosBoleto.DBGrid1KeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
@@ -192,6 +244,9 @@ procedure TfrmArquivosBoleto.FormClose(Sender: TObject;
   var Action: TCloseAction);
 begin
   inherited;
+
+  gravaConfiguracoesFormRegistro;
+  
   if (ArqBoleto <> nil) then
     ArqBoleto.Cancel;
   ArqBoleto.free;
@@ -217,10 +272,10 @@ procedure TfrmArquivosBoleto.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
   inherited;
-  if (Key = VK_F6) and (ckbRemessa.Enabled) then
-    ckbRemessa.Checked := not ckbRemessa.Checked
-  else if (Key = VK_F7) and (ckbRetorno.Enabled) then
-    ckbRetorno.Checked := not ckbRetorno.Checked
+  if (Key = VK_F6) and (ckRemessa.Enabled) then
+    ckRemessa.Checked := not ckRemessa.Checked
+  else if (Key = VK_F7) and (ckRetorno.Enabled) then
+    ckRetorno.Checked := not ckRetorno.Checked
 end;
 
 procedure TfrmArquivosBoleto.FormShow(Sender: TObject);
@@ -232,10 +287,37 @@ begin
     setTClientDataSet(vDadosIni.dataSetCol, vDadosIni.vNomeUsuario, vDadosIni.transacaoCol);
   end;
 
-  ckbRemessa.Checked := _LerConfiguracoesRegistroBoolean(ckbRemessa.Name);
-  ckbRetorno.Checked := _LerConfiguracoesRegistroBoolean(ckbRetorno.Name);
+  leConfiguracoesFormRegistro;
 
   vDadosIni.fechaStatusProcessamento;
+end;
+
+procedure TfrmArquivosBoleto.gravaConfiguracoesFormRegistro;
+begin
+  if (not SalvarValoresConsultaAvancada.Checked) and (CheckBox3.Checked) then
+    CheckBox3.Checked := false
+  else if (TelaCadastro <= 0) and (SalvarValoresConsultaAvancada.Checked) and (CheckBox3.Checked) then
+  begin
+    _GravaConfiguracoesBoolean(ckRemessa.Name, ckRemessa.Checked);
+    _GravaConfiguracoesBoolean(ckRetorno.Name, ckRetorno.Checked);
+
+    _GravaConfiguracoesBoolean(ckTipoRemRegistro.Name, ckTipoRemRegistro.Checked);
+    _GravaConfiguracoesBoolean(ckTipoRemAlteracao.Name, ckTipoRemAlteracao.Checked);
+    _GravaConfiguracoesBoolean(ckTipoRemBaixa.Name, ckTipoRemBaixa.Checked);
+  end;
+end;
+
+procedure TfrmArquivosBoleto.leConfiguracoesFormRegistro;
+begin
+  if (TelaCadastro <= 0) and (CheckBox3.Checked) then
+  begin
+    ckRemessa.Checked := _LerConfiguracoesRegistroBoolean(ckRemessa.Name);
+    ckRetorno.Checked := _LerConfiguracoesRegistroBoolean(ckRetorno.Name);
+
+    ckTipoRemRegistro.Checked := _LerConfiguracoesRegistroBoolean(ckTipoRemRegistro.Name);
+    ckTipoRemAlteracao.Checked := _LerConfiguracoesRegistroBoolean(ckTipoRemAlteracao.Name);
+    ckTipoRemBaixa.Checked := _LerConfiguracoesRegistroBoolean(ckTipoRemBaixa.Name);
+  end;
 end;
 
 procedure TfrmArquivosBoleto.SpeedButton11Click(Sender: TObject);

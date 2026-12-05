@@ -503,7 +503,7 @@ end;
 procedure TfrmCadMensMob.CheckBox3Click(Sender: TObject);
 begin
   inherited;
-	if CheckBox3.Checked then
+  if CheckBox3.Checked then
   	GroupBox3.Height := 195
   else
   	GroupBox3.Height := 90;
@@ -1010,7 +1010,7 @@ end;
 
 procedure TfrmCadMensMob.gravaConfiguracoesFormRegistro;
 begin
-	if (not SalvarValoresConsultaAvancada.Checked) and (CheckBox3.Checked) then
+  if (not SalvarValoresConsultaAvancada.Checked) and (CheckBox3.Checked) then
     CheckBox3.Checked := false
   else if (TelaCadastro <= 0) and (SalvarValoresConsultaAvancada.Checked) and (CheckBox3.Checked) then
   begin

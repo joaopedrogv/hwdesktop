@@ -372,7 +372,9 @@ uses
   hw_jsondx in '..\..\Ativos\fonte\hw_jsondx.pas',
   UseCaseCadAtribuicaoProf in 'hw.cloud\UseCase\UseCaseCadAtribuicaoProf.pas',
   uAtribuicaoProf in 'hw.cloud\Forms\uAtribuicaoProf.pas' {frmAtribuirProf},
-  UseCaseUpdateMensageriaAtribuirProf in 'hw.cloud\UseCase\UseCaseUpdateMensageriaAtribuirProf.pas';
+  UseCaseUpdateMensageriaAtribuirProf in 'hw.cloud\UseCase\UseCaseUpdateMensageriaAtribuirProf.pas',
+  UseCaseGerarRemessaAlteracao in 'plugboleto\UseCase\UseCaseGerarRemessaAlteracao.pas',
+  UseCaseGerarRemessaBaixa in 'plugboleto\UseCase\UseCaseGerarRemessaBaixa.pas';
 
 {$R *.res}
 

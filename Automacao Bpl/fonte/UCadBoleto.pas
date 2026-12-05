@@ -166,15 +166,8 @@ type
     Panel8: TPanel;
     BitBtn9: TBitBtn;
     BitBtn12: TBitBtn;
-    Label21: TLabel;
-    Edit2: TEdit;
-    Label22: TLabel;
-    Label24: TLabel;
-    DBText1: TDBText;
-    Label25: TLabel;
     SpeedButton21: TSpeedButton;
     ckCarne: TCheckBox;
-    RadioGroup1: TRadioGroup;
     Marcarboletoparaserimpressopelobanco1: TMenuItem;
     Desmarcarboletoparaserimpressopelobanco1: TMenuItem;
     Label23: TLabel;
@@ -420,6 +413,52 @@ type
     lbAssuntoWhatsApp: TLabel;
     EditAssuntoWhatsApp: TEdit;
     FrameCheckListaContato: TFrameCheckListaContato;
+    PageControl4: TPageControl;
+    tsRemessaRegistro: TTabSheet;
+    tsRemessaAlteracao: TTabSheet;
+    GroupBox8: TGroupBox;
+    meAlterarDataVenc: TMaskEdit;
+    EdDiasAdcDataVenc: TEditHw;
+    ckDataVenc: TCheckBox;
+    ckDiasAdcDataVenc: TCheckBox;
+    Label45: TLabel;
+    DBText3: TDBText;
+    RadioGroup1: TRadioGroup;
+    GroupBox11: TGroupBox;
+    Label21: TLabel;
+    Label22: TLabel;
+    Edit2: TEdit;
+    Label25: TLabel;
+    Label24: TLabel;
+    DBText1: TDBText;
+    SpeedButton27: TSpeedButton;
+    tsRemessaBoleto: TTabSheet;
+    pnRemessaBoleto: TPanel;
+    Panel20: TPanel;
+    DBGrid4: TDBGrid;
+    BitBtn19: TBitBtn;
+    BitBtn18: TBitBtn;
+    pnVisualizarRemessaBoleto: TPanel;
+    Panel21: TPanel;
+    BitBtn20: TBitBtn;
+    BitBtn21: TBitBtn;
+    DBMemo5: TDBMemo;
+    tsRemessaBaixa: TTabSheet;
+    GroupBox12: TGroupBox;
+    Label46: TLabel;
+    DBText4: TDBText;
+    Label47: TLabel;
+    procedure BitBtn21Click(Sender: TObject);
+    procedure BitBtn18Click(Sender: TObject);
+    procedure BitBtn20Click(Sender: TObject);
+    procedure SpeedButton27Click(Sender: TObject);
+    procedure BitBtn19Click(Sender: TObject);
+    procedure meAlterarDataVencExit(Sender: TObject);
+    procedure meAlterarDataVencKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure meAlterarDataVencEnter(Sender: TObject);
+    procedure ckDiasAdcDataVencClick(Sender: TObject);
+    procedure ckDataVencClick(Sender: TObject);
     procedure ckConfEmailWhatsAppAssuntoClick(Sender: TObject);
     procedure ckEnviarWhatsAppClick(Sender: TObject);
     procedure ckEnviarEmailClick(Sender: TObject);
@@ -677,8 +716,64 @@ end;
 procedure TfrmCadBoletos.BitBtn12Click(Sender: TObject);
 begin
   inherited;
-  ObBoleto.vTipoImpressao := Trim(Edit2.Text);
-  ObBoleto.vIndicadorImpressao := RadioGroup1.ItemIndex;
+  if PageControl4.ActivePage = tsRemessaRegistro then
+  begin
+    ObBoleto.vTipoImpressao := Trim(Edit2.Text);
+    ObBoleto.vIndicadorImpressao := RadioGroup1.ItemIndex;
+  end
+  else if PageControl4.ActivePage = tsRemessaAlteracao then
+  begin
+    if (not ckDataVenc.Checked) and (not ckDiasAdcDataVenc.Checked) then
+    begin
+      Application.MessageBox('Favor selecionar uma opção (Informar data / Informar dias adicionais de vencimento com base no dia atual).', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+      if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+        meAlterarDataVenc.SetFocus;
+      Exit;
+    end;
+
+    if ckDataVenc.Checked then
+    begin
+      if (trim(meAlterarDataVenc.Text) = '') or (meAlterarDataVenc.Text = '  /  /    ') then
+      begin
+        Application.MessageBox('Data de vencimento não informada.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+          meAlterarDataVenc.SetFocus;
+        Exit;
+      end;
+
+      if (trim(meAlterarDataVenc.Text) <> '') and (meAlterarDataVenc.Text <> '  /  /    ') then
+      begin
+        try
+          StrToDate(meAlterarDataVenc.Text);
+        except
+          Application.MessageBox('Data de vencimento incorreta.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+          if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+            meAlterarDataVenc.SetFocus;
+          Exit;
+        end;
+
+        if vDadosIni.getDataBanco(ObBoleto.buscas) > StrToDate(meAlterarDataVenc.Text) then
+        begin
+          Application.MessageBox('Data de vencimento menor que a data atual.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+          if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+            meAlterarDataVenc.SetFocus;
+          Exit;
+        end;
+      end;
+    end;
+
+    if ckDiasAdcDataVenc.Checked then
+    begin
+      if EdDiasAdcDataVenc.AsValue <= 0 then
+      begin
+        Application.MessageBox('Dias adicionais de vencimento com base no dia atual não informada.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+        if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+          meAlterarDataVenc.SetFocus;
+        Exit;
+      end;
+    end;
+  end;
+
   TForm(pnRemessa.Parent).ModalResult := IDOK;
 end;
 
@@ -937,6 +1032,21 @@ begin
 	TForm(pnTelefoneAvulso.Parent).ModalResult := IDCANCEL;
 end;
 
+procedure TfrmCadBoletos.BitBtn18Click(Sender: TObject);
+begin
+  inherited;
+  if ObBoleto.vRemessa.dataSet.IsEmpty then
+    Exit;
+
+  ObBoleto._abreFormVisualizarArquivoRemessa;
+end;
+
+procedure TfrmCadBoletos.BitBtn19Click(Sender: TObject);
+begin
+  inherited;
+  TForm(pnRemessaBoleto.Parent).ModalResult := IDCANCEL;
+end;
+
 procedure TfrmCadBoletos.BitBtn1Click(Sender: TObject);
 var
   i: integer;
@@ -964,7 +1074,6 @@ begin
       ObBoleto.rBOL.vPorDataAd := MaskEdit9.Visible;
       ObBoleto.rBOL.vAdicional := CheckBox1.Checked;
       ObBoleto._defineSqlAdicional;
-
 
       if (MaskEdit2.Visible)
       	and (trim(ObBoleto.rBOL.vDataIni) <> '')
@@ -1111,6 +1220,59 @@ begin
     ObBoleto.ultimasql := ObBoleto.dataSet.CommandText;
     gravaConfiguracoesFormRegistro;
     Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure TfrmCadBoletos.BitBtn20Click(Sender: TObject);
+begin
+  inherited;
+  TForm(pnVisualizarRemessaBoleto.Parent).ModalResult := IDCANCEL;
+end;
+
+procedure TfrmCadBoletos.BitBtn21Click(Sender: TObject);
+var
+	txt: textfile;
+  saveDialog: TSaveDialog;
+begin
+	if not vDadosIni.PesqPros('COB013', 'EXPORTAR', '',
+  	'ARQ_BOLETO', ObBoleto.vRemessa.dataSet.FieldByName('COD_COBREBEM').asString, ObBoleto.vRemessa.buscas, true) then
+	  	exit;
+
+	//Salvar arquivo no computador
+  if trim(ObBoleto.vRemessa.dataSet.FieldByName('DOC').asString) <> '' then
+  begin
+  	if Application.MessageBox('Deseja exportar arquivo para o seu computador?',
+      'Atenção', MB_YESNO + MB_ICONQUESTION + MB_DEFBUTTON2) <> idyes then
+      	exit;
+    try
+      saveDialog := TSaveDialog.Create(nil);
+      saveDialog.FileName := ExtractFileName(trim(ObBoleto.vRemessa.dataSet.FieldByName('DESCRICAO_ARQ').asString));
+//      saveDialog.DefaultExt := ExtractFileExt(vARQUIVOLICENCA);
+      saveDialog.Filter := ExtractFileExt(trim(ObBoleto.vRemessa.dataSet.FieldByName('DESCRICAO_ARQ').asString));
+
+      if not saveDialog.Execute then
+        exit;
+
+      if (FileExists(PChar(saveDialog.FileName))) then
+        DeleteFile(PChar(saveDialog.FileName));
+
+      try
+        AssignFile(txt,
+        	saveDialog.FileName);
+        Rewrite(txt,
+        	saveDialog.FileName);
+				Append(txt);
+        Write(txt, trim(ObBoleto.vRemessa.dataSet.FieldByName('DOC').asString));
+
+      	vDadosIni.GravaAuditoria('COB013', 'EXPORTAR', 'SUCESSO - ' + ExtractFileName(trim(ObBoleto.vRemessa.dataSet.FieldByName('DESCRICAO_ARQ').asString)),
+        	'ARQ_BOLETO', ObBoleto.vRemessa.dataSet.FieldByName('COD_COBREBEM').asString, ObBoleto.vRemessa.buscas);
+      finally
+        CloseFile(txt);
+      end;
+    finally
+      if Assigned(saveDialog) then
+      	saveDialog.Free;
+    end;
   end;
 end;
 
@@ -1656,6 +1818,34 @@ procedure TfrmCadBoletos.ckConfEmailWhatsAppAssuntoClick(Sender: TObject);
 begin
   inherited;
 	ckUnicoEmailWhatsApp.Enabled := not ckConfEmailWhatsAppAssunto.Checked;
+end;
+
+procedure TfrmCadBoletos.ckDataVencClick(Sender: TObject);
+begin
+  inherited;
+  if not ckDataVenc.Enabled then
+    Exit;
+
+  meAlterarDataVenc.Enabled := ckDataVenc.Checked;
+
+  ckDiasAdcDataVenc.Checked := not ckDataVenc.Checked;
+
+  if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+  	 meAlterarDataVenc.SetFocus;
+end;
+
+procedure TfrmCadBoletos.ckDiasAdcDataVencClick(Sender: TObject);
+begin
+  inherited;
+  if not ckDiasAdcDataVenc.Enabled then
+    Exit;
+
+  EdDiasAdcDataVenc.Enabled := ckDiasAdcDataVenc.Checked;
+  
+  ckDataVenc.Checked := not ckDiasAdcDataVenc.Checked;
+
+  if (Self.Enabled) and (Self.Visible) and (EdDiasAdcDataVenc.CanFocus) then
+  	 EdDiasAdcDataVenc.SetFocus;
 end;
 
 procedure TfrmCadBoletos.ckImprimirBoletoClick(Sender: TObject);
@@ -2410,6 +2600,7 @@ begin
   TabSheet_Recibos.TabVisible := false;
   tsRemessa.TabVisible := false;
   TabSheet_EnvBol.TabVisible := false;
+  tsRemessaBoleto.TabVisible := false;
   ts_outros.TabVisible := False;
   
   if (vCriou = 0) then
@@ -3648,6 +3839,15 @@ begin
 
 end;
 
+procedure TfrmCadBoletos.SpeedButton27Click(Sender: TObject);
+begin
+  inherited;
+  if ObBoleto.dataSet.IsEmpty then
+    Exit;
+
+  ObBoleto._abreFormVisualizarRemessa;
+end;
+
 procedure TfrmCadBoletos.SpeedButtonAdcWhatsAppClick(Sender: TObject);
 begin
   inherited;
@@ -3799,7 +3999,6 @@ begin
 
       if ObBoleto.GerarArquivoRemessa and obboleto.vVerificarComitar then
       begin
-
         if not ObBoleto._CommitTransaction('BOL013', 'BOLETAS', '', 'INSERIR') then
         begin
           if (ObBoleto <> nil) then
@@ -3830,8 +4029,7 @@ begin
     ObBoleto.dataSet.Refresh;
     vDadosIni.fechaStatusProcessamento;
     DBGrid1.SelectedIndex := 2;
-  end;
-
+  end; 
 end;
 
 procedure TfrmCadBoletos.SpeedButton9Click(Sender: TObject);
@@ -4016,6 +4214,51 @@ begin
   end;
 
   Qrlabel95.caption := Copy(vDadosIni.vEmp.vnomeEmpresa, 1, 43);
+end;
+
+procedure TfrmCadBoletos.meAlterarDataVencEnter(Sender: TObject);
+begin
+  inherited;
+  mostrarHintEmBalao(meAlterarDataVenc.Handle, PChar('Data de vencimento' + #13 +
+    'Pressione "ESC" para limpar o conteúdo'), 'Atenção', TTI_INFO);
+end;
+
+procedure TfrmCadBoletos.meAlterarDataVencExit(Sender: TObject);
+begin
+  inherited;
+  if (ActiveControl = BitBtn9) then
+    Exit;
+
+//  if (trim(meAlterarDataVenc.Text) = '') or (meAlterarDataVenc.Text = '  /  /    ') then
+//  begin
+//    Application.MessageBox('Data de vencimento não informada.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+//    if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+//      meAlterarDataVenc.SetFocus;
+//    Exit;
+//  end;
+
+  if (trim(meAlterarDataVenc.Text) <> '') and (meAlterarDataVenc.Text <> '  /  /    ') then
+  begin
+    try
+      StrToDate(meAlterarDataVenc.Text);
+    except
+      Application.MessageBox('Data de vencimento incorreta.', 'Atenção', MB_ICONINFORMATION + MB_OK + MB_DEFBUTTON1);
+      if (Self.Enabled) and (Self.Visible) and (meAlterarDataVenc.CanFocus) then
+        meAlterarDataVenc.SetFocus;
+      Exit;
+    end;
+  end;
+end;
+
+procedure TfrmCadBoletos.meAlterarDataVencKeyDown(Sender: TObject;
+  var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if Key = VK_ESCAPE then
+  begin
+    TMaskEdit(Sender).Text := '99/99/9999';
+    TMaskEdit(Sender).Clear;
+  end;
 end;
 
 initialization

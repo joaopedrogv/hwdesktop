@@ -445,7 +445,7 @@ uses uCadConfigWS, uDadosIni, uPadrao, uVisualizarWS, uCadConfigAPI, hw_utils, S
   uTipoContatoOrigem, uTipoContatoOrigemPlataforma, uModeloCartasOrigem,
   uTipoTarefaOrigem, uTipoTarefa;
 
-procedure plugboleto_cedente(paramsList: WideString); stdcall; external 'hw.utils.dx.dll';
+function plugboleto_cedente(paramsList: WideString): Boolean; stdcall; external 'hw.utils.dx.dll';
 procedure suzuki_autenticacao(paramsList: WideString); stdcall; external 'hw.utils.dx.dll';
 function _strImagetoBase64(FileName: WideString): WideString; stdcall; external 'MD5XE3.dll';
 

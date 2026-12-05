@@ -22,27 +22,28 @@ uses
   ApiPlugBoleto,
   PlugBoletoModels,
   hw_utils,
-  EncdDecd, config_sistema_class;
+  EncdDecd,
+  config_sistema_class;
 
 { TUseCaseGerarRemessa }
 
 function TUseCaseGerarRemessa.retornaSeqRemessa(pNomeArquivo: string): Integer;
 begin
   var vNomeArquivo := pNomeArquivo.Trim();
+  Result := 0;
+  while (Pos('_', vNomeArquivo) > 0) do
+  begin
+    vNomeArquivo := Copy(vNomeArquivo, Pos('_', vNomeArquivo) + 1, Length(vNomeArquivo) - Pos('_', vNomeArquivo));
+  end;
+
+  if vNomeArquivo.Trim() <> '' then
+    vNomeArquivo := Copy(vNomeArquivo, 1, Pos('.', vNomeArquivo) - 1);
+
+  try
+    Result := StrToInt(vNomeArquivo);
+  except
     Result := 0;
-    while (Pos('_', vNomeArquivo) > 0) do
-    begin
-      vNomeArquivo := Copy(vNomeArquivo, Pos('_', vNomeArquivo) + 1, Length(vNomeArquivo) - Pos('_', vNomeArquivo));
-    end;
-
-    if vNomeArquivo.Trim() <> '' then
-      vNomeArquivo := Copy(vNomeArquivo, 1, Pos('.', vNomeArquivo) - 1);
-
-    try
-      Result := StrToInt(vNomeArquivo);
-    except
-      Result := 0;
-    end;
+  end;
 end;
 
 function TUseCaseGerarRemessa.Run(ids: array of Integer; diretorio: string): Boolean;

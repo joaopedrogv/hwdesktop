@@ -23,6 +23,10 @@ type
     function PostBoleto(payload: TArray<TBoleto>): TPostBoletoResponse;
     function DownloadlPDFBoleto(links: TArray<string>): TArray<string>;
     function PostRemessa(pIdIntegracao: TArray<string>): TPostRemessaResponse;
+    function GetRemessaAlteracao(payload: string): TGetRemessaAlteracaoResponse;
+    function GetRemessaBaixa(payload: string): TGetRemessaBaixaResponse;
+    function PostRemessaAlteracao(payload: TGerarRemessaAlteracao): TPostRemessaAlteracaoResponse;
+    function PostRemessaBaixa(pIdIntegracao: TArray<string>): TPostRemessaBaixaResponse;
     function PostDescartar(pIdIntegracao: TArray<string>): TPostDescartarResponse;
     function GetRetorno(pIdIntegracao: string): TGetRetornoResponse;
     function PostRetorno(payload: string): TPostUploadRetornoResponse;
@@ -50,6 +54,7 @@ uses
   System.Net.HttpClientComponent,
   hw_utils,
   HW.Json,
+  REST.Json,
   hw_win_utils,
   SHFolder;
 
@@ -289,6 +294,130 @@ begin
     end;
   finally
     logsBoleto(Self.ClassName + '.GetConvenio - end', 'boleto');
+  end;
+end;
+
+function TApiPlugBoleto.GetRemessaAlteracao(
+  payload: string): TGetRemessaAlteracaoResponse;
+begin
+  try
+    Result := nil;
+
+    logsBoleto(Self.ClassName + '.GetRemessaAlteracao - begin (' + payload + ')', 'boleto');
+
+    with Get(TReq.New('boletos/altera/lote/' + payload, [], [])) do
+    begin
+      logsBoleto(Self.ClassName + '.GetRemessaAlteracao - Response ' + data, 'boleto');
+
+      if isSuccess then
+        Result := TJsonHw.ToObject< TGetRemessaAlteracaoResponse >(data)
+      else if code = 401 then
+      begin
+        var response401 := TJsonHw.ToObject< TResponse401 >(data);
+        if Assigned(response401) then
+          raise Exception.Create(response401.ErrosToString)
+        else
+          raise Exception.Create(ERRO_DEFAULT);
+      end;
+    end;
+  finally
+    logsBoleto(Self.ClassName + '.GetRemessaAlteracao - end', 'boleto');
+  end;
+end;
+
+function TApiPlugBoleto.GetRemessaBaixa(
+  payload: string): TGetRemessaBaixaResponse;
+begin
+  try
+    Result := nil;
+
+    logsBoleto(Self.ClassName + '.GetRemessaBaixa - begin (' + payload + ')', 'boleto');
+
+    with Get(TReq.New('boletos/baixa/lote/' + payload, [], [])) do
+    begin
+      logsBoleto(Self.ClassName + '.GetRemessaBaixa - Response ' + data, 'boleto');
+
+      if isSuccess then
+        Result := TJsonHw.ToObject< TGetRemessaBaixaResponse >(data)
+      else if code = 401 then
+      begin
+        var response401 := TJsonHw.ToObject< TResponse401 >(data);
+        if Assigned(response401) then
+          raise Exception.Create(response401.ErrosToString)
+        else
+          raise Exception.Create(ERRO_DEFAULT);
+      end;
+    end;
+  finally
+    logsBoleto(Self.ClassName + '.GetRemessaBaixa - end', 'boleto');
+  end;
+end;
+
+function TApiPlugBoleto.PostRemessaAlteracao(
+  payload: TGerarRemessaAlteracao): TPostRemessaAlteracaoResponse;
+var
+  temp: string;
+  I: Integer;
+begin
+  try
+    Result := nil;
+
+    temp := '';
+    for I := 0 to Length(payload.Boletos) - 1 do
+      if trim(payload.Boletos[I].IdIntegracao) <> ''  then
+        temp := temp + IfThen(trim(temp) = '', '', ',') + payload.Boletos[I].IdIntegracao;
+
+    logsBoleto(Self.ClassName + '.PostRemessaAlteracao - Request' + TJsonHw.ToJsonString(payload), 'boleto');
+
+    Result := TPostRemessaAlteracaoResponse.Create;
+    with Call(TReq.New('boletos/altera/lote', '', TJsonHw.ToJsonString(payload)), ReqMethod.rmPost) do
+    begin
+      logsBoleto(Self.ClassName + '.PostRemessaAlteracao - Response ' + data, 'boleto');
+
+      if isSuccess then
+        Result.sucesso := TPostRemessaAlteracaoResponseSucesso.ToObject(data)
+      else
+      begin
+        LogApp.Error(Self.ClassName + '.PostRemessaAlteracao Code: %d Data: %s', [code, data]);
+        Result.erro := TPostRemessaAlteracaoResponseErro.ToObject(data);
+      end;
+    end;
+  finally
+    logsBoleto(Self.ClassName + '.PostRemessaAlteracao - end', 'boleto');
+  end;
+end;
+
+function TApiPlugBoleto.PostRemessaBaixa(
+  pIdIntegracao: TArray<string>): TPostRemessaBaixaResponse;
+var
+  temp: string;
+  I: Integer;
+begin
+  try
+    Result := nil;
+
+    temp := '';
+    for I := 0 to Length(pIdIntegracao) - 1 do
+      if trim(pIdIntegracao[I]) <> '' then
+        temp := temp + IfThen(trim(temp) = '', '', ',') + pIdIntegracao[I];
+
+    logsBoleto(Self.ClassName + '.PostRemessaBaixa - begin (' + temp + ')', 'boleto');
+
+    Result := TPostRemessaBaixaResponse.Create;
+    with Call(TReq.New('boletos/baixa/lote', [], TJsonHw.ToString(pIdIntegracao, True)), ReqMethod.rmPost) do
+    begin
+      logsBoleto(Self.ClassName + '.PostRemessaBaixa - Response ' + data, 'boleto');
+
+      if isSuccess then
+        Result.sucesso := TPostRemessaBaixaResponseSucesso.ToObject(data)
+      else
+      begin
+        LogApp.Error(Self.ClassName + '.PostRemessaBaixa Code: %d Data: %s', [code, data]);
+        Result.erro := TPostRemessaBaixaResponseErro.ToObject(data);
+      end;
+    end;
+  finally
+    logsBoleto(Self.ClassName + '.PostRemessaBaixa - end', 'boleto');
   end;
 end;
 

@@ -34,7 +34,9 @@ uses
   ApiPlugBoleto,
   PlugBoletoModels,
   hw_utils,
-  EncdDecd, hw_boleto_utils, hw_win_utils;
+  EncdDecd,
+  hw_boleto_utils,
+  hw_win_utils;
 
 { TUseCaseImprimirBoleto }
 

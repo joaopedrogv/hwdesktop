@@ -24,6 +24,10 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
               object tsCadastro: TTabSheet
                 Caption = 'tsCadastro'
                 ImageIndex = 1
+                ExplicitLeft = 0
+                ExplicitTop = 0
+                ExplicitWidth = 0
+                ExplicitHeight = 0
                 object GroupBox4: TGroupBox
                   Left = 0
                   Top = 0
@@ -350,6 +354,12 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
           ExplicitWidth = 783
           ExplicitHeight = 510
           inherited GroupBox3: TGroupBox
+            Height = 212
+            ExplicitHeight = 212
+            inherited imgInformation: TImage
+              Height = 195
+              ExplicitHeight = 195
+            end
             inherited BitBtn1: TBitBtn
               Hint = 'Clique para pesquisar - [COB012]'
             end
@@ -359,8 +369,6 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
             inherited CheckBox3: TCheckBox
               Left = 470
               Top = 47
-              Enabled = False
-              Visible = False
               ExplicitLeft = 470
               ExplicitTop = 47
             end
@@ -372,33 +380,77 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
               ExplicitLeft = 565
               ExplicitTop = 47
             end
-            object ckbRetorno: TCheckBox
-              Left = 368
-              Top = 48
-              Width = 88
-              Height = 17
-              Hint = 'Retorno'
-              Caption = 'Retorno [ F7 ]'
-              ParentShowHint = False
-              ShowHint = True
+            object GroupBoxAvancado: TGroupBox
+              Left = 3
+              Top = 69
+              Width = 172
+              Height = 141
+              Caption = 'Op'#231#245'es Avan'#231'adas'
               TabOrder = 11
-            end
-            object ckbRemessa: TCheckBox
-              Left = 257
-              Top = 48
-              Width = 111
-              Height = 17
-              Hint = 'Remessa'
-              Caption = 'Remessa [ F6 ]'
-              Checked = True
-              ParentShowHint = False
-              ShowHint = True
-              State = cbChecked
-              TabOrder = 12
+              Visible = False
+              object GroupBox5: TGroupBox
+                Left = 2
+                Top = 15
+                Width = 168
+                Height = 124
+                Align = alLeft
+                Caption = 'Tipo'
+                TabOrder = 0
+                object ckRetorno: TCheckBox
+                  Left = 7
+                  Top = 96
+                  Width = 75
+                  Height = 17
+                  Caption = 'Retorno'
+                  TabOrder = 0
+                end
+                object ckRemessa: TCheckBox
+                  Left = 7
+                  Top = 17
+                  Width = 75
+                  Height = 17
+                  Caption = 'Remessa'
+                  TabOrder = 1
+                  OnClick = ckRemessaClick
+                end
+                object ckTipoRemRegistro: TCheckBox
+                  Left = 16
+                  Top = 35
+                  Width = 107
+                  Height = 17
+                  Caption = 'Registro'
+                  TabOrder = 2
+                end
+                object ckTipoRemAlteracao: TCheckBox
+                  Left = 16
+                  Top = 54
+                  Width = 130
+                  Height = 17
+                  Caption = 'Altera'#231#227'o'
+                  TabOrder = 3
+                end
+                object ckTipoRemBaixa: TCheckBox
+                  Left = 16
+                  Top = 72
+                  Width = 114
+                  Height = 17
+                  Caption = 'Baixa'
+                  TabOrder = 4
+                end
+              end
             end
           end
           inherited Panel1: TPanel
+            Top = 212
+            Height = 298
+            ExplicitTop = 212
+            ExplicitHeight = 298
+            inherited Splitter1: TSplitter
+              Height = 237
+              ExplicitHeight = 237
+            end
             inherited DBGrid1: TDBGrid
+              Height = 237
               OnKeyDown = DBGrid1KeyDown
             end
             inherited Panel2: TPanel
@@ -527,6 +579,14 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
                 Visible = False
               end
             end
+            inherited GroupBox2: TGroupBox
+              Height = 237
+              ExplicitHeight = 237
+              inherited ScrollBox2: TScrollBox
+                Height = 220
+                ExplicitHeight = 220
+              end
+            end
           end
         end
         inherited tsMemo: TTabSheet
@@ -536,12 +596,6 @@ inherited frmArquivosBoleto: TfrmArquivosBoleto
           ExplicitHeight = 510
         end
       end
-    end
-  end
-  inherited pnStatusProcessamento: TPanel
-    inherited lbTextoProcessamento: TLabel
-      Width = 477
-      Height = 21
     end
   end
 end

@@ -306,6 +306,50 @@ type
     class function ToObject(json: string): TPostRemessaResponseSucesso;
   end;
 
+  TPostRemessaAlteracaoResponseDados = class(TPersistent)
+  private
+    Fsituacao: string;
+    Fprotocolo: string;
+  published
+    property situacao: string read Fsituacao write Fsituacao;
+    property protocolo: string read Fprotocolo write Fprotocolo;
+  end;
+
+  TPostRemessaBaixaResponseDados = class(TPersistent)
+  private
+    Fsituacao: string;
+    Fprotocolo: string;
+  published
+    property situacao: string read Fsituacao write Fsituacao;
+    property protocolo: string read Fprotocolo write Fprotocolo;
+  end;
+
+  TPostRemessaAlteracaoResponseSucesso = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TPostRemessaAlteracaoResponseDados;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TPostRemessaAlteracaoResponseDados read F_dados write F_dados;
+
+    class function ToObject(json: string): TPostRemessaAlteracaoResponseSucesso;
+  end;
+
+  TPostRemessaBaixaResponseSucesso = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TPostRemessaBaixaResponseDados;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TPostRemessaBaixaResponseDados read F_dados write F_dados;
+
+    class function ToObject(json: string): TPostRemessaBaixaResponseSucesso;
+  end;
+
   TPostUploadRetornoResponseSucesso = class(TPersistent)
   private
     F_status: string;
@@ -404,6 +448,24 @@ type
     property _falha: TArray<TPostRemessaResponseErroFalha> read F_falha write F_falha;
   end;
 
+  TPostRemessaAlteracaoResponseErroDados = class(TPersistent)
+  private
+    F_campo: string;
+    F_erro: string;
+  published
+    property _campo: string read F_campo write F_campo;
+    property _erro: string read F_erro write F_erro;
+  end;
+
+  TPostRemessaBaixaResponseErroDados = class(TPersistent)
+  private
+    F_campo: string;
+    F_erro: string;
+  published
+    property _campo: string read F_campo write F_campo;
+    property _erro: string read F_erro write F_erro;
+  end;
+
   TPostDescartarResponseErroDados = class(TPersistent)
   private
     F_falha: TArray<TPostDescartarResponseErroFalha>;
@@ -492,6 +554,32 @@ type
     function ErrosToString: string;
   end;
 
+  TPostRemessaAlteracaoResponseErro = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TPostRemessaAlteracaoResponseErroDados;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TPostRemessaAlteracaoResponseErroDados read F_dados write F_dados;
+
+    class function ToObject(json: string): TPostRemessaAlteracaoResponseErro;
+  end;
+
+  TPostRemessaBaixaResponseErro = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TPostRemessaBaixaResponseErroDados;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TPostRemessaBaixaResponseErroDados read F_dados write F_dados;
+
+    class function ToObject(json: string): TPostRemessaBaixaResponseErro;
+  end;
+
   TPostDescartarResponseErro = class(TPersistent)
   private
     F_status: string;
@@ -560,6 +648,140 @@ type
   published
     property sucesso: TPostRemessaResponseSucesso read Fsucesso write Fsucesso;
     property erro: TPostRemessaResponseErro read Ferro write Ferro;
+  end;
+
+  TTituloRemessaAlteracao = class
+  private
+    Fcampo: string;
+    Fvalor: string;
+    Fidintegracao: string;
+  public
+    property campo: string read Fcampo write Fcampo;
+    property valor: string read Fvalor write Fvalor;
+    property idintegracao: string read Fidintegracao write Fidintegracao;
+  end;
+
+  TTituloRemessaBaixa = class
+  private
+    Fcampo: string;
+    Fvalor: string;
+    Fidintegracao: string;
+  public
+    property campo: string read Fcampo write Fcampo;
+    property valor: string read Fvalor write Fvalor;
+    property idintegracao: string read Fidintegracao write Fidintegracao;
+  end;
+
+  TSucessoItemRemessaAlteracao = class
+  private
+    Fnumero: Integer;
+    Farquivo: string;
+    Fremessa: string;
+    Ftitulos: TArray<TTituloRemessaAlteracao>;
+    Fmensagem: string;
+    Fsituacao: string;
+    FuniqueId: string;
+    FCedenteContaNumero: string;
+    FCedenteConvenioNumero: string;
+    FtransmissaoAutomatica: Boolean;
+    FCedenteContaCodigoBanco: string;
+  public
+    property numero: Integer read Fnumero write Fnumero;
+    property arquivo: string read Farquivo write Farquivo;
+    property remessa: string read Fremessa write Fremessa;
+    property titulos: TArray<TTituloRemessaAlteracao> read Ftitulos write Ftitulos;
+    property mensagem: string read Fmensagem write Fmensagem;
+    property situacao: string read Fsituacao write Fsituacao;
+    property uniqueId: string read FuniqueId write FuniqueId;
+    property CedenteContaNumero: string read FCedenteContaNumero write FCedenteContaNumero;
+    property CedenteConvenioNumero: string read FCedenteConvenioNumero write FCedenteConvenioNumero;
+    property transmissaoAutomatica: Boolean read FtransmissaoAutomatica write FtransmissaoAutomatica;
+    property CedenteContaCodigoBanco: string read FCedenteContaCodigoBanco write FCedenteContaCodigoBanco;
+  end;
+
+  TSucessoItemRemessaBaixa = class
+  private
+    Fnumero: Integer;
+    Farquivo: string;
+    Fremessa: string;
+    Ftitulos: TArray<TTituloRemessaBaixa>;
+    Fmensagem: string;
+    Fsituacao: string;
+    FuniqueId: string;
+    FCedenteContaNumero: string;
+    FCedenteConvenioNumero: string;
+    FtransmissaoAutomatica: Boolean;
+    FCedenteContaCodigoBanco: string;
+  public
+    property numero: Integer read Fnumero write Fnumero;
+    property arquivo: string read Farquivo write Farquivo;
+    property remessa: string read Fremessa write Fremessa;
+    property titulos: TArray<TTituloRemessaBaixa> read Ftitulos write Ftitulos;
+    property mensagem: string read Fmensagem write Fmensagem;
+    property situacao: string read Fsituacao write Fsituacao;
+    property uniqueId: string read FuniqueId write FuniqueId;
+    property CedenteContaNumero: string read FCedenteContaNumero write FCedenteContaNumero;
+    property CedenteConvenioNumero: string read FCedenteConvenioNumero write FCedenteConvenioNumero;
+    property transmissaoAutomatica: Boolean read FtransmissaoAutomatica write FtransmissaoAutomatica;
+    property CedenteContaCodigoBanco: string read FCedenteContaCodigoBanco write FCedenteContaCodigoBanco;
+  end;
+
+  TDadosGetRemessaAlteracaoResponse = class
+  private
+    F_sucesso : TArray<TSucessoItemRemessaAlteracao>;
+    F_falha   : TArray<string>;
+  public
+    property _sucesso: TArray<TSucessoItemRemessaAlteracao> read F_sucesso write F_sucesso;
+    property _falha: TArray<string> read F_falha write F_falha;
+  end;
+
+  TDadosGetRemessaBaixaResponse = class
+  private
+    F_sucesso : TArray<TSucessoItemRemessaBaixa>;
+    F_falha   : TArray<string>;
+  public
+    property _sucesso: TArray<TSucessoItemRemessaBaixa> read F_sucesso write F_sucesso;
+    property _falha: TArray<string> read F_falha write F_falha;
+  end;
+
+  TGetRemessaAlteracaoResponse = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TDadosGetRemessaAlteracaoResponse;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TDadosGetRemessaAlteracaoResponse read F_dados write F_dados;
+  end;
+
+  TGetRemessaBaixaResponse = class(TPersistent)
+  private
+    F_status: string;
+    F_mensagem: string;
+    F_dados: TDadosGetRemessaBaixaResponse;
+  published
+    property _status: string read F_status write F_status;
+    property _mensagem: string read F_mensagem write F_mensagem;
+    property _dados: TDadosGetRemessaBaixaResponse read F_dados write F_dados;
+  end;
+
+  TPostRemessaAlteracaoResponse = class(TPersistent)
+  private
+    Fsucesso: TPostRemessaAlteracaoResponseSucesso;
+    Ferro: TPostRemessaAlteracaoResponseErro;
+  published
+    property sucesso: TPostRemessaAlteracaoResponseSucesso read Fsucesso write Fsucesso;
+    property erro: TPostRemessaAlteracaoResponseErro read Ferro write Ferro;
+  end;
+
+  TPostRemessaBaixaResponse = class(TPersistent)
+  private
+    Fsucesso: TPostRemessaBaixaResponseSucesso;
+    Ferro: TPostRemessaBaixaResponseErro;
+  published
+    property sucesso: TPostRemessaBaixaResponseSucesso read Fsucesso write Fsucesso;
+    property erro: TPostRemessaBaixaResponseErro read Ferro write Ferro;
   end;
 
   TPostDescartarResponse = class(TPersistent)
@@ -1444,6 +1666,50 @@ begin
   finally
     lErros.Free;
   end;
+end;
+
+{ TPostRemessaAlteracaoResponseSucesso }
+
+class function TPostRemessaAlteracaoResponseSucesso.ToObject(
+  json: string): TPostRemessaAlteracaoResponseSucesso;
+var
+  jsonObj: TJSONObject;
+begin
+  jsonObj := TJsonHw.ObjectToJsonObject<TPostRemessaAlteracaoResponseSucesso>(json);
+  Result := TJsonHw.ToObject<TPostRemessaAlteracaoResponseSucesso>(json);
+end;
+
+{ TPostRemessaAlteracaoResponseErro }
+
+class function TPostRemessaAlteracaoResponseErro.ToObject(
+  json: string): TPostRemessaAlteracaoResponseErro;
+var
+  jsonObj: TJSONObject;
+begin
+  jsonObj := TJsonHw.ObjectToJsonObject<TPostRemessaAlteracaoResponseErro>(json);
+  Result := TJsonHw.ToObject<TPostRemessaAlteracaoResponseErro>(json);
+end;
+
+{ TPostRemessaBaixaResponseErro }
+
+class function TPostRemessaBaixaResponseErro.ToObject(
+  json: string): TPostRemessaBaixaResponseErro;
+var
+  jsonObj: TJSONObject;
+begin
+  jsonObj := TJsonHw.ObjectToJsonObject<TPostRemessaBaixaResponseErro>(json);
+  Result := TJsonHw.ToObject<TPostRemessaBaixaResponseErro>(json);
+end;
+
+{ TPostRemessaBaixaResponseSucesso }
+
+class function TPostRemessaBaixaResponseSucesso.ToObject(
+  json: string): TPostRemessaBaixaResponseSucesso;
+var
+  jsonObj: TJSONObject;
+begin
+  jsonObj := TJsonHw.ObjectToJsonObject<TPostRemessaBaixaResponseSucesso>(json);
+  Result := TJsonHw.ToObject<TPostRemessaBaixaResponseSucesso>(json);
 end;
 
 end.

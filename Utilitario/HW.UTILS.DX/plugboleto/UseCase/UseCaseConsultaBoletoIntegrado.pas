@@ -27,7 +27,8 @@ uses
   ApiPlugBoleto,
   PlugBoletoModels,
   BoletoModel,
-  hw_utils, hw_win_utils;
+  hw_utils,
+  hw_win_utils;
 
 { TUseCaseConsultaBoletoIntegrado }
 

@@ -9474,7 +9474,7 @@ begin
     begin
       vCfop.selecionaCfop(Trunc(vItem.vrDadosItem.codigo_nop));
       if vCfop.dataSet.IsEmpty then
-        raiseExceptionCreate('CFOP não encontrado', campos[10]);
+        raiseExceptionCreate('CFOP não encontrado: ' + FloatToStr(vItem.vrDadosItem.codigo_nop), campos[10]);
 //      vItem.vrDadosItem.desc_natop :=
 //        vCfop.dataSet.FieldByName('DESCRICAO_NOP').AsString;
       vItem.vrDadosItem.altera_estoque_cfop :=
@@ -19974,7 +19974,7 @@ begin
         end;
         vCfop.selecionaCfop(Trunc(dataSet.FieldByName('codigo_nop').AsFloat));
         if vCfop.dataSet.IsEmpty then
-          raiseExceptionCreate('CFOP não encontrado', 'dbedit10');
+          raiseExceptionCreate('CFOP não encontrado: ' + fstr('codigo_nop'), 'dbedit10');
         if dataSet.State in [dsInsert, dsEdit] then
         begin
           if dataSet.FieldByName('tipo_nf').AsString = 'V' then
@@ -22949,7 +22949,7 @@ begin
 
     vCfop.selecionaCfop(Trunc(vItem.vrDadosItem.codigo_nop));
     if vCfop.dataSet.IsEmpty then
-      raiseExceptionCreate('CFOP não encontrado', campos[10]);
+      raiseExceptionCreate('CFOP não encontrado: ' + FloatToStr(vItem.vrDadosItem.codigo_nop), campos[10]);
 //    vItem.vrDadosItem.desc_natop :=
 //      vCfop.dataSet.FieldByName('DESCRICAO_NOP').AsString;
     vItem.vrDadosItem.altera_estoque_cfop :=

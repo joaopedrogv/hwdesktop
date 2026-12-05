@@ -79,6 +79,8 @@ type
     function PostConta(pCodConvenio: Integer; pIdIntegracao: string): Boolean;
     function PostConvenio(pCodConvenio: Integer; pIdIntegracao: string): Boolean;
     function PostRemessa(payload: TPostRemessaResponseSucesso; cobrebem: Integer; diretorio: string): Boolean; overload;
+    function PostRemessaAlteracao(payload: TGetRemessaAlteracaoResponse; ids: array of Integer; cobrebem: Integer; diretorio: string): Boolean; overload;
+    function PostRemessaBaixa(payload: TGetRemessaBaixaResponse; ids: array of Integer; cobrebem: Integer; diretorio: string): Boolean; overload;
     function PostDescartar(payload: TPostDescartarResponseSucesso): Boolean; overload;
     function PostRetorno(payload: TPostUploadRetornoResponseSucesso; pNomeArq: string; pDadosRet: string; pCodConvenio: Integer): Boolean; overload;
     function retornaConfAPI(): ConfigAPI;
@@ -1026,6 +1028,7 @@ end;
 function TPlugBoletoRepo.PostRemessa(
   payload: TPostRemessaResponseSucesso; cobrebem: Integer; diretorio: string): Boolean;
 var
+  vSeqId: Integer;
   seqBol: string;
   empBol: string;
   vStringListRemessa: TStringList;
@@ -1059,7 +1062,7 @@ begin
       begin
         for var itemOk in payload._dados._sucesso do
         begin
-          var vSequenciaRem := itemOk.Numero; //retornaSeqRemessa(itemOk.Arquivo);
+          var vSequenciaRem := itemOk.Numero;
 
           SqlExec(' update cobrebem set ' +
                   ' sequencia_remessa = %d ' +
@@ -1071,18 +1074,25 @@ begin
 
           if itemOk.TransmissaoAutomatica then
           begin
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
             SqlExec(' insert into arq_boleto ' +
-                    ' (seqid, cod_empresa, cod_cobrebem, tipo, descricao_arq, doc, data_hora) ' +
-                    ' values ((select cod from incrementa_codigo(%d, ''ARQ_BOLETO_REM'')), ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
                     ' %d, ' +
                     ' %d, ' +
                     ' %s, ' +
                     ' %s, ' +
                     ' %s, ' +
                     'current_timestamp);',
-                    [CodEmpresa,
+                    [vSeqId,
                      CodEmpresa,
                      Cobrebem,
+                     vSequenciaRem,
+                     0,
                      QuotedStr('REMESSA'),
                      QuotedStr(UpperCase(itemOk.Arquivo)),
                      QuotedStr('Arquivo de remessa enviado ao banco')]);
@@ -1091,18 +1101,25 @@ begin
           begin
             var vDadosRem := DecodeString(itemOk.Remessa);
 
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
             queryCons.SQL(Format(' insert into arq_boleto ' +
-                    ' (seqid, cod_empresa, cod_cobrebem, tipo, descricao_arq, doc, data_hora) ' +
-                    ' values ((select cod from incrementa_codigo(%d, ''ARQ_BOLETO_REM'')), ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
                     ' %d, ' +
                     ' %d, ' +
                     ' %s, ' +
                     ' %s, ' +
                     ' :doc, ' +
                     'current_timestamp);',
-                    [CodEmpresa,
+                    [vSeqId,
                      CodEmpresa,
                      Cobrebem,
+                     vSequenciaRem,
+                     0,
                      QuotedStr('REMESSA'),
                      QuotedStr(UpperCase(itemOk.Arquivo))]))
               .ParamValue('doc', vDadosRem).query.ExecSQL;
@@ -1154,6 +1171,273 @@ begin
       raise Exception.Create(e.Message);
     end;
   end;
+end;
+
+function TPlugBoletoRepo.PostRemessaAlteracao(
+  payload: TGetRemessaAlteracaoResponse;
+  ids: array of Integer;
+  cobrebem: Integer;
+  diretorio: string): Boolean;
+var
+  vSeqId: Integer;
+  vStringListRemessa: TStringList;
+  I: Integer;
+begin
+  Result := False;
+
+  try
+    try
+      vStringListRemessa := TStringList.Create;
+      if Length(payload._dados._sucesso) > 0 then
+      begin
+        for var itemOk in payload._dados._sucesso do
+        begin
+          var vSequenciaRem := itemOk.Numero;
+
+          if itemOk.TransmissaoAutomatica then
+          begin
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
+            SqlExec(' insert into arq_boleto ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    'current_timestamp);',
+                    [vSeqId,
+                     CodEmpresa,
+                     Cobrebem,
+                     vSequenciaRem,
+                     1,
+                     QuotedStr('REMESSA'),
+                     QuotedStr(UpperCase(itemOk.Arquivo)),
+                     QuotedStr('Arquivo de remessa enviado ao banco')]);
+
+            for I := Low(ids) to High(ids) do
+            begin
+               SqlExec(' insert into arq_boleto_bol ' +
+                       ' (seqid, cod_empresa, tipo, n_seq_bol) ' +
+                       ' values (' +
+                       ' %d, ' +
+                       ' %d, ' +
+                       ' %s, ' +
+                       ' %d); ',
+                       [vSeqId,
+                        CodEmpresa,
+                        QuotedStr('REMESSA'),
+                        ids[I]]);
+            end;
+          end
+          else
+          begin
+            var vDadosRem := DecodeString(itemOk.Remessa);
+
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
+            queryCons.SQL(Format(' insert into arq_boleto ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    ' :doc, ' +
+                    'current_timestamp);',
+                    [vSeqId,
+                     CodEmpresa,
+                     Cobrebem,
+                     vSequenciaRem,
+                     1,
+                     QuotedStr('REMESSA'),
+                     QuotedStr(UpperCase(itemOk.Arquivo))]))
+              .ParamValue('doc', vDadosRem).query.ExecSQL;
+
+            for I := Low(ids) to High(ids) do
+            begin
+               SqlExec(' insert into arq_boleto_bol ' +
+                       ' (seqid, cod_empresa, tipo, n_seq_bol) ' +
+                       ' values (' +
+                       ' %d, ' +
+                       ' %d, ' +
+                       ' %s, ' +
+                       ' %d); ',
+                       [vSeqId,
+                        CodEmpresa,
+                        QuotedStr('REMESSA'),
+                        ids[I]]);
+            end;
+
+
+            if trim(diretorio) <> '' then
+            begin
+              vStringListRemessa.Text := vDadosRem;
+              vStringListRemessa.SaveToFile(diretorio + '\' + UpperCase(itemOk.Arquivo));
+            end;
+          end;
+        end;
+
+        if Transacao.InTransaction then
+          Transacao.Commit;
+      end;
+
+      Result := True;
+
+    finally
+      vStringListRemessa.Free;
+    end
+
+  except on E: Exception do
+    begin
+      if Transacao.InTransaction then
+        Transacao.Rollback;
+      Result := False;
+      LogApp.Error('TPlugBoletoRepo.PostRemessaAlteracao - %s', [E.Message]);
+      raise Exception.Create(e.Message);
+    end;
+  end;
+end;
+
+function TPlugBoletoRepo.PostRemessaBaixa(
+  payload: TGetRemessaBaixaResponse;
+  ids: array of Integer;
+  cobrebem: Integer;
+  diretorio: string): Boolean;
+var
+  vSeqId: Integer;
+  vStringListRemessa: TStringList;
+  I: Integer;
+begin
+  Result := False;
+
+  try
+    try
+      vStringListRemessa := TStringList.Create;
+      if Length(payload._dados._sucesso) > 0 then
+      begin
+        for var itemOk in payload._dados._sucesso do
+        begin
+          var vSequenciaRem := itemOk.Numero;
+
+          if itemOk.TransmissaoAutomatica then
+          begin
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
+            SqlExec(' insert into arq_boleto ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    'current_timestamp);',
+                    [vSeqId,
+                     CodEmpresa,
+                     Cobrebem,
+                     vSequenciaRem,
+                     2,
+                     QuotedStr('REMESSA'),
+                     QuotedStr(UpperCase(itemOk.Arquivo)),
+                     QuotedStr('Arquivo de remessa enviado ao banco')]);
+
+            for I := Low(ids) to High(ids) do
+            begin
+               SqlExec(' insert into arq_boleto_bol ' +
+                       ' (seqid, cod_empresa, tipo, n_seq_bol) ' +
+                       ' values (' +
+                       ' %d, ' +
+                       ' %d, ' +
+                       ' %s, ' +
+                       ' %d); ',
+                       [vSeqId,
+                        CodEmpresa,
+                        QuotedStr('REMESSA'),
+                        ids[I]]);
+            end;
+          end
+          else
+          begin
+            var vDadosRem := DecodeString(itemOk.Remessa);
+
+            vSeqId := SqlScalar('select cod from incrementa_codigo(%d, ''%s'')', [CodEmpresa, 'ARQ_BOLETO_REM']).AsInteger;
+
+            queryCons.SQL(Format(' insert into arq_boleto ' +
+                    ' (seqid, cod_empresa, cod_cobrebem, sequencia_remessa, tipo_rem, tipo, descricao_arq, doc, data_hora) ' +
+                    ' values ( ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %d, ' +
+                    ' %s, ' +
+                    ' %s, ' +
+                    ' :doc, ' +
+                    'current_timestamp);',
+                    [vSeqId,
+                     CodEmpresa,
+                     Cobrebem,
+                     vSequenciaRem,
+                     2,
+                     QuotedStr('REMESSA'),
+                     QuotedStr(UpperCase(itemOk.Arquivo))]))
+              .ParamValue('doc', vDadosRem).query.ExecSQL;
+
+            for I := Low(ids) to High(ids) do
+            begin
+               SqlExec(' insert into arq_boleto_bol ' +
+                       ' (seqid, cod_empresa, tipo, n_seq_bol) ' +
+                       ' values (' +
+                       ' %d, ' +
+                       ' %d, ' +
+                       ' %s, ' +
+                       ' %d); ',
+                       [vSeqId,
+                        CodEmpresa,
+                        QuotedStr('REMESSA'),
+                        ids[I]]);
+            end;
+
+
+            if trim(diretorio) <> '' then
+            begin
+              vStringListRemessa.Text := vDadosRem;
+              vStringListRemessa.SaveToFile(diretorio + '\' + UpperCase(itemOk.Arquivo));
+            end;
+          end;
+        end;
+
+        if Transacao.InTransaction then
+          Transacao.Commit;
+      end;
+
+      Result := True;
+
+    finally
+      vStringListRemessa.Free;
+    end
+
+  except on E: Exception do
+    begin
+      if Transacao.InTransaction then
+        Transacao.Rollback;
+      Result := False;
+      LogApp.Error('TPlugBoletoRepo.PostRemessaBaixa - %s', [E.Message]);
+      raise Exception.Create(e.Message);
+    end;
+  end;
+
 end;
 
 function TPlugBoletoRepo.PostBoletos(

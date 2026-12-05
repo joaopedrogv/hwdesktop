@@ -1,9 +1,10 @@
 object DtmBoletos: TDtmBoletos
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Height = 586
+  Height = 727
   Width = 1102
   object IBTransBoletos: TIBTransaction
+    Active = True
     DefaultDatabase = dtmAtivo.bancoHw
     Params.Strings = (
       'read_committed'
@@ -3801,10 +3802,14 @@ object DtmBoletos: TDtmBoletos
     Database = dtmAtivo.bancoHw
     Transaction = IBTransBoletos
     SQL.Strings = (
+      'SELECT ARQ_BOLETO.*, '
       
-        'SELECT ARQ_BOLETO.*, COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COB' +
-        'REBEM.NUMEROCONTACORRENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESC' +
-        'RICAO FROM ARQ_BOLETO'
+        'CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN '#39'ALTERACAO'#39' WHEN (ARQ_B' +
+        'OLETO.TIPO_REM = 2) THEN '#39'BAIXA'#39' ELSE '#39'REGISTRO'#39' END TIPO_REMESS' +
+        'A, '
+      
+        'COBREBEM.BANCO, COBREBEM.CODIGOAGENCIA, COBREBEM.NUMEROCONTACORR' +
+        'ENTE, COBREBEM.CODIGOCEDENTE, COBREBEM.DESCRICAO FROM ARQ_BOLETO'
       
         'LEFT JOIN COBREBEM ON COBREBEM.COD_COBREBEM = ARQ_BOLETO.COD_COB' +
         'REBEM AND COBREBEM.COD_EMPRESA = ARQ_BOLETO.COD_EMPRESA'
@@ -3843,6 +3848,12 @@ object DtmBoletos: TDtmBoletos
       FieldName = 'TIPO'
       Required = True
       Size = 10
+    end
+    object cdsArquivosBoletoTIPO_REMESSA: TStringField
+      DisplayLabel = 'Tipo Remessa'
+      FieldName = 'TIPO_REMESSA'
+      FixedChar = True
+      Size = 9
     end
     object cdsArquivosBoletoDESCRICAO_ARQ: TStringField
       DisplayLabel = 'Arquivo'
@@ -3888,6 +3899,11 @@ object DtmBoletos: TDtmBoletos
       OnGetText = cdsArquivosBoletoDOCGetText
       BlobType = ftMemo
       Size = 8
+    end
+    object cdsArquivosBoletoTIPO_REM: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Cod Tipo Rem'
+      FieldName = 'TIPO_REM'
     end
   end
   object dsArquivosBoleto: TDataSource
@@ -3981,5 +3997,93 @@ object DtmBoletos: TDtmBoletos
     Transaction = IBTransBoletos
     Left = 583
     Top = 320
+  end
+  object dsRemessas: TDataSource
+    DataSet = cdsRemessas
+    Left = 48
+    Top = 616
+  end
+  object cdsRemessas: TClientDataSet
+    Aggregates = <>
+    Params = <>
+    ProviderName = 'dspRemessas'
+    BeforeOpen = cdsBoletosBeforeOpen
+    OnReconcileError = cdsBoletosReconcileError
+    Left = 48
+    Top = 560
+    object cdsRemessasSEQID: TLargeintField
+      DisplayLabel = 'Seqid'
+      FieldName = 'SEQID'
+      Required = True
+    end
+    object cdsRemessasCOD_EMPRESA: TIntegerField
+      Tag = 1
+      DisplayLabel = 'Cod Empresa'
+      FieldName = 'COD_EMPRESA'
+      Required = True
+    end
+    object cdsRemessasCOD_COBREBEM: TIntegerField
+      DisplayLabel = 'Cod Convenio'
+      FieldName = 'COD_COBREBEM'
+      Required = True
+    end
+    object cdsRemessasTIPO: TStringField
+      DisplayLabel = 'Tipo'
+      FieldName = 'TIPO'
+      Required = True
+      Size = 10
+    end
+    object cdsRemessasTIPO_REMESSA: TStringField
+      DisplayLabel = 'Tipo Remessa'
+      FieldName = 'TIPO_REMESSA'
+      FixedChar = True
+      Size = 9
+    end
+    object cdsRemessasDESCRICAO_ARQ: TStringField
+      DisplayLabel = 'Arquivo'
+      FieldName = 'DESCRICAO_ARQ'
+      Required = True
+      Size = 50
+    end
+    object cdsRemessasDOC: TMemoField
+      DisplayLabel = 'Dados'
+      FieldName = 'DOC'
+      BlobType = ftMemo
+      Size = 8
+    end
+    object cdsRemessasDATA_HORA: TDateTimeField
+      DisplayLabel = 'Data/Hora'
+      FieldName = 'DATA_HORA'
+    end
+    object cdsRemessasTIPO_REM: TIntegerField
+      DisplayLabel = 'Cod Tipo Rem'
+      FieldName = 'TIPO_REM'
+    end
+  end
+  object dspRemessas: TDataSetProvider
+    DataSet = qrRemessas
+    Options = [poAllowCommandText, poUseQuoteChar]
+    UpdateMode = upWhereChanged
+    Left = 48
+    Top = 512
+  end
+  object qrRemessas: TIBQuery
+    Database = dtmAtivo.bancoHw
+    Transaction = IBTransBoletos
+    SQL.Strings = (
+      'select ARQ_BOLETO.*,'
+      'CASE WHEN (ARQ_BOLETO.TIPO_REM = 1) THEN '#39'ALTERACAO'#39
+      '     WHEN (ARQ_BOLETO.TIPO_REM = 2) THEN '#39'BAIXA'#39
+      '     ELSE '#39'REGISTRO'#39
+      'END TIPO_REMESSA'
+      'from ARQ_BOLETO_BOL'
+      
+        'INNER JOIN ARQ_BOLETO ON ARQ_BOLETO.SEQID = ARQ_BOLETO_BOL.SEQID' +
+        ' AND ARQ_BOLETO.COD_EMPRESA = ARQ_BOLETO_BOL.COD_EMPRESA'
+      'where ARQ_BOLETO_BOL.N_SEQ_BOL = 42559'
+      'AND ARQ_BOLETO_BOL.COD_EMPRESA = 1'
+      'AND ARQ_BOLETO.TIPO = '#39'REMESSA'#39)
+    Left = 48
+    Top = 464
   end
 end

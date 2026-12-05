@@ -29,6 +29,8 @@ inherited frmCadBoletos: TfrmCadBoletos
         ExplicitWidth = 788
         ExplicitHeight = 608
         inherited TabSheet1: TTabSheet
+          ExplicitLeft = 4
+          ExplicitTop = 27
           ExplicitWidth = 780
           ExplicitHeight = 577
           inherited ScrollBox1: TScrollBox
@@ -680,6 +682,8 @@ inherited frmCadBoletos: TfrmCadBoletos
           end
         end
         inherited TabSheet2: TTabSheet
+          ExplicitLeft = 4
+          ExplicitTop = 27
           ExplicitWidth = 780
           ExplicitHeight = 577
           inherited GroupBox3: TGroupBox
@@ -851,7 +855,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                 Width = 145
                 Height = 21
                 Hint = 'Campo filtro da pesquisa adicional. Informe o campo desejado'
-                ItemHeight = 0
+                ItemHeight = 13
                 TabOrder = 0
                 Text = 'ComboBox11'
                 OnEnter = ComboBox1Enter
@@ -2099,6 +2103,107 @@ inherited frmCadBoletos: TfrmCadBoletos
                 ShowHint = True
                 OnClick = SpeedButton22Click
               end
+              object SpeedButton27: TSpeedButton
+                Left = 577
+                Top = 55
+                Width = 51
+                Height = 45
+                Hint = 'Arquivos Remessa do Boleto'
+                Flat = True
+                Glyph.Data = {
+                  FE0A0000424DFE0A00000000000036000000280000001E0000001E0000000100
+                  180000000000C80A0000B0070000B00700000000000000000000FFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFEFEFEFBFBFBE0E0E0D0D0D0C2C2C2CCCCCCD4D4D4E0E0E0E6E6E6F3
+                  F3F3FDFDFDFEFEFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFEFE
+                  ECECECD5D5D5918B878679717C716A6E6C6B6F6F6F868686959595B8B8B8D8D8
+                  D8E1E1E1F0F0F0F8F8F8FEFEFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFFDFDFDF3F3F3B1ADACAB571AB5
+                  5001CD6700CE6800CE6800CB6500C76100BB5500B65000AC4702A2603594694F
+                  716A656B6A6A909090C5C5C5D9D9D9F1F1F1FAFAFAFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFF0000FFFFFFFEFEFEF4F4F4AE9D91AA6631CA6502D26C00D16B00D16B
+                  00D16B00D06A00CF6900CE6800CC6600CB6500C96300C45E00C25C00BE5800B7
+                  5100AB4500A2501B966447696564727272B1B1B1E8E8E8F8F8F8FFFFFFFFFFFF
+                  0000FFFFFFF0F0F0C8C5C4B44F06C76204D6750AD47003D46E00D36D00D36D00
+                  D26C00D16B00D06A00CE6800CD6700CB6500C66000C45E00BF5900BC5600B751
+                  00B04A00AA4400A242099B5D3A686564A1A1A1D0D0D0FEFEFEFFFFFF0000F9F9
+                  F9B35B1AC56004DE8522DD831E4A637BBD9494DA790CD87200D77100D77100D5
+                  6F00D46E00D26C00D16B00CE6800CC6600C96300C45E00C15B00BB5500B54F00
+                  B24C00AC4600A94300A33D009E47176F6763EAEAEAFFFFFF0000EAE2DBCA6A0A
+                  E18E2CE08A286B9CC6188CE74A7BA5C69494DA7502DA7400D97300D77100D670
+                  00D46E00D36D00D06A00CD6700CC6600C76100C45E00BE5800B85200B44E00AE
+                  4800AB4500A53F009F3900956349E3E3E3FFFFFF0000CE844FE69A3FE5983BE6
+                  96364AB5FF52B5FF218CEF4A7BA5C69494DE7800DD7700DB7500DA7400D87200
+                  D67000D46E00D06A00CF6900CB6500C86200C25C00BC5600B85200B24C00AF49
+                  00A84200A23C009F5730DEDEDEFEFEFE0000C97434EBA54EEBA34AEBA144EBA0
+                  4152B5FF52B5FF1884E74A7BA5C69494E17B00DF7900DE7800DB7500DA7400D7
+                  7100D36D00D16B00CE6800CC6600C66000BF5900BC5600B54F00B24C00AB4500
+                  A43E00A64E1DDADADAFEFEFE0000C86D26EEA955EDA851EDA64BEDA447EDA03E
+                  52B5FF4AB5FF188CE74A7BA5BD9494E17B00E07A00DD7700DB7500D87200D56F
+                  00D36D00CF6900CD6700C86200C15B00BD5700B65000B34D00AC4600A53F00A8
+                  4510D8D8D8FEFEFE0000C45C0CF2B464F1B260F1AF58F1AD53F1A948F1A33C52
+                  B5FF4AB5FF2184DE5A6B73E57F00AD7B73C6A59CD6B5A5CEA59CD77100D56F00
+                  D16B00CF6900CB6500C45E00C05A00B95300B54F00AE4800A74100A23D02CFCF
+                  CFFBFBFB0000BB5503F4B96CF3B767F3B35EF3B159F3AC4DF3A740F2A53A52BD
+                  FFB5D6EFA5948CB59C8CF7E7CEFFFFD6FFFFD6FFFFD6E7DEBDCEADA5D26C00D0
+                  6A00CD6700C55F00C15B00BA5400B75100AF4900A84200A13C01CACACAF9F9F9
+                  0000BF5601F7C279F6BF74F6BB69F6B862F6B355F6AD46F6AB41F18B00CEB5B5
+                  D6B5A5FFEFC6FFFFD6FFFFD6FFFFD6FFFFDEFFFFEFF7F7EFB58C8CD16B00CD67
+                  00C76100C35D00BC5600B85200B14B00AA4400A23D01BFBFBFF5F5F50000C55B
+                  00F8C986F8C57EF8BF70F8BC6AF8B759F9B14BFAAF45F79100C6948CF7DEB5F7
+                  D6A5FFF7CEFFFFD6FFFFDEFFFFEFFFFFF7FFFFFFDED6BDD26C00CE6800CA6400
+                  C55F00BD5700B95300B24C00AB4500A33D00B4B4B4F1F1F10000C86000F9CA8A
+                  F9C781F8C173F9BD6AF9B95BFCB751FCA627E07800DEBDA5FFE7ADF7CE94FFF7
+                  CEFFFFDEFFFFE7FFFFF7FFFFF7FFFFEFF7EFD6C69C94CE6800C96300C55F00BE
+                  5800BA5400B24C00AB4500A43E00AEAEAEEFEFEF0000CF6C08F9CA86F8C680FA
+                  C273FBC16BD56E00BA814CA89B8F505357E7C6ADFFDEADEFBD84F7E7B5FFFFD6
+                  FFFFDEFFFFE7FFFFE7FFFFDEF7F7D6C6AD9CB24700BC5400BE5700C05900BB55
+                  00B44E00AC4600A53F00A4A4A4EBEBEB0000D2720FF8C781F9C67EEFA23FD46A
+                  00BF936ABCC0C4B3B4B65E5E5EDEBDADFFE7B5EFBD84F7CE94FFEFC6FFFFDEFF
+                  FFDEFFFFDEFFFFDEF7EFD6C6A59CC0AD9FB6794EB05D26AA3E00AD4300AF4800
+                  AD4700A53F009E9E9EE9E9E90000D87D19DF8621C55800868583999D9FC9C9C9
+                  DCDCDCD1D1D1858585C69C94FFEFC6FFEFC6F7D6A5F7CE9CF7E7B5FFF7CEFFF7
+                  D6FFFFD6E7DEBDDADADAD8D8D8D6D6D6D5D5D5D4D5D6D3D5D7D5DBDFCA6601A6
+                  3F00AAAAAAECECEC0000C05900A08B70C1C4C88E8E8EBEBEBEDADADAFAFAFAF1
+                  F1F1B3B3B3B6B6B6DEC6ADFFFFFFFFF7EFF7CE94EFBD84F7CE9CFFE7B5FFF7C6
+                  BD9C8CEAEAEAE8E8E8E9E9E9E7E7E7E6E6E6E5E5E5EBEBEB926E54B2907BFAFA
+                  FAFEFEFE0000C35D00968C82D3D4D5929292CECECEE1E1E1FFFFFFFFFFFFE0E0
+                  E0ADADAD949494D6BDBDF7EFD6FFEFC6FFE7ADFFE7B5F7DEB5CEAD9CEAEAEAE9
+                  E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9EEEEEE797A7BA7A7A7FFFFFFFFFFFF
+                  0000FFFFFF98989AF3F3F3989898E2E2E2F8F8F8D4D4D4C6C6C6AAAAAA9E9E9E
+                  979797B4B4B4CEAD94CEAD9CDEBDA5DEBDA5B9B9B9ACACACA2A2A2EDEDEDE9E9
+                  E9E9E9E9E9E9E9E9E9E9EAEAEAF0F0F0929292A5A5A5FFFFFFFFFFFF0000FFFF
+                  FFA2A2A2FFFFFFB2B2B29898989C9C9CBCBCBCCBCBCBE5E5E5F0F0F0E4E4E4CB
+                  CBCBBFBFBF979797D8D8D8F6F6F6EDEDEDEBEBEB999999EDEDEDE9E9E9E9E9E9
+                  E9E9E9EAEAEAE2E2E2B2B2B2AFAFAFD0D0D0FFFFFFFFFFFF0000FFFFFFC9C9C9
+                  B7B7B7939393FEFEFEF6F6F6F0F0F0EDEDEDC1C1C1BEBEBEF2F2F2EEEEEEECEC
+                  ECA5A5A5E3E3E3FFFFFFFFFFFFFFFFFF929292E7E7E7E9E9E9E9E9E9E9E9E9EA
+                  EAEAE7E7E7717171FCFCFCFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFA3
+                  A3A3FFFFFFFFFFFFFEFEFEFCFCFCAEAEAEDDDDDDFDFDFDFAFAFAF8F8F89E9E9E
+                  EEEEEEFFFFFFFFFFFFFFFFFFA2A2A2D7D7D7EEEEEEEDEDEDEDEDEDECECECEEEE
+                  EE7C7C7CF9F9F9FFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFAEAEAEFFFF
+                  FFFFFFFFFFFFFFFEFEFEA1A1A1EBEBEBFFFFFFFFFFFFFEFEFE9A9A9AEBEBEBFF
+                  FFFFFFFFFFFFFFFFBEBEBE9595959F9F9FAAAAAAB1B1B1BFBFBFC9C9C9AAAAAA
+                  FCFCFCFFFFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFB3B3B3E9E9E9FFFFFF
+                  FFFFFFFFFFFF939393A7A7A7BABABACBCBCBD4D4D4EBEBEBF7F7F7A1A1A1DFDF
+                  DFD7D7D7C7C7C7BFBFBFF2F2F2FFFFFFFFFFFFFFFFFFFEFEFEFEFEFEFFFFFFFF
+                  FFFFFFFFFFFFFFFF0000FFFFFFFFFFFFFFFFFFBDBDBDB1B1B1979797A9A9A9B5
+                  B5B5CBCBCBA4A4A4C3C3C3C5C5C5BCBCBCB0B0B0A9A9A9E6E6E6FFFFFFFFFFFF
+                  FFFFFFFEFEFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFF0000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFEFEFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  0000}
+                ParentShowHint = False
+                ShowHint = True
+                OnClick = SpeedButton27Click
+              end
             end
             inherited GroupBox2: TGroupBox
               Top = 113
@@ -2113,16 +2218,14 @@ inherited frmCadBoletos: TfrmCadBoletos
           end
         end
         inherited tsMemo: TTabSheet
+          ExplicitLeft = 4
+          ExplicitTop = 27
           ExplicitWidth = 780
           ExplicitHeight = 577
         end
         object ts_outros: TTabSheet
           Caption = 'ts_outros'
           ImageIndex = 12
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object PageControl2: TPageControl
             Left = 0
             Top = 0
@@ -2133,10 +2236,6 @@ inherited frmCadBoletos: TfrmCadBoletos
             TabOrder = 0
             object ts_dados_comuns: TTabSheet
               Caption = 'ts_dados_comuns'
-              ExplicitLeft = 0
-              ExplicitTop = 0
-              ExplicitWidth = 0
-              ExplicitHeight = 0
               object pn_alt_demaisboletos: TPanel
                 Left = 11
                 Top = 3
@@ -2580,10 +2679,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet4: TTabSheet
           Caption = 'Pr'#233' Impresso'
           ImageIndex = 2
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object pnPreImpresso: TPanel
             Left = 0
             Top = 0
@@ -2742,10 +2837,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_Cobrebem: TTabSheet
           Caption = 'Conv'#234'nio'
           ImageIndex = 3
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object GroupBox6: TGroupBox
             Left = 0
             Top = 314
@@ -2904,11 +2995,13 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'NOME_CLIENTE'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'RAZAO'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -2924,11 +3017,13 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'DATA_EM_BOL'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'DATA_VEN_BOL'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -2945,11 +3040,13 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'OBS_BOL'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'OBS_BOL1'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -2965,36 +3062,43 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'LOCALPAG'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'COD_CONTROLE_CX'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'COD_COBREBEM'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'NOSSO_NUMERO_BANCO'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'REMESSA_ENVIADA'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'COD_SEQ_REMESSA'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'DATA_REMESSA'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -3010,11 +3114,13 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'SUB_SERIE'
+                  Width = 64
                   Visible = True
                 end
                 item
                   Expanded = False
                   FieldName = 'COD_EMPRESA'
+                  Width = 64
                   Visible = True
                 end
                 item
@@ -3025,6 +3131,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                 item
                   Expanded = False
                   FieldName = 'STATUS'
+                  Width = 64
                   Visible = True
                 end>
             end
@@ -3433,10 +3540,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object tabsheet6: TTabSheet
           Caption = 'tabsheet6'
           ImageIndex = 4
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object GroupBox7: TGroupBox
             Left = 0
             Top = 0
@@ -3615,10 +3718,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_Relatorio: TTabSheet
           Caption = 'Relat'#243'rio'
           ImageIndex = 5
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object ScrollBox_Relatorio: TScrollBox
             Left = 0
             Top = 0
@@ -4887,10 +4986,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_Promissorias: TTabSheet
           Caption = 'TabSheet_Promissorias'
           ImageIndex = 6
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object ScrollBox4: TScrollBox
             Left = 0
             Top = 0
@@ -6498,10 +6593,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_Controles: TTabSheet
           Caption = 'TabSheet_Controles'
           ImageIndex = 8
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object DBGrid3: TDBGrid
             Left = 286
             Top = 0
@@ -6537,11 +6628,13 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'NOME_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'RAZAO'
+                Width = 64
                 Visible = True
               end
               item
@@ -6552,41 +6645,49 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'N_CONTA_PLC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'CODIGO_CTRL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'N_DUPL_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_REC_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'TIPO_DOC_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'HISTORICO_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_VENC_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'VALOR_C'
+                Width = 64
                 Visible = True
               end
               item
@@ -6597,11 +6698,13 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'DATQ_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'NATL_C'
+                Width = 64
                 Visible = True
               end
               item
@@ -6612,86 +6715,103 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'OBS_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'TP_DOC_V'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'N_DOC_V'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'N_DOC_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_RETORNO_QUITACAO'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'SELEC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_CLI_TERC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'NOME_TERC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'TIP_CNT'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_CXL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'CODIGO_VEND'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'TIP_BAIXA'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_REM_REC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_TERM'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_BAIXA'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_VENDA'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'VALOR_CORR'
+                Width = 64
                 Visible = True
               end
               item
@@ -6707,36 +6827,43 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'VALOR_DESC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'LOTE_ENT'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DIA_CXL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'STATUS_CXL_RQ'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'VL_RQ_PG_CXL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'OP_CXL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'CPFCGC'
+                Width = 64
                 Visible = True
               end
               item
@@ -6747,61 +6874,73 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'TP_REC_CXL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'PRCSS'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'JUROS_COB'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_IT_CARTAS'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DT_REG_CARTAS'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_CARTA'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'N_AUT_CART'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_FATURAMENTO'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'LOTE_NEG'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_LOTE_NEG'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'CODIGO_EMP'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_EMP_MULT'
+                Width = 64
                 Visible = True
               end
               item
@@ -6822,6 +6961,7 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'NCOMANDO'
+                Width = 64
                 Visible = True
               end
               item
@@ -6832,66 +6972,79 @@ inherited frmCadBoletos: TfrmCadBoletos
               item
                 Expanded = False
                 FieldName = 'COONAOFISCAL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'NOSSO_NUMERO_BANCO'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'TAXA_COBRANCA'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'US_CANCELOU'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DT_US_CANCELOU'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'OBS_PARACREDITO'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DTORIGINAL_C'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DATA_PREV_REC'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'DEPENDENTE'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'NSERIEECF'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_TERMINAL'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'COD_COBREBEM'
+                Width = 64
                 Visible = True
               end
               item
                 Expanded = False
                 FieldName = 'OCORRENCIABANCARIA'
+                Width = 64
                 Visible = True
               end>
           end
@@ -7008,15 +7161,11 @@ inherited frmCadBoletos: TfrmCadBoletos
         object tsRemessa: TTabSheet
           Caption = 'tsRemessa'
           ImageIndex = 9
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object pnRemessa: TPanel
             Left = 32
             Top = 40
             Width = 457
-            Height = 289
+            Height = 313
             BevelKind = bkTile
             BevelOuter = bvNone
             BorderWidth = 6
@@ -7025,113 +7174,272 @@ inherited frmCadBoletos: TfrmCadBoletos
               Left = 6
               Top = 6
               Width = 441
-              Height = 232
+              Height = 256
               Align = alClient
               BevelKind = bkTile
               BevelOuter = bvNone
               BorderWidth = 6
               TabOrder = 0
-              object Label21: TLabel
-                Left = 16
-                Top = 72
-                Width = 88
-                Height = 13
-                Caption = 'Tipo de Impress'#227'o'
-              end
-              object Label22: TLabel
-                Left = 16
-                Top = 96
-                Width = 401
-                Height = 39
-                AutoSize = False
-                Caption = 
-                  'O Tipo de Impress'#227'o serve para enviar ao banco pelo arquivo de r' +
-                  'emessa informa'#231#245'es sobre a impress'#227'o dos Boletos. Geralmente usa' +
-                  'do para determinar o modelo do boleto quando a emiss'#227'o ser'#225' efet' +
-                  'uada pelo banco'
-                Font.Charset = DEFAULT_CHARSET
-                Font.Color = clBlue
-                Font.Height = -11
-                Font.Name = 'Tahoma'
-                Font.Style = []
-                ParentFont = False
-                WordWrap = True
-              end
-              object Label24: TLabel
-                Left = 110
-                Top = 184
-                Width = 119
-                Height = 13
-                Alignment = taRightJustify
-                Caption = 'Remessa de N'#250'mero:'
-                Font.Charset = DEFAULT_CHARSET
-                Font.Color = clWindowText
-                Font.Height = -11
-                Font.Name = 'Tahoma'
-                Font.Style = [fsBold]
-                ParentFont = False
-              end
-              object DBText1: TDBText
-                Left = 235
-                Top = 184
-                Width = 65
-                Height = 17
-                DataField = 'SEQUENCIA_REMESSA'
-                DataSource = DtmBoletos.dsCobreBemBol
-                Font.Charset = DEFAULT_CHARSET
-                Font.Color = clBlue
-                Font.Height = -11
-                Font.Name = 'Tahoma'
-                Font.Style = [fsBold]
-                ParentFont = False
-              end
-              object Label25: TLabel
-                Left = 16
-                Top = 141
-                Width = 382
-                Height = 13
-                AutoSize = False
-                Caption = 
-                  'Verifique no Layout do Boleto para informar neste campo o tipo d' +
-                  'e impress'#227'o'
-                Font.Charset = DEFAULT_CHARSET
-                Font.Color = clMaroon
-                Font.Height = -11
-                Font.Name = 'Tahoma'
-                Font.Style = []
-                ParentFont = False
-              end
-              object Edit2: TEdit
-                Left = 110
-                Top = 69
-                Width = 307
-                Height = 21
+              object PageControl4: TPageControl
+                Left = 6
+                Top = 6
+                Width = 425
+                Height = 240
+                ActivePage = tsRemessaBaixa
+                Align = alClient
+                Style = tsFlatButtons
                 TabOrder = 0
-              end
-              object RadioGroup1: TRadioGroup
-                Left = 16
-                Top = 10
-                Width = 401
-                Height = 48
-                Caption = 'Emiss'#227'o de Boletos'
-                Columns = 3
-                Font.Charset = DEFAULT_CHARSET
-                Font.Color = clWindowText
-                Font.Height = -11
-                Font.Name = 'Tahoma'
-                Font.Style = []
-                ItemIndex = 0
-                Items.Strings = (
-                  'Pr'#233' definido (Boletas)'
-                  'Pr'#243'pria Empresa'
-                  'Pelo Banco')
-                ParentFont = False
-                TabOrder = 1
+                object tsRemessaRegistro: TTabSheet
+                  Caption = '<< Registro >>'
+                  object RadioGroup1: TRadioGroup
+                    Left = 0
+                    Top = 0
+                    Width = 417
+                    Height = 48
+                    Align = alTop
+                    Caption = 'Emiss'#227'o de Boletos'
+                    Columns = 3
+                    Font.Charset = DEFAULT_CHARSET
+                    Font.Color = clWindowText
+                    Font.Height = -11
+                    Font.Name = 'Tahoma'
+                    Font.Style = []
+                    ItemIndex = 0
+                    Items.Strings = (
+                      'Pr'#233' definido (Boletas)'
+                      'Pr'#243'pria Empresa'
+                      'Pelo Banco')
+                    ParentFont = False
+                    TabOrder = 0
+                  end
+                  object GroupBox11: TGroupBox
+                    Left = 0
+                    Top = 48
+                    Width = 417
+                    Height = 161
+                    Align = alClient
+                    TabOrder = 1
+                    object Label21: TLabel
+                      Left = 9
+                      Top = 24
+                      Width = 88
+                      Height = 13
+                      Caption = 'Tipo de Impress'#227'o'
+                    end
+                    object Label22: TLabel
+                      Left = 9
+                      Top = 48
+                      Width = 401
+                      Height = 39
+                      AutoSize = False
+                      Caption = 
+                        'O Tipo de Impress'#227'o serve para enviar ao banco pelo arquivo de r' +
+                        'emessa informa'#231#245'es sobre a impress'#227'o dos Boletos. Geralmente usa' +
+                        'do para determinar o modelo do boleto quando a emiss'#227'o ser'#225' efet' +
+                        'uada pelo banco'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clBlue
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = []
+                      ParentFont = False
+                      WordWrap = True
+                    end
+                    object Label25: TLabel
+                      Left = 9
+                      Top = 93
+                      Width = 382
+                      Height = 13
+                      AutoSize = False
+                      Caption = 
+                        'Verifique no Layout do Boleto para informar neste campo o tipo d' +
+                        'e impress'#227'o'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clMaroon
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = []
+                      ParentFont = False
+                    end
+                    object Label24: TLabel
+                      Left = 104
+                      Top = 138
+                      Width = 119
+                      Height = 13
+                      Alignment = taRightJustify
+                      Caption = 'Remessa de N'#250'mero:'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clWindowText
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object DBText1: TDBText
+                      Left = 229
+                      Top = 138
+                      Width = 65
+                      Height = 13
+                      DataField = 'SEQUENCIA_REMESSA'
+                      DataSource = DtmBoletos.dsCobreBemBol
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clBlue
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object Edit2: TEdit
+                      Left = 103
+                      Top = 21
+                      Width = 307
+                      Height = 21
+                      TabOrder = 0
+                    end
+                  end
+                end
+                object tsRemessaAlteracao: TTabSheet
+                  Caption = '<< Altera'#231#227'o >>'
+                  ImageIndex = 1
+                  object GroupBox8: TGroupBox
+                    Left = 0
+                    Top = 0
+                    Width = 417
+                    Height = 209
+                    Align = alClient
+                    Caption = 'Alterar Data de Vencimento'
+                    TabOrder = 0
+                    object Label45: TLabel
+                      Left = 103
+                      Top = 184
+                      Width = 119
+                      Height = 13
+                      Alignment = taRightJustify
+                      Caption = 'Remessa de N'#250'mero:'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clWindowText
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object DBText3: TDBText
+                      Left = 228
+                      Top = 184
+                      Width = 65
+                      Height = 13
+                      DataField = 'SEQUENCIA_REMESSA'
+                      DataSource = DtmBoletos.dsCobreBemBol
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clBlue
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object meAlterarDataVenc: TMaskEdit
+                      Left = 16
+                      Top = 67
+                      Width = 71
+                      Height = 21
+                      EditMask = '99/99/0000;1;_'
+                      MaxLength = 10
+                      TabOrder = 2
+                      Text = '  /  /    '
+                      OnEnter = meAlterarDataVencEnter
+                      OnExit = meAlterarDataVencExit
+                      OnKeyDown = meAlterarDataVencKeyDown
+                    end
+                    object EdDiasAdcDataVenc: TEditHw
+                      Left = 173
+                      Top = 67
+                      Width = 63
+                      Height = 21
+                      TabOrder = 3
+                      Text = '                 0'
+                      Formato = fInteger
+                      FormatSize = '0.2'
+                    end
+                    object ckDataVenc: TCheckBox
+                      Left = 16
+                      Top = 32
+                      Width = 113
+                      Height = 17
+                      Caption = 'Informar data'
+                      TabOrder = 0
+                      OnClick = ckDataVencClick
+                    end
+                    object ckDiasAdcDataVenc: TCheckBox
+                      Left = 173
+                      Top = 30
+                      Width = 236
+                      Height = 31
+                      Caption = 'Informar dias adicionais de vencimento com base no dia atual'
+                      TabOrder = 1
+                      WordWrap = True
+                      OnClick = ckDiasAdcDataVencClick
+                    end
+                  end
+                end
+                object tsRemessaBaixa: TTabSheet
+                  Caption = '<< Baixa >>'
+                  ImageIndex = 2
+                  object GroupBox12: TGroupBox
+                    Left = 0
+                    Top = 0
+                    Width = 417
+                    Height = 209
+                    Align = alClient
+                    Caption = 'Baixa'
+                    TabOrder = 0
+                    object Label46: TLabel
+                      Left = 103
+                      Top = 184
+                      Width = 119
+                      Height = 13
+                      Alignment = taRightJustify
+                      Caption = 'Remessa de N'#250'mero:'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clWindowText
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object DBText4: TDBText
+                      Left = 228
+                      Top = 184
+                      Width = 65
+                      Height = 13
+                      DataField = 'SEQUENCIA_REMESSA'
+                      DataSource = DtmBoletos.dsCobreBemBol
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clBlue
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = [fsBold]
+                      ParentFont = False
+                    end
+                    object Label47: TLabel
+                      Left = 24
+                      Top = 72
+                      Width = 140
+                      Height = 13
+                      Caption = 'Clique em OK para continuar.'
+                      Font.Charset = DEFAULT_CHARSET
+                      Font.Color = clBlue
+                      Font.Height = -11
+                      Font.Name = 'Tahoma'
+                      Font.Style = []
+                      ParentFont = False
+                    end
+                  end
+                end
               end
             end
             object Panel8: TPanel
               Left = 6
-              Top = 238
+              Top = 262
               Width = 441
               Height = 41
               Align = alBottom
@@ -7224,10 +7532,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_Recibos: TTabSheet
           Caption = 'TabSheet_Recibos'
           ImageIndex = 10
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object ScrollBox5: TScrollBox
             Left = 0
             Top = 0
@@ -7383,9 +7687,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
+                    878.416666666666700000
                     26.458333333333330000
-                    701.145833333333400000)
+                    701.145833333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7415,9 +7719,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
-                    66.145833333333340000
-                    613.833333333333400000)
+                    878.416666666666700000
+                    66.145833333333330000
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7447,9 +7751,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
+                    878.416666666666700000
                     111.125000000000000000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7470,7 +7774,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                 object QRLabel64: TQRLabel
                   Left = 332
                   Top = 75
-                  Width = 80
+                  Width = 65
                   Height = 17
                   Frame.Color = clBlack
                   Frame.DrawTop = False
@@ -7479,9 +7783,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
+                    878.416666666666700000
                     198.437500000000000000
-                    211.666666666666700000)
+                    171.979166666666700000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7513,7 +7817,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     44.979166666666670000
                     992.187500000000000000
                     153.458333333333300000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7534,7 +7838,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                 object QRLabel66: TQRLabel
                   Left = 332
                   Top = 94
-                  Width = 110
+                  Width = 94
                   Height = 17
                   Frame.Color = clBlack
                   Frame.DrawTop = False
@@ -7543,9 +7847,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
+                    878.416666666666700000
                     248.708333333333300000
-                    291.041666666666700000)
+                    248.708333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7566,7 +7870,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                 object QRLabel67: TQRLabel
                   Left = 332
                   Top = 58
-                  Width = 37
+                  Width = 32
                   Height = 17
                   Frame.Color = clBlack
                   Frame.DrawTop = False
@@ -7575,9 +7879,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
+                    878.416666666666700000
                     153.458333333333300000
-                    97.895833333333340000)
+                    84.666666666666670000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7609,7 +7913,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     44.979166666666670000
                     1082.145833333333000000
                     198.437500000000000000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7641,7 +7945,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     44.979166666666670000
                     1161.520833333333000000
                     251.354166666666700000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7671,9 +7975,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    878.416666666666800000
-                    304.270833333333400000
-                    613.833333333333400000)
+                    878.416666666666700000
+                    304.270833333333300000
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -7861,7 +8165,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    732.895833333333400000
+                    732.895833333333300000
                     394.229166666666700000
                     174.625000000000000000)
                   Alignment = taLeftJustify
@@ -7957,7 +8261,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    687.916666666666800000
+                    687.916666666666700000
                     449.791666666666700000
                     108.479166666666700000)
                   Alignment = taLeftJustify
@@ -7989,7 +8293,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    407.458333333333400000
+                    407.458333333333300000
                     449.791666666666700000
                     134.937500000000000000)
                   Alignment = taLeftJustify
@@ -8021,8 +8325,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    918.104166666666800000
-                    447.145833333333400000
+                    918.104166666666700000
+                    447.145833333333300000
                     201.083333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
@@ -8072,7 +8376,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Size.Values = (
                     44.979166666666670000
                     1172.104166666667000000
-                    584.729166666666800000
+                    584.729166666666700000
                     63.500000000000000000)
                   Alignment = taLeftJustify
                   AlignToBand = False
@@ -8136,7 +8440,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Size.Values = (
                     44.979166666666670000
                     500.062500000000000000
-                    584.729166666666800000
+                    584.729166666666700000
                     201.083333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
@@ -8217,8 +8521,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     39.687500000000000000
-                    518.583333333333400000
-                    687.916666666666800000
+                    518.583333333333300000
+                    687.916666666666700000
                     261.937500000000000000)
                   Alignment = taRightJustify
                   AlignToBand = False
@@ -8249,7 +8553,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     39.687500000000000000
-                    518.583333333333400000
+                    518.583333333333300000
                     730.250000000000000000
                     153.458333333333300000)
                   Alignment = taRightJustify
@@ -8281,8 +8585,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     39.687500000000000000
-                    518.583333333333400000
-                    775.229166666666800000
+                    518.583333333333300000
+                    775.229166666666700000
                     140.229166666666700000)
                   Alignment = taRightJustify
                   AlignToBand = False
@@ -8313,8 +8617,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     39.687500000000000000
-                    518.583333333333400000
-                    822.854166666666600000
+                    518.583333333333300000
+                    822.854166666666700000
                     251.354166666666700000)
                   Alignment = taRightJustify
                   AlignToBand = False
@@ -8345,7 +8649,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     39.687500000000000000
-                    518.583333333333400000
+                    518.583333333333300000
                     873.125000000000000000
                     171.979166666666700000)
                   Alignment = taRightJustify
@@ -8442,8 +8746,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Size.Values = (
                     39.687500000000000000
                     1738.312500000000000000
-                    806.979166666666800000
-                    60.854166666666680000)
+                    806.979166666666700000
+                    60.854166666666670000)
                   Alignment = taRightJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8490,9 +8794,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    42.333333333333340000
-                    574.145833333333400000
-                    933.979166666666600000
+                    42.333333333333330000
+                    574.145833333333300000
+                    933.979166666666700000
                     108.479166666666700000)
                   Alignment = taLeftJustify
                   AlignToBand = False
@@ -8522,10 +8826,10 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    42.333333333333340000
-                    592.666666666666800000
+                    42.333333333333330000
+                    592.666666666666700000
                     976.312500000000000000
-                    68.791666666666680000)
+                    68.791666666666670000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8554,7 +8858,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    42.333333333333340000
+                    42.333333333333330000
                     555.625000000000000000
                     1021.291666666667000000
                     145.520833333333300000)
@@ -8586,7 +8890,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    68.791666666666680000
+                    68.791666666666670000
                     489.479166666666700000
                     1095.375000000000000000
                     1489.604166666667000000)
@@ -8620,10 +8924,10 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    68.791666666666680000
+                    68.791666666666670000
                     489.479166666666700000
                     1137.708333333333000000
-                    645.583333333333400000)
+                    645.583333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8655,7 +8959,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     44.979166666666670000
                     1150.937500000000000000
                     1137.708333333333000000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8684,10 +8988,10 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawLeft = False
                   Frame.DrawRight = False
                   Size.Values = (
-                    68.791666666666680000
+                    68.791666666666670000
                     489.479166666666700000
                     1185.333333333333000000
-                    806.979166666666800000)
+                    806.979166666666700000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8801,7 +9105,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     39.687500000000000000
                     568.854166666666700000
                     1240.895833333333000000
-                    431.270833333333400000)
+                    431.270833333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8832,7 +9136,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Size.Values = (
                     44.979166666666670000
                     1714.500000000000000000
-                    391.583333333333400000
+                    391.583333333333300000
                     195.791666666666700000)
                   Alignment = taLeftJustify
                   AlignToBand = False
@@ -8896,8 +9200,8 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Size.Values = (
                     44.979166666666670000
                     801.687500000000000000
-                    687.916666666666800000
-                    613.833333333333400000)
+                    687.916666666666700000
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8927,9 +9231,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    687.916666666666800000
-                    724.958333333333400000
-                    613.833333333333400000)
+                    687.916666666666700000
+                    724.958333333333300000
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8959,9 +9263,9 @@ inherited frmCadBoletos: TfrmCadBoletos
                   Frame.DrawRight = False
                   Size.Values = (
                     44.979166666666670000
-                    687.916666666666800000
+                    687.916666666666700000
                     769.937500000000000000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -8993,7 +9297,7 @@ inherited frmCadBoletos: TfrmCadBoletos
                     44.979166666666670000
                     785.812500000000000000
                     817.562500000000000000
-                    613.833333333333400000)
+                    613.833333333333300000)
                   Alignment = taLeftJustify
                   AlignToBand = False
                   AutoSize = True
@@ -9427,10 +9731,6 @@ inherited frmCadBoletos: TfrmCadBoletos
         object TabSheet_EnvBol: TTabSheet
           Caption = 'TabSheet_EnvBol'
           ImageIndex = 11
-          ExplicitLeft = 0
-          ExplicitTop = 0
-          ExplicitWidth = 0
-          ExplicitHeight = 0
           object pnEnvEmail: TPanel
             Left = 11
             Top = 10
@@ -9936,6 +10236,303 @@ inherited frmCadBoletos: TfrmCadBoletos
             end
           end
         end
+        object tsRemessaBoleto: TTabSheet
+          Caption = 'tsRemessaBoleto'
+          ImageIndex = 13
+          object pnRemessaBoleto: TPanel
+            Left = 3
+            Top = 0
+            Width = 774
+            Height = 313
+            TabOrder = 0
+            object Panel20: TPanel
+              Left = 1
+              Top = 271
+              Width = 772
+              Height = 41
+              Align = alBottom
+              BevelKind = bkTile
+              BevelOuter = bvNone
+              BorderWidth = 6
+              TabOrder = 0
+              object BitBtn19: TBitBtn
+                Left = 640
+                Top = 6
+                Width = 75
+                Height = 25
+                Hint = 'Voltar'
+                Caption = 'Voltar'
+                TabOrder = 0
+                OnClick = BitBtn19Click
+                Glyph.Data = {
+                  36050000424D3605000000000000360400002800000010000000100000000100
+                  08000000000000010000D30E0000D30E00000001000000010000AD4A0000B54A
+                  0000B5520000BD520000BD5A0000C65A0000C6630000CE630000CE6B0000D673
+                  0000DE730000DE7B0000E77B0000E7840000F7940000CE6B0800FF9C0800A542
+                  1000AD4A1000B5521000C6631000B55A2100CE732100B55A3100BD633100FFAD
+                  3100CE7B3900BD6B4200C6734200CE844200CE844A00BD735200BD7B5200C67B
+                  5200C6845A00C6846300FFBD6300C68C7300CE947B00CE9C8400FF00FF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00282828282828
+                  2828281F05002828282828282828282828282817050713282828282828282828
+                  2828282817060715282828282828282828282828281507062328280004040404
+                  040404232828000701282802090807070707061B28282706062328040B090711
+                  2727272828282800071328060D070A07232828282828281C070128070E13020B
+                  082028282828281C0701280F101D28020D0818282828280107132816191E2828
+                  140D0C03212513060623281A2421282828150C0D0B0908061228282622282828
+                  282827140808041B282828282828282828282828282828282828282828282828
+                  2828282828282828282828282828282828282828282828282828}
+              end
+              object BitBtn18: TBitBtn
+                Left = 24
+                Top = 6
+                Width = 121
+                Height = 25
+                Hint = 'Visualizar arquivo'
+                Caption = 'Visualizar arquivo'
+                TabOrder = 1
+                OnClick = BitBtn18Click
+                Glyph.Data = {
+                  36030000424D3603000000000000360000002800000010000000100000000100
+                  18000000000000030000C20E0000C20E00000000000000000000FF00FF66B7EA
+                  66B7EA66B7EA66B7EA66B7EA66B7EA66B7EA66B7EA66B7EA66B7EA66B7EA66B7
+                  EA66B7EA66B7EAFF00FFFF00FF66B7EA65B6E965B6E966B7EA65B6E966B7EA66
+                  B7EA65B6E965B6E966B7EA65B6E966B7EA65B6E965B6E9FF00FFFF00FF66B7EA
+                  66B7EAFEFEFEFFFFFFFEFEFEFFFFFFFFFFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFF
+                  FF66B7EA66B7EAFF00FFFF00FF66B7EA66B7EAFFFFFFFFFFFFFEFEFEFFFFFFFF
+                  FFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFFFF66B7EA66B7EAFF00FFFF00FF66B7EA
+                  66B7EAFEFEFEB8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8FFFF
+                  FF66B7EA65B6E9FF00FFFF00FF66B7EA66B7EAFDFDFDB8B8B8B8B8B8B8B8B8B8
+                  B8B8B8B8B8B8B8B8B8B8B8B8B8B8FFFFFF66B7EA65B6E9FF00FFFF00FF66B7EA
+                  66B7EAFFFFFFFFFFFFFEFEFEFFFFFFFFFFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFF
+                  FF66B7EA66B7EAFF00FFFF00FF66B7EA66B7EAFFFFFFFFFFFFFEFEFEFFFFFFFF
+                  FFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFFFF66B7EA66B7EAFF00FFFF00FF66B7EA
+                  66B7EAFDFDFDB8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8B8FFFF
+                  FF66B7EA65B6E9FF00FFFF00FF66B7EA66B7EAFDFDFDB8B8B8B8B8B8B8B8B8B8
+                  B8B8B8B8B8B8B8B8B8B8B8B8B8B8FFFFFF66B7EA65B6E9FF00FFFF00FF66B7EA
+                  66B7EAFFFFFFFFFFFFFEFEFEFFFFFFFFFFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFF
+                  FF66B7EA66B7EAFF00FFFF00FF66B7EA66B7EAFDFDFDFFFFFFFEFEFEFFFFFFFF
+                  FFFFFEFEFEFEFEFEFFFFFFFEFEFEFFFFFF66B7EA65B6E9FF00FFFF00FF66B7EA
+                  66B7EAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  FF66B7EA66B7EAFF00FFFF00FF66B7EA66B7EAFDFDFDA3A3A377777778787878
+                  78787777777777777878789D9D9DFFFFFF66B7EA65B6E9FF00FFFF00FF66B7EA
+                  66B7EA6FB9E8B0CBDC9093947979797878787878787878788F9191B9CCD971BA
+                  E866B7EA66B7EAFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFFF00FFC5C7C978
+                  7878777777C2C4C5FF00FFFF00FFFF00FFFF00FFFF00FFFF00FF}
+              end
+            end
+            object DBGrid4: TDBGrid
+              Left = 1
+              Top = 1
+              Width = 772
+              Height = 270
+              Align = alClient
+              DataSource = DtmBoletos.dsRemessas
+              Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgConfirmDelete, dgCancelOnExit]
+              TabOrder = 1
+              TitleFont.Charset = DEFAULT_CHARSET
+              TitleFont.Color = clWindowText
+              TitleFont.Height = -11
+              TitleFont.Name = 'Tahoma'
+              TitleFont.Style = []
+              Columns = <
+                item
+                  Expanded = False
+                  FieldName = 'SEQID'
+                  Visible = True
+                end
+                item
+                  Expanded = False
+                  FieldName = 'COD_COBREBEM'
+                  Width = 64
+                  Visible = True
+                end
+                item
+                  Expanded = False
+                  FieldName = 'TIPO'
+                  Visible = True
+                end
+                item
+                  Expanded = False
+                  FieldName = 'TIPO_REMESSA'
+                  Width = 64
+                  Visible = True
+                end
+                item
+                  Expanded = False
+                  FieldName = 'DESCRICAO_ARQ'
+                  Width = 64
+                  Visible = True
+                end
+                item
+                  Expanded = False
+                  FieldName = 'DATA_HORA'
+                  Width = 64
+                  Visible = True
+                end>
+            end
+          end
+          object pnVisualizarRemessaBoleto: TPanel
+            Left = 3
+            Top = 330
+            Width = 774
+            Height = 247
+            TabOrder = 1
+            object Panel21: TPanel
+              Left = 1
+              Top = 205
+              Width = 772
+              Height = 41
+              Align = alBottom
+              BevelKind = bkTile
+              BevelOuter = bvNone
+              BorderWidth = 6
+              TabOrder = 0
+              object BitBtn20: TBitBtn
+                Left = 640
+                Top = 6
+                Width = 75
+                Height = 25
+                Hint = 'Voltar'
+                Caption = 'Voltar'
+                TabOrder = 0
+                OnClick = BitBtn20Click
+                Glyph.Data = {
+                  36050000424D3605000000000000360400002800000010000000100000000100
+                  08000000000000010000D30E0000D30E00000001000000010000AD4A0000B54A
+                  0000B5520000BD520000BD5A0000C65A0000C6630000CE630000CE6B0000D673
+                  0000DE730000DE7B0000E77B0000E7840000F7940000CE6B0800FF9C0800A542
+                  1000AD4A1000B5521000C6631000B55A2100CE732100B55A3100BD633100FFAD
+                  3100CE7B3900BD6B4200C6734200CE844200CE844A00BD735200BD7B5200C67B
+                  5200C6845A00C6846300FFBD6300C68C7300CE947B00CE9C8400FF00FF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00282828282828
+                  2828281F05002828282828282828282828282817050713282828282828282828
+                  2828282817060715282828282828282828282828281507062328280004040404
+                  040404232828000701282802090807070707061B28282706062328040B090711
+                  2727272828282800071328060D070A07232828282828281C070128070E13020B
+                  082028282828281C0701280F101D28020D0818282828280107132816191E2828
+                  140D0C03212513060623281A2421282828150C0D0B0908061228282622282828
+                  282827140808041B282828282828282828282828282828282828282828282828
+                  2828282828282828282828282828282828282828282828282828}
+              end
+              object BitBtn21: TBitBtn
+                Left = 24
+                Top = 6
+                Width = 121
+                Height = 25
+                Hint = 'Exportar arquivo - [COB013]'
+                Caption = 'Exportar arquivo'
+                TabOrder = 1
+                OnClick = BitBtn21Click
+                Glyph.Data = {
+                  36050000424D3605000000000000360400002800000010000000100000000100
+                  08000000000000010000220B0000220B00000001000000010000942929009431
+                  31009C3131009C393900A53939009C4242009C4A4A00A54A4A00B54A4A00AD52
+                  4A00B5524A00A5525200AD525200B5525200B55A5200AD525A00AD5A5A00B55A
+                  5A00BD5A5A00C65A5A00CE5A5A00CE636300CE6B6B00D66B6B00B5737300BD7B
+                  73009C7B7B009C848400AD848400B5848400C6848400AD8C8C00B58C8C00C694
+                  8C00AD949400C6949400A59C9C00B59C9C00D69C9C00BDA5A500D6A5A500D6AD
+                  A500CEADAD00D6ADAD00DEADAD00CEB5B500D6B5B500CEBDBD00DEBDBD00E7BD
+                  BD00E7C6C600C6CEC600CECEC600C6CECE00CECECE00D6CECE00E7CECE00E7D6
+                  CE00D6D6D600DED6D600EFD6D600DEDED600D6DEDE00DEDEDE00E7DEDE00E7E7
+                  E700EFEFEF00F7EFEF00F7F7EF00F7F7F700FFF7F700FFFFF700FF00FF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+                  FF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF004848100C0722
+                  33343433332505050B4848191516111B27384647452D0002131048191515111A
+                  05184046492E0102121048191515111C03032F42493200011210481915151120
+                  0601243A493200011210481915151221231D1F27322C04041310481915151515
+                  1515151313151515160F48190D111E282B292B2828292B26150C481909384544
+                  4545454545454530130F48190A3C46434343434343434530130F48190A3C423A
+                  3A3A3A3A3A3A4230130F48190A3C423B3F3F3F3F3F3B4230130F48190A3C4440
+                  4040404040404230130F48190A3C423A3A3A3A3A3A3A4230130F48190A394643
+                  4343434343434630130F4848092D3A363636363636363A2A0748}
+              end
+            end
+            object DBMemo5: TDBMemo
+              Left = 1
+              Top = 1
+              Width = 772
+              Height = 204
+              Align = alClient
+              DataField = 'DOC'
+              DataSource = DtmBoletos.dsRemessas
+              ScrollBars = ssBoth
+              TabOrder = 1
+            end
+          end
+        end
       end
     end
     inherited PanelFlash: TPanel
@@ -9960,6 +10557,10 @@ inherited frmCadBoletos: TfrmCadBoletos
   inherited pnStatusProcessamento: TPanel
     Left = 896
     ExplicitLeft = 896
+    inherited lbTextoProcessamento: TLabel
+      Width = 477
+      Height = 21
+    end
   end
   inherited PopupMenu1: TPopupMenu
     Left = 588

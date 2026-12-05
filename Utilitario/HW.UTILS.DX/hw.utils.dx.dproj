@@ -526,6 +526,8 @@
             <FormType>dfm</FormType>
         </DCCReference>
         <DCCReference Include="hw.cloud\UseCase\UseCaseUpdateMensageriaAtribuirProf.pas"/>
+        <DCCReference Include="plugboleto\UseCase\UseCaseGerarRemessaAlteracao.pas"/>
+        <DCCReference Include="plugboleto\UseCase\UseCaseGerarRemessaBaixa.pas"/>
         <BuildConfiguration Include="Release">
             <Key>Cfg_2</Key>
             <CfgParent>Base</CfgParent>

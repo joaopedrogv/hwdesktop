@@ -6989,6 +6989,12 @@ begin
   try
     if Acsosn = '' then // caso nao tenha configuracao o padrao é este abaixo
     begin
+      if Length(Trim(Acst)) <> 2 then
+      begin
+        FOwnerNF.erros.New('CST não informado ou inválido', [cst]);
+        Exit;
+      end;
+
       Adig   := IfThen(Acst[1] in ['0', '2', '1', '7'], IfThen(FOwnerNF.nfe_indiedest = 1, '1', '2'));
       Acsosn := IfThen(Acst[1] in ['0', '2'], '10' ) +
                 IfThen(Acst[1] in ['1', '7'], '20' ) +

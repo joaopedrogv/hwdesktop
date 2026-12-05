@@ -315,10 +315,9 @@ inherited frmImportRetorno: TfrmImportRetorno
               Left = 0
               Top = 0
               Width = 143
-              Height = 15
+              Height = 13
               Align = alLeft
               Caption = 'Controle banc'#225'rio p/ entrada:'
-              ExplicitHeight = 13
             end
             object CheckBoxControlesConf: TCheckBox
               Left = 168
@@ -343,7 +342,7 @@ inherited frmImportRetorno: TfrmImportRetorno
           object Label33: TLabel
             Left = 2
             Top = 15
-            Width = 164
+            Width = 160
             Height = 13
             Align = alTop
             Caption = 'Total do arquivo de retorno:'
@@ -353,12 +352,11 @@ inherited frmImportRetorno: TfrmImportRetorno
             Font.Name = 'MS Sans Serif'
             Font.Style = [fsBold]
             ParentFont = False
-            ExplicitWidth = 160
           end
           object Label3: TLabel
             Left = 2
             Top = 52
-            Width = 164
+            Width = 124
             Height = 13
             Align = alTop
             Caption = 'Cr'#233'dito(s) para quitar:'
@@ -368,12 +366,11 @@ inherited frmImportRetorno: TfrmImportRetorno
             Font.Name = 'MS Sans Serif'
             Font.Style = [fsBold]
             ParentFont = False
-            ExplicitWidth = 124
           end
           object Label4: TLabel
             Left = 2
             Top = 89
-            Width = 164
+            Width = 111
             Height = 13
             Align = alTop
             Caption = 'Cr'#233'dito(s) quitados:'
@@ -383,7 +380,6 @@ inherited frmImportRetorno: TfrmImportRetorno
             Font.Name = 'MS Sans Serif'
             Font.Style = [fsBold]
             ParentFont = False
-            ExplicitWidth = 111
           end
           object btUnSelectAll: TSpeedButton
             Left = 87
@@ -583,7 +579,7 @@ inherited frmImportRetorno: TfrmImportRetorno
             object Label5: TLabel
               Left = 2
               Top = 15
-              Width = 264
+              Width = 186
               Height = 13
               Align = alTop
               Alignment = taCenter
@@ -594,7 +590,6 @@ inherited frmImportRetorno: TfrmImportRetorno
               Font.Name = 'MS Sans Serif'
               Font.Style = [fsBold]
               ParentFont = False
-              ExplicitWidth = 186
             end
             object Edit_TotalOcorrencias: TEdit
               Left = 2
@@ -834,6 +829,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       object tsCreditos: TTabSheet
         Caption = 'Cr'#233'ditos - Processamento'
         ImageIndex = 1
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object DBGrid_Retorno: TDBGrid
           Left = 0
           Top = 0
@@ -1219,6 +1218,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       end
       object tsHistorico: TTabSheet
         Caption = 'Hist'#243'rico - Log Arquivo'
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object Memo_Retorno: TMemo
           Left = 0
           Top = 41
@@ -1249,6 +1252,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       object tsTitulosNaoConciliados: TTabSheet
         Caption = 'T'#237'tulos N'#227'o Encontrados (A Quitar)'
         ImageIndex = 4
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object DBGrid_TitulosNaoConciliados: TDBGrid
           Left = 0
           Top = 0
@@ -1534,6 +1541,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       object TabSheet_Relatorio: TTabSheet
         Caption = 'Relat'#243'rio'
         ImageIndex = 2
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object ScrollBox_Relatorio: TScrollBox
           Left = 0
           Top = 0
@@ -1619,7 +1630,7 @@ inherited frmImportRetorno: TfrmImportRetorno
               ForceNewColumn = False
               ForceNewPage = False
               Size.Values = (
-                97.895833333333340000
+                97.895833333333330000
                 2770.187500000000000000)
               PreCaluculateBandHeight = False
               KeepOnOnePage = False
@@ -2946,6 +2957,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       object TabSheet_Relatorio1: TTabSheet
         Caption = 'Relat'#243'rio'
         ImageIndex = 3
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object ScrollBox1: TScrollBox
           Left = 0
           Top = 0
@@ -3031,7 +3046,7 @@ inherited frmImportRetorno: TfrmImportRetorno
               ForceNewColumn = False
               ForceNewPage = False
               Size.Values = (
-                97.895833333333340000
+                97.895833333333330000
                 2770.187500000000000000)
               PreCaluculateBandHeight = False
               KeepOnOnePage = False
@@ -4992,7 +5007,7 @@ inherited frmImportRetorno: TfrmImportRetorno
               ForceNewPage = False
               LinkBand = QRGroup1
               Size.Values = (
-                82.020833333333340000
+                82.020833333333330000
                 2770.187500000000000000)
               PreCaluculateBandHeight = False
               KeepOnOnePage = False
@@ -5104,6 +5119,10 @@ inherited frmImportRetorno: TfrmImportRetorno
       object TabSheet_CreditosVinc: TTabSheet
         Caption = 'Cr'#233'ditos Vincular'
         ImageIndex = 5
+        ExplicitLeft = 0
+        ExplicitTop = 0
+        ExplicitWidth = 0
+        ExplicitHeight = 0
         object pnCreditosVinc: TPanel
           Left = 0
           Top = 0

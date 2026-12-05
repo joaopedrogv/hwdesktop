@@ -640,6 +640,24 @@ type
     property consultaws: boolean read Fconsultaws write Fconsultaws;
   end;
 
+  TBoletoRemessaAlteracao = class
+  private
+    FIdIntegracao: string;
+    FTituloDataVencimento: string;
+  public
+    property IdIntegracao: string read FIdIntegracao write FIdIntegracao;
+    property TituloDataVencimento : string read FTituloDataVencimento write FTituloDataVencimento;
+  end;
+
+  TGerarRemessaAlteracao = class
+  private
+    FTipo    : string;
+    FBoletos: TArray<TBoletoRemessaAlteracao>;
+  public
+    property Tipo: string read FTipo write FTipo;
+    property Boletos : TArray<TBoletoRemessaAlteracao> read FBoletos write FBoletos;
+  end;
+
 implementation
 
 uses
