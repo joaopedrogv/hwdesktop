@@ -5,22 +5,25 @@ interface
 uses
   SysUtils,
   DUnitX.TestFramework,
+  DateAndTimeNullableUnit,
   IntegerNullableUnit,
   StringNullableUnit,
+  BooleanNullableUnit,
   DecimalCalculoNullableUnit,
+  DecimalCalculoUnit,
   VocabularioRegimeSimplesEnumUnit,
   CodigoRegimeApuracaoSimplesEnumUnit,
   DestinoValorSimplesEnumUnit,
+  DestinoValorSimplesNullableUnit,
   TipoReceitaBrutaSimplesUnit,
   RegimeApuracaoSimplesUnit,
   TipoDfeCalculoSimplesUnit,
   AtividadeSimplesNacionalUnit,
-  TipoDfeAtividadeSimplesNacionalUnit,
-  TransicaoAliquotaCompraGovSimplesUnit,
   ParametrizacaoSimplesNacionalUnit,
   IClassificacaoTributariaSimplesRepositoryUnit,
   ParametroCalculoSimplesServiceUnit,
-  CargaSimplesNacional173Unit,
+  ParametrizacaoSimplesNacionalRepositoryUnit,
+  CargaSimplesNacionalTesteUnit,
   StubClassificacaoTributariaSimplesRepositoryUnit;
 
 type
@@ -30,33 +33,40 @@ type
     FParametrizacao: ParametrizacaoSimplesNacional;
     FClassificacao: IClassificacaoTributariaSimplesRepository;
     FService: ParametroCalculoSimplesService;
-    procedure AssertTipoReceita(AData: TDateTime; ACodigo: Integer;
-      const ADescricao, AFator: string; ACompoeReceita, APendenteSuspenso,
-      AExigeAliquota, AVedadoNaoTributavel: Boolean);
-    procedure AssertEnquadramento(ACrt: Integer;
-      const ATpRegimeIbsCbs: IntegerNullable;
-      ACodigoEsperado: CodigoRegimeApuracaoSimplesEnum);
-    procedure AssertVinculo(AAtividadeId, ATipoDfeId: Integer;
-      APresente: Boolean);
-    procedure AssertRegime(AId: Integer; ACalculaTributos, AGeraIbs: Boolean;
-      ADestinoDevido, ADestinoPendenteSuspenso: DestinoValorSimplesEnum);
   public
     [Setup]
     procedure Setup;
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure DeveReproduzirParametrizacaoOficial;
-    [Test]
     procedure DeveIndicarParametrizacaoIndisponivelAntesDaVigencia;
     [Test]
     procedure DeveSelecionarLinhaDoVocabularioDoDocumento;
     [Test]
-    procedure DeveResolverTipoDfeCalculoIntegralParaNfeENfce;
-    [Test]
-    procedure DeveCarregarTransicaoDeCompraGovernamental;
+    procedure DeveNaoCasarAtividadeComCodigoNulo;
     [Test]
     procedure DeveResolverFatorTransicaoVigenteNaData;
+  end;
+
+  [TestFixture]
+  TTestParametrizacaoSimplesNacionalConversoes = class
+  public
+    [Test]
+    procedure DeveConverterVocabularioDaFonte;
+    [Test]
+    procedure DeveConverterOsCincoCodigosDeRegime;
+    [Test]
+    procedure DeveConverterDestinosPreservandoNulo;
+    [Test]
+    procedure DeveConverterFlags;
+    [Test]
+    procedure DeveAceitarSomenteAVersao73;
+    [Test]
+    procedure DeveRejeitarVersaoAlteradaDuranteALeitura;
+    [Test]
+    procedure DeveExporAVersaoSuportadaIgualA73;
+    [Test]
+    procedure DeveConverterCurrencyParaDecimalComIgualdadePorValor;
   end;
 
 implementation
@@ -68,7 +78,7 @@ end;
 
 procedure TTestParametroCalculoSimplesService.Setup;
 begin
-  FParametrizacao := CargaSimplesNacional173;
+  FParametrizacao := CargaSimplesNacionalTeste;
   FClassificacao := StubClassificacaoTributariaSimplesRepository.Create;
   FService := ParametroCalculoSimplesService.Create(FParametrizacao,
     FClassificacao);
@@ -80,211 +90,6 @@ begin
   FClassificacao := nil;
   FParametrizacao := ParametrizacaoSimplesNacional.Create(0, nil, nil, nil,
     nil, nil, nil, nil);
-end;
-
-procedure TTestParametroCalculoSimplesService.AssertTipoReceita(AData: TDateTime;
-  ACodigo: Integer; const ADescricao, AFator: string; ACompoeReceita,
-  APendenteSuspenso, AExigeAliquota, AVedadoNaoTributavel: Boolean);
-var
-  TipoReceita: TipoReceitaBrutaSimples;
-begin
-  Assert.IsTrue(FService.TipoReceitaBruta(ACodigo, vrsCrt, AData, TipoReceita),
-    Format('tpRBSN %d sem linha vigente em %s', [ACodigo, DateToStr(AData)]));
-  Assert.AreEqual(ADescricao, TipoReceita.Descricao);
-  Assert.IsTrue(TipoReceita.CompoeReceita = ACompoeReceita);
-  Assert.IsFalse(TipoReceita.ImpostoSeletivoCompoeReceita);
-  Assert.AreEqual(AFator, TipoReceita.FatorReceita.ParaTexto(2));
-  Assert.IsTrue(TipoReceita.PendenteSuspenso = APendenteSuspenso);
-  Assert.IsTrue(TipoReceita.ExigeAliquota = AExigeAliquota);
-  Assert.IsTrue(TipoReceita.VedadoNaoTributavel = AVedadoNaoTributavel);
-  Assert.IsFalse(TipoReceita.VocabularioInformado);
-end;
-
-procedure TTestParametroCalculoSimplesService.AssertEnquadramento(ACrt: Integer;
-  const ATpRegimeIbsCbs: IntegerNullable;
-  ACodigoEsperado: CodigoRegimeApuracaoSimplesEnum);
-var
-  Regime: RegimeApuracaoSimples;
-begin
-  Assert.IsTrue(FService.Enquadramento(vrsCrt, IntegerNullable.Create(ACrt),
-    ATpRegimeIbsCbs, DataPadrao, Regime),
-    Format('CRT %d / tpRegimeIbsCbs %s sem enquadramento',
-    [ACrt, ATpRegimeIbsCbs.ToText]));
-  Assert.AreEqual(Ord(ACodigoEsperado), Ord(Regime.Codigo));
-end;
-
-procedure TTestParametroCalculoSimplesService.AssertVinculo(AAtividadeId,
-  ATipoDfeId: Integer; APresente: Boolean);
-var
-  Vinculos: TipoDfeAtividadeSimplesNacionalArray;
-  Vinculo: TipoDfeAtividadeSimplesNacional;
-  Encontrado: Boolean;
-  TextoEsperado: string;
-  I: Integer;
-begin
-  Encontrado := False;
-  Vinculos := FParametrizacao.TiposDfeAtividade;
-  for I := 0 to High(Vinculos) do
-  begin
-    Vinculo := Vinculos[I];
-    if (Vinculo.AtividadeId = AAtividadeId) and
-      (Vinculo.TipoDfeId = ATipoDfeId) and
-      (Trunc(Vinculo.InicioVigencia) = Trunc(EncodeDate(2027, 1, 1))) and
-      Vinculo.FimVigencia.IsNull then
-    begin
-      Encontrado := True;
-      Break;
-    end;
-  end;
-  if APresente then
-    TextoEsperado := 'True'
-  else
-    TextoEsperado := 'False';
-  Assert.IsTrue(Encontrado = APresente,
-    Format('vinculo atividade %d x tipo DFe %d: esperado %s',
-    [AAtividadeId, ATipoDfeId, TextoEsperado]));
-end;
-
-procedure TTestParametroCalculoSimplesService.AssertRegime(AId: Integer;
-  ACalculaTributos, AGeraIbs: Boolean;
-  ADestinoDevido, ADestinoPendenteSuspenso: DestinoValorSimplesEnum);
-var
-  Regime: RegimeApuracaoSimples;
-begin
-  Assert.IsTrue(FService.Regime(AId, DataPadrao, Regime),
-    Format('regime %d sem linha vigente', [AId]));
-  Assert.IsTrue(Regime.CalculaTributos = ACalculaTributos);
-  Assert.IsTrue(Regime.GeraIbs = AGeraIbs);
-  Assert.AreEqual(Ord(ADestinoDevido), Ord(Regime.DestinoDevido));
-  Assert.AreEqual(Ord(ADestinoPendenteSuspenso),
-    Ord(Regime.DestinoPendenteSuspenso));
-end;
-
-procedure TTestParametroCalculoSimplesService.DeveReproduzirParametrizacaoOficial;
-var
-  Data: TDateTime;
-  TipoReceita: TipoReceitaBrutaSimples;
-  Regime: RegimeApuracaoSimples;
-  Atividades: AtividadeSimplesNacionalArray;
-  Atividade: AtividadeSimplesNacional;
-  Vinculos: TipoDfeAtividadeSimplesNacionalArray;
-  Vinculo: TipoDfeAtividadeSimplesNacional;
-  VinculosNfe: Integer;
-  I: Integer;
-begin
-  Assert.AreEqual(74, FParametrizacao.VersaoCarga);
-  Assert.AreEqual(14, Length(FParametrizacao.TiposReceita));
-  Assert.AreEqual(5, Length(FParametrizacao.Regimes));
-  Assert.AreEqual(11, Length(FParametrizacao.Enquadramentos));
-  Assert.AreEqual(8, Length(FParametrizacao.TiposDfeCalculo));
-  Assert.AreEqual(15, Length(FParametrizacao.Atividades));
-  Assert.AreEqual(29, Length(FParametrizacao.TiposDfeAtividade));
-
-  for I := 0 to High(FParametrizacao.TiposReceita) do
-  begin
-    TipoReceita := FParametrizacao.TiposReceita[I];
-    Assert.IsFalse(TipoReceita.ImpostoSeletivoCompoeReceita,
-      'o indicador de IS da receita bruta deve ser falso em toda a carga');
-  end;
-
-  Data := DataPadrao;
-  AssertTipoReceita(Data, 0, 'Não é receita bruta', '0.00', False, False,
-    False, False);
-  AssertTipoReceita(Data, 1, 'Receita bruta - interna', '1.00', True, False,
-    True, True);
-  AssertTipoReceita(Data, 2,
-    'Receita bruta - interna sem cálculo de IBS e CBS', '0.00', True, False,
-    False, True);
-  AssertTipoReceita(Data, 3, 'Receita bruta - exportação direta', '0.00',
-    True, False, False, True);
-  AssertTipoReceita(Data, 4, 'Receita bruta - exportação indireta', '1.00',
-    True, True, True, True);
-  AssertTipoReceita(Data, 5, 'Receita bruta - mercado interno e exportação',
-    '0.50', True, False, True, True);
-  AssertTipoReceita(Data, 9, 'Fornecimento incompatível com SN', '0.00', True,
-    False, False, False);
-
-  AssertTipoReceita(EncodeDate(2028, 6, 15), 1, 'Receita bruta - interna',
-    '1.00', True, False, True, True);
-  AssertTipoReceita(EncodeDate(2033, 6, 15), 4,
-    'Receita bruta - exportação indireta', '1.00', True, True, True, True);
-
-  AssertEnquadramento(1, IntegerNullable.NullInstance, craSnPleno);
-  AssertEnquadramento(2, IntegerNullable.NullInstance, craSnSublimite);
-  AssertEnquadramento(1, IntegerNullable.Create(1), craSomenteReceita);
-  AssertEnquadramento(2, IntegerNullable.Create(1), craSomenteReceita);
-  AssertEnquadramento(3, IntegerNullable.Create(2), craPendente);
-  AssertRegime(1, True, True, dvsDevido, dvsPendenteSuspenso);
-  AssertRegime(2, True, False, dvsDevido, dvsPendenteSuspenso);
-  AssertRegime(3, True, True, dvsPendenteSuspenso, dvsZero);
-  // SOMENTE_RECEITA nao calcula; so o codigo e o indicador tem semantica.
-  Assert.IsTrue(FService.Regime(5, Data, Regime));
-  Assert.AreEqual(Ord(craSomenteReceita), Ord(Regime.Codigo));
-  Assert.IsFalse(Regime.CalculaTributos);
-  Atividades := FService.Atividades('01', Data);
-  Assert.AreEqual(1, Length(Atividades));
-  Atividade := Atividades[0];
-  Assert.AreEqual('I', Atividade.Anexos);
-  Assert.IsFalse(Atividade.DependeFatorR);
-  Assert.IsFalse(Atividade.NaoTributavel);
-  Assert.AreEqual('Revenda de mercadorias, venda de mercadorias industrializadas pelo contribuinte',
-    Atividade.Descricao);
-  Atividades := FService.Atividades('02', Data);
-  Atividade := Atividades[0];
-  Assert.AreEqual('I', Atividade.Anexos);
-  Atividades := FService.Atividades('03', Data);
-  Atividade := Atividades[0];
-  Assert.AreEqual('II', Atividade.Anexos);
-  Atividades := FService.Atividades('04', Data);
-  Atividade := Atividades[0];
-  Assert.AreEqual('II', Atividade.Anexos);
-
-  Atividades := FService.Atividades('90', Data);
-  Assert.AreEqual(1, Length(Atividades));
-  Atividade := Atividades[0];
-  Assert.AreEqual('', Atividade.Anexos);
-  Assert.IsTrue(Atividade.NaoTributavel);
-  Assert.IsFalse(Atividade.DependeFatorR);
-
-  VinculosNfe := 0;
-  Vinculos := FParametrizacao.TiposDfeAtividade;
-  for I := 0 to High(Vinculos) do
-  begin
-    Vinculo := Vinculos[I];
-    if (Vinculo.TipoDfeId = 2) or (Vinculo.TipoDfeId = 3) then
-      Inc(VinculosNfe);
-  end;
-  Assert.AreEqual(10, VinculosNfe);
-
-  AssertVinculo(1, 2, True);
-  AssertVinculo(1, 3, True);
-  AssertVinculo(2, 2, True);
-  AssertVinculo(2, 3, True);
-  AssertVinculo(3, 2, True);
-  AssertVinculo(3, 3, True);
-  AssertVinculo(4, 2, True);
-  AssertVinculo(4, 3, True);
-  AssertVinculo(15, 2, True);
-  AssertVinculo(15, 3, True);
-  AssertVinculo(5, 2, False);
-  AssertVinculo(5, 3, False);
-  AssertVinculo(7, 2, False);
-  AssertVinculo(7, 3, False);
-
-  Assert.IsTrue(FService.AtividadeAdmitida(1, 55, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(1, 65, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(2, 55, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(2, 65, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(3, 55, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(3, 65, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(4, 55, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(4, 65, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(15, 55, Data));
-  Assert.IsTrue(FService.AtividadeAdmitida(15, 65, Data));
-  Assert.IsFalse(FService.AtividadeAdmitida(5, 55, Data));
-  Assert.IsFalse(FService.AtividadeAdmitida(5, 65, Data));
-  Assert.IsFalse(FService.AtividadeAdmitida(7, 55, Data));
-  Assert.IsFalse(FService.AtividadeAdmitida(7, 65, Data));
 end;
 
 procedure TTestParametroCalculoSimplesService.
@@ -332,59 +137,6 @@ begin
     IntegerNullable.NullInstance, IntegerNullable.NullInstance, Data, Regime));
 end;
 
-procedure TTestParametroCalculoSimplesService.
-  DeveResolverTipoDfeCalculoIntegralParaNfeENfce;
-var
-  Data: TDateTime;
-  TipoDfe: TipoDfeCalculoSimples;
-  Sigla: StringNullable;
-begin
-  Data := DataPadrao;
-
-  Assert.IsTrue(FService.TipoDfeCalculo(55, Data, TipoDfe));
-  Assert.AreEqual(Ord(vrsCrt), Ord(TipoDfe.Vocabulario));
-  Assert.IsTrue(TipoDfe.CasasAliquotaCalculo.IsNull);
-  Assert.IsTrue(TipoDfe.MaximoItens.IsNull);
-  Assert.IsTrue(TipoDfe.AdmiteImpostoSeletivo);
-  Assert.IsFalse(FService.TipoDfeSemTratamento(55, Data));
-
-  Assert.IsTrue(FService.TipoDfeCalculo(65, Data, TipoDfe));
-  Assert.AreEqual(Ord(vrsCrt), Ord(TipoDfe.Vocabulario));
-  Assert.IsTrue(TipoDfe.CasasAliquotaCalculo.IsNull);
-  Assert.IsTrue(TipoDfe.MaximoItens.IsNull);
-  Assert.IsTrue(TipoDfe.AdmiteImpostoSeletivo);
-  Assert.IsFalse(FService.TipoDfeSemTratamento(65, Data));
-
-  Sigla := FService.SiglaTipoDfe(55, Data);
-  Assert.IsTrue(Sigla.HasValue);
-  Assert.AreEqual('NF-e', Sigla.Value);
-  Sigla := FService.SiglaTipoDfe(65, Data);
-  Assert.IsTrue(Sigla.HasValue);
-  Assert.AreEqual('NFC-e', Sigla.Value);
-  Sigla := FService.SiglaTipoDfe(91, Data);
-  Assert.IsFalse(Sigla.HasValue);
-
-  Assert.IsFalse(FService.TipoDfeCalculo(97, Data, TipoDfe));
-end;
-
-procedure TTestParametroCalculoSimplesService.
-  DeveCarregarTransicaoDeCompraGovernamental;
-var
-  Transicoes: TransicaoAliquotaCompraGovSimplesArray;
-begin
-  Transicoes := FParametrizacao.Transicoes;
-
-  Assert.AreEqual(6, Length(Transicoes));
-  Assert.AreEqual('0.00', Transicoes[0].Fator.ParaTexto(2));
-  Assert.IsTrue(Trunc(Transicoes[0].InicioVigencia) =
-    Trunc(EncodeDate(2027, 1, 1)));
-  Assert.IsFalse(Transicoes[0].FimVigencia.IsNull);
-  Assert.AreEqual('1.00', Transicoes[5].Fator.ParaTexto(2));
-  Assert.IsTrue(Trunc(Transicoes[5].InicioVigencia) =
-    Trunc(EncodeDate(2033, 1, 1)));
-  Assert.IsTrue(Transicoes[5].FimVigencia.IsNull);
-end;
-
 procedure TTestParametroCalculoSimplesService.DeveResolverFatorTransicaoVigenteNaData;
 var
   Fator: DecimalCalculoNullable;
@@ -405,7 +157,272 @@ begin
   Assert.IsFalse(Fator.HasValue);
 end;
 
+procedure TTestParametroCalculoSimplesService.DeveNaoCasarAtividadeComCodigoNulo;
+var
+  Parametrizacao: ParametrizacaoSimplesNacional;
+  Servico: ParametroCalculoSimplesService;
+  Atividade: AtividadeSimplesNacional;
+  Atividades: AtividadeSimplesNacionalArray;
+  Classificacao: IClassificacaoTributariaSimplesRepository;
+begin
+  Atividade := AtividadeSimplesNacional.Create(1, StringNullable.NullInstance,
+    'descrição', StringNullable.NullInstance, StringNullable.NullInstance,
+    False, EncodeDate(2027, 1, 1), DateNullable.NullInstance);
+  SetLength(Atividades, 1);
+  Atividades[0] := Atividade;
+  Parametrizacao := ParametrizacaoSimplesNacional.Create(0, nil, nil, nil, nil,
+    Atividades, nil, nil);
+  Classificacao := StubClassificacaoTributariaSimplesRepository.Create;
+  Servico := ParametroCalculoSimplesService.Create(Parametrizacao, Classificacao);
+  try
+    Assert.AreEqual(0, Length(Servico.Atividades('01', DataPadrao)));
+  finally
+    Servico.Free;
+  end;
+
+  Atividade := AtividadeSimplesNacional.Create(1, StringNullable.Create('01'),
+    'descrição', StringNullable.NullInstance, StringNullable.NullInstance,
+    False, EncodeDate(2027, 1, 1), DateNullable.NullInstance);
+  Atividades[0] := Atividade;
+  Parametrizacao := ParametrizacaoSimplesNacional.Create(0, nil, nil, nil, nil,
+    Atividades, nil, nil);
+  Servico := ParametroCalculoSimplesService.Create(Parametrizacao, Classificacao);
+  try
+    Assert.AreEqual(1, Length(Servico.Atividades('01', DataPadrao)));
+  finally
+    Servico.Free;
+  end;
+  Classificacao := nil;
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveConverterVocabularioDaFonte;
+var
+  Vocabulario: VocabularioRegimeSimplesEnum;
+  Informado: Boolean;
+  Falhou: Boolean;
+begin
+  Vocabulario := ParametrizacaoSimplesNacionalRepository.ConverterVocabulario(
+    StringNullable.Create('CRT'), Informado);
+  Assert.AreEqual(Ord(vrsCrt), Ord(Vocabulario));
+  Assert.IsTrue(Informado);
+
+  Vocabulario := ParametrizacaoSimplesNacionalRepository.ConverterVocabulario(
+    StringNullable.Create('NFSE'), Informado);
+  Assert.AreEqual(Ord(vrsOpSimpNac), Ord(Vocabulario));
+  Assert.IsTrue(Informado);
+
+  Vocabulario := ParametrizacaoSimplesNacionalRepository.ConverterVocabulario(
+    StringNullable.NullInstance, Informado);
+  Assert.AreEqual(Ord(vrsCrt), Ord(Vocabulario));
+  Assert.IsFalse(Informado);
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterVocabulario(
+      StringNullable.Create('OUTRO'), Informado);
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'vocabulario desconhecido deveria falhar');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveConverterOsCincoCodigosDeRegime;
+var
+  Falhou: Boolean;
+begin
+  Assert.AreEqual(Ord(craSnPleno),
+    Ord(ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'SN_PLENO')));
+  Assert.AreEqual(Ord(craSnSublimite),
+    Ord(ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'SN_SUBLIMITE')));
+  Assert.AreEqual(Ord(craPendente),
+    Ord(ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'PENDENTE')));
+  Assert.AreEqual(Ord(craPendenteSublimite),
+    Ord(ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'PENDENTE_SUBLIMITE')));
+  Assert.AreEqual(Ord(craSomenteReceita),
+    Ord(ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'SOMENTE_RECEITA')));
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime(
+      'UNASSIGNED');
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'UNASSIGNED deveria falhar');
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterCodigoRegime('OUTRO');
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'regime desconhecido deveria falhar');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveConverterDestinosPreservandoNulo;
+var
+  Destino: DestinoValorSimplesNullable;
+  Falhou: Boolean;
+begin
+  Destino := ParametrizacaoSimplesNacionalRepository.ConverterDestino(
+    StringNullable.Create('DEVIDO'));
+  Assert.IsTrue(Destino.HasValue);
+  Assert.AreEqual(Ord(dvsDevido), Ord(Destino.Value));
+
+  Destino := ParametrizacaoSimplesNacionalRepository.ConverterDestino(
+    StringNullable.Create('PENDENTE_SUSPENSO'));
+  Assert.IsTrue(Destino.HasValue);
+  Assert.AreEqual(Ord(dvsPendenteSuspenso), Ord(Destino.Value));
+
+  Destino := ParametrizacaoSimplesNacionalRepository.ConverterDestino(
+    StringNullable.Create('ZERO'));
+  Assert.IsTrue(Destino.HasValue);
+  Assert.AreEqual(Ord(dvsZero), Ord(Destino.Value));
+
+  Destino := ParametrizacaoSimplesNacionalRepository.ConverterDestino(
+    StringNullable.NullInstance);
+  Assert.IsFalse(Destino.HasValue);
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterDestino(
+      StringNullable.Create('OUTRO'));
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'destino desconhecido deveria falhar');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.DeveConverterFlags;
+var
+  Flag: BooleanNullable;
+  Falhou: Boolean;
+begin
+  Assert.IsFalse(ParametrizacaoSimplesNacionalRepository.ConverterFlag(0));
+  Assert.IsTrue(ParametrizacaoSimplesNacionalRepository.ConverterFlag(1));
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterFlag(2);
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'flag fora de 0/1 deveria falhar');
+
+  Flag := ParametrizacaoSimplesNacionalRepository.ConverterFlagNulavel(
+    IntegerNullable.NullInstance);
+  Assert.IsTrue(Flag.IsNull);
+
+  Flag := ParametrizacaoSimplesNacionalRepository.ConverterFlagNulavel(
+    IntegerNullable.Create(0));
+  Assert.IsFalse(Flag.IsNull);
+  Assert.IsFalse(Flag.Value);
+
+  Flag := ParametrizacaoSimplesNacionalRepository.ConverterFlagNulavel(
+    IntegerNullable.Create(1));
+  Assert.IsFalse(Flag.IsNull);
+  Assert.IsTrue(Flag.Value);
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ConverterFlagNulavel(
+      IntegerNullable.Create(2));
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'flag nulavel fora de 0/1 deveria falhar');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveAceitarSomenteAVersao73;
+const
+  VERSOES_RECUSADAS: array[0..3] of Integer = (72, 74, 75, 0);
+var
+  I: Integer;
+  Falhou: Boolean;
+begin
+  ParametrizacaoSimplesNacionalRepository.ValidarVersaoCarga(73);
+  Assert.AreEqual(73,
+    ParametrizacaoSimplesNacionalRepository.VersaoDeValor(73.0, True));
+  Assert.AreEqual(0,
+    ParametrizacaoSimplesNacionalRepository.VersaoDeValor(0, False));
+
+  for I := 0 to High(VERSOES_RECUSADAS) do
+  begin
+    Falhou := False;
+    try
+      ParametrizacaoSimplesNacionalRepository.ValidarVersaoCarga(
+        VERSOES_RECUSADAS[I]);
+    except
+      on E: EParametrizacaoSimplesNacionalCarga do
+        Falhou := True;
+    end;
+    Assert.IsTrue(Falhou, Format('versao %d deveria ser recusada',
+      [VERSOES_RECUSADAS[I]]));
+  end;
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.VersaoDeValor(73.5, True);
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'versao nao inteira deveria ser recusada');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveRejeitarVersaoAlteradaDuranteALeitura;
+var
+  Falhou: Boolean;
+begin
+  ParametrizacaoSimplesNacionalRepository.ExigirVersaoEstavel(73, 73);
+
+  Falhou := False;
+  try
+    ParametrizacaoSimplesNacionalRepository.ExigirVersaoEstavel(73, 74);
+  except
+    on E: EParametrizacaoSimplesNacionalCarga do
+      Falhou := True;
+  end;
+  Assert.IsTrue(Falhou, 'versao alterada durante a leitura deveria falhar');
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveExporAVersaoSuportadaIgualA73;
+begin
+  Assert.AreEqual(73, VERSAO_CARGA_SIMPLES_SUPORTADA);
+end;
+
+procedure TTestParametrizacaoSimplesNacionalConversoes.
+  DeveConverterCurrencyParaDecimalComIgualdadePorValor;
+var
+  DeCurrency, DeTexto: DecimalCalculo;
+begin
+  DeCurrency := DecimalCalculo.DeCurrency(0.5);
+  DeTexto := DecimalCalculo.DeTexto('0.5');
+  Assert.IsTrue(DeCurrency.Igual(DeTexto));
+  Assert.AreEqual(0, DeCurrency.Comparar(DeTexto));
+  Assert.IsTrue(DeCurrency.Igual(DecimalCalculo.DeTexto('0.5000')));
+  Assert.AreEqual('0.50', DeCurrency.ParaTexto(2));
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TTestParametroCalculoSimplesService);
+  TDUnitX.RegisterTestFixture(TTestParametrizacaoSimplesNacionalConversoes);
 
 end.

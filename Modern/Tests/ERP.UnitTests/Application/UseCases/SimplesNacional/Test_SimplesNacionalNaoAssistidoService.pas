@@ -36,7 +36,7 @@ uses
   SimplesNacionalNaoAssistidoServiceUnit,
   FakeParametrizacaoSimplesNacionalRepositoryUnit,
   StubClassificacaoTributariaSimplesRepositoryUnit,
-  CargaSimplesNacional173Unit;
+  CargaSimplesNacionalTesteUnit;
 
 type
   [TestFixture]
@@ -274,7 +274,7 @@ var
   Tipos: TipoReceitaBrutaSimplesArray;
   I, J: Integer;
 begin
-  Carga := CargaSimplesNacional173;
+  Carga := CargaSimplesNacionalTeste;
   SetLength(Tipos, Length(Carga.TiposReceita) + 1);
   J := 0;
   for I := 0 to High(Carga.TiposReceita) do
@@ -297,7 +297,7 @@ begin
       Tipos[J] := Carga.TiposReceita[I];
       Inc(J);
     end;
-  Result := ParametrizacaoSimplesNacional.Create(74, Tipos, Carga.Regimes,
+  Result := ParametrizacaoSimplesNacional.Create(0, Tipos, Carga.Regimes,
     Carga.Enquadramentos, Carga.TiposDfeCalculo, Carga.Atividades,
     Carga.TiposDfeAtividade, Carga.Transicoes);
 end;
@@ -306,8 +306,8 @@ function ParametrizacaoSemTransicoes: ParametrizacaoSimplesNacional;
 var
   Carga: ParametrizacaoSimplesNacional;
 begin
-  Carga := CargaSimplesNacional173;
-  Result := ParametrizacaoSimplesNacional.Create(74, Carga.TiposReceita,
+  Carga := CargaSimplesNacionalTeste;
+  Result := ParametrizacaoSimplesNacional.Create(0, Carga.TiposReceita,
     Carga.Regimes, Carga.Enquadramentos, Carga.TiposDfeCalculo,
     Carga.Atividades, Carga.TiposDfeAtividade, nil);
 end;
@@ -361,7 +361,7 @@ procedure TTestSimplesNacionalNaoAssistidoService.Setup;
 begin
   FClassificacao := StubClassificacaoTributariaSimplesRepository.Create;
   FCargaFake := FakeParametrizacaoSimplesNacionalRepository.Create(
-    CargaSimplesNacional173);
+    CargaSimplesNacionalTeste);
   FParametrizacao := FCargaFake;
   FService := SimplesNacionalNaoAssistidoService.Create(FParametrizacao,
     FClassificacao);

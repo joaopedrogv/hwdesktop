@@ -208,7 +208,8 @@ end;
 
 function AtividadeVazia: AtividadeSimplesNacional;
 begin
-  Result := AtividadeSimplesNacional.Create(0, '', '', '', False, False, 0,
+  Result := AtividadeSimplesNacional.Create(0, StringNullable.NullInstance, '',
+    StringNullable.NullInstance, StringNullable.NullInstance, False, 0,
     DateNullable.NullInstance);
 end;
 
@@ -616,7 +617,7 @@ begin
         TipoReceitaEncontrada, AContexto, Coletor);
       AliquotaExigida := Atividade.Valida and TipoReceitaEncontrada and
         TipoReceita.ExigeAliquota;
-      IbsExigida := AliquotaExigida and AContexto.Regime.GeraIbs;
+      IbsExigida := AliquotaExigida and AContexto.Regime.GeraIbs.Value;
       AliquotaItem := AResolvedor.Resolver(DadosAliquotasItem.Create(
         Atividade, AliquotaExigida, IbsExigida), Coletor);
     end;

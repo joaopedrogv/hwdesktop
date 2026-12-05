@@ -43,6 +43,9 @@ type
     procedure DeveLerDecimaisReais;
 
     [Test]
+    procedure DeveLerCurrencyDoLiteralJsonSemPassarPorDouble;
+
+    [Test]
     procedure DeveExporContadorExplicitoDeLinha;
 
     [Test]
@@ -182,6 +185,54 @@ begin
     Assert.IsTrue(Abs(Qr.FieldAsFloat('VALOR') - 12.75) < 0.000001);
     Assert.IsFalse(Qr.FieldAsDoubleNullable('VALOR').IsNull);
     Assert.IsTrue(Abs(Qr.FieldAsDoubleNullable('VALOR').Value - 12.75) < 0.000001);
+  finally
+    Qr.Free;
+  end;
+end;
+
+procedure TTestJsonQueryResult.DeveLerCurrencyDoLiteralJsonSemPassarPorDouble;
+const
+  JSONS: array[0..6] of string = (
+    '{"V":1}',
+    '{"V":1.0}',
+    '{"V":0.5}',
+    '{"V":0.1}',
+    '{"V":0.1000}',
+    '{"V":0.0001}',
+    '{"V":999999999999.9999}'
+  );
+  VALORES: array[0..6] of string = (
+    '1', '1', '0.5', '0.1', '0.1', '0.0001', '999999999999.9999'
+  );
+var
+  Formato: TFormatSettings;
+  Qr: JsonQueryResult;
+  I: Integer;
+begin
+  Formato := TFormatSettings.Create;
+  Formato.DecimalSeparator := '.';
+  Formato.ThousandSeparator := #0;
+
+  for I := 0 to 6 do
+  begin
+    Qr := Criar(JSONS[I]);
+    try
+      Assert.AreEqual(VALORES[I], CurrToStr(Qr.FieldAsCurrency('V'), Formato));
+    finally
+      Qr.Free;
+    end;
+  end;
+
+  Qr := Criar('{"V":null}');
+  try
+    Assert.AreEqual('0', CurrToStr(Qr.FieldAsCurrency('V'), Formato));
+  finally
+    Qr.Free;
+  end;
+
+  Qr := Criar('{"OUTRO":1}');
+  try
+    Assert.AreEqual('0', CurrToStr(Qr.FieldAsCurrency('V'), Formato));
   finally
     Qr.Free;
   end;

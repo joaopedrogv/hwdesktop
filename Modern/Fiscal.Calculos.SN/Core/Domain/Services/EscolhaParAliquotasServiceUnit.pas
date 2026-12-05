@@ -65,6 +65,14 @@ begin
   Result.FMotivo := AMotivo;
 end;
 
+function TextoOuVazio(const A: StringNullable): string;
+begin
+  if A.IsNull then
+    Result := ''
+  else
+    Result := A.Value;
+end;
+
 function EscolhaParAliquotasService.Escolher(
   const AAtividade: AtividadeSimplesNacional; AAdmissivel: Boolean;
   ATpDoc: Integer; const ALinha: LinhaAliquotasSimples): EscolhaParAliquotas;
@@ -84,7 +92,7 @@ begin
   end;
 
   // Java: regra 2 - ATIVIDADE_NAO_TRIBUTADA
-  if (AAtividade.Anexos = '') and (not AAtividade.DependeFatorR) then
+  if AAtividade.AnexoSemFatorR.IsNull and AAtividade.AnexoComFatorR.IsNull then
   begin
     Result := EscolhaParAliquotas.Create(StringNullable.NullInstance,
       talSemAliquota, rgaAtividadeNaoTributada, ParAliquotasSimples.Zero,
@@ -92,26 +100,30 @@ begin
     Exit;
   end;
 
-  if AAtividade.DependeFatorR then
+  if not AAtividade.AnexoComFatorR.IsNull then
     raise ESimplesNacionalForaDoRecorte.Create(Format(
       'A atividade %s (anexo %s) do tpDoc %d depende do fator "r", que ' +
       'está fora do recorte do cálculo do Simples Nacional.',
-      [AAtividade.Codigo, AAtividade.Anexos, ATpDoc]));
-  if (AAtividade.Anexos <> 'I') and (AAtividade.Anexos <> 'II') then
+      [TextoOuVazio(AAtividade.Codigo),
+       TextoOuVazio(AAtividade.AnexoSemFatorR), ATpDoc]));
+  if (TextoOuVazio(AAtividade.AnexoSemFatorR) <> 'I') and
+    (TextoOuVazio(AAtividade.AnexoSemFatorR) <> 'II') then
     raise ESimplesNacionalForaDoRecorte.Create(Format(
       'O anexo %s da atividade %s (tpDoc %d) está fora do recorte do ' +
       'cálculo do Simples Nacional.',
-      [AAtividade.Anexos, AAtividade.Codigo, ATpDoc]));
+      [TextoOuVazio(AAtividade.AnexoSemFatorR),
+       TextoOuVazio(AAtividade.Codigo), ATpDoc]));
 
   // Java: regra 3 - ANEXO_SEM_ISS
-  Anexo := ALinha.Anexo(AAtividade.Anexos);
+  Anexo := ALinha.Anexo(AAtividade.AnexoSemFatorR.Value);
   if Anexo.Par.PCBSSN.HasValue then
     Motivo := mraResolvida
   else
     Motivo := mraAnexoSemAliquota;
   Result := EscolhaParAliquotas.Create(
-    StringNullable.Create(AAtividade.Anexos), talParUnico, rgaAnexoSemIss,
-    Anexo.Par, StringNullable.Create('anexo' + AAtividade.Anexos), Motivo);
+    StringNullable.Create(AAtividade.AnexoSemFatorR.Value), talParUnico,
+    rgaAnexoSemIss, Anexo.Par,
+    StringNullable.Create('anexo' + AAtividade.AnexoSemFatorR.Value), Motivo);
 end;
 
 end.

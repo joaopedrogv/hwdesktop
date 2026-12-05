@@ -40,7 +40,15 @@ uses
   TransferenciaCBSEnteGovEtdUnit,
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
-  IndicadorOpNbsClassificacaoEtdUnit;
+  IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   IDadosFiscaisReader = interface
@@ -88,6 +96,14 @@ type
     function ObterListaServicosLC116(): ListaServicosLC116EtdList;
     function ObterIndicadoresOperacaoIbsCbs(): IndicadoresOperacaoEtd;
     function ObterClassificacoesNbsIndOpLc(): IndicadoresOpNbsClassificacaoEtd;
+    function ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+    function ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+    function ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+    function ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+    function ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+    function ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+    function ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+    function ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
   end;
 
 implementation

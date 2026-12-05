@@ -6,11 +6,13 @@ uses
   SysUtils,
   DateAndTimeNullableUnit,
   IntegerNullableUnit,
+  BooleanNullableUnit,
   DecimalCalculoUnit,
   DecimalCalculoNullableUnit,
   VocabularioRegimeSimplesEnumUnit,
   CodigoRegimeApuracaoSimplesEnumUnit,
   DestinoValorSimplesEnumUnit,
+  DestinoValorSimplesNullableUnit,
   TipoReceitaBrutaSimplesUnit,
   RegimeApuracaoSimplesUnit,
   MotivoEstadoSimplesDomainUnit,
@@ -118,22 +120,26 @@ end;
 
 function RegimeCrt1: RegimeApuracaoSimples;
 begin
-  Result := RegimeApuracaoSimples.Create(1, craSnPleno, True, True,
-    dvsDevido, dvsPendenteSuspenso, EncodeDate(2027, 1, 1),
-    DateNullable.NullInstance);
+  Result := RegimeApuracaoSimples.Create(1, craSnPleno, True,
+    BooleanNullable.Create(True), DestinoValorSimplesNullable.Create(dvsDevido),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
 end;
 
 function RegimeCrt2: RegimeApuracaoSimples;
 begin
-  Result := RegimeApuracaoSimples.Create(2, craSnSublimite, True, False,
-    dvsDevido, dvsPendenteSuspenso, EncodeDate(2027, 1, 1),
-    DateNullable.NullInstance);
+  Result := RegimeApuracaoSimples.Create(2, craSnSublimite, True,
+    BooleanNullable.Create(False), DestinoValorSimplesNullable.Create(dvsDevido),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
 end;
 
 function RegimeCrt3TpRegime2: RegimeApuracaoSimples;
 begin
-  Result := RegimeApuracaoSimples.Create(3, craPendente, True, True,
-    dvsPendenteSuspenso, dvsZero, EncodeDate(2027, 1, 1),
+  Result := RegimeApuracaoSimples.Create(3, craPendente, True,
+    BooleanNullable.Create(True),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    DestinoValorSimplesNullable.Create(dvsZero), EncodeDate(2027, 1, 1),
     DateNullable.NullInstance);
 end;
 

@@ -47,7 +47,15 @@ uses
   TransferenciaCBSEnteGovEtdUnit,
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
-  IndicadorOpNbsClassificacaoEtdUnit;
+  IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   /// <summary>
@@ -115,6 +123,14 @@ type
     function ObterListaServicosLC116(): ListaServicosLC116EtdList;
     function ObterIndicadoresOperacaoIbsCbs(): IndicadoresOperacaoEtd;
     function ObterClassificacoesNbsIndOpLc(): IndicadoresOpNbsClassificacaoEtd;
+    function ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+    function ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+    function ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+    function ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+    function ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+    function ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+    function ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+    function ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
   end;
 
 implementation
@@ -1562,6 +1578,274 @@ begin
         StrISOToDate(Qr.FieldAsString('CNIL_FIM_VIGENCIA')),
         Qr.FieldAreEquals('CNIL_IN_PS_ONEROSA', 1),
         Qr.FieldAreEquals('CNIL_IN_ADQ_EXTERIOR', 1)
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterAtividadesSimplesNacional: AtividadesSimplesNacionalEtd;
+var
+  Lista: AtividadesSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('ATIVIDADE_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := AtividadeSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('ATSN_ID'),
+        Qr.FieldAsInteger('ATSN_ORDEM'),
+        Qr.FieldAsString('ATSN_DESCRICAO'),
+        Qr.FieldAsStringNullable('ATSN_ANEXO_SEM_FATOR_R'),
+        Qr.FieldAsStringNullable('ATSN_ANEXO_COM_FATOR_R'),
+        Qr.FieldAsString('ATSN_ROTULO'),
+        Qr.FieldAsString('ATSN_ROTULO_CURTO'),
+        Qr.FieldAsStringNullable('ATSN_CATIVSN'),
+        Qr.FieldAsInteger('ATSN_IN_NAO_TRIBUTAVEL') <> 0,
+        StrISOToDate(Qr.FieldAsString('ATSN_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('ATSN_FIM_VIGENCIA')),
+        Qr.FieldAsInteger('ATSN_IN_ISS_NO_SIMPLES') <> 0,
+        Qr.FieldAsInteger('ATSN_IN_ADMITE_BENEFICIO_MUNICIPAL') <> 0
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterTiposReceitaBrutaSimplesNacional: TiposReceitaBrutaSimplesNacionalEtd;
+var
+  Lista: TiposReceitaBrutaSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('TIPO_RECEITA_BRUTA_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := TipoReceitaBrutaSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('TRBS_ID'),
+        Qr.FieldAsInteger('TRBS_CD'),
+        Qr.FieldAsString('TRBS_DESCRICAO'),
+        Qr.FieldAsInteger('TRBS_IN_COMPOE_RECEITA') <> 0,
+        Qr.FieldAsInteger('TRBS_IN_IS_COMPOE_RECEITA') <> 0,
+        Qr.FieldAsCurrency('TRBS_FATOR_RECEITA'),
+        Qr.FieldAsInteger('TRBS_IN_PENDENTE_SUSPENSO') <> 0,
+        Qr.FieldAsInteger('TRBS_IN_EXIGE_ALIQUOTA') <> 0,
+        Qr.FieldAsInteger('TRBS_IN_VEDADO_NAO_TRIBUTAVEL') <> 0,
+        StrISOToDate(Qr.FieldAsString('TRBS_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('TRBS_FIM_VIGENCIA')),
+        Qr.FieldAsStringNullable('TRBS_VOCABULARIO_REGIME')
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterRegimesApuracaoSimplesNacional: RegimesApuracaoSimplesNacionalEtd;
+var
+  Lista: RegimesApuracaoSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('REGIME_APURACAO_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := RegimeApuracaoSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('RASN_ID'),
+        Qr.FieldAsString('RASN_CD'),
+        Qr.FieldAsString('RASN_DESCRICAO'),
+        Qr.FieldAsInteger('RASN_IN_CALCULA_TRIBUTOS') <> 0,
+        StrAsBooleanNullable(Qr.FieldAsString('RASN_IN_GERA_IBS')),
+        Qr.FieldAsStringNullable('RASN_DESTINO_DEVIDO'),
+        Qr.FieldAsStringNullable('RASN_DESTINO_PENDENTE_SUSPENSO'),
+        StrISOToDate(Qr.FieldAsString('RASN_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('RASN_FIM_VIGENCIA'))
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterEnquadramentosRegimeSimplesNacional: EnquadramentosRegimeSimplesNacionalEtd;
+var
+  Lista: EnquadramentosRegimeSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('ENQUADRAMENTO_REGIME_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := EnquadramentoRegimeSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('ERSN_ID'),
+        Qr.FieldAsString('ERSN_VOCABULARIO_REGIME'),
+        Qr.FieldAsIntNullable('ERSN_CRT'),
+        Qr.FieldAsIntNullable('ERSN_TPREGIMEIBSCBS'),
+        Qr.FieldAsIntNullable('ERSN_OPSIMPNAC'),
+        Qr.FieldAsIntNullable('ERSN_REGAPIBSCBSSN'),
+        Qr.FieldAsInteger('ERSN_RASN_ID'),
+        StrISOToDate(Qr.FieldAsString('ERSN_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('ERSN_FIM_VIGENCIA'))
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterTiposDfeCalculoSimplesNacional: TiposDfeCalculoSimplesNacionalEtd;
+var
+  Lista: TiposDfeCalculoSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('TIPO_DFE_CALCULO_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := TipoDfeCalculoSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('TDCS_ID'),
+        Qr.FieldAsInteger('TDCS_TPDF_ID'),
+        StrISOToDate(Qr.FieldAsString('TDCS_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('TDCS_FIM_VIGENCIA')),
+        Qr.FieldAsString('TDCS_VOCABULARIO_REGIME'),
+        Qr.FieldAsIntNullable('TDCS_CASAS_ALIQUOTA_CALCULO'),
+        Qr.FieldAsIntNullable('TDCS_MAXIMO_ITENS'),
+        Qr.FieldAsInteger('TDCS_IN_ADMITE_IS') <> 0
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterTiposDfeAtividadeSimplesNacional: TiposDfeAtividadeSimplesNacionalEtd;
+var
+  Lista: TiposDfeAtividadeSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('TIPO_DFE_ATIVIDADE_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := TipoDfeAtividadeSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('TDAS_ID'),
+        Qr.FieldAsInteger('TDAS_ATSN_ID'),
+        Qr.FieldAsInteger('TDAS_TPDF_ID'),
+        StrISOToDate(Qr.FieldAsString('TDAS_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('TDAS_FIM_VIGENCIA'))
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterTransicoesAliquotaCompraGovSimplesNacional: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+var
+  Lista: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := TransicaoAliquotaCompraGovSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('TACG_ID'),
+        Qr.FieldAsCurrency('TACG_FATOR'),
+        StrISOToDate(Qr.FieldAsString('TACG_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('TACG_FIM_VIGENCIA'))
+      );
+
+      Inc(Count);
+    end
+  );
+
+  SetLength(Lista, Count);
+  Result := Lista;
+end;
+
+function CalculadoraApiReader.ObterSituacoesIssParAliquotaSimplesNacional: SituacoesIssParAliquotaSimplesNacionalEtd;
+var
+  Lista: SituacoesIssParAliquotaSimplesNacionalEtd;
+  Count: Integer;
+begin
+  Count := 0;
+  SetLength(Lista, 50);
+
+  LerPaginas('SITUACAO_ISS_PAR_ALIQUOTA_SIMPLES_NACIONAL',
+    procedure(Qr: JsonQueryResult)
+    begin
+      if Count >= Length(Lista) then
+        SetLength(Lista, Length(Lista) * 2);
+
+      Lista[Count] := SituacaoIssParAliquotaSimplesNacionalEtd.CreateEtd(
+        Qr.FieldAsInteger('SIPA_ID'),
+        Qr.FieldAsString('SIPA_CAMPO'),
+        Qr.FieldAsInteger('SIPA_VALOR'),
+        Qr.FieldAsString('SIPA_REGRA'),
+        Qr.FieldAsString('SIPA_TIPO_ALIQUOTA'),
+        Qr.FieldAsInteger('SIPA_ORDEM'),
+        StrISOToDate(Qr.FieldAsString('SIPA_INICIO_VIGENCIA')).Value,
+        StrISOToDate(Qr.FieldAsString('SIPA_FIM_VIGENCIA'))
       );
 
       Inc(Count);

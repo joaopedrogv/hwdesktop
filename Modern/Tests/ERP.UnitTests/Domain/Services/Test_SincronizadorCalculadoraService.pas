@@ -51,7 +51,15 @@ uses
   TransferenciaCBSEnteGovEtdUnit,
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
-  IndicadorOpNbsClassificacaoEtdUnit;
+  IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   /// <summary>
@@ -139,6 +147,14 @@ type
     function ObterListaServicosLC116(): ListaServicosLC116EtdList;
     function ObterIndicadoresOperacaoIbsCbs(): IndicadoresOperacaoEtd;
     function ObterClassificacoesNbsIndOpLc(): IndicadoresOpNbsClassificacaoEtd;
+    function ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+    function ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+    function ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+    function ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+    function ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+    function ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+    function ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+    function ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
 
     procedure ConfigurarVersao(const AId: Integer; const AData: TDateTime);
     procedure FalharEm(const AMetodo: string);
@@ -202,6 +218,14 @@ type
     procedure SalvarListaServicosLC116(const Dados: ListaServicosLC116EtdList);
     procedure SalvarIndicadoresOperacaoIbsCbs(const Dados: IndicadoresOperacaoEtd);
     procedure SalvarClassificacoesNbsIndOpLc(const Dados: IndicadoresOpNbsClassificacaoEtd);
+    procedure SalvarAtividadesSimplesNacional(const Dados: AtividadesSimplesNacionalEtd);
+    procedure SalvarTiposReceitaBrutaSimplesNacional(const Dados: TiposReceitaBrutaSimplesNacionalEtd);
+    procedure SalvarRegimesApuracaoSimplesNacional(const Dados: RegimesApuracaoSimplesNacionalEtd);
+    procedure SalvarEnquadramentosRegimeSimplesNacional(const Dados: EnquadramentosRegimeSimplesNacionalEtd);
+    procedure SalvarTiposDfeCalculoSimplesNacional(const Dados: TiposDfeCalculoSimplesNacionalEtd);
+    procedure SalvarTiposDfeAtividadeSimplesNacional(const Dados: TiposDfeAtividadeSimplesNacionalEtd);
+    procedure SalvarTransicoesAliquotaCompraGovSimplesNacional(const Dados: TransicoesAliquotaCompraGovSimplesNacionalEtd);
+    procedure SalvarSituacoesIssParAliquotaSimplesNacional(const Dados: SituacoesIssParAliquotaSimplesNacionalEtd);
     procedure SalvarUltimaVersao(const Versao: VersaoSerproEtd);
 
     procedure ConfigurarVersao(const AId: Integer);
@@ -251,6 +275,27 @@ type
 
     [Test]
     procedure DeveExcluirAntesDeSalvarEVersaoPorUltimo;
+
+    [Test]
+    procedure DeveLerAsOitoTabelasDoSimplesSemEscrever;
+
+    [Test]
+    procedure DevePropagarFalhaDeLeituraDoSimplesSemEscrita;
+
+    [Test]
+    procedure DeveGravarAsOitoTabelasDoSimplesNaOrdemDeChaveEstrangeira;
+
+    [Test]
+    procedure DeveReportarERetornarFalsoQuandoSalvarDoSimplesFalhar;
+
+    [Test]
+    procedure NaoDeveExcluirNadaQuandoVersaoDoSnapshotForZero;
+
+    [Test]
+    procedure NaoDeveExcluirNadaQuandoSnapshotNaoTiverVersao;
+
+    [Test]
+    procedure DeveSeguirOFluxoQuandoVersaoForMaiorQueZero;
   end;
 
 implementation
@@ -609,6 +654,54 @@ begin
   Result := nil;
 end;
 
+function TFakeDadosFiscaisReader.ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+begin
+  Registrar('ObterAtividadesSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+begin
+  Registrar('ObterTiposReceitaBrutaSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+begin
+  Registrar('ObterRegimesApuracaoSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+begin
+  Registrar('ObterEnquadramentosRegimeSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+begin
+  Registrar('ObterTiposDfeCalculoSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+begin
+  Registrar('ObterTiposDfeAtividadeSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+begin
+  Registrar('ObterTransicoesAliquotaCompraGovSimplesNacional');
+  Result := nil;
+end;
+
+function TFakeDadosFiscaisReader.ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
+begin
+  Registrar('ObterSituacoesIssParAliquotaSimplesNacional');
+  Result := nil;
+end;
+
 { TFakeDadosFiscaisWriter }
 
 constructor TFakeDadosFiscaisWriter.Create;
@@ -854,6 +947,46 @@ begin
   Registrar('SalvarClassificacoesNbsIndOpLc');
 end;
 
+procedure TFakeDadosFiscaisWriter.SalvarAtividadesSimplesNacional(const Dados: AtividadesSimplesNacionalEtd);
+begin
+  Registrar('SalvarAtividadesSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarTiposReceitaBrutaSimplesNacional(const Dados: TiposReceitaBrutaSimplesNacionalEtd);
+begin
+  Registrar('SalvarTiposReceitaBrutaSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarRegimesApuracaoSimplesNacional(const Dados: RegimesApuracaoSimplesNacionalEtd);
+begin
+  Registrar('SalvarRegimesApuracaoSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarEnquadramentosRegimeSimplesNacional(const Dados: EnquadramentosRegimeSimplesNacionalEtd);
+begin
+  Registrar('SalvarEnquadramentosRegimeSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarTiposDfeCalculoSimplesNacional(const Dados: TiposDfeCalculoSimplesNacionalEtd);
+begin
+  Registrar('SalvarTiposDfeCalculoSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarTiposDfeAtividadeSimplesNacional(const Dados: TiposDfeAtividadeSimplesNacionalEtd);
+begin
+  Registrar('SalvarTiposDfeAtividadeSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarTransicoesAliquotaCompraGovSimplesNacional(const Dados: TransicoesAliquotaCompraGovSimplesNacionalEtd);
+begin
+  Registrar('SalvarTransicoesAliquotaCompraGovSimplesNacional');
+end;
+
+procedure TFakeDadosFiscaisWriter.SalvarSituacoesIssParAliquotaSimplesNacional(const Dados: SituacoesIssParAliquotaSimplesNacionalEtd);
+begin
+  Registrar('SalvarSituacoesIssParAliquotaSimplesNacional');
+end;
+
 procedure TFakeDadosFiscaisWriter.SalvarUltimaVersao(const Versao: VersaoSerproEtd);
 begin
   Registrar('SalvarUltimaVersao');
@@ -908,7 +1041,7 @@ begin
   try
     Assert.IsTrue(Assigned(Snapshot), 'LerTodos deve devolver um snapshot.');
     Assert.AreEqual(39, Snapshot.Versao.Id, 'A versao lida deve ser a da origem.');
-    Assert.AreEqual(38, FReader.TotalLeituras, 'As 38 tabelas conformes devem ser lidas.');
+    Assert.AreEqual(46, FReader.TotalLeituras, 'As 46 tabelas conformes devem ser lidas.');
     Assert.IsFalse(FReader.ConfigurarChamado, 'A configuracao da origem pertence ao use case.');
     Assert.AreEqual(0, FWriter.Chamadas.Count, 'A fase de leitura nao pode escrever.');
 
@@ -1070,8 +1203,165 @@ begin
       FWriter.IndiceDaChamada('SalvarUltimaVersao'),
       'SalvarUltimaVersao deve ser a ultima gravacao.'
     );
-    // 1 ObterUltimaVersao + 1 ExcluirTodosDadosFiscais + 37 Salvar* + 1 SalvarUltimaVersao.
-    Assert.AreEqual(40, FWriter.Chamadas.Count, 'Todas as colecoes devem ser gravadas uma vez.');
+    // 1 ObterUltimaVersao + 1 ExcluirTodosDadosFiscais + 45 Salvar* + 1 SalvarUltimaVersao.
+    Assert.AreEqual(48, FWriter.Chamadas.Count, 'Todas as colecoes devem ser gravadas uma vez.');
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.DeveLerAsOitoTabelasDoSimplesSemEscrever;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+begin
+  FReader.ConfigurarVersao(39, EncodeDate(2026, 1, 1));
+
+  Snapshot := FService.LerTodos();
+  try
+    Assert.AreEqual(46, FReader.TotalLeituras, 'As 46 leituras conformes devem ser realizadas.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterRegimesApuracaoSimplesNacional') >= 0, 'Os regimes do Simples devem ser lidos.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterEnquadramentosRegimeSimplesNacional') >= 0, 'Os enquadramentos do Simples devem ser lidos.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterAtividadesSimplesNacional') >= 0, 'As atividades do Simples devem ser lidas.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterTiposDfeAtividadeSimplesNacional') >= 0, 'Os tipos DF-e por atividade devem ser lidos.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterTiposDfeCalculoSimplesNacional') >= 0, 'Os tipos DF-e de calculo devem ser lidos.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterTiposReceitaBrutaSimplesNacional') >= 0, 'Os tipos de receita bruta devem ser lidos.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterTransicoesAliquotaCompraGovSimplesNacional') >= 0, 'As transicoes devem ser lidas.');
+    Assert.IsTrue(FReader.Chamadas.IndexOf('ObterSituacoesIssParAliquotaSimplesNacional') >= 0, 'As situacoes do ISS devem ser lidas.');
+    Assert.AreEqual(0, FWriter.Chamadas.Count, 'A leitura nao pode escrever.');
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.DevePropagarFalhaDeLeituraDoSimplesSemEscrita;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+  Falhou: Boolean;
+  Mensagem: string;
+begin
+  Mensagem := '';
+  FReader.FalharEm('ObterTiposReceitaBrutaSimplesNacional');
+
+  Falhou := False;
+  try
+    Snapshot := FService.LerTodos();
+    Snapshot.Free();
+  except
+    on E: Exception do
+    begin
+      Falhou := True;
+      Mensagem := E.Message;
+    end;
+  end;
+
+  Assert.IsTrue(Falhou, 'Falha de leitura do Simples deve ser re-lancada.');
+  Assert.IsTrue(Pos('ObterTiposReceitaBrutaSimplesNacional', Mensagem) > 0, 'A falha deve preservar a origem.');
+  Assert.AreEqual(0, FWriter.Chamadas.Count, 'Nenhuma escrita pode ocorrer em falha de leitura.');
+end;
+
+procedure TTestSincronizadorCalculadoraService.DeveGravarAsOitoTabelasDoSimplesNaOrdemDeChaveEstrangeira;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+  Ordem: array[0..7] of string;
+  I: Integer;
+begin
+  FWriter.ConfigurarVersao(30);
+  Snapshot := CriarSnapshot(39);
+  try
+    Assert.IsTrue(FService.Aplicar(Snapshot));
+
+    Ordem[0] := 'SalvarRegimesApuracaoSimplesNacional';
+    Ordem[1] := 'SalvarEnquadramentosRegimeSimplesNacional';
+    Ordem[2] := 'SalvarAtividadesSimplesNacional';
+    Ordem[3] := 'SalvarTiposDfeAtividadeSimplesNacional';
+    Ordem[4] := 'SalvarTiposDfeCalculoSimplesNacional';
+    Ordem[5] := 'SalvarTiposReceitaBrutaSimplesNacional';
+    Ordem[6] := 'SalvarTransicoesAliquotaCompraGovSimplesNacional';
+    Ordem[7] := 'SalvarSituacoesIssParAliquotaSimplesNacional';
+
+    for I := 0 to High(Ordem) do
+      Assert.IsTrue(FWriter.FoiChamado(Ordem[I]), 'Gravacao ausente: ' + Ordem[I]);
+
+    for I := 1 to High(Ordem) do
+      Assert.IsTrue(
+        FWriter.IndiceDaChamada(Ordem[I - 1]) < FWriter.IndiceDaChamada(Ordem[I]),
+        'Ordem de gravacao invalida: ' + Ordem[I - 1] + ' deve preceder ' + Ordem[I]
+      );
+
+    Assert.IsTrue(
+      FWriter.IndiceDaChamada('SalvarTiposDFe') < FWriter.IndiceDaChamada('SalvarRegimesApuracaoSimplesNacional'),
+      'Os tipos DF-e devem ser gravados antes das tabelas filhas do Simples.'
+    );
+    Assert.IsTrue(
+      FWriter.IndiceDaChamada('SalvarAtividadesSimplesNacional') <
+        FWriter.IndiceDaChamada('SalvarTiposDfeAtividadeSimplesNacional'),
+      'A atividade deve ser gravada antes do vinculo com o tipo DF-e.'
+    );
+    Assert.IsTrue(
+      FWriter.IndiceDaChamada('ExcluirTodosDadosFiscais') <
+        FWriter.IndiceDaChamada('SalvarRegimesApuracaoSimplesNacional'),
+      'A exclusao deve preceder as novas gravacoes.'
+    );
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.DeveReportarERetornarFalsoQuandoSalvarDoSimplesFalhar;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+begin
+  FWriter.ConfigurarVersao(30);
+  FWriter.FalharEm('SalvarAtividadesSimplesNacional');
+  Snapshot := CriarSnapshot(39);
+  try
+    Assert.IsFalse(FService.Aplicar(Snapshot), 'Falha de escrita do Simples deve retornar False.');
+    Assert.IsTrue(FObserver.ErroContem('SalvarAtividadesSimplesNacional'), 'O erro deve identificar a rotina que falhou.');
+    Assert.IsFalse(FWriter.FoiChamado('SalvarUltimaVersao'), 'A versao nao pode ser salva apos falha.');
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.NaoDeveExcluirNadaQuandoVersaoDoSnapshotForZero;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+begin
+  Snapshot := CriarSnapshot(0);
+  try
+    Assert.IsFalse(FService.Aplicar(Snapshot), 'Versao zero deve falhar antes de excluir.');
+    Assert.AreEqual(0, FWriter.Chamadas.Count, 'Nenhuma chamada ao writer pode ocorrer com versao zero.');
+    Assert.AreEqual(1, FObserver.Errors.Count, 'O observer deve receber o erro de versao.');
+    Assert.IsTrue(FObserver.ErroContem('dados fiscais atuais foram mantidos'), 'A mensagem deve indicar que os dados atuais foram mantidos.');
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.NaoDeveExcluirNadaQuandoSnapshotNaoTiverVersao;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+begin
+  Snapshot := SincronizacaoCalculadoraSnapshot.Create();
+  try
+    Snapshot.Versao := VersaoSerproEtd.NullInstance();
+    Assert.IsFalse(FService.Aplicar(Snapshot), 'Snapshot sem versao deve falhar antes de excluir.');
+    Assert.AreEqual(0, FWriter.Chamadas.Count, 'Nenhuma chamada ao writer pode ocorrer sem versao.');
+    Assert.AreEqual(1, FObserver.Errors.Count, 'O observer deve receber o erro de versao.');
+  finally
+    Snapshot.Free;
+  end;
+end;
+
+procedure TTestSincronizadorCalculadoraService.DeveSeguirOFluxoQuandoVersaoForMaiorQueZero;
+var
+  Snapshot: SincronizacaoCalculadoraSnapshot;
+begin
+  FWriter.ConfigurarVersao(30);
+  Snapshot := CriarSnapshot(39);
+  try
+    Assert.IsTrue(FService.Aplicar(Snapshot), 'Versao maior que zero deve seguir o fluxo completo.');
+    Assert.AreEqual(48, FWriter.Chamadas.Count, 'O fluxo completo deve ter 48 chamadas ao writer.');
   finally
     Snapshot.Free;
   end;

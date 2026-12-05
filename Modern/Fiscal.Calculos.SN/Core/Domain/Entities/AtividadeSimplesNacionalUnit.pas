@@ -5,32 +5,34 @@ unit AtividadeSimplesNacionalUnit;
 interface
 
 uses
-  DateAndTimeNullableUnit;
+  DateAndTimeNullableUnit,
+  StringNullableUnit;
 
 type
   AtividadeSimplesNacional = record
   private
     FId: Integer;
-    FCodigo: string;
+    FCodigo: StringNullable;
     FDescricao: string;
-    FAnexos: string;
-    FDependeFatorR: Boolean;
+    FAnexoSemFatorR: StringNullable;
+    FAnexoComFatorR: StringNullable;
     FNaoTributavel: Boolean;
     FInicioVigencia: TDateTime;
     FFimVigencia: DateNullable;
   public
-    class function Create(AId: Integer; const ACodigo, ADescricao,
-      AAnexos: string; ADependeFatorR, ANaoTributavel: Boolean;
-      AInicioVigencia: TDateTime;
+    class function Create(AId: Integer; const ACodigo: StringNullable;
+      const ADescricao: string;
+      const AAnexoSemFatorR, AAnexoComFatorR: StringNullable;
+      ANaoTributavel: Boolean; AInicioVigencia: TDateTime;
       const AFimVigencia: DateNullable): AtividadeSimplesNacional; static;
     property Id: Integer read FId;
     // Java: cAtivSN
-    property Codigo: string read FCodigo;
+    property Codigo: StringNullable read FCodigo;
     property Descricao: string read FDescricao;
-    // Java: anexoSemFatorR (vazio = linha sem anexo)
-    property Anexos: string read FAnexos;
-    // Java: anexoComFatorR informado
-    property DependeFatorR: Boolean read FDependeFatorR;
+    // Java: anexoSemFatorR
+    property AnexoSemFatorR: StringNullable read FAnexoSemFatorR;
+    // Java: anexoComFatorR
+    property AnexoComFatorR: StringNullable read FAnexoComFatorR;
     property NaoTributavel: Boolean read FNaoTributavel;
     property InicioVigencia: TDateTime read FInicioVigencia;
     property FimVigencia: DateNullable read FFimVigencia;
@@ -41,15 +43,16 @@ type
 implementation
 
 class function AtividadeSimplesNacional.Create(AId: Integer;
-  const ACodigo, ADescricao, AAnexos: string;
-  ADependeFatorR, ANaoTributavel: Boolean; AInicioVigencia: TDateTime;
+  const ACodigo: StringNullable; const ADescricao: string;
+  const AAnexoSemFatorR, AAnexoComFatorR: StringNullable;
+  ANaoTributavel: Boolean; AInicioVigencia: TDateTime;
   const AFimVigencia: DateNullable): AtividadeSimplesNacional;
 begin
   Result.FId := AId;
   Result.FCodigo := ACodigo;
   Result.FDescricao := ADescricao;
-  Result.FAnexos := AAnexos;
-  Result.FDependeFatorR := ADependeFatorR;
+  Result.FAnexoSemFatorR := AAnexoSemFatorR;
+  Result.FAnexoComFatorR := AAnexoComFatorR;
   Result.FNaoTributavel := ANaoTributavel;
   Result.FInicioVigencia := AInicioVigencia;
   Result.FFimVigencia := AFimVigencia;

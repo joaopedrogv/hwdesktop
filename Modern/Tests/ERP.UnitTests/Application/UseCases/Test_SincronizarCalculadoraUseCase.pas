@@ -55,6 +55,14 @@ uses
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
   IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit,
   FakeTransactionUnit,
   FakeDatabaseConnectionUnit,
   FakeConfiguracoesRepositoryUnit,
@@ -169,6 +177,14 @@ type
     function ObterListaServicosLC116(): ListaServicosLC116EtdList;
     function ObterIndicadoresOperacaoIbsCbs(): IndicadoresOperacaoEtd;
     function ObterClassificacoesNbsIndOpLc(): IndicadoresOpNbsClassificacaoEtd;
+    function ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+    function ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+    function ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+    function ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+    function ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+    function ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+    function ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+    function ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
 
     property ConfigurarChamado: Boolean read FConfigurarChamado;
     property BaseUrl: string read FBaseUrl;
@@ -595,6 +611,46 @@ end;
 function TFakeDadosFiscaisReaderSpy.ObterClassificacoesNbsIndOpLc(): IndicadoresOpNbsClassificacaoEtd;
 begin
   raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterClassificacoesNbsIndOpLc');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterAtividadesSimplesNacional(): AtividadesSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterAtividadesSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterTiposReceitaBrutaSimplesNacional(): TiposReceitaBrutaSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterTiposReceitaBrutaSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterRegimesApuracaoSimplesNacional(): RegimesApuracaoSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterRegimesApuracaoSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterEnquadramentosRegimeSimplesNacional(): EnquadramentosRegimeSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterEnquadramentosRegimeSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterTiposDfeCalculoSimplesNacional(): TiposDfeCalculoSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterTiposDfeCalculoSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterTiposDfeAtividadeSimplesNacional(): TiposDfeAtividadeSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterTiposDfeAtividadeSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterTransicoesAliquotaCompraGovSimplesNacional(): TransicoesAliquotaCompraGovSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterTransicoesAliquotaCompraGovSimplesNacional');
+end;
+
+function TFakeDadosFiscaisReaderSpy.ObterSituacoesIssParAliquotaSimplesNacional(): SituacoesIssParAliquotaSimplesNacionalEtd;
+begin
+  raise Exception.Create(CHAMADA_INESPERADA_READER + 'ObterSituacoesIssParAliquotaSimplesNacional');
 end;
 
 { TTestSincronizarCalculadoraUseCase }

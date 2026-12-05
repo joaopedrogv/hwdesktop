@@ -5,8 +5,16 @@ interface
 uses
   SysUtils,
   DUnitX.TestFramework,
+  DateAndTimeNullableUnit,
+  BooleanNullableUnit,
   CurrencyNullableUnit,
   DecimalCalculoUnit,
+  VocabularioRegimeSimplesEnumUnit,
+  CodigoRegimeApuracaoSimplesEnumUnit,
+  DestinoValorSimplesEnumUnit,
+  DestinoValorSimplesNullableUnit,
+  TipoReceitaBrutaSimplesUnit,
+  RegimeApuracaoSimplesUnit,
   EstadoItemSimplesEnumUnit,
   MotivoNaoCalculoSimplesEnumUnit,
   MotivoEstadoSimplesDomainUnit,
@@ -102,6 +110,15 @@ type
 
     [Test]
     procedure DevePropagarExcecaoQuandoFatorDeTransicaoAusente;
+
+    [Test]
+    procedure DeveTratarGeraIbsNuloComoFalso;
+
+    [Test]
+    procedure DeveFalharTecnicamenteQuandoDestinoDoRegimeQueCalculaForNulo;
+
+    [Test]
+    procedure DeveProduzirResultadoIdenticoComFatorDeEscalaDiferente;
   end;
 
 implementation
@@ -146,6 +163,13 @@ begin
   Soma := Ibs.Somar(Cbs);
   Assert.AreEqual(0, Soma.Comparar(DecimalCalculo.DeTexto('40.00')),
     'A soma de IBS e CBS deve ser preservada em 40.00');
+end;
+
+function TipoReceitaComFator(const AFator: DecimalCalculo): TipoReceitaBrutaSimples;
+begin
+  Result := TipoReceitaBrutaSimples.Create(1, vrsCrt, False,
+    'Receita bruta - interna', True, AFator, False, True, True, False,
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
 end;
 
 procedure TTestSimplesNacionalCalculoService.DeveCalcularIbsECbsNoDasComRegimePleno;
@@ -600,6 +624,80 @@ begin
   Assert.IsTrue(Propagou, 'fator ausente deve propagar exceção técnica');
   Assert.AreEqual('Fator de transição de compra governamental não resolvido ' +
     'para tpEnteGov 2', Mensagem);
+end;
+
+procedure TTestSimplesNacionalCalculoService.DeveTratarGeraIbsNuloComoFalso;
+var
+  Regime: RegimeApuracaoSimples;
+  Trib: TributosSimplesDomain;
+begin
+  Regime := RegimeApuracaoSimples.Create(1, craSnPleno, True,
+    BooleanNullable.NullInstance, DestinoValorSimplesNullable.Create(dvsDevido),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
+
+  Trib := Calcular(InsumoPadrao(Regime, 1));
+
+  AssertAusente(Trib.PIBSSN);
+  AssertAusente(Trib.VIBSSN);
+  AssertAusente(Trib.VIBSPendSusp);
+  AssertValor('2.75', Trib.PCBSSN);
+  AssertValor('27.50', Trib.VCBSSN);
+  AssertValor('27.50', Trib.TotalItem);
+end;
+
+procedure TTestSimplesNacionalCalculoService.
+  DeveFalharTecnicamenteQuandoDestinoDoRegimeQueCalculaForNulo;
+var
+  Regime: RegimeApuracaoSimples;
+  Propagou: Boolean;
+  Mensagem: string;
+begin
+  Regime := RegimeApuracaoSimples.Create(1, craSnPleno, True,
+    BooleanNullable.Create(True), DestinoValorSimplesNullable.Nulo,
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
+
+  Propagou := False;
+  Mensagem := '';
+  try
+    Calcular(InsumoPadrao(Regime, 1));
+  except
+    on E: Exception do
+    begin
+      Propagou := True;
+      Mensagem := E.Message;
+    end;
+  end;
+  Assert.IsTrue(Propagou, 'destino nulo deve levantar falha técnica');
+  Assert.AreEqual('Destino do valor do Simples Nacional ausente no regime ' +
+    'de apuração.', Mensagem);
+end;
+
+procedure TTestSimplesNacionalCalculoService.
+  DeveProduzirResultadoIdenticoComFatorDeEscalaDiferente;
+var
+  ComTexto, ComCurrency: TributosSimplesDomain;
+begin
+  ComTexto := Calcular(Insumo(RegimeCrt1,
+    TipoReceitaComFator(DecimalCalculo.DeTexto('0.5')), '1000.00', '0.00',
+    '1.235', '2.75'));
+  ComCurrency := Calcular(Insumo(RegimeCrt1,
+    TipoReceitaComFator(DecimalCalculo.DeCurrency(0.5)), '1000.00', '0.00',
+    '1.235', '2.75'));
+
+  AssertValor('6.18', ComTexto.VIBSSN);
+  AssertValor('6.18', ComCurrency.VIBSSN);
+  Assert.AreEqual(0, DecimalCalculo.DeCurrency(ComTexto.VBC.Value)
+    .Comparar(DecimalCalculo.DeCurrency(ComCurrency.VBC.Value)));
+  Assert.AreEqual(0, DecimalCalculo.DeCurrency(ComTexto.PIBSSN.Value)
+    .Comparar(DecimalCalculo.DeCurrency(ComCurrency.PIBSSN.Value)));
+  Assert.AreEqual(0, DecimalCalculo.DeCurrency(ComTexto.VIBSSN.Value)
+    .Comparar(DecimalCalculo.DeCurrency(ComCurrency.VIBSSN.Value)));
+  Assert.AreEqual(0, DecimalCalculo.DeCurrency(ComTexto.VCBSSN.Value)
+    .Comparar(DecimalCalculo.DeCurrency(ComCurrency.VCBSSN.Value)));
+  Assert.AreEqual(0, DecimalCalculo.DeCurrency(ComTexto.TotalItem.Value)
+    .Comparar(DecimalCalculo.DeCurrency(ComCurrency.TotalItem.Value)));
 end;
 
 initialization

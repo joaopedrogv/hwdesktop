@@ -348,6 +348,7 @@
     ..\Fiscal.Calculos.SN\Core\Domain\Types\CodigoValidacaoSimplesUnit.pas;
     ..\Fiscal.Calculos.SN\Core\Domain\Types\SimplesNacionalForaDoRecorteUnit.pas;
     ..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\DecimalCalculoNullableUnit.pas;
+    ..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\DestinoValorSimplesNullableUnit.pas;
     ..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\MotivoEstadoSimplesDomainUnit.pas;
     ..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\TributosSimplesDomainUnit.pas;
     ..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\ParAliquotasSimplesUnit.pas;
@@ -381,6 +382,7 @@
 ..\Fiscal.Calculos.SN\Core\Application\Services\CalculoSimplesUnificadoServiceUnit.pas;
 ..\Fiscal.Calculos.SN\Core\Application\UseCases\SimplesNacionalNaoAssistidoServiceUnit.pas;
 ..\Fiscal.Calculos.SN\Adapters\Secondary\Repositories\ClassificacaoTributariaSimplesRepositoryUnit.pas;
+..\Fiscal.Calculos.SN\Adapters\Secondary\Repositories\ParametrizacaoSimplesNacionalRepositoryUnit.pas;
 ..\Fiscal.Calculos.SN\Infrastructure\FiscalCalculosSNFactoryUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\DevolucaoTributosModelUnit.pas;
     ..\Fiscal.Calculos\Core\Domain\ValueObjects\DiferimentoModelUnit.pas;

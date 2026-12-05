@@ -78,7 +78,8 @@ uses
   StatusRegistroEnumUnit,
   ParameterValueUnit,
   ITransactionUnit,
-  SetupTestUnit;
+  SetupTestUnit,
+  SetupUnit;
 
 const
   CHAVE_INTEGRACAO = '11111111111111111111111111111111111111111111';

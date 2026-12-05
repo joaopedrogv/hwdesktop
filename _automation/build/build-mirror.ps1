@@ -37,10 +37,15 @@ try {
         throw "DCUs do ACBr para Rio/Win32 não encontrados em $acbrDcus."
     }
 
-    if (-not $OutRoot) { $OutRoot = Join-Path $root ".temp\build-mirror\$Profile\$Configuration" }
+    if (-not $OutRoot) { 
+      $dcuOutput = Join-Path $root "Modern\package\Win32\$Configuration" 
+      $exeOutput = Join-Path $root 'bpl'
+    } else {
+        $OutRoot = Join-Path $root ".temp\build-mirror\$Profile\$Configuration"
+        $dcuOutput = Join-Path $OutRoot 'dcu'
+        $exeOutput = Join-Path $OutRoot 'exe'
+    }
     $OutRoot = [IO.Path]::GetFullPath($OutRoot, $root)
-    $dcuOutput = Join-Path $OutRoot 'dcu'
-    $exeOutput = Join-Path $OutRoot 'exe'
     if (-not $PSCmdlet.ShouldProcess($OutRoot, "Compilar MirrorPacote ($Profile, $Configuration/Win32)")) { exit 0 }
     [void][IO.Directory]::CreateDirectory($dcuOutput)
     [void][IO.Directory]::CreateDirectory($exeOutput)

@@ -5,11 +5,12 @@ applies_to:
   - "Fiscal.Calculos.SN/**"
   - "Tests/ERP.UnitTests/Application/UseCases/SimplesNacional/**"
   - "Tests/ERP.UnitTests/Domain/Services/SimplesNacional/**"
-  - "Tests/ERP.UnitTests/Support/Fakes/CargaSimplesNacional173Unit.pas"
+  - "Tests/ERP.UnitTests/Support/Fakes/CargaSimplesNacionalTesteUnit.pas"
   - "Tests/ERP.UnitTests/Support/Fakes/FakeParametrizacaoSimplesNacionalRepositoryUnit.pas"
   - "Tests/ERP.UnitTests/Support/Fakes/InsumoSimplesFixturesUnit.pas"
   - "Tests/ERP.UnitTests/Support/Fakes/StubClassificacaoTributariaSimplesRepositoryUnit.pas"
   - "Tests/ERP.IntegrationTests/Fiscal/Test_ClassificacaoTributariaSimplesRepository.pas"
+  - "Tests/ERP.IntegrationTests/Fiscal/Test_ParametrizacaoSimplesNacionalCarga.pas"
 ---
 
 # Fiscal.Calculos.SN — Conformidade com o Java
@@ -35,10 +36,11 @@ applies_to:
   a referência os aplica.
 - Preserve a classificação dos erros, os códigos `VSN-*`, os campos envolvidos
   e as mensagens Java, conforme as decisões do recorte.
-- Os testes de conformidade usam os testes Java e a carga oficial identificada
-  da referência. Na primeira entrega, a carga de teste é
-  `CargaSimplesNacional173Unit`. A validação do adaptador do espelho tem escopo
-  próprio de integração.
+- Os testes do motor usam a fixture de dados de teste
+  `CargaSimplesNacionalTesteUnit`, que não afirma versão nem é carga oficial. O
+  conteúdo da carga sincronizada é validado por testes de integração pelo
+  adaptador; a verificação de versão (igualdade estrita com 73) vive no
+  adaptador.
 
 ## Decisões da primeira entrega
 

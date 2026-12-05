@@ -229,7 +229,7 @@
         <DCCReference Include="Support\Fakes\InsumoSimplesFixturesUnit.pas"/>
         <DCCReference Include="Domain\Services\SimplesNacional\Test_DecimalCalculoNullable.pas"/>
         <DCCReference Include="Domain\Services\SimplesNacional\Test_SimplesNacionalCalculoService.pas"/>
-        <DCCReference Include="Support\Fakes\CargaSimplesNacional173Unit.pas"/>
+        <DCCReference Include="Support\Fakes\CargaSimplesNacionalTesteUnit.pas"/>
         <DCCReference Include="Support\Fakes\FakeParametrizacaoSimplesNacionalRepositoryUnit.pas"/>
         <DCCReference Include="Support\Fakes\StubClassificacaoTributariaSimplesRepositoryUnit.pas"/>
         <DCCReference Include="Domain\Services\SimplesNacional\Test_ParametroCalculoSimplesService.pas"/>

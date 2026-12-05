@@ -47,6 +47,14 @@ uses
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
   IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit,
   LocalIncidenciaEnumUnit;
 
 type
@@ -107,6 +115,14 @@ type
     procedure SalvarListaServicosLC116(const Dados: ListaServicosLC116EtdList);
     procedure SalvarIndicadoresOperacaoIbsCbs(const Dados: IndicadoresOperacaoEtd);
     procedure SalvarClassificacoesNbsIndOpLc(const Dados: IndicadoresOpNbsClassificacaoEtd);
+    procedure SalvarAtividadesSimplesNacional(const Dados: AtividadesSimplesNacionalEtd);
+    procedure SalvarTiposReceitaBrutaSimplesNacional(const Dados: TiposReceitaBrutaSimplesNacionalEtd);
+    procedure SalvarRegimesApuracaoSimplesNacional(const Dados: RegimesApuracaoSimplesNacionalEtd);
+    procedure SalvarEnquadramentosRegimeSimplesNacional(const Dados: EnquadramentosRegimeSimplesNacionalEtd);
+    procedure SalvarTiposDfeCalculoSimplesNacional(const Dados: TiposDfeCalculoSimplesNacionalEtd);
+    procedure SalvarTiposDfeAtividadeSimplesNacional(const Dados: TiposDfeAtividadeSimplesNacionalEtd);
+    procedure SalvarTransicoesAliquotaCompraGovSimplesNacional(const Dados: TransicoesAliquotaCompraGovSimplesNacionalEtd);
+    procedure SalvarSituacoesIssParAliquotaSimplesNacional(const Dados: SituacoesIssParAliquotaSimplesNacionalEtd);
     procedure SalvarUltimaVersao(const Versao: VersaoSerproEtd);
   end;
 
@@ -171,6 +187,14 @@ end;
 
 procedure ERPWriter.ExcluirTodosDadosFiscais;
 begin
+  FConnection.ExecuteCommand('delete from RTC_TIPO_DFE_ATIVIDADE_SN');
+  FConnection.ExecuteCommand('delete from RTC_TIPO_DFE_CALCULO_SN');
+  FConnection.ExecuteCommand('delete from RTC_ENQUADRAMENTO_REGIME_SN');
+  FConnection.ExecuteCommand('delete from RTC_ATIVIDADE_SIMPLES_NACIONAL');
+  FConnection.ExecuteCommand('delete from RTC_REGIME_APURACAO_SN');
+  FConnection.ExecuteCommand('delete from RTC_TIPO_RECEITA_BRUTA_SN');
+  FConnection.ExecuteCommand('delete from RTC_TRANSICAO_ALIQ_CMPR_GOV_SN');
+  FConnection.ExecuteCommand('delete from RTC_SITUACAO_ISS_PAR_ALIQ_SN');
   FConnection.ExecuteCommand('delete from RTC_CLASSIF_NBS_INDOP_LC');
   FConnection.ExecuteCommand('delete from RTC_INDICADOR_OPERACAO_IBS_CBS');
   FConnection.ExecuteCommand('delete from RTC_LISTA_SERVICOS_LC_116');
@@ -1474,6 +1498,250 @@ begin
     ' (TRST_ID, TRST_SITR_ID, TIPO_TRIBUTO, TRST_INICIO_VIGENCIA, TRST_FIM_VIGENCIA)' +
     ' VALUES' +
     ' (:P_0, :P_1, :P_2, :P_3, :P_4)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarRegimesApuracaoSimplesNacional(const Dados: RegimesApuracaoSimplesNacionalEtd);
+  function Prm_GetIntNullable(const Value: BooleanNullable): ParameterValue;
+  begin
+    if Value.IsNull then
+      Result := ParameterValue.GetNull
+    else
+      Result := ParameterValue.GetInt( IfThen( Value.Value, 1 ) );
+  end;
+
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(9)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].Cd)
+      .Add(Dados[I].Descricao)
+      .Add( IfThen( Dados[I].InCalculaTributos, 1) )
+      .Add( Prm_GetIntNullable( Dados[I].InGeraIbs ))
+      .Add(Dados[I].DestinoDevido)
+      .Add(Dados[I].DestinoPendenteSuspenso)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_REGIME_APURACAO_SN' +
+    ' (RASN_ID, RASN_CD, RASN_DESCRICAO, RASN_IN_CALCULA_TRIBUTOS, RASN_IN_GERA_IBS,' +
+    ' RASN_DESTINO_DEVIDO, RASN_DESTINO_PENDENTE_SUSPENSO, RASN_INICIO_VIGENCIA, RASN_FIM_VIGENCIA)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7, :P_8)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarEnquadramentosRegimeSimplesNacional(const Dados: EnquadramentosRegimeSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(9)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].VocabularioRegime)
+      .Add(Dados[I].Crt)
+      .Add(Dados[I].TpRegimeIbsCbs)
+      .Add(Dados[I].OpSimpNac)
+      .Add(Dados[I].RegApIbsCbsSn)
+      .Add(Dados[I].RegimeId)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_ENQUADRAMENTO_REGIME_SN' +
+    ' (ERSN_ID, ERSN_VOCABULARIO_REGIME, ERSN_CRT, ERSN_TPREGIMEIBSCBS, ERSN_OPSIMPNAC,' +
+    ' ERSN_REGAPIBSCBSSN, ERSN_RASN_ID, ERSN_INICIO_VIGENCIA, ERSN_FIM_VIGENCIA)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7, :P_8)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarAtividadesSimplesNacional(const Dados: AtividadesSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(13)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].Ordem)
+      .Add(Dados[I].Descricao)
+      .Add(Dados[I].AnexoSemFatorR)
+      .Add(Dados[I].AnexoComFatorR)
+      .Add(Dados[I].Rotulo)
+      .Add(Dados[I].RotuloCurto)
+      .Add(Dados[I].CAtivSN)
+      .Add( IfThen( Dados[I].InNaoTributavel, 1) )
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Add( IfThen( Dados[I].InIssNoSimples, 1) )
+      .Add( IfThen( Dados[I].InAdmiteBeneficioMunicipal, 1) )
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_ATIVIDADE_SIMPLES_NACIONAL' +
+    ' (ATSN_ID, ATSN_ORDEM, ATSN_DESCRICAO, ATSN_ANEXO_SEM_FATOR_R, ATSN_ANEXO_COM_FATOR_R,' +
+    ' ATSN_ROTULO, ATSN_ROTULO_CURTO, ATSN_CATIVSN, ATSN_IN_NAO_TRIBUTAVEL, ATSN_INICIO_VIGENCIA,' +
+    ' ATSN_FIM_VIGENCIA, ATSN_IN_ISS_NO_SIMPLES, ATSN_IN_ADMITE_BENEF_MUNICIPAL)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7, :P_8, :P_9, :P_10, :P_11, :P_12)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarTiposDfeAtividadeSimplesNacional(const Dados: TiposDfeAtividadeSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(5)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].AtividadeId)
+      .Add(Dados[I].TipoDfeId)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_TIPO_DFE_ATIVIDADE_SN' +
+    ' (TDAS_ID, TDAS_ATSN_ID, TDAS_TPDF_ID, TDAS_INICIO_VIGENCIA, TDAS_FIM_VIGENCIA)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarTiposDfeCalculoSimplesNacional(const Dados: TiposDfeCalculoSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(8)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].TipoDfeId)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Add(Dados[I].VocabularioRegime)
+      .Add(Dados[I].CasasAliquotaCalculo)
+      .Add(Dados[I].MaximoItens)
+      .Add( IfThen( Dados[I].InAdmiteIs, 1) )
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_TIPO_DFE_CALCULO_SN' +
+    ' (TDCS_ID, TDCS_TPDF_ID, TDCS_INICIO_VIGENCIA, TDCS_FIM_VIGENCIA, TDCS_VOCABULARIO_REGIME,' +
+    ' TDCS_CASAS_ALIQUOTA_CALCULO, TDCS_MAXIMO_ITENS, TDCS_IN_ADMITE_IS)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarTiposReceitaBrutaSimplesNacional(const Dados: TiposReceitaBrutaSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(12)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].Cd)
+      .Add(Dados[I].Descricao)
+      .Add( IfThen( Dados[I].InCompoeReceita, 1) )
+      .Add( IfThen( Dados[I].InIsCompoeReceita, 1) )
+      .AddCurr(Dados[I].FatorReceita)
+      .Add( IfThen( Dados[I].InPendenteSuspenso, 1) )
+      .Add( IfThen( Dados[I].InExigeAliquota, 1) )
+      .Add( IfThen( Dados[I].InVedadoNaoTributavel, 1) )
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Add(Dados[I].VocabularioRegime)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_TIPO_RECEITA_BRUTA_SN' +
+    ' (TRBS_ID, TRBS_CD, TRBS_DESCRICAO, TRBS_IN_COMPOE_RECEITA, TRBS_IN_IS_COMPOE_RECEITA,' +
+    ' TRBS_FATOR_RECEITA, TRBS_IN_PENDENTE_SUSPENSO, TRBS_IN_EXIGE_ALIQUOTA, TRBS_IN_VEDADO_NAO_TRIBUTAVEL,' +
+    ' TRBS_INICIO_VIGENCIA, TRBS_FIM_VIGENCIA, TRBS_VOCABULARIO_REGIME)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7, :P_8, :P_9, :P_10, :P_11)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarTransicoesAliquotaCompraGovSimplesNacional(const Dados: TransicoesAliquotaCompraGovSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(4)
+      .Add(Dados[I].Id)
+      .AddCurr(Dados[I].Fator)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_TRANSICAO_ALIQ_CMPR_GOV_SN' +
+    ' (TACG_ID, TACG_FATOR, TACG_INICIO_VIGENCIA, TACG_FIM_VIGENCIA)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3)',
+    ParamsList
+  );
+end;
+
+procedure ERPWriter.SalvarSituacoesIssParAliquotaSimplesNacional(const Dados: SituacoesIssParAliquotaSimplesNacionalEtd);
+var
+  I: Integer;
+  ParamsList: array of ParametersValues;
+begin
+  SetLength(ParamsList, Length(Dados));
+
+  for I := 0 to High(Dados) do
+    ParamsList[I] := ParametersBuilder.Create(8)
+      .Add(Dados[I].Id)
+      .Add(Dados[I].Campo)
+      .Add(Dados[I].Valor)
+      .Add(Dados[I].Regra)
+      .Add(Dados[I].TipoAliquota)
+      .Add(Dados[I].Ordem)
+      .AddDate(Dados[I].InicioVigencia)
+      .Add(Dados[I].FimVigencia)
+      .Build();
+
+  FConnection.ExecuteBatch(
+    'INSERT INTO RTC_SITUACAO_ISS_PAR_ALIQ_SN' +
+    ' (SIPA_ID, SIPA_CAMPO, SIPA_VALOR, SIPA_REGRA, SIPA_TIPO_ALIQUOTA, SIPA_ORDEM,' +
+    ' SIPA_INICIO_VIGENCIA, SIPA_FIM_VIGENCIA)' +
+    ' VALUES' +
+    ' (:P_0, :P_1, :P_2, :P_3, :P_4, :P_5, :P_6, :P_7)',
     ParamsList
   );
 end;

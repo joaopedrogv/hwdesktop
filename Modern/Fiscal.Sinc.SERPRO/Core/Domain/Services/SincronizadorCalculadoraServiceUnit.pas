@@ -69,7 +69,7 @@ end;
 
 function SincronizadorCalculadoraService.LerTodos(): SincronizacaoCalculadoraSnapshot;
 begin
-  FStepsCount := 48 - 3{Declaracao e implementacao e comentario};
+  FStepsCount := 56 - 3{Declaracao e implementacao e comentario};
   FStepsCurrent := 0;
 
   DoLog('');
@@ -155,6 +155,22 @@ begin
     Result.IndicadoresOperacaoIbsCbs := FReader.ObterIndicadoresOperacaoIbsCbs();
     DoLog('Resolvendo Classificacoes NBS Indicador Operacao LC116');
     Result.ClassificacoesNbsIndOpLc := FReader.ObterClassificacoesNbsIndOpLc();
+    DoLog('Resolvendo Regimes de Apuracao do Simples Nacional');
+    Result.RegimesApuracaoSimplesNacional := FReader.ObterRegimesApuracaoSimplesNacional();
+    DoLog('Resolvendo Enquadramentos do Regime do Simples Nacional');
+    Result.EnquadramentosRegimeSimplesNacional := FReader.ObterEnquadramentosRegimeSimplesNacional();
+    DoLog('Resolvendo Atividades do Simples Nacional');
+    Result.AtividadesSimplesNacional := FReader.ObterAtividadesSimplesNacional();
+    DoLog('Resolvendo Tipos DF-e por Atividade do Simples Nacional');
+    Result.TiposDfeAtividadeSimplesNacional := FReader.ObterTiposDfeAtividadeSimplesNacional();
+    DoLog('Resolvendo Tipos DF-e de Calculo do Simples Nacional');
+    Result.TiposDfeCalculoSimplesNacional := FReader.ObterTiposDfeCalculoSimplesNacional();
+    DoLog('Resolvendo Tipos de Receita Bruta do Simples Nacional');
+    Result.TiposReceitaBrutaSimplesNacional := FReader.ObterTiposReceitaBrutaSimplesNacional();
+    DoLog('Resolvendo Transicoes de Aliquota de Compra Governamental');
+    Result.TransicoesAliquotaCompraGovSimplesNacional := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+    DoLog('Resolvendo Situacoes do ISS por Par de Aliquotas');
+    Result.SituacoesIssParAliquotaSimplesNacional := FReader.ObterSituacoesIssParAliquotaSimplesNacional();
 
     DoLog('Leitura da calculadora concluida');
   except
@@ -176,13 +192,16 @@ begin
   if not Assigned(ASnapshot) then
     Exit;
 
-  FStepsCount := 48 - 3{Declaracao e implementacao e comentario};
+  FStepsCount := 56 - 3{Declaracao e implementacao e comentario};
   FStepsCurrent := 0;
 
   DoLog('');
   DoLog('>>> APLICACAO TABELAS RTC via Calculadora SERPRO');
 
   try
+    if ASnapshot.Versao.IsNull or (ASnapshot.Versao.Id <= 0) then
+      raise Exception.Create('A publicação não informou a versão da calculadora; os dados fiscais atuais foram mantidos.');
+
     // O1: a leitura da versao local tambem pode falhar; mante-la dentro do try
     // garante OnError + False (sem commit pelo use case) em vez de excecao solta.
     VersaoERP := FWriter.ObterUltimaVersao();
@@ -277,6 +296,22 @@ begin
     FWriter.SalvarIndicadoresOperacaoIbsCbs( ASnapshot.IndicadoresOperacaoIbsCbs );
     DoLog('Resolvendo Classificacoes NBS Indicador Operacao LC116');
     FWriter.SalvarClassificacoesNbsIndOpLc( ASnapshot.ClassificacoesNbsIndOpLc );
+    DoLog('Resolvendo Regimes de Apuracao do Simples Nacional');
+    FWriter.SalvarRegimesApuracaoSimplesNacional( ASnapshot.RegimesApuracaoSimplesNacional );
+    DoLog('Resolvendo Enquadramentos do Regime do Simples Nacional');
+    FWriter.SalvarEnquadramentosRegimeSimplesNacional( ASnapshot.EnquadramentosRegimeSimplesNacional );
+    DoLog('Resolvendo Atividades do Simples Nacional');
+    FWriter.SalvarAtividadesSimplesNacional( ASnapshot.AtividadesSimplesNacional );
+    DoLog('Resolvendo Tipos DF-e por Atividade do Simples Nacional');
+    FWriter.SalvarTiposDfeAtividadeSimplesNacional( ASnapshot.TiposDfeAtividadeSimplesNacional );
+    DoLog('Resolvendo Tipos DF-e de Calculo do Simples Nacional');
+    FWriter.SalvarTiposDfeCalculoSimplesNacional( ASnapshot.TiposDfeCalculoSimplesNacional );
+    DoLog('Resolvendo Tipos de Receita Bruta do Simples Nacional');
+    FWriter.SalvarTiposReceitaBrutaSimplesNacional( ASnapshot.TiposReceitaBrutaSimplesNacional );
+    DoLog('Resolvendo Transicoes de Aliquota de Compra Governamental');
+    FWriter.SalvarTransicoesAliquotaCompraGovSimplesNacional( ASnapshot.TransicoesAliquotaCompraGovSimplesNacional );
+    DoLog('Resolvendo Situacoes do ISS por Par de Aliquotas');
+    FWriter.SalvarSituacoesIssParAliquotaSimplesNacional( ASnapshot.SituacoesIssParAliquotaSimplesNacional );
 
     DoLog('Salvando versao');
     FWriter.SalvarUltimaVersao( ASnapshot.Versao );

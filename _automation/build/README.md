@@ -105,7 +105,7 @@ destino de publicação usado pelo Next e pelas BPLs.
 em Rio/Win32, por padrão em Debug. O script usa `DefaultProfile`, os DCUs do
 ACBr e `AdditionalUnitPaths` de `build.local.psd1`. Obtém os outros caminhos
 da biblioteca Win32 da IDE ou de `MirrorUnitPaths` nessa configuração.
-A saída padrão é `.temp/build-mirror/<perfil>/<configuração>/`.
+A saída padrão é `exe` em `bpl/` e `dcu` em `Modern/package/Win32/<configuração>/`.
 
 ```powershell
 .\_automation\build\build-mirror.ps1 -Configuration Release
