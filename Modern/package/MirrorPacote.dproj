@@ -738,6 +738,7 @@
     <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\Types\CodigoValidacaoSimplesUnit.pas"/>
     <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\Types\SimplesNacionalForaDoRecorteUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\DecimalCalculoNullableUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\DestinoValorSimplesNullableUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\MotivoEstadoSimplesDomainUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\TributosSimplesDomainUnit.pas"/>
     <DCCReference Include="..\Fiscal.Calculos.SN\Core\Domain\ValueObjects\ParAliquotasSimplesUnit.pas"/>
@@ -771,6 +772,7 @@
     <DCCReference Include="..\Fiscal.Calculos.SN\Core\Application\Services\CalculoSimplesUnificadoServiceUnit.pas"/>
     <DCCReference Include="..\Fiscal.Calculos.SN\Core\Application\UseCases\SimplesNacionalNaoAssistidoServiceUnit.pas"/>
     <DCCReference Include="..\Fiscal.Calculos.SN\Adapters\Secondary\Repositories\ClassificacaoTributariaSimplesRepositoryUnit.pas"/>
+    <DCCReference Include="..\Fiscal.Calculos.SN\Adapters\Secondary\Repositories\ParametrizacaoSimplesNacionalRepositoryUnit.pas"/>
     <DCCReference Include="..\Fiscal.Calculos.SN\Infrastructure\FiscalCalculosSNFactoryUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Application\InputPorts\Calculo\ComponentesBaseCalculoInputUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Types\ElementoBaseCalculoUnit.pas"/>
@@ -868,6 +870,14 @@
         <DCCReference Include="..\UI\Infrastructure\Services\ResultadoOperacaoDFeUIMessagesUnit.pas"/>
         <DCCReference Include="SetupMirror.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\TransferenciaCBSEnteGovEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\AtividadeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\TipoReceitaBrutaSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\RegimeApuracaoSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\EnquadramentoRegimeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\TipoDfeCalculoSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\TipoDfeAtividadeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\TransicaoAliquotaCompraGovSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Entities\SituacaoIssParAliquotaSimplesNacionalEtdUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Adapters\Secondary\Repositories\TransferenciaCBSRepositoryUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Services\TransferenciaCBSServiceUnit.pas"/>
         <DCCReference Include="..\Fiscal.Calculos\Core\Domain\Ports\ITransferenciaCBSRepositoryUnit.pas"/>

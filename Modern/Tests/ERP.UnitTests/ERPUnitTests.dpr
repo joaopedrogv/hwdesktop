@@ -160,7 +160,7 @@ uses
   InsumoSimplesFixturesUnit in 'Support\Fakes\InsumoSimplesFixturesUnit.pas',
   Test_DecimalCalculoNullable in 'Domain\Services\SimplesNacional\Test_DecimalCalculoNullable.pas',
   Test_SimplesNacionalCalculoService in 'Domain\Services\SimplesNacional\Test_SimplesNacionalCalculoService.pas',
-  CargaSimplesNacional173Unit in 'Support\Fakes\CargaSimplesNacional173Unit.pas',
+  CargaSimplesNacionalTesteUnit in 'Support\Fakes\CargaSimplesNacionalTesteUnit.pas',
   FakeParametrizacaoSimplesNacionalRepositoryUnit in 'Support\Fakes\FakeParametrizacaoSimplesNacionalRepositoryUnit.pas',
   StubClassificacaoTributariaSimplesRepositoryUnit in 'Support\Fakes\StubClassificacaoTributariaSimplesRepositoryUnit.pas',
   Test_ParametroCalculoSimplesService in 'Domain\Services\SimplesNacional\Test_ParametroCalculoSimplesService.pas',

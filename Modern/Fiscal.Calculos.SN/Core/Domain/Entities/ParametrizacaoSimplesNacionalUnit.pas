@@ -14,9 +14,8 @@ uses
   TransicaoAliquotaCompraGovSimplesUnit;
 
 const
-  // Faixa de versao da carga suportada pelo motor; o adapter de producao
-  // confronta este valor com a versao sincronizada da base.
-  VERSAO_CARGA_SIMPLES_SUPORTADA = 74;
+  // Versao da carga exigida pelo motor; o adaptador a compara por igualdade estrita.
+  VERSAO_CARGA_SIMPLES_SUPORTADA = 73;
 
 type
   ParametrizacaoSimplesNacional = record

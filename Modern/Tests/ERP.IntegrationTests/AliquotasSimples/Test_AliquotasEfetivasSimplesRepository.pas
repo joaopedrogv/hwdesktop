@@ -81,7 +81,8 @@ uses
   IBX.IB,
   ParameterValueUnit,
   ITransactionUnit,
-  SetupTestUnit;
+  SetupTestUnit,
+  SetupUnit;
 
 const
   PERIODO_A = '209901';

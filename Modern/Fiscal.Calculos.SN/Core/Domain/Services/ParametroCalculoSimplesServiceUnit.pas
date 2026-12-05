@@ -260,7 +260,7 @@ begin
   for I := 0 to High(AtividadesParametro) do
   begin
     Atividade := AtividadesParametro[I];
-    if (Atividade.Codigo <> ACAtivSN) or
+    if Atividade.Codigo.IsNull or (Atividade.Codigo.Value <> ACAtivSN) or
       (not Vigente(Atividade.InicioVigencia, Atividade.FimVigencia, AData)) then
       Continue;
     Posicao := Length(Result);

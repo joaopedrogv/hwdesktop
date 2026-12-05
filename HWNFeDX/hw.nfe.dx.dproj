@@ -601,6 +601,14 @@
         <DCCReference Include="..\Modern\ERP.Features\Core\Application\InputPorts\NotasFiscais\AvancarPendenciaSefazInputUnit.pas"/>
         <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\RedutorCompraGovernamentalEtdUnit.pas"/>
         <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\TransferenciaCBSEnteGovEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\AtividadeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\TipoReceitaBrutaSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\RegimeApuracaoSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\EnquadramentoRegimeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\TipoDfeCalculoSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\TipoDfeAtividadeSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\TransicaoAliquotaCompraGovSimplesNacionalEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\Fiscal.Calculos\Core\Domain\Entities\SituacaoIssParAliquotaSimplesNacionalEtdUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Domain\Ports\Services\Shared\ITokenDecryptorUnit.pas"/>
         <DCCReference Include="..\Modern\Core\Infrastructure\Security\TwofishTokenDecryptorUnit.pas"/>
         <DCCReference Include="..\Modern\Fiscal.Sinc.SERPRO\Core\Application\UseCases\SincronizarDadosFiscais\ISincronizarDadosFiscaisUseCaseUnit.pas"/>

@@ -208,9 +208,9 @@ var
   Destino: DestinoValorSimplesEnum;
 begin
   if AIndicaPendenteSuspenso then
-    Destino := ARegime.DestinoPendenteSuspenso
+    Destino := ARegime.DestinoPendenteSuspenso.Value
   else
-    Destino := ARegime.DestinoDevido;
+    Destino := ARegime.DestinoDevido.Value;
 
   case Destino of
     dvsDevido:
@@ -305,7 +305,7 @@ begin
   ValorCbs := ArredondamentoCalculo.ValorFiscal(
     ValorTributo(ReceitaBruta, FatorReceita, AliquotaCbs));
 
-  if Regime.GeraIbs then
+  if Regime.GeraIbs.Value then
     RepartirPorRegime(Regime, ValorIbs, TipoReceita.PendenteSuspenso,
       IbsDevido, IbsPendente)
   else
@@ -329,7 +329,7 @@ begin
   end;
 
   TotalItem := CbsDevido;
-  if Regime.GeraIbs then
+  if Regime.GeraIbs.Value then
     TotalItem := TotalItem.Somar(IbsDevido);
   if AInsumo.ValorImpostoSeletivo.HasValue then
     TotalItem := TotalItem.Somar(ValorIs);
@@ -353,7 +353,7 @@ begin
   else
     PCBSSNMoeda := CurrencyNullable.NullInstance;
 
-  if Regime.GeraIbs then
+  if Regime.GeraIbs.Value then
   begin
     VIBSSNMoeda := CurrencyNullable.Create(IbsDevido.ParaCurrency);
     VIBSPendSuspMoeda := CurrencyNullable.Create(IbsPendente.ParaCurrency);

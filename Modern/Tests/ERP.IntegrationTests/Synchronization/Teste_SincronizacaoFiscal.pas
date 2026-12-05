@@ -246,6 +246,10 @@ function TTeste_SincronizacaoFiscal.LocalizarArquivoConfig(const ANome: string):
 var
   Base: string;
 begin
+  Result := TPath.Combine(ParamStr(0), ANome);
+  if TFile.Exists(Result) then
+    Exit;
+
   Base := TPath.Combine(ExtractFilePath(ParamStr(0)), '..\..\resources');
   if not TDirectory.Exists(Base) then
     Base := TPath.Combine(ExtractFilePath(ParamStr(0)), '..\resources');

@@ -28,6 +28,7 @@ type
     function ValorParaString(const AValue: TJSONValue; ATrimSpace: Boolean): string;
     function ValorParaInteger(const AValue: TJSONValue): Integer;
     function ValorParaDouble(const AValue: TJSONValue): Double;
+    function ValorParaCurrency(const AValue: TJSONValue): Currency;
   public
     constructor Create(const AJson: TJSONObject; AOwnsJson: Boolean; ARowIndex: Integer = 0);
     destructor Destroy; override;
@@ -39,6 +40,7 @@ type
     function FieldAsDouble(const AFieldName: string): Double;
     function FieldAsDoubleNullable(const AFieldName: string): DoubleNullable;
     function FieldAsFloat(const AFieldName: string): Double;
+    function FieldAsCurrency(const AFieldName: string): Currency;
     function FieldAsDate(const AFieldName: string): TDate;
     function FieldAsDateTimeNullable(const AFieldName: string): DateTimeNullable;
     function FieldIsNull(const AFieldName: string): Boolean;
@@ -240,6 +242,36 @@ end;
 function JsonQueryResult.FieldAsFloat(const AFieldName: string): Double;
 begin
   Result := FieldAsDouble(AFieldName);
+end;
+
+function JsonQueryResult.ValorParaCurrency(const AValue: TJSONValue): Currency;
+begin
+  if AValue is TJSONNumber then
+    // O literal bruto evita a passagem por Double.
+    Result := StrToCurr(TJSONNumber(AValue).ToString, FmtJSON)
+
+  else if AValue is TJSONBool then
+  begin
+    if TJSONBool(AValue).AsBoolean then
+      Result := 1
+    else
+      Result := 0;
+  end
+
+  else
+    Result := StrToCurrDef(Trim(AValue.Value), 0, FmtJSON);
+end;
+
+function JsonQueryResult.FieldAsCurrency(const AFieldName: string): Currency;
+var
+  Valor: TJSONValue;
+begin
+  Valor := ObterValor(AFieldName);
+
+  if ValorVazio(Valor) then
+    Result := 0
+  else
+    Result := ValorParaCurrency(Valor);
 end;
 
 function JsonQueryResult.FieldAsDate(const AFieldName: string): TDate;

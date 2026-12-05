@@ -40,7 +40,15 @@ uses
   TransferenciaCBSEnteGovEtdUnit,
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
-  IndicadorOpNbsClassificacaoEtdUnit;
+  IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   /// <summary>
@@ -90,6 +98,14 @@ type
     ListaServicosLC116: ListaServicosLC116EtdList;
     IndicadoresOperacaoIbsCbs: IndicadoresOperacaoEtd;
     ClassificacoesNbsIndOpLc: IndicadoresOpNbsClassificacaoEtd;
+    AtividadesSimplesNacional: AtividadesSimplesNacionalEtd;
+    TiposReceitaBrutaSimplesNacional: TiposReceitaBrutaSimplesNacionalEtd;
+    RegimesApuracaoSimplesNacional: RegimesApuracaoSimplesNacionalEtd;
+    EnquadramentosRegimeSimplesNacional: EnquadramentosRegimeSimplesNacionalEtd;
+    TiposDfeCalculoSimplesNacional: TiposDfeCalculoSimplesNacionalEtd;
+    TiposDfeAtividadeSimplesNacional: TiposDfeAtividadeSimplesNacionalEtd;
+    TransicoesAliquotaCompraGovSimplesNacional: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+    SituacoesIssParAliquotaSimplesNacional: SituacoesIssParAliquotaSimplesNacionalEtd;
 
     destructor Destroy; override;
   end;

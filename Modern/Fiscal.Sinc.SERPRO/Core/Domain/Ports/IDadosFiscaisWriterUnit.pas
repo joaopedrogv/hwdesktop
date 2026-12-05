@@ -41,7 +41,15 @@ uses
   TransferenciaCBSEnteGovEtdUnit,
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
-  IndicadorOpNbsClassificacaoEtdUnit;
+  IndicadorOpNbsClassificacaoEtdUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   IDadosFiscaisWriter = interface
@@ -87,6 +95,14 @@ type
     procedure SalvarListaServicosLC116(const Dados: ListaServicosLC116EtdList);
     procedure SalvarIndicadoresOperacaoIbsCbs(const Dados: IndicadoresOperacaoEtd);
     procedure SalvarClassificacoesNbsIndOpLc(const Dados: IndicadoresOpNbsClassificacaoEtd);
+    procedure SalvarAtividadesSimplesNacional(const Dados: AtividadesSimplesNacionalEtd);
+    procedure SalvarTiposReceitaBrutaSimplesNacional(const Dados: TiposReceitaBrutaSimplesNacionalEtd);
+    procedure SalvarRegimesApuracaoSimplesNacional(const Dados: RegimesApuracaoSimplesNacionalEtd);
+    procedure SalvarEnquadramentosRegimeSimplesNacional(const Dados: EnquadramentosRegimeSimplesNacionalEtd);
+    procedure SalvarTiposDfeCalculoSimplesNacional(const Dados: TiposDfeCalculoSimplesNacionalEtd);
+    procedure SalvarTiposDfeAtividadeSimplesNacional(const Dados: TiposDfeAtividadeSimplesNacionalEtd);
+    procedure SalvarTransicoesAliquotaCompraGovSimplesNacional(const Dados: TransicoesAliquotaCompraGovSimplesNacionalEtd);
+    procedure SalvarSituacoesIssParAliquotaSimplesNacional(const Dados: SituacoesIssParAliquotaSimplesNacionalEtd);
     procedure SalvarUltimaVersao(const Versao: VersaoSerproEtd);
   end;
 

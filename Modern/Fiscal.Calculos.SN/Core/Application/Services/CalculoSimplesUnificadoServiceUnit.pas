@@ -427,7 +427,7 @@ begin
   Result := nil;
   if not ACalculaTributos then
     Exit;
-  if ARegime.GeraIbs = ALinha.ImpedimentoSublimite then
+  if ARegime.GeraIbs.Value = ALinha.ImpedimentoSublimite then
   begin
     if ALinha.ImpedimentoSublimite then
       TextoImpedimento := 'true'

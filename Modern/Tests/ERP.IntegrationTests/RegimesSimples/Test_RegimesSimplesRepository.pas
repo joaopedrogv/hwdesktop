@@ -87,7 +87,8 @@ uses
   IBX.IB,
   ParameterValueUnit,
   ITransactionUnit,
-  SetupTestUnit;
+  SetupTestUnit,
+  SetupUnit;
 
 const
   INICIO_A = 60000;

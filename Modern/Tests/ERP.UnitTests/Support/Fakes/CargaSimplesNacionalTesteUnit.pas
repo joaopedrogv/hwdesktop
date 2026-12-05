@@ -1,14 +1,14 @@
-unit CargaSimplesNacional173Unit;
+unit CargaSimplesNacionalTesteUnit;
 
 interface
 
 uses
   ParametrizacaoSimplesNacionalUnit;
 
-// Transcreve o subconjunto da carga oficial 1.7.3 que afeta NF-e (55) e
-// NFC-e (65), com as linhas da NFS-e usadas para provar a separacao por
-// vocabulario.
-function CargaSimplesNacional173: ParametrizacaoSimplesNacional;
+// Dados de entrada de teste transcritos das migrações V0049, V0050, V0051 e
+// V0071 (subconjunto que afeta NF-e/NFC-e, mais linhas NFS-e de enquadramento).
+// Não é carga oficial versionada e não afirma versão.
+function CargaSimplesNacionalTeste: ParametrizacaoSimplesNacional;
 
 implementation
 
@@ -16,10 +16,13 @@ uses
   SysUtils,
   DateAndTimeNullableUnit,
   IntegerNullableUnit,
+  BooleanNullableUnit,
+  StringNullableUnit,
   DecimalCalculoUnit,
   VocabularioRegimeSimplesEnumUnit,
   CodigoRegimeApuracaoSimplesEnumUnit,
   DestinoValorSimplesEnumUnit,
+  DestinoValorSimplesNullableUnit,
   TipoReceitaBrutaSimplesUnit,
   RegimeApuracaoSimplesUnit,
   EnquadramentoRegimeSimplesUnit,
@@ -37,7 +40,7 @@ begin
   SemFim := DateNullable.NullInstance;
   SetLength(Result, 14);
 
-  // Carga 1.7.3: V0050:150-156 (linhas padrao, vocabulario nulo)
+  // V0050:150-156 (linhas padrao, vocabulario nulo)
   Result[0] := TipoReceitaBrutaSimples.Create(0, vrsCrt, False,
     'Não é receita bruta', False, DecimalCalculo.DeTexto('0.0'), False,
     False, False, False, Inicio, SemFim);
@@ -60,7 +63,7 @@ begin
     'Fornecimento incompatível com SN', True, DecimalCalculo.DeTexto('0.0'),
     False, False, False, False, Inicio, SemFim);
 
-  // Carga 1.7.3: V0071:237-243 (linhas da NFS-e)
+  // V0071:237-243 (linhas da NFS-e)
   Result[7] := TipoReceitaBrutaSimples.Create(0, vrsOpSimpNac, True,
     'Não é receita bruta', False, DecimalCalculo.DeTexto('0.0'), False,
     False, False, False, Inicio, SemFim);
@@ -93,18 +96,25 @@ begin
   SemFim := DateNullable.NullInstance;
   SetLength(Result, 5);
 
-  // Carga 1.7.3: V0071:129-161
-  Result[0] := RegimeApuracaoSimples.Create(1, craSnPleno, True, True,
-    dvsDevido, dvsPendenteSuspenso, Inicio, SemFim);
-  Result[1] := RegimeApuracaoSimples.Create(2, craSnSublimite, True, False,
-    dvsDevido, dvsPendenteSuspenso, Inicio, SemFim);
-  Result[2] := RegimeApuracaoSimples.Create(3, craPendente, True, True,
-    dvsPendenteSuspenso, dvsZero, Inicio, SemFim);
+  // V0071:129-161
+  Result[0] := RegimeApuracaoSimples.Create(1, craSnPleno, True,
+    BooleanNullable.Create(True), DestinoValorSimplesNullable.Create(dvsDevido),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso), Inicio, SemFim);
+  Result[1] := RegimeApuracaoSimples.Create(2, craSnSublimite, True,
+    BooleanNullable.Create(False), DestinoValorSimplesNullable.Create(dvsDevido),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso), Inicio, SemFim);
+  Result[2] := RegimeApuracaoSimples.Create(3, craPendente, True,
+    BooleanNullable.Create(True),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    DestinoValorSimplesNullable.Create(dvsZero), Inicio, SemFim);
   Result[3] := RegimeApuracaoSimples.Create(4, craPendenteSublimite, True,
-    False, dvsPendenteSuspenso, dvsZero, Inicio, SemFim);
+    BooleanNullable.Create(False),
+    DestinoValorSimplesNullable.Create(dvsPendenteSuspenso),
+    DestinoValorSimplesNullable.Create(dvsZero), Inicio, SemFim);
   // Gera IBS e destinos são nulos na carga; inertes porque não calcula.
-  Result[4] := RegimeApuracaoSimples.Create(5, craSomenteReceita, False, False,
-    dvsDevido, dvsPendenteSuspenso, Inicio, SemFim);
+  Result[4] := RegimeApuracaoSimples.Create(5, craSomenteReceita, False,
+    BooleanNullable.NullInstance, DestinoValorSimplesNullable.Nulo,
+    DestinoValorSimplesNullable.Nulo, Inicio, SemFim);
 end;
 
 function CriarEnquadramentos: EnquadramentoRegimeSimplesArray;
@@ -118,7 +128,7 @@ begin
   Nulo := IntegerNullable.NullInstance;
   SetLength(Result, 11);
 
-  // Carga 1.7.3: V0071:206-210 (vocabulario CRT)
+  // V0071:206-210 (vocabulario CRT)
   Result[0] := EnquadramentoRegimeSimples.Create(1, vrsCrt,
     IntegerNullable.Create(1), Nulo, Nulo, Nulo, 1, Inicio, SemFim);
   Result[1] := EnquadramentoRegimeSimples.Create(2, vrsCrt,
@@ -133,7 +143,7 @@ begin
     IntegerNullable.Create(3), IntegerNullable.Create(2), Nulo, Nulo, 3,
     Inicio, SemFim);
 
-  // Carga 1.7.3: V0071:213-218 (vocabulario NFSE)
+  // V0071:213-218 (vocabulario NFSE)
   Result[5] := EnquadramentoRegimeSimples.Create(6, vrsOpSimpNac, Nulo, Nulo,
     IntegerNullable.Create(3), IntegerNullable.Create(1), 1, Inicio, SemFim);
   Result[6] := EnquadramentoRegimeSimples.Create(7, vrsOpSimpNac, Nulo, Nulo,
@@ -159,7 +169,7 @@ begin
   Nulo := IntegerNullable.NullInstance;
   SetLength(Result, 8);
 
-  // Carga 1.7.3: V0050:186-188 e V0051:64-68; caracteristicas da V0071:74-81
+  // V0050:186-188 e V0051:64-68; caracteristicas da V0071:74-81
   Result[0] := TipoDfeCalculoSimples.Create(2, vrsCrt, Nulo, Nulo, True,
     Inicio, SemFim);
   Result[1] := TipoDfeCalculoSimples.Create(3, vrsCrt, Nulo, Nulo, True,
@@ -188,50 +198,50 @@ begin
   SemFim := DateNullable.NullInstance;
   SetLength(Result, 15);
 
-  // Carga 1.7.3: V0049:65-117; V0068 corrige os anexos da atividade 09
-  Result[0] := AtividadeSimplesNacional.Create(1, '01',
+  // V0049:65-117; V0068 corrige os anexos da atividade 09
+  Result[0] := AtividadeSimplesNacional.Create(1, StringNullable.Create('01'),
     'Revenda de mercadorias, venda de mercadorias industrializadas pelo contribuinte',
-    'I', False, False, Inicio, SemFim);
-  Result[1] := AtividadeSimplesNacional.Create(2, '02',
-    'Operações com os demais bens materiais, sem incidência de ICMS', 'I',
-    False, False, Inicio, SemFim);
-  Result[2] := AtividadeSimplesNacional.Create(3, '03',
+    StringNullable.Create('I'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[1] := AtividadeSimplesNacional.Create(2, StringNullable.Create('02'),
+    'Operações com os demais bens materiais, sem incidência de ICMS', StringNullable.Create('I'),
+    StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[2] := AtividadeSimplesNacional.Create(3, StringNullable.Create('03'),
     'Venda de mercadorias industrializadas pelo contribuinte, com industrialização incentivada na Zona Franca de Manaus',
-    'II', False, False, Inicio, SemFim);
-  Result[3] := AtividadeSimplesNacional.Create(4, '04',
+    StringNullable.Create('II'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[3] := AtividadeSimplesNacional.Create(4, StringNullable.Create('04'),
     'Operações com os demais bens materiais, com industrialização incentivada na Zona Franca de Manaus, sem incidência de ICMS',
-    'II', False, False, Inicio, SemFim);
-  Result[4] := AtividadeSimplesNacional.Create(5, '05',
+    StringNullable.Create('II'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[4] := AtividadeSimplesNacional.Create(5, StringNullable.Create('05'),
     'Prestação de serviços de transporte intermunicipal e interestadual de carga ou de passageiros autorizados no inciso VI do art. 17 da LC 123',
-    'III', False, False, Inicio, SemFim);
-  Result[5] := AtividadeSimplesNacional.Create(6, '06',
-    'Prestação de serviços de comunicação', 'III', False, False, Inicio,
-    SemFim);
-  Result[6] := AtividadeSimplesNacional.Create(7, '07',
-    'Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência do ISS, tributados exclusivamente pelo Anexo III',
-    'III', False, False, Inicio, SemFim);
-  Result[7] := AtividadeSimplesNacional.Create(8, '08',
-    'Prestação de serviços contábeis autorizados a pagar o ISS em valor fixo em guia do Município',
-    'III', False, False, Inicio, SemFim);
-  Result[8] := AtividadeSimplesNacional.Create(9, '09',
-    'Prestação de serviços - Sujeitos ao Fator "R"', 'V', True, False,
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[5] := AtividadeSimplesNacional.Create(6, StringNullable.Create('06'),
+    'Prestação de serviços de comunicação', StringNullable.Create('III'), StringNullable.NullInstance, False,
     Inicio, SemFim);
-  Result[9] := AtividadeSimplesNacional.Create(10, '10',
+  Result[6] := AtividadeSimplesNacional.Create(7, StringNullable.Create('07'),
+    'Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência do ISS, tributados exclusivamente pelo Anexo III',
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[7] := AtividadeSimplesNacional.Create(8, StringNullable.Create('08'),
+    'Prestação de serviços contábeis autorizados a pagar o ISS em valor fixo em guia do Município',
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[8] := AtividadeSimplesNacional.Create(9, StringNullable.Create('09'),
+    'Prestação de serviços - Sujeitos ao Fator "R"', StringNullable.Create('V'), StringNullable.Create('III'), False,
+    Inicio, SemFim);
+  Result[9] := AtividadeSimplesNacional.Create(10, StringNullable.Create('10'),
     'Prestação de serviços de transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros relacionados no subitem 16.01 da lista anexa à LC 116/2003',
-    'III', False, False, Inicio, SemFim);
-  Result[10] := AtividadeSimplesNacional.Create(11, '11',
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[10] := AtividadeSimplesNacional.Create(11, StringNullable.Create('11'),
     'Locação de bens móveis e operações com serviços, bens imateriais e direitos, inclusive com bens imóveis, sem incidência de ISS',
-    'III', False, False, Inicio, SemFim);
-  Result[11] := AtividadeSimplesNacional.Create(12, '12',
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[11] := AtividadeSimplesNacional.Create(12, StringNullable.Create('12'),
     'Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003',
-    'III', False, False, Inicio, SemFim);
-  Result[12] := AtividadeSimplesNacional.Create(13, '13',
+    StringNullable.Create('III'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[12] := AtividadeSimplesNacional.Create(13, StringNullable.Create('13'),
     'Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003',
-    'IV', False, False, Inicio, SemFim);
-  Result[13] := AtividadeSimplesNacional.Create(14, '14',
-    'Prestação de serviços', 'IV', False, False, Inicio, SemFim);
-  Result[14] := AtividadeSimplesNacional.Create(15, '90',
-    'Operações não Tributáveis', '', False, True, Inicio, SemFim);
+    StringNullable.Create('IV'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[13] := AtividadeSimplesNacional.Create(14, StringNullable.Create('14'),
+    'Prestação de serviços', StringNullable.Create('IV'), StringNullable.NullInstance, False, Inicio, SemFim);
+  Result[14] := AtividadeSimplesNacional.Create(15, StringNullable.Create('90'),
+    'Operações não Tributáveis', StringNullable.NullInstance, StringNullable.NullInstance, True, Inicio, SemFim);
 end;
 
 function CriarTiposDfeAtividade: TipoDfeAtividadeSimplesNacionalArray;
@@ -243,7 +253,7 @@ begin
   SemFim := DateNullable.NullInstance;
   SetLength(Result, 29);
 
-  // Carga 1.7.3: V0050:332-353 (NF-e, NFC-e e NFS-e)
+  // V0050:332-353 (NF-e, NFC-e e NFS-e)
   Result[0] := TipoDfeAtividadeSimplesNacional.Create(1, 2, Inicio, SemFim);
   Result[1] := TipoDfeAtividadeSimplesNacional.Create(1, 3, Inicio, SemFim);
   Result[2] := TipoDfeAtividadeSimplesNacional.Create(2, 2, Inicio, SemFim);
@@ -264,7 +274,7 @@ begin
   Result[17] := TipoDfeAtividadeSimplesNacional.Create(14, 10, Inicio, SemFim);
   Result[18] := TipoDfeAtividadeSimplesNacional.Create(15, 10, Inicio, SemFim);
 
-  // Carga 1.7.3: V0051:80-97 (CT-e, CT-e OS, BP-e, BP-e TM e NFCom)
+  // V0051:80-97 (CT-e, CT-e OS, BP-e, BP-e TM e NFCom)
   Result[19] := TipoDfeAtividadeSimplesNacional.Create(5, 4, Inicio, SemFim);
   Result[20] := TipoDfeAtividadeSimplesNacional.Create(5, 5, Inicio, SemFim);
   Result[21] := TipoDfeAtividadeSimplesNacional.Create(5, 6, Inicio, SemFim);
@@ -281,7 +291,7 @@ function CriarTransicoes: TransicaoAliquotaCompraGovSimplesArray;
 begin
   SetLength(Result, 6);
 
-  // Carga 1.7.3: V0050:279-284
+  // V0050:279-284
   Result[0] := TransicaoAliquotaCompraGovSimples.Create(
     DecimalCalculo.DeTexto('0.00'), EncodeDate(2027, 1, 1),
     DateNullable.Create(EncodeDate(2028, 12, 31)));
@@ -302,9 +312,9 @@ begin
     DateNullable.NullInstance);
 end;
 
-function CargaSimplesNacional173: ParametrizacaoSimplesNacional;
+function CargaSimplesNacionalTeste: ParametrizacaoSimplesNacional;
 begin
-  Result := ParametrizacaoSimplesNacional.Create(74, CriarTiposReceita,
+  Result := ParametrizacaoSimplesNacional.Create(0, CriarTiposReceita,
     CriarRegimes, CriarEnquadramentos, CriarTiposDfeCalculo, CriarAtividades,
     CriarTiposDfeAtividade, CriarTransicoes);
 end;

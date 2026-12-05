@@ -25,7 +25,7 @@ uses
   CalculoSimplesUnificadoServiceUnit,
   FakeParametrizacaoSimplesNacionalRepositoryUnit,
   StubClassificacaoTributariaSimplesRepositoryUnit,
-  CargaSimplesNacional173Unit,
+  CargaSimplesNacionalTesteUnit,
   FakeFonteRequisicaoSimplesUnit;
 
 type
@@ -112,7 +112,7 @@ end;
 procedure TTestCalculoSimplesUnificadoService.Setup;
 begin
   FCargaFake := FakeParametrizacaoSimplesNacionalRepository.Create(
-    CargaSimplesNacional173);
+    CargaSimplesNacionalTeste);
   FParametrizacao := FCargaFake;
   FClassificacao := StubClassificacaoTributariaSimplesRepository.Create;
   FService := CalculoSimplesUnificadoService.Create(FParametrizacao,

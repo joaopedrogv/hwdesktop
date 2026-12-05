@@ -6,8 +6,9 @@ interface
 
 uses
   DateAndTimeNullableUnit,
+  BooleanNullableUnit,
   CodigoRegimeApuracaoSimplesEnumUnit,
-  DestinoValorSimplesEnumUnit;
+  DestinoValorSimplesNullableUnit;
 
 type
   RegimeApuracaoSimples = record
@@ -15,24 +16,26 @@ type
     FId: Integer;
     FCodigo: CodigoRegimeApuracaoSimplesEnum;
     FCalculaTributos: Boolean;
-    FGeraIbs: Boolean;
-    FDestinoDevido: DestinoValorSimplesEnum;
-    FDestinoPendenteSuspenso: DestinoValorSimplesEnum;
+    FGeraIbs: BooleanNullable;
+    FDestinoDevido: DestinoValorSimplesNullable;
+    FDestinoPendenteSuspenso: DestinoValorSimplesNullable;
     FInicioVigencia: TDateTime;
     FFimVigencia: DateNullable;
   public
     class function Create(AId: Integer; ACodigo: CodigoRegimeApuracaoSimplesEnum;
-      ACalculaTributos: Boolean; AGeraIbs: Boolean;
-      ADestinoDevido: DestinoValorSimplesEnum;
-      ADestinoPendenteSuspenso: DestinoValorSimplesEnum;
+      ACalculaTributos: Boolean; const AGeraIbs: BooleanNullable;
+      const ADestinoDevido: DestinoValorSimplesNullable;
+      const ADestinoPendenteSuspenso: DestinoValorSimplesNullable;
       AInicioVigencia: TDateTime;
       const AFimVigencia: DateNullable): RegimeApuracaoSimples; static;
     property Id: Integer read FId;
     property Codigo: CodigoRegimeApuracaoSimplesEnum read FCodigo;
     property CalculaTributos: Boolean read FCalculaTributos;
-    property GeraIbs: Boolean read FGeraIbs;
-    property DestinoDevido: DestinoValorSimplesEnum read FDestinoDevido;
-    property DestinoPendenteSuspenso: DestinoValorSimplesEnum read FDestinoPendenteSuspenso;
+    // Nulo = falso no consumo (Java: Boolean.TRUE.equals); o nulo permanece no tipo
+    property GeraIbs: BooleanNullable read FGeraIbs;
+    property DestinoDevido: DestinoValorSimplesNullable read FDestinoDevido;
+    property DestinoPendenteSuspenso: DestinoValorSimplesNullable
+      read FDestinoPendenteSuspenso;
     property InicioVigencia: TDateTime read FInicioVigencia;
     property FimVigencia: DateNullable read FFimVigencia;
   end;
@@ -43,8 +46,9 @@ implementation
 
 class function RegimeApuracaoSimples.Create(AId: Integer;
   ACodigo: CodigoRegimeApuracaoSimplesEnum; ACalculaTributos: Boolean;
-  AGeraIbs: Boolean; ADestinoDevido: DestinoValorSimplesEnum;
-  ADestinoPendenteSuspenso: DestinoValorSimplesEnum;
+  const AGeraIbs: BooleanNullable;
+  const ADestinoDevido: DestinoValorSimplesNullable;
+  const ADestinoPendenteSuspenso: DestinoValorSimplesNullable;
   AInicioVigencia: TDateTime; const AFimVigencia: DateNullable): RegimeApuracaoSimples;
 begin
   Result.FId := AId;

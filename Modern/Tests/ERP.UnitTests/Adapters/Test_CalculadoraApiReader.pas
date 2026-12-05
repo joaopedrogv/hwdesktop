@@ -16,7 +16,16 @@ uses
   ListaServicosLC116EtdUnit,
   IndicadorOperacaoEtdUnit,
   IndicadorOpNbsClassificacaoEtdUnit,
-  LocalIncidenciaEnumUnit;
+  LocalIncidenciaEnumUnit,
+  DecimalCalculoUnit,
+  AtividadeSimplesNacionalEtdUnit,
+  TipoReceitaBrutaSimplesNacionalEtdUnit,
+  RegimeApuracaoSimplesNacionalEtdUnit,
+  EnquadramentoRegimeSimplesNacionalEtdUnit,
+  TipoDfeCalculoSimplesNacionalEtdUnit,
+  TipoDfeAtividadeSimplesNacionalEtdUnit,
+  TransicaoAliquotaCompraGovSimplesNacionalEtdUnit,
+  SituacaoIssParAliquotaSimplesNacionalEtdUnit;
 
 type
   [TestFixture]
@@ -83,6 +92,33 @@ type
 
     [Test]
     procedure DeveFalharQuandoTruncatedNaListaServicosLC116;
+
+    [Test]
+    procedure DeveLerAsOitoTabelasDoSimplesPelasUrlsDaFonte;
+
+    [Test]
+    procedure DeveSeguirPaginacaoDaTabelaDoSimples;
+
+    [Test]
+    procedure DeveFalharQuandoTabelaDoSimplesVierTruncadaOuComErro;
+
+    [Test]
+    procedure DevePreservarNulosDasTabelasDoSimples;
+
+    [Test]
+    procedure DeveDistinguirZeroRealDeNulo;
+
+    [Test]
+    procedure DeveTruncarDataComHoraParaODia;
+
+    [Test]
+    procedure DeveLerFatorCurrencyExato;
+
+    [Test]
+    procedure DeveLerFlagsEIdsComOsTiposDaLinha;
+
+    [Test]
+    procedure DeveLerSituacoesIssComCamposDaFonte;
   end;
 
 implementation
@@ -188,6 +224,137 @@ const
     '{"CNIL_ID":101,"CNIL_LSLC_CD":"1.02","CNIL_NBS_CD":"1.0102",' +
     '"CNIL_IOIC_ID":11,"CNIL_CLTR_ID":3,"CNIL_INICIO_VIGENCIA":"2026-02-01",' +
     '"CNIL_FIM_VIGENCIA":"2026-12-31","CNIL_IN_PS_ONEROSA":0,"CNIL_IN_ADQ_EXTERIOR":1}' +
+    '],"truncated":false}';
+
+  NEXT_TRANSICAO_HTTPS =
+    BASE_URL + '/' + DATABASE + '/TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL.json?_shape=objects&_next=1';
+
+  ENVELOPE_ATIVIDADE_SIMPLES =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"ATSN_ID":1,"ATSN_ORDEM":2,"ATSN_DESCRICAO":"Comercio","ATSN_ANEXO_SEM_FATOR_R":"I",' +
+    '"ATSN_ANEXO_COM_FATOR_R":"III","ATSN_ROTULO":"Rotulo","ATSN_ROTULO_CURTO":"Rotulo curto",' +
+    '"ATSN_CATIVSN":"01","ATSN_IN_NAO_TRIBUTAVEL":1,"ATSN_INICIO_VIGENCIA":"2026-01-01",' +
+    '"ATSN_FIM_VIGENCIA":null,"ATSN_IN_ISS_NO_SIMPLES":0,"ATSN_IN_ADMITE_BENEFICIO_MUNICIPAL":1}' +
+    '],"truncated":false}';
+
+  ENVELOPE_ATIVIDADE_NULOS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"ATSN_ID":9,"ATSN_ORDEM":3,"ATSN_DESCRICAO":"Servico","ATSN_ANEXO_SEM_FATOR_R":null,' +
+    '"ATSN_ANEXO_COM_FATOR_R":null,"ATSN_ROTULO":"Rotulo","ATSN_ROTULO_CURTO":"Rotulo curto",' +
+    '"ATSN_CATIVSN":null,"ATSN_IN_NAO_TRIBUTAVEL":0,"ATSN_INICIO_VIGENCIA":"2026-01-01",' +
+    '"ATSN_FIM_VIGENCIA":null,"ATSN_IN_ISS_NO_SIMPLES":0,"ATSN_IN_ADMITE_BENEFICIO_MUNICIPAL":0}' +
+    '],"truncated":false}';
+
+  ENVELOPE_ATIVIDADE_TRUNCADO =
+    '{"ok":true,"next":null,"next_url":null,"rows":[],"truncated":true}';
+
+  ENVELOPE_TRBS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TRBS_ID":1,"TRBS_CD":0,"TRBS_DESCRICAO":"Receita","TRBS_IN_COMPOE_RECEITA":1,' +
+    '"TRBS_IN_IS_COMPOE_RECEITA":0,"TRBS_FATOR_RECEITA":0.5,"TRBS_IN_PENDENTE_SUSPENSO":0,' +
+    '"TRBS_IN_EXIGE_ALIQUOTA":1,"TRBS_IN_VEDADO_NAO_TRIBUTAVEL":0,' +
+    '"TRBS_INICIO_VIGENCIA":"2026-01-01","TRBS_FIM_VIGENCIA":null,' +
+    '"TRBS_VOCABULARIO_REGIME":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_REGIME =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"RASN_ID":1,"RASN_CD":"SN_PLENO","RASN_DESCRICAO":"Regime pleno",' +
+    '"RASN_IN_CALCULA_TRIBUTOS":1,"RASN_IN_GERA_IBS":1,"RASN_DESTINO_DEVIDO":"DEVIDO",' +
+    '"RASN_DESTINO_PENDENTE_SUSPENSO":"PENDENTE_SUSPENSO",' +
+    '"RASN_INICIO_VIGENCIA":"2026-01-01","RASN_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_REGIME_SOMENTE_RECEITA =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"RASN_ID":5,"RASN_CD":"SOMENTE_RECEITA","RASN_DESCRICAO":"Somente receita",' +
+    '"RASN_IN_CALCULA_TRIBUTOS":0,"RASN_IN_GERA_IBS":null,"RASN_DESTINO_DEVIDO":null,' +
+    '"RASN_DESTINO_PENDENTE_SUSPENSO":null,' +
+    '"RASN_INICIO_VIGENCIA":"2026-01-01","RASN_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_REGIME_GERA_IBS_ZERO =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"RASN_ID":1,"RASN_CD":"SN_PLENO","RASN_DESCRICAO":"Regime pleno",' +
+    '"RASN_IN_CALCULA_TRIBUTOS":1,"RASN_IN_GERA_IBS":0,"RASN_DESTINO_DEVIDO":"DEVIDO",' +
+    '"RASN_DESTINO_PENDENTE_SUSPENSO":"PENDENTE_SUSPENSO",' +
+    '"RASN_INICIO_VIGENCIA":"2026-01-01","RASN_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_ENQUADRAMENTO =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"ERSN_ID":1,"ERSN_VOCABULARIO_REGIME":"CRT","ERSN_CRT":0,"ERSN_TPREGIMEIBSCBS":null,' +
+    '"ERSN_OPSIMPNAC":null,"ERSN_REGAPIBSCBSSN":null,"ERSN_RASN_ID":1,' +
+    '"ERSN_INICIO_VIGENCIA":"2026-01-01","ERSN_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_ENQUADRAMENTO_NULOS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"ERSN_ID":2,"ERSN_VOCABULARIO_REGIME":"NFSE","ERSN_CRT":null,' +
+    '"ERSN_TPREGIMEIBSCBS":null,"ERSN_OPSIMPNAC":null,"ERSN_REGAPIBSCBSSN":null,' +
+    '"ERSN_RASN_ID":1,"ERSN_INICIO_VIGENCIA":"2026-01-01","ERSN_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TDCS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TDCS_ID":1,"TDCS_TPDF_ID":55,"TDCS_INICIO_VIGENCIA":"2026-01-01",' +
+    '"TDCS_FIM_VIGENCIA":null,"TDCS_VOCABULARIO_REGIME":"CRT",' +
+    '"TDCS_CASAS_ALIQUOTA_CALCULO":0,"TDCS_MAXIMO_ITENS":null,"TDCS_IN_ADMITE_IS":1}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TDCS_NULOS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TDCS_ID":2,"TDCS_TPDF_ID":65,"TDCS_INICIO_VIGENCIA":"2026-01-01",' +
+    '"TDCS_FIM_VIGENCIA":null,"TDCS_VOCABULARIO_REGIME":"NFSE",' +
+    '"TDCS_CASAS_ALIQUOTA_CALCULO":null,"TDCS_MAXIMO_ITENS":null,"TDCS_IN_ADMITE_IS":0}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TDAS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TDAS_ID":1,"TDAS_ATSN_ID":1,"TDAS_TPDF_ID":55,' +
+    '"TDAS_INICIO_VIGENCIA":"2026-01-01","TDAS_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TRANSICAO =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TACG_ID":1,"TACG_FATOR":0.5,"TACG_INICIO_VIGENCIA":"2026-01-01",' +
+    '"TACG_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TRANSICAO_DATA_COM_HORA =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TACG_ID":1,"TACG_FATOR":0.5,"TACG_INICIO_VIGENCIA":"2027-01-01 00:00:00",' +
+    '"TACG_FIM_VIGENCIA":"2027-06-30 12:34:56"}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TRANSICAO_FATORES_EXATOS =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"TACG_ID":1,"TACG_FATOR":1,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null},' +
+    '{"TACG_ID":2,"TACG_FATOR":1.0,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null},' +
+    '{"TACG_ID":3,"TACG_FATOR":0.5,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null},' +
+    '{"TACG_ID":4,"TACG_FATOR":0.1,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null},' +
+    '{"TACG_ID":5,"TACG_FATOR":0.1000,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null},' +
+    '{"TACG_ID":6,"TACG_FATOR":0.0001,"TACG_INICIO_VIGENCIA":"2026-01-01","TACG_FIM_VIGENCIA":null}' +
+    '],"truncated":false}';
+
+  ENVELOPE_TRANSICAO_PAGINA_1 =
+    '{"ok":true,"next":"1","next_url":"' + NEXT_TRANSICAO_HTTPS + '",' +
+    '"rows":[{"TACG_ID":1,"TACG_FATOR":0.5,"TACG_INICIO_VIGENCIA":"2026-01-01",' +
+    '"TACG_FIM_VIGENCIA":null}],"truncated":false}';
+
+  ENVELOPE_TRANSICAO_PAGINA_2 =
+    '{"ok":true,"next":null,"next_url":null,' +
+    '"rows":[{"TACG_ID":2,"TACG_FATOR":1,"TACG_INICIO_VIGENCIA":"2026-02-01",' +
+    '"TACG_FIM_VIGENCIA":null}],"truncated":false}';
+
+  ENVELOPE_TRANSICAO_OK_FALSO =
+    '{"ok":false,"next":null,"next_url":null,"rows":[],"truncated":false}';
+
+  ENVELOPE_SIPA =
+    '{"ok":true,"next":null,"next_url":null,"rows":[' +
+    '{"SIPA_ID":1,"SIPA_CAMPO":"CRT","SIPA_VALOR":1,"SIPA_REGRA":"ISS_NAO_INCIDE",' +
+    '"SIPA_TIPO_ALIQUOTA":"SEM_REDISTRIBUICAO","SIPA_ORDEM":1,' +
+    '"SIPA_INICIO_VIGENCIA":"2026-01-01","SIPA_FIM_VIGENCIA":null}' +
     '],"truncated":false}';
 
 { TTestCalculadoraApiReader }
@@ -519,6 +686,275 @@ begin
 
   Assert.IsTrue(Falhou, 'Deveria abortar quando truncated=true.');
   Assert.AreEqual(1, FHttp.TotalDeChamadas);
+end;
+
+procedure TTestCalculadoraApiReader.DeveLerAsOitoTabelasDoSimplesPelasUrlsDaFonte;
+var
+  Atividades: AtividadesSimplesNacionalEtd;
+  TiposReceita: TiposReceitaBrutaSimplesNacionalEtd;
+  Regimes: RegimesApuracaoSimplesNacionalEtd;
+  Enquadramentos: EnquadramentosRegimeSimplesNacionalEtd;
+  TiposCalculo: TiposDfeCalculoSimplesNacionalEtd;
+  TiposAtividade: TiposDfeAtividadeSimplesNacionalEtd;
+  Transicoes: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+  Situacoes: SituacoesIssParAliquotaSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(Url('ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_ATIVIDADE_SIMPLES);
+  FHttp.ConfigurarResposta(Url('TIPO_RECEITA_BRUTA_SIMPLES_NACIONAL'), ENVELOPE_TRBS);
+  FHttp.ConfigurarResposta(Url('REGIME_APURACAO_SIMPLES_NACIONAL'), ENVELOPE_REGIME);
+  FHttp.ConfigurarResposta(Url('ENQUADRAMENTO_REGIME_SIMPLES_NACIONAL'), ENVELOPE_ENQUADRAMENTO);
+  FHttp.ConfigurarResposta(Url('TIPO_DFE_CALCULO_SIMPLES_NACIONAL'), ENVELOPE_TDCS);
+  FHttp.ConfigurarResposta(Url('TIPO_DFE_ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_TDAS);
+  FHttp.ConfigurarResposta(Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'), ENVELOPE_TRANSICAO);
+  FHttp.ConfigurarResposta(Url('SITUACAO_ISS_PAR_ALIQUOTA_SIMPLES_NACIONAL'), ENVELOPE_SIPA);
+
+  Atividades := FReader.ObterAtividadesSimplesNacional();
+  TiposReceita := FReader.ObterTiposReceitaBrutaSimplesNacional();
+  Regimes := FReader.ObterRegimesApuracaoSimplesNacional();
+  Enquadramentos := FReader.ObterEnquadramentosRegimeSimplesNacional();
+  TiposCalculo := FReader.ObterTiposDfeCalculoSimplesNacional();
+  TiposAtividade := FReader.ObterTiposDfeAtividadeSimplesNacional();
+  Transicoes := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+  Situacoes := FReader.ObterSituacoesIssParAliquotaSimplesNacional();
+
+  Assert.AreEqual(1, Length(Atividades));
+  Assert.AreEqual(1, Length(TiposReceita));
+  Assert.AreEqual(1, Length(Regimes));
+  Assert.AreEqual(1, Length(Enquadramentos));
+  Assert.AreEqual(1, Length(TiposCalculo));
+  Assert.AreEqual(1, Length(TiposAtividade));
+  Assert.AreEqual(1, Length(Transicoes));
+  Assert.AreEqual(1, Length(Situacoes));
+
+  Assert.IsTrue(FHttp.FoiChamado(Url('ATIVIDADE_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('TIPO_RECEITA_BRUTA_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('REGIME_APURACAO_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('ENQUADRAMENTO_REGIME_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('TIPO_DFE_CALCULO_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('TIPO_DFE_ATIVIDADE_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL')));
+  Assert.IsTrue(FHttp.FoiChamado(Url('SITUACAO_ISS_PAR_ALIQUOTA_SIMPLES_NACIONAL')));
+end;
+
+procedure TTestCalculadoraApiReader.DeveSeguirPaginacaoDaTabelaDoSimples;
+var
+  Lista: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(
+    Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'),
+    ENVELOPE_TRANSICAO_PAGINA_1
+  );
+  FHttp.ConfigurarResposta(NEXT_TRANSICAO_HTTPS, ENVELOPE_TRANSICAO_PAGINA_2);
+
+  Lista := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+
+  Assert.AreEqual(2, Length(Lista));
+  Assert.AreEqual(1, Lista[0].Id);
+  Assert.AreEqual(2, Lista[1].Id);
+  Assert.IsTrue(FHttp.FoiChamado(NEXT_TRANSICAO_HTTPS));
+end;
+
+procedure TTestCalculadoraApiReader.DeveFalharQuandoTabelaDoSimplesVierTruncadaOuComErro;
+var
+  Falhou: Boolean;
+begin
+  FHttp.ConfigurarResposta(Url('ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_ATIVIDADE_TRUNCADO);
+
+  Falhou := False;
+  try
+    FReader.ObterAtividadesSimplesNacional();
+  except
+    on E: Exception do
+    begin
+      Falhou := True;
+      Assert.IsTrue(E.Message.Contains('truncated'));
+    end;
+  end;
+
+  Assert.IsTrue(Falhou, 'Deveria abortar quando truncated=true.');
+
+  FHttp.ConfigurarResposta(
+    Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'),
+    ENVELOPE_TRANSICAO_OK_FALSO
+  );
+
+  Falhou := False;
+  try
+    FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+  except
+    on E: Exception do
+    begin
+      Falhou := True;
+      Assert.IsTrue(E.Message.Contains('ok'));
+    end;
+  end;
+
+  Assert.IsTrue(Falhou, 'Deveria abortar quando ok=false.');
+end;
+
+procedure TTestCalculadoraApiReader.DevePreservarNulosDasTabelasDoSimples;
+var
+  Atividades: AtividadesSimplesNacionalEtd;
+  TiposReceita: TiposReceitaBrutaSimplesNacionalEtd;
+  Regimes: RegimesApuracaoSimplesNacionalEtd;
+  Enquadramentos: EnquadramentosRegimeSimplesNacionalEtd;
+  TiposCalculo: TiposDfeCalculoSimplesNacionalEtd;
+  TiposAtividade: TiposDfeAtividadeSimplesNacionalEtd;
+  Transicoes: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+  Situacoes: SituacoesIssParAliquotaSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(Url('ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_ATIVIDADE_NULOS);
+  FHttp.ConfigurarResposta(Url('TIPO_RECEITA_BRUTA_SIMPLES_NACIONAL'), ENVELOPE_TRBS);
+  FHttp.ConfigurarResposta(Url('REGIME_APURACAO_SIMPLES_NACIONAL'), ENVELOPE_REGIME_SOMENTE_RECEITA);
+  FHttp.ConfigurarResposta(Url('ENQUADRAMENTO_REGIME_SIMPLES_NACIONAL'), ENVELOPE_ENQUADRAMENTO_NULOS);
+  FHttp.ConfigurarResposta(Url('TIPO_DFE_CALCULO_SIMPLES_NACIONAL'), ENVELOPE_TDCS_NULOS);
+  FHttp.ConfigurarResposta(Url('TIPO_DFE_ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_TDAS);
+  FHttp.ConfigurarResposta(Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'), ENVELOPE_TRANSICAO);
+  FHttp.ConfigurarResposta(Url('SITUACAO_ISS_PAR_ALIQUOTA_SIMPLES_NACIONAL'), ENVELOPE_SIPA);
+
+  Atividades := FReader.ObterAtividadesSimplesNacional();
+  TiposReceita := FReader.ObterTiposReceitaBrutaSimplesNacional();
+  Regimes := FReader.ObterRegimesApuracaoSimplesNacional();
+  Enquadramentos := FReader.ObterEnquadramentosRegimeSimplesNacional();
+  TiposCalculo := FReader.ObterTiposDfeCalculoSimplesNacional();
+  TiposAtividade := FReader.ObterTiposDfeAtividadeSimplesNacional();
+  Transicoes := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+  Situacoes := FReader.ObterSituacoesIssParAliquotaSimplesNacional();
+
+  Assert.IsTrue(Atividades[0].AnexoSemFatorR.IsNull);
+  Assert.IsTrue(Atividades[0].AnexoComFatorR.IsNull);
+  Assert.IsTrue(Atividades[0].CAtivSN.IsNull);
+  Assert.IsTrue(Atividades[0].FimVigencia.IsNull);
+
+  Assert.IsTrue(TiposReceita[0].VocabularioRegime.IsNull);
+  Assert.IsTrue(TiposReceita[0].FimVigencia.IsNull);
+
+  Assert.IsTrue(Regimes[0].InGeraIbs.IsNull);
+  Assert.IsTrue(Regimes[0].DestinoDevido.IsNull);
+  Assert.IsTrue(Regimes[0].DestinoPendenteSuspenso.IsNull);
+  Assert.IsTrue(Regimes[0].FimVigencia.IsNull);
+
+  Assert.IsTrue(Enquadramentos[0].Crt.IsNull);
+  Assert.IsTrue(Enquadramentos[0].TpRegimeIbsCbs.IsNull);
+  Assert.IsTrue(Enquadramentos[0].OpSimpNac.IsNull);
+  Assert.IsTrue(Enquadramentos[0].RegApIbsCbsSn.IsNull);
+  Assert.IsTrue(Enquadramentos[0].FimVigencia.IsNull);
+
+  Assert.IsTrue(TiposCalculo[0].CasasAliquotaCalculo.IsNull);
+  Assert.IsTrue(TiposCalculo[0].MaximoItens.IsNull);
+  Assert.IsTrue(TiposCalculo[0].FimVigencia.IsNull);
+
+  Assert.IsTrue(TiposAtividade[0].FimVigencia.IsNull);
+  Assert.IsTrue(Transicoes[0].FimVigencia.IsNull);
+  Assert.IsTrue(Situacoes[0].FimVigencia.IsNull);
+end;
+
+procedure TTestCalculadoraApiReader.DeveDistinguirZeroRealDeNulo;
+var
+  Enquadramentos: EnquadramentosRegimeSimplesNacionalEtd;
+  TiposCalculo: TiposDfeCalculoSimplesNacionalEtd;
+  Regimes: RegimesApuracaoSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(Url('ENQUADRAMENTO_REGIME_SIMPLES_NACIONAL'), ENVELOPE_ENQUADRAMENTO);
+  FHttp.ConfigurarResposta(Url('TIPO_DFE_CALCULO_SIMPLES_NACIONAL'), ENVELOPE_TDCS);
+  FHttp.ConfigurarResposta(Url('REGIME_APURACAO_SIMPLES_NACIONAL'), ENVELOPE_REGIME_GERA_IBS_ZERO);
+
+  Enquadramentos := FReader.ObterEnquadramentosRegimeSimplesNacional();
+  TiposCalculo := FReader.ObterTiposDfeCalculoSimplesNacional();
+  Regimes := FReader.ObterRegimesApuracaoSimplesNacional();
+
+  Assert.IsTrue(Enquadramentos[0].Crt.HasValue);
+  Assert.AreEqual(0, Enquadramentos[0].Crt.Value);
+  Assert.IsTrue(Enquadramentos[0].TpRegimeIbsCbs.IsNull);
+
+  Assert.IsTrue(TiposCalculo[0].CasasAliquotaCalculo.HasValue);
+  Assert.AreEqual(0, TiposCalculo[0].CasasAliquotaCalculo.Value);
+  Assert.IsTrue(TiposCalculo[0].MaximoItens.IsNull);
+
+  Assert.IsFalse(Regimes[0].InGeraIbs.IsNull);
+  Assert.IsFalse(Regimes[0].InGeraIbs.Value);
+end;
+
+procedure TTestCalculadoraApiReader.DeveTruncarDataComHoraParaODia;
+var
+  Lista: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(
+    Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'),
+    ENVELOPE_TRANSICAO_DATA_COM_HORA
+  );
+
+  Lista := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+
+  Assert.AreEqual(1, Length(Lista));
+  Assert.IsTrue(Lista[0].InicioVigencia = EncodeDate(2027, 1, 1));
+  Assert.IsTrue(Lista[0].FimVigencia.HasValue);
+  Assert.IsTrue(Lista[0].FimVigencia.Value = EncodeDate(2027, 6, 30));
+end;
+
+procedure TTestCalculadoraApiReader.DeveLerFatorCurrencyExato;
+var
+  Lista: TransicoesAliquotaCompraGovSimplesNacionalEtd;
+  I: Integer;
+const
+  VALORES: array[0..5] of string = (
+    '1', '1', '0.5', '0.1', '0.1', '0.0001'
+  );
+begin
+  FHttp.ConfigurarResposta(
+    Url('TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL'),
+    ENVELOPE_TRANSICAO_FATORES_EXATOS
+  );
+
+  Lista := FReader.ObterTransicoesAliquotaCompraGovSimplesNacional();
+
+  Assert.AreEqual(6, Length(Lista));
+
+  for I := 0 to 5 do
+    Assert.IsTrue(
+      DecimalCalculo.DeCurrency(Lista[I].Fator).Igual(DecimalCalculo.DeTexto(VALORES[I])),
+      'Fator ' + IntToStr(I) + ' deve ser exato.'
+    );
+end;
+
+procedure TTestCalculadoraApiReader.DeveLerFlagsEIdsComOsTiposDaLinha;
+var
+  Atividades: AtividadesSimplesNacionalEtd;
+  Regimes: RegimesApuracaoSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(Url('ATIVIDADE_SIMPLES_NACIONAL'), ENVELOPE_ATIVIDADE_SIMPLES);
+  FHttp.ConfigurarResposta(Url('REGIME_APURACAO_SIMPLES_NACIONAL'), ENVELOPE_REGIME);
+
+  Atividades := FReader.ObterAtividadesSimplesNacional();
+  Regimes := FReader.ObterRegimesApuracaoSimplesNacional();
+
+  Assert.AreEqual(1, Atividades[0].Id);
+  Assert.IsTrue(Atividades[0].InNaoTributavel);
+  Assert.IsFalse(Atividades[0].InIssNoSimples);
+  Assert.IsTrue(Atividades[0].InAdmiteBeneficioMunicipal);
+
+  Assert.AreEqual(1, Regimes[0].Id);
+  Assert.IsFalse(Regimes[0].InGeraIbs.IsNull);
+  Assert.IsTrue(Regimes[0].InGeraIbs.Value);
+end;
+
+procedure TTestCalculadoraApiReader.DeveLerSituacoesIssComCamposDaFonte;
+var
+  Lista: SituacoesIssParAliquotaSimplesNacionalEtd;
+begin
+  FHttp.ConfigurarResposta(Url('SITUACAO_ISS_PAR_ALIQUOTA_SIMPLES_NACIONAL'), ENVELOPE_SIPA);
+
+  Lista := FReader.ObterSituacoesIssParAliquotaSimplesNacional();
+
+  Assert.AreEqual(1, Length(Lista));
+  Assert.AreEqual(1, Lista[0].Id);
+  Assert.AreEqual('CRT', Lista[0].Campo);
+  Assert.AreEqual(1, Lista[0].Valor);
+  Assert.AreEqual('ISS_NAO_INCIDE', Lista[0].Regra);
+  Assert.AreEqual('SEM_REDISTRIBUICAO', Lista[0].TipoAliquota);
+  Assert.AreEqual(1, Lista[0].Ordem);
+  Assert.IsTrue(Lista[0].InicioVigencia = EncodeDate(2026, 1, 1));
+  Assert.IsTrue(Lista[0].FimVigencia.IsNull);
 end;
 
 initialization

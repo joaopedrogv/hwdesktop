@@ -7,6 +7,7 @@ uses
   DUnitX.TestFramework,
   DateAndTimeNullableUnit,
   BooleanNullableUnit,
+  StringNullableUnit,
   DecimalCalculoUnit,
   DecimalCalculoNullableUnit,
   AtividadeSimplesNacionalUnit,
@@ -43,6 +44,8 @@ type
     procedure DeveInformarAnexoSemAliquotaQuandoParAusenteNaLinha;
     [Test]
     procedure DeveRecusarAnexosComIssEFatorRForaDoRecorte;
+    [Test]
+    procedure DeveRecusarAtividadeApenasComAnexoComFatorR;
   end;
 
 implementation
@@ -69,9 +72,16 @@ end;
 
 function Atividade(const ACodigo, AAnexos: string;
   ADependeFatorR: Boolean): AtividadeSimplesNacional;
+var
+  AnexoComFatorR: StringNullable;
 begin
-  Result := AtividadeSimplesNacional.Create(1, ACodigo, 'descrição', AAnexos,
-    ADependeFatorR, False, EncodeDate(2027, 1, 1), DateNullable.NullInstance);
+  if ADependeFatorR then
+    AnexoComFatorR := StringNullable.Create('III')
+  else
+    AnexoComFatorR := StringNullable.NullInstance;
+  Result := AtividadeSimplesNacional.Create(1, StringNullable.Create(ACodigo),
+    'descrição', StringNullable.CreateOrNull(AAnexos), AnexoComFatorR, False,
+    EncodeDate(2027, 1, 1), DateNullable.NullInstance);
 end;
 
 function Linha(const AAnexoI, AAnexoII: AliquotasAnexoSimples):
@@ -233,6 +243,38 @@ begin
   Assert.IsTrue(Recusou, 'fator r deve levantar ESimplesNacionalForaDoRecorte');
   Assert.AreEqual(
     'A atividade 09 (anexo V) do tpDoc 65 depende do fator "r", que está ' +
+    'fora do recorte do cálculo do Simples Nacional.', Mensagem);
+end;
+
+procedure TTestEscolhaParAliquotasService.
+  DeveRecusarAtividadeApenasComAnexoComFatorR;
+var
+  AtividadeSemAnexo: AtividadeSimplesNacional;
+  Recusou: Boolean;
+  Mensagem: string;
+begin
+  AtividadeSemAnexo := AtividadeSimplesNacional.Create(1,
+    StringNullable.Create('09'), 'descrição', StringNullable.NullInstance,
+    StringNullable.Create('III'), False, EncodeDate(2027, 1, 1),
+    DateNullable.NullInstance);
+
+  Recusou := False;
+  Mensagem := '';
+  try
+    FEscolha.Escolher(AtividadeSemAnexo, True, 55,
+      LinhaAliquotasSimples.NullInstance);
+  except
+    on E: ESimplesNacionalForaDoRecorte do
+    begin
+      Recusou := True;
+      Mensagem := E.Message;
+    end;
+  end;
+  Assert.IsTrue(Recusou,
+    'anexo com fator R sem anexo sem fator R deve levantar ' +
+    'ESimplesNacionalForaDoRecorte');
+  Assert.AreEqual(
+    'A atividade 09 (anexo ) do tpDoc 55 depende do fator "r", que está ' +
     'fora do recorte do cálculo do Simples Nacional.', Mensagem);
 end;
 
