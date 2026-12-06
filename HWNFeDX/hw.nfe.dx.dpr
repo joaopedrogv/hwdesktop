@@ -186,6 +186,7 @@ uses
   TributoDFeIbsCbsCompraGovEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsCompraGovEtdUnit.pas',
   TributoDFeIbsCbsTribRegEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsTribRegEtdUnit.pas',
   TributoDFeIbsCbsEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsEtdUnit.pas',
+  TributoDFeTribSNIbsCbsEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeTribSNIbsCbsEtdUnit.pas',
   TributoDFeImpostoSeletivoEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeImpostoSeletivoEtdUnit.pas',
   TributoDFeMonofasiaIbsCbsEtdUnit in '..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeMonofasiaIbsCbsEtdUnit.pas',
   ITributosDFeRepositoryUnit in '..\Modern\ERP.Features\Core\Domain\Ports\ITributosDFeRepositoryUnit.pas',

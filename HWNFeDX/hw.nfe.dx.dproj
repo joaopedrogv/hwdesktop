@@ -304,6 +304,7 @@
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsCompraGovEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsTribRegEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsEtdUnit.pas"/>
+        <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeTribSNIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeImpostoSeletivoEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeMonofasiaIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\Modern\ERP.Features\Core\Domain\Ports\ITributosDFeRepositoryUnit.pas"/>

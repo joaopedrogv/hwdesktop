@@ -469,6 +469,7 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeGrupoIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsCompraGovEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsEtdUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeTribSNIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsTribRegEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeImpostoSeletivoEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeMonofasiaIbsCbsEtdUnit.pas"/>

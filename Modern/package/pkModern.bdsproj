@@ -552,6 +552,7 @@
     ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsCompraGovEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsTribRegEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsEtdUnit.pas;
+    ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeTribSNIbsCbsEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeImpostoSeletivoEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeMonofasiaIbsCbsEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Ports\ITributosDFeRepositoryUnit.pas;

@@ -298,6 +298,10 @@ type
     FDfeTribIgnorar: IntegerNullable;
     FRedbenefpcCalc: IntegerNullable;
     FTpimp: IntegerNullable;
+    FTpRegimeIbsCbs: IntegerNullable;
+    FRegApIbsCbsSN: IntegerNullable;
+    FVIbsSN: CurrencyNullable;
+    FVCbsSN: CurrencyNullable;
   public
     constructor Create(); overload;
     constructor Create(
@@ -581,7 +585,11 @@ type
       const AOpInternaId: StringNullable;
       const ADfeTribIgnorar: IntegerNullable;
       const ARedbenefpcCalc: IntegerNullable;
-      const ATpimp: IntegerNullable
+      const ATpimp: IntegerNullable;
+      const ATpRegimeIbsCbs: IntegerNullable;
+      const ARegApIbsCbsSN: IntegerNullable;
+      const AVIbsSN: CurrencyNullable;
+      const AVCbsSN: CurrencyNullable
     ); overload;
 
     function Clone(): EntityBase; override;
@@ -867,6 +875,10 @@ type
     property DfeTribIgnorar: IntegerNullable read FDfeTribIgnorar;
     property RedbenefpcCalc: IntegerNullable read FRedbenefpcCalc;
     property Tpimp: IntegerNullable read FTpimp;
+    property TpRegimeIbsCbs: IntegerNullable read FTpRegimeIbsCbs;
+    property RegApIbsCbsSN: IntegerNullable read FRegApIbsCbsSN;
+    property VIbsSN: CurrencyNullable read FVIbsSN;
+    property VCbsSN: CurrencyNullable read FVCbsSN;
   end;
 
   NotaFiscalEtdList = class(TObjectList)
@@ -1167,7 +1179,11 @@ constructor NotaFiscalEtd.Create(
       const AOpInternaId: StringNullable;
       const ADfeTribIgnorar: IntegerNullable;
       const ARedbenefpcCalc: IntegerNullable;
-      const ATpimp: IntegerNullable
+      const ATpimp: IntegerNullable;
+      const ATpRegimeIbsCbs: IntegerNullable;
+      const ARegApIbsCbsSN: IntegerNullable;
+      const AVIbsSN: CurrencyNullable;
+      const AVCbsSN: CurrencyNullable
 );
 begin
   Create();
@@ -1452,6 +1468,10 @@ begin
   FDfeTribIgnorar := ADfeTribIgnorar;
   FRedbenefpcCalc := ARedbenefpcCalc;
   FTpimp := ATpimp;
+  FTpRegimeIbsCbs := ATpRegimeIbsCbs;
+  FRegApIbsCbsSN := ARegApIbsCbsSN;
+  FVIbsSN := AVIbsSN;
+  FVCbsSN := AVCbsSN;
 end;
 
 function NotaFiscalEtd.Clone(): EntityBase;
@@ -1740,7 +1760,11 @@ begin
       FOpInternaId,
       FDfeTribIgnorar,
       FRedbenefpcCalc,
-      FTpimp
+      FTpimp,
+      FTpRegimeIbsCbs,
+      FRegApIbsCbsSN,
+      FVIbsSN,
+      FVCbsSN
     );
 end;
 

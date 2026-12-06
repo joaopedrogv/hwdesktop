@@ -378,6 +378,7 @@ uses
   TributoDFeGrupoIbsCbsEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeGrupoIbsCbsEtdUnit.pas',
   TributoDFeIbsCbsCompraGovEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsCompraGovEtdUnit.pas',
   TributoDFeIbsCbsEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsEtdUnit.pas',
+  TributoDFeTribSNIbsCbsEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeTribSNIbsCbsEtdUnit.pas',
   TributoDFeIbsCbsTribRegEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeIbsCbsTribRegEtdUnit.pas',
   TributoDFeImpostoSeletivoEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeImpostoSeletivoEtdUnit.pas',
   TributoDFeMonofasiaIbsCbsEtdUnit in '..\ERP.Features\Core\Domain\Entities\TributosDFe\TributoDFeMonofasiaIbsCbsEtdUnit.pas',

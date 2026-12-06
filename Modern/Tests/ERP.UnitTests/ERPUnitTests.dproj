@@ -172,6 +172,7 @@
         <DCCReference Include="Support\Fakes\StubEventoDFeTransmissaoRepositoryUnit.pas"/>
         <DCCReference Include="Support\Fakes\StubEmpresasRepositoryUnit.pas"/>
         <DCCReference Include="Domain\Entities\Test_NFSeXInfComp.pas"/>
+        <DCCReference Include="Domain\Entities\Test_TributoDFeIbsCbsEtdTribSN.pas"/>
         <DCCReference Include="Support\Fakes\StubConfiguracaoNFSeServiceUnit.pas"/>
         <DCCReference Include="Application\UseCases\Test_IniciarSubstuicaoNFSeXInfComp.pas"/>
         <DCCReference Include="Application\UseCases\Test_ValidacaoNFSeSalvarRascunhoXInfComp.pas"/>

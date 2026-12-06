@@ -7,12 +7,14 @@ uses
   Classes,
   Contnrs,
   DB,
-  IBQuery;
+  IBQuery,
+  Variants;
 {$ELSE}
   System.Classes,
   System.Contnrs,
   Data.DB,
-  IBX.IBQuery;
+  IBX.IBQuery,
+  System.Variants;
 {$ENDIF}
 
 type
@@ -296,6 +298,10 @@ type
     Fvcbsestcred             : Double;
     Fvis                     : Double;
     Fcindop                  : string;
+    Ftpregimeibscbs          : Variant;
+    Fregapibscbssn           : Variant;
+    Fvibssn                  : Variant;
+    Fvcbssn                  : Variant;
   public
     constructor Create;
     destructor Destroy; override;
@@ -584,6 +590,10 @@ type
     property vcbsestcred             : Double    read Fvcbsestcred              write Fvcbsestcred;
     property vis                     : Double    read Fvis                      write Fvis;
     property cindop                  : string    read Fcindop                   write Fcindop;
+    property tpregimeibscbs          : Variant   read Ftpregimeibscbs           write Ftpregimeibscbs;
+    property regapibscbssn           : Variant   read Fregapibscbssn            write Fregapibscbssn;
+    property vibssn                  : Variant   read Fvibssn                   write Fvibssn;
+    property vcbssn                  : Variant   read Fvcbssn                   write Fvcbssn;
   end;
 
   TNotafiscal_classList = class(TObjectList)
@@ -618,6 +628,10 @@ begin
   Fdup_xml_entrada         := TStringList.Create;
   Fxml_nfe                 := TStringList.Create;
   Fconf_bc                 := TStringList.Create;
+  Ftpregimeibscbs          := Null;
+  Fregapibscbssn           := Null;
+  Fvibssn                  := Null;
+  Fvcbssn                  := Null;
 end;
 
 destructor TNotafiscal_class.Destroy;
@@ -678,7 +692,7 @@ begin
             ' @ibsuf_vdif, @ibsuf_vdevtrib, @vibsuf, @ibsmun_vdif, @ibsmun_vdevtrib, @vibsmun, @vibs, @ibs_vcredpres,' +
             ' @ibs_vcredprescondsus, @cbs_vdif, @cbs_vdevtrib, @vcbs, @cbs_vcredpres, @cbs_vcredprescondsus, @vibsmono,' +
             ' @vcbsmono, @vibsmonoreten, @vcbsmonoreten, @vibsmonoret, @vcbsmonoret, @vibsestcred, @vcbsestcred, @vis,' +
-            ' @tpimp, @cindop';
+            ' @tpimp, @cindop, @tpregimeibscbs, @regapibscbssn, @vibssn, @vcbssn';
   if (Trim(Aalias) <> '') and (Trim(Aalias) <> ':') then
     Aalias := Trim(Aalias) + '.';
   Result := StringReplace(Result, '@', Aalias, [rfReplaceAll]);
@@ -966,6 +980,26 @@ begin
     Fvcbsestcred                  := ADataSet.FieldByName('VCBSESTCRED').AsFloat;
     Fvis                          := ADataSet.FieldByName('VIS').AsFloat;
     Fcindop                       := Trim(ADataSet.FieldByName('CINDOP').AsString);
+
+    if ADataSet.FieldByName('TPREGIMEIBSCBS').IsNull then
+      Ftpregimeibscbs := Null
+    else
+      Ftpregimeibscbs := ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger;
+
+    if ADataSet.FieldByName('REGAPIBSCBSSN').IsNull then
+      Fregapibscbssn := Null
+    else
+      Fregapibscbssn := ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger;
+
+    if ADataSet.FieldByName('VIBSSN').IsNull then
+      Fvibssn := Null
+    else
+      Fvibssn := ADataSet.FieldByName('VIBSSN').AsFloat;
+
+    if ADataSet.FieldByName('VCBSSN').IsNull then
+      Fvcbssn := Null
+    else
+      Fvcbssn := ADataSet.FieldByName('VCBSSN').AsFloat;
   end
   else
   begin
@@ -1247,6 +1281,38 @@ begin
     if Assigned(ADataSet.FindField('VCBSESTCRED'             )) then Fvcbsestcred                  := ADataSet.FieldByName('VCBSESTCRED').AsFloat;
     if Assigned(ADataSet.FindField('VIS'                     )) then Fvis                          := ADataSet.FieldByName('VIS').AsFloat;
     if Assigned(ADataSet.FindField('CINDOP'                  )) then Fcindop                       := Trim(ADataSet.FieldByName('CINDOP').AsString);
+
+    if Assigned(ADataSet.FindField('TPREGIMEIBSCBS')) then
+    begin
+      if ADataSet.FieldByName('TPREGIMEIBSCBS').IsNull then
+        Ftpregimeibscbs := Null
+      else
+        Ftpregimeibscbs := ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger;
+    end;
+
+    if Assigned(ADataSet.FindField('REGAPIBSCBSSN')) then
+    begin
+      if ADataSet.FieldByName('REGAPIBSCBSSN').IsNull then
+        Fregapibscbssn := Null
+      else
+        Fregapibscbssn := ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger;
+    end;
+
+    if Assigned(ADataSet.FindField('VIBSSN')) then
+    begin
+      if ADataSet.FieldByName('VIBSSN').IsNull then
+        Fvibssn := Null
+      else
+        Fvibssn := ADataSet.FieldByName('VIBSSN').AsFloat;
+    end;
+
+    if Assigned(ADataSet.FindField('VCBSSN')) then
+    begin
+      if ADataSet.FieldByName('VCBSSN').IsNull then
+        Fvcbssn := Null
+      else
+        Fvcbssn := ADataSet.FieldByName('VCBSSN').AsFloat;
+    end;
   end;
 end;
 
@@ -1534,6 +1600,26 @@ begin
     ADataSet.ParamByName('VCBSESTCRED').AsFloat               := Fvcbsestcred;
     ADataSet.ParamByName('VIS').AsFloat                       := Fvis;
     ADataSet.ParamByName('CINDOP').AsString                   := Copy(Fcindop, 1, 6);
+
+    if VarIsNull(Ftpregimeibscbs) then
+      ADataSet.ParamByName('TPREGIMEIBSCBS').Value := Null
+    else
+      ADataSet.ParamByName('TPREGIMEIBSCBS').AsInteger := Ftpregimeibscbs;
+
+    if VarIsNull(Fregapibscbssn) then
+      ADataSet.ParamByName('REGAPIBSCBSSN').Value := Null
+    else
+      ADataSet.ParamByName('REGAPIBSCBSSN').AsInteger := Fregapibscbssn;
+
+    if VarIsNull(Fvibssn) then
+      ADataSet.ParamByName('VIBSSN').Value := Null
+    else
+      ADataSet.ParamByName('VIBSSN').AsFloat := Fvibssn;
+
+    if VarIsNull(Fvcbssn) then
+      ADataSet.ParamByName('VCBSSN').Value := Null
+    else
+      ADataSet.ParamByName('VCBSSN').AsFloat := Fvcbssn;
   end
   else
   begin
@@ -1815,6 +1901,38 @@ begin
     if Assigned(ADataSet.Params.FindParam('VCBSESTCRED'             )) then   ADataSet.ParamByName('VCBSESTCRED').AsFloat               := Fvcbsestcred;
     if Assigned(ADataSet.Params.FindParam('VIS'                     )) then   ADataSet.ParamByName('VIS').AsFloat                       := Fvis;
     if Assigned(ADataSet.Params.FindParam('CINDOP'                  )) then   ADataSet.ParamByName('CINDOP').AsString                   := Copy(Fcindop, 1, 6);
+
+    if Assigned(ADataSet.Params.FindParam('TPREGIMEIBSCBS')) then
+    begin
+      if VarIsNull(Ftpregimeibscbs) then
+        ADataSet.ParamByName('TPREGIMEIBSCBS').Value := Null
+      else
+        ADataSet.ParamByName('TPREGIMEIBSCBS').AsInteger := Ftpregimeibscbs;
+    end;
+
+    if Assigned(ADataSet.Params.FindParam('REGAPIBSCBSSN')) then
+    begin
+      if VarIsNull(Fregapibscbssn) then
+        ADataSet.ParamByName('REGAPIBSCBSSN').Value := Null
+      else
+        ADataSet.ParamByName('REGAPIBSCBSSN').AsInteger := Fregapibscbssn;
+    end;
+
+    if Assigned(ADataSet.Params.FindParam('VIBSSN')) then
+    begin
+      if VarIsNull(Fvibssn) then
+        ADataSet.ParamByName('VIBSSN').Value := Null
+      else
+        ADataSet.ParamByName('VIBSSN').AsFloat := Fvibssn;
+    end;
+
+    if Assigned(ADataSet.Params.FindParam('VCBSSN')) then
+    begin
+      if VarIsNull(Fvcbssn) then
+        ADataSet.ParamByName('VCBSSN').Value := Null
+      else
+        ADataSet.ParamByName('VCBSSN').AsFloat := Fvcbssn;
+    end;
   end;
 end;
 
