@@ -22,6 +22,8 @@ uses
   RemoverRegraFiscalIbsCbsUseCaseUnit,
   ListarRegrasFiscaisUseCaseUnit,
   ResolverRegraFiscalIbsCbsUseCaseUnit,
+  ResolverRegimeSimplesUseCaseUnit,
+  ListarRegimesSimplesUseCaseUnit,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
@@ -93,6 +95,7 @@ type
   ISalvarRegraFiscalIbsCbsUseCase = SalvarRegraFiscalIbsCbsUseCase;
   IRemoverRegraFiscalIbsCbsUseCase = RemoverRegraFiscalIbsCbsUseCase;
   IListarAtualeTodosRegrasFiscaisUseCase = ListarRegrasFiscaisUseCase;
+  IListarRegimesSimplesUseCase = ListarRegimesSimplesUseCase;
   IObterOperacaoFiscalIbsCbsPorIdUseCase = ObterOperacaoFiscalIbsCbsPorIdUseCase;
   ISalvarOperacaoFiscalIbsCbsUseCase = SalvarOperacaoFiscalIbsCbsUseCase;
   IRemoverOperacaoFiscalIbsCbsUseCase = RemoverOperacaoFiscalIbsCbsUseCase;
@@ -151,6 +154,10 @@ type
     function CreateRemoverRegraFiscalIbsCbsUseCase(): IRemoverRegraFiscalIbsCbsUseCase;
     function CreateListarAtualeTodosRegrasFiscaisUseCase(): IListarAtualeTodosRegrasFiscaisUseCase;
     function CreateResolverRegraFiscalIbsCbsUseCase(): IResolverRegraFiscalIbsCbsUseCase;
+
+    //Regimes do Simples Nacional
+    function CreateListarRegimesSimplesUseCase(): IListarRegimesSimplesUseCase;
+    function CreateResolverRegimeSimplesUseCase(): IResolverRegimeSimplesUseCase;
 
     //Operacoes Fiscais
     function CreateObterOperacaoFiscalIbsCbsPorIdUseCase(): IObterOperacaoFiscalIbsCbsPorIdUseCase;
@@ -289,7 +296,9 @@ uses
   ICalcularAjusteRedBenefPcServiceUnit, ConsolidadorContextoFiscalPcServiceUnit, CalcularAjusteRedBenefPcServiceUnit,
   AplicadorRedBenefPcServiceUnit, IAplicadorRedBenefPcServiceUnit, RegistrarAjusteRedBenefPcUseCaseUnit,
   ITokenDecryptorUnit, DFeDLLAdapterUnit, ITokenEncryptorUnit, IMarcoFiscalVigenciaResolverUnit,
-  MarcoFiscalVigenciaResolverUnit, SetupUnit, IErrorLoggerUnit;
+  MarcoFiscalVigenciaResolverUnit, SetupUnit, IErrorLoggerUnit,
+  IParametrizacaoSimplesNacionalRepositoryUnit,
+  ParametrizacaoSimplesNacionalRepositoryUnit, FiscalCalculosSNFactoryUnit;
 
 { ErpFeaturesFactory }
 
@@ -1161,11 +1170,23 @@ begin
 end;
 
 function ErpFeaturesFactory.CreateSalvarOperacaoFiscalIbsCbsUseCase: ISalvarOperacaoFiscalIbsCbsUseCase;
+var
+  Parametrizacao: IParametrizacaoSimplesNacionalRepository;
+  FabricaSN: FiscalCalculosSNFactory;
 begin
-  Result := SalvarOperacaoFiscalIbsCbsUseCase.Create(
-    FDatabaseConnection,
-    ErpFeaturesRepoContainer.GetInstance().OperacoesFiscaisIbsCbsRepo
-  );
+  Parametrizacao := ParametrizacaoSimplesNacionalRepository.Create(
+    FDatabaseConnection);
+  FabricaSN := FiscalCalculosSNFactory.Create(FDatabaseConnection,
+    Parametrizacao);
+  try
+    Result := SalvarOperacaoFiscalIbsCbsUseCase.Create(
+      FDatabaseConnection,
+      ErpFeaturesRepoContainer.GetInstance().OperacoesFiscaisIbsCbsRepo,
+      FabricaSN.CriarAtividadeSimplesService
+    );
+  finally
+    FabricaSN.Free;
+  end;
 end;
 
 function ErpFeaturesFactory.CreateSalvarOperacaoInternaUseCase: ISalvarOperacaoInternaUseCase;
@@ -1209,6 +1230,21 @@ function ErpFeaturesFactory.CreateVincularTiposVendasAOpInternaUseCase: IVincula
 begin
   Result := VincularTiposVendasAOpInternaUseCase.Create(
     ErpFeaturesRepoContainer.GetInstance().OpInternasComTpVendasRepo
+  );
+end;
+
+function ErpFeaturesFactory.CreateListarRegimesSimplesUseCase: IListarRegimesSimplesUseCase;
+begin
+  Result := ListarRegimesSimplesUseCase.Create(
+    ErpFeaturesRepoContainer.GetInstance().RegimesSimplesRepo
+  );
+end;
+
+function ErpFeaturesFactory.CreateResolverRegimeSimplesUseCase: IResolverRegimeSimplesUseCase;
+begin
+  Result := ResolverRegimeSimplesUseCase.Create(
+    ErpFeaturesRepoContainer.GetInstance().RegimesSimplesRepo,
+    ErpFeaturesRepoContainer.GetInstance().EmpresasRepo
   );
 end;
 

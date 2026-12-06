@@ -220,6 +220,7 @@
         <DCCReference Include="Application\UseCases\Test_ExcluirRegimeSimplesUseCase.pas"/>
         <DCCReference Include="Application\UseCases\Test_ObterRegimeSimplesPorIdUseCase.pas"/>
         <DCCReference Include="Application\UseCases\Test_ResolverRegimeSimplesUseCase.pas"/>
+        <DCCReference Include="Application\UseCases\Test_ListarRegimesSimplesUseCase.pas"/>
         <DCCReference Include="Support\Fakes\StubAliquotasEfetivasSimplesRepositoryUnit.pas"/>
         <DCCReference Include="Domain\Validation\Test_AliquotasEfetivasSimplesValidacao.pas"/>
         <DCCReference Include="Application\UseCases\Test_SalvarAliquotasEfetivasSimplesUseCase.pas"/>
@@ -232,7 +233,10 @@
         <DCCReference Include="Support\Fakes\CargaSimplesNacionalTesteUnit.pas"/>
         <DCCReference Include="Support\Fakes\FakeParametrizacaoSimplesNacionalRepositoryUnit.pas"/>
         <DCCReference Include="Support\Fakes\StubClassificacaoTributariaSimplesRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubAtividadeSimplesRepositoryUnit.pas"/>
+        <DCCReference Include="Support\Fakes\StubAtividadeSimplesServiceUnit.pas"/>
         <DCCReference Include="Domain\Services\SimplesNacional\Test_ParametroCalculoSimplesService.pas"/>
+        <DCCReference Include="Domain\Services\SimplesNacional\Test_AtividadeSimplesService.pas"/>
         <DCCReference Include="Support\Fakes\FakeFonteRequisicaoSimplesUnit.pas"/>
         <DCCReference Include="Application\UseCases\SimplesNacional\Test_CalculoSimplesUnificadoService.pas"/>
         <DCCReference Include="Domain\Services\SimplesNacional\Test_EscolhaParAliquotasService.pas"/>

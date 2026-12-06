@@ -8,6 +8,8 @@ uses
   IEmpresasRepositoryUnit,
   IOperacoesInternasRepositoryUnit,
   IRegrasFiscaisIbsCbsRepositoryUnit,
+  IRegimesSimplesRepositoryUnit,
+  IAtividadeSimplesRepositoryUnit,
   IOperacoesFiscaisIbsCbsRepositoryUnit,
   IOpInternasComTpVendasRepositoryUnit,
   ITiposVendasRepositoryUnit,
@@ -39,6 +41,8 @@ type
     FGruposFiscaisRepo: IGruposFiscaisRepository;
     FOperacoesInternasRepo: IOperacoesInternasRepository;
     FRegrasFiscaisIbsCbsRepo: IRegrasFiscaisIbsCbsRepository;
+    FRegimesSimplesRepo: IRegimesSimplesRepository;
+    FAtividadeSimplesRepo: IAtividadeSimplesRepository;
     FOperacoesFiscaisIbsCbsRepo: IOperacoesFiscaisIbsCbsRepository;
     FOpInternasComTpVendasRepo: IOpInternasComTpVendasRepository;
     FTiposVendasRepo: ITiposVendasRepository;
@@ -63,6 +67,8 @@ type
     function GetGruposFiscaisRepo: IGruposFiscaisRepository;
     function GetOperacoesInternasRepo: IOperacoesInternasRepository;
     function GetRegrasFiscaisIbsCbsRepo: IRegrasFiscaisIbsCbsRepository;
+    function GetRegimesSimplesRepo: IRegimesSimplesRepository;
+    function GetAtividadeSimplesRepo: IAtividadeSimplesRepository;
     function GetOperacoesFiscaisIbsCbsRepo: IOperacoesFiscaisIbsCbsRepository;
     function GetOpInternasComTpVendasRepo: IOpInternasComTpVendasRepository;
     function GetTiposVendasRepo: ITiposVendasRepository;
@@ -94,6 +100,8 @@ type
     property GruposFiscaisRepo: IGruposFiscaisRepository read GetGruposFiscaisRepo;
     property OperacoesInternasRepo: IOperacoesInternasRepository read GetOperacoesInternasRepo;
     property RegrasFiscaisIbsCbsRepo: IRegrasFiscaisIbsCbsRepository read GetRegrasFiscaisIbsCbsRepo;
+    property RegimesSimplesRepo: IRegimesSimplesRepository read GetRegimesSimplesRepo;
+    property AtividadeSimplesRepo: IAtividadeSimplesRepository read GetAtividadeSimplesRepo;
     property OperacoesFiscaisIbsCbsRepo: IOperacoesFiscaisIbsCbsRepository read GetOperacoesFiscaisIbsCbsRepo;
     property OpInternasComTpVendasRepo: IOpInternasComTpVendasRepository read GetOpInternasComTpVendasRepo;
     property TiposVendasRepo: ITiposVendasRepository read GetTiposVendasRepo;
@@ -123,6 +131,8 @@ uses
   EmpresasRepositoryUnit,
   OperacoesInternasRepositoryUnit,
   RegrasFiscaisIbsCbsRepositoryUnit,
+  RegimesSimplesRepositoryUnit,
+  AtividadeSimplesRepositoryUnit,
   OperacoesFiscaisIbsCbsRepositoryUnit,
   OpInternasComTpVendasRepositoryUnit,
   TiposVendasRepositoryUnit,
@@ -156,6 +166,8 @@ begin
   FEmpresasRepo.FreeSafe();
   FOperacoesInternasRepo.FreeSafe();
   FRegrasFiscaisIbsCbsRepo.FreeSafe();
+  FRegimesSimplesRepo.FreeSafe();
+  FAtividadeSimplesRepo := nil;
   FOperacoesFiscaisIbsCbsRepo.FreeSafe();
   FOpInternasComTpVendasRepo.FreeSafe();
   FTiposVendasRepo.FreeSafe();
@@ -315,6 +327,26 @@ begin
     FNotasFiscaisRepo := NotasFiscaisRepository.Create(FDataBaseConnection, FSession);
 
   Result := FNotasFiscaisRepo;
+end;
+
+function ErpFeaturesRepoContainer.GetRegimesSimplesRepo: IRegimesSimplesRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FRegimesSimplesRepo) then
+    FRegimesSimplesRepo := RegimesSimplesRepository.Create(FDataBaseConnection, FSession);
+
+  Result := FRegimesSimplesRepo;
+end;
+
+function ErpFeaturesRepoContainer.GetAtividadeSimplesRepo: IAtividadeSimplesRepository;
+begin
+  CheckIsSetupValid();
+
+  if not Assigned(FAtividadeSimplesRepo) then
+    FAtividadeSimplesRepo := AtividadeSimplesRepository.Create(FDataBaseConnection);
+
+  Result := FAtividadeSimplesRepo;
 end;
 
 function ErpFeaturesRepoContainer.GetOperacoesFiscaisIbsCbsRepo: IOperacoesFiscaisIbsCbsRepository;
