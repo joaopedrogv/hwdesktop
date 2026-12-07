@@ -659,7 +659,19 @@ uses
   TipoComunsUnit,
   ErpFeaturesFactoryUnit,
   OpInternaComTpVendaEtdUnit,
-  StringNullableUnit, DFeEnums, FormatoImpressaoDANFeEnumUnit, CriadorCompraGovernamentalUtilsUnit, DFeTypesUnit;
+  StringNullableUnit, DFeEnums, FormatoImpressaoDANFeEnumUnit, CriadorCompraGovernamentalUtilsUnit, DFeTypesUnit,
+  Variants,
+  CurrencyNullableUnit,
+  CompraGovernamentalInputUnit,
+  RegimeSimplesTypesUnit,
+  MarcoFiscalTypesUnit,
+  ValidacaoOutputUnit,
+  SituacaoSimplesDocumentoTypesUnit,
+  ResolverRegimeDocumentoUseCaseUnit,
+  IntegerNullableUnit,
+  ResolverTributosRtcItemInputUnit,
+  ResolverTributosRtcItemResultUnit,
+  ResolverTributosRtcItemUseCaseUnit;
 
 function hw_ibpt_produtos_get( Banco, Usuario, Senha: WideString; CodEmpresa: Integer;
   cnpj, ncm, uf: WideString; ex: Integer): Integer; stdcall; external 'hw.utils.dx.dll';
@@ -3903,6 +3915,8 @@ begin
 end;
 
 procedure THw_notafiscal_class.build_nf_campos;
+var
+  resultadoRegime: ResultadoRegimeDocumento;
 begin
   vDadosIni.vDataHora := vDadosIni.getDataHoraBanco(con.buscas);
 
@@ -3958,6 +3972,26 @@ begin
          IfThen(not vDadosIni.strIn(vDadosIni.vEmp.vRegime,[reg_sn, reg_sn_ex]), '3');
   if crt = '1' then
     aliq_icm_simples := vDadosIni.vEmp.vAliqSimplesICM;
+
+  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
+  try
+    resultadoRegime := Executar(cod_empresa, StrToIntDef(crt, 0),
+      data_contabil, AmbienteExecucao.DeProducao(nfe_tpamb = '1'), True,
+      trisNaoInformado, False);
+  finally
+    FreeSafe();
+  end;
+
+  if resultadoRegime.TpRegimeIbsCbs = trisNaoInformado then
+    tpregimeibscbs := Null
+  else
+    tpregimeibscbs := TipoRegimeIbsCbsSimplesCodigo(
+      resultadoRegime.TpRegimeIbsCbs);
+
+  if resultadoRegime.RegApIbsCbsSN.IsNull then
+    regapibscbssn := Null
+  else
+    regapibscbssn := resultadoRegime.RegApIbsCbsSN.Value;
 end;
 
 function THw_notafiscal_class.complemento_restituicao_montar(Aid_tmp: string): THw_notafiscal_class;
@@ -6509,138 +6543,66 @@ var
   I: Integer;
   grupoFiscalId: string;
   regraFiscalId: string;
-  regraFiscal  : RegraFiscalIbsCbsEtd;
-  rfTribRegular: RegraFiscalIbsCbsEtd;
-  itensInput   : ItensCalculoInput;
-  calcInput    : ItemCalculoInput;
-  impSelInput  : ImpostoSeletivoInput;
-  tribRegInput : TributacaoRegularInput;
-  bcCbsIbs     : Currency;
-  bcImpSeletivo: Currency;
-  rocResult    : ROCDomain;
-  indDoacao    : Boolean;
-  tipoRegra    : TipoRegraTributoDFeEnum;
-  TpEnteGov    : TipoEnteGovEnum;
-  TpOperGov    : TipoOperEnteGovNFeEnum;
-  resultadoRegraFiscal: ResolverRegraFiscalIbsCbsResult;
-  regraFiscalDoResultado: Boolean;
+  tipoRegra: TipoRegraTributoDFeEnum;
+  cAtivSN: StringNullable;
+  tributoPreservado: TributoDFeContextEtd;
+  documento: ResolverTributosRtcDocumentoInput;
+  item: ResolverTributosRtcItemDadosInput;
+  input: ResolverTributosRtcItemInput;
+  resultado: ResolverTributosRtcItemResult;
+  baseCalculo: BaseCalculoIbsCbsModel;
+  compraGov: CompraGovernamentalInput;
+  tipoEmissao: TipoEmissaoRtc;
+  tpRegimeDocumento: TipoRegimeIbsCbsSimples;
+  TpEnteGov: TipoEnteGovEnum;
+  TpOperGov: TipoOperEnteGovNFeEnum;
   fatoTipoEmissao: TipoEmissaoOcorrencia;
   fatoNaturezaEmissao: NaturezaEmissaoOcorrencia;
   fatoTipoOrgaoPublico: TipoEnteGovEnum;
 begin
-  if YesNoEnum(FOwnerNF.dfe_trib_ignorar) = ynYes then
-  begin
-    tributosRTC := nil;
-    Exit;
-  end
-  else if (FtributosRTC <> nil) and (FtributosRTC.IbsCbs <> nil) then
+  if Trim(dfe_trib_id) = '' then
+    dfe_trib_id := NewGuid();
+
+  if (FtributosRTC <> nil) and (FtributosRTC.IbsCbs <> nil) then
   begin
     tipoRegra := FtributosRTC.IbsCbs.TipoRegra;
-    regraFiscalId := FtributosRTC.IbsCbs.RegraFiscalId.Value;
+    regraFiscalId := FtributosRTC.IbsCbs.RegraFiscalId.ToText('');
+    cAtivSN := FtributosRTC.IbsCbs.CAtivSN;
   end
   else
   begin
     tipoRegra := tctAutomatica; //**Pend** Entrada deveria ser tctNenhum
     regraFiscalId := '';
+    cAtivSN := StringNullable.NullInstance;
   end;
 
-  resultadoRegraFiscal := nil;
-  regraFiscal := nil;
+  tributoPreservado := FtributosRTC;
 
-  // 1: Encontrando a regra fiscal
-  case tipoRegra of
-    tctAutomatica:
-      begin
-        if tipo_item = 'P' then
-          grupoFiscalId := Fmerc.grupo_fiscal_ibscbs
-        else
-          grupoFiscalid := '';
+  if tipo_item = 'P' then
+    grupoFiscalId := Fmerc.grupo_fiscal_ibscbs
+  else
+    grupoFiscalId := '';
 
-        if FOwnerNF.emissao_propria = 'S' then
-          fatoTipoEmissao := TipoEmissaoOcorrencia.Conhecido(tecPropria)
-        else if FOwnerNF.emissao_propria = 'N' then
-          fatoTipoEmissao := TipoEmissaoOcorrencia.Conhecido(tecTerceiros)
-        else
-          fatoTipoEmissao := TipoEmissaoOcorrencia.Desconhecido;
+  if FOwnerNF.emissao_propria = 'S' then
+    fatoTipoEmissao := TipoEmissaoOcorrencia.Conhecido(tecPropria)
+  else if FOwnerNF.emissao_propria = 'N' then
+    fatoTipoEmissao := TipoEmissaoOcorrencia.Conhecido(tecTerceiros)
+  else
+    fatoTipoEmissao := TipoEmissaoOcorrencia.Desconhecido;
 
-        if FOwnerNF.natureza_nf = 'E' then
-          fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Conhecido(necEntrada)
-        else if FOwnerNF.natureza_nf = 'S' then
-          fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Conhecido(necSaida)
-        else
-          fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Desconhecido;
+  if FOwnerNF.natureza_nf = 'E' then
+    fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Conhecido(necEntrada)
+  else if FOwnerNF.natureza_nf = 'S' then
+    fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Conhecido(necSaida)
+  else
+    fatoNaturezaEmissao := NaturezaEmissaoOcorrencia.Desconhecido;
 
-        // O participante e lido de cliente (mesma linha de CLIENTES usada por dest_nf,
-        // conforme TDQ-01); ausente/invalido resulta em Nenhum (bivalente).
-        fatoTipoOrgaoPublico := tgvNenhum;
-        if Assigned(FOwnerNF.cliente) then
-          fatoTipoOrgaoPublico := OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(
-            FOwnerNF.cliente.tipo_ente_gov);
-
-        with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegraFiscalIbsCbsUseCase() do
-        try
-          resultadoRegraFiscal := Executar(
-              ResolverRegraFiscalIbsCbsInput.Create(
-                StrDefault( op_interna_id, FOwnerNF.op_interna_id),
-                grupoFiscalid,
-                vDadosIni.cod_empresa, FOwnerNF.data_contabil,
-                fatoTipoEmissao,
-                fatoNaturezaEmissao,
-                fatoTipoOrgaoPublico
-              )
-            );
-        finally
-          FreeSafe();
-        end;
-      end;
-
-    tctManual:
-      with Container.GetInstance().ErpFeaturesFactory.CreateObterRegraFiscalIbsCbsPorIdUseCase() do
-      try
-        regraFiscal := Executar( regraFiscalId );
-      finally
-        FreeSafe();
-      end;
-
-    tctNenhuma:
-      begin
-        if Trim(dfe_trib_id) = '' then
-          dfe_trib_id := NewGuid();
-
-        if Assigned(FtributosRTC) and (FtributosRTC.Id = '') then
-          FtributosRTC.Id := dfe_trib_id;
-
-        Exit;
-      end;
-  end;
-
-  // Status do resultado automatico: somente rrDeterminado fornece regra.
-  // Os demais status apresentam a causa especifica e nao inventam regra/codigo.
-  regraFiscalDoResultado := False;
-  try
-    if tipoRegra = tctAutomatica then
-    begin
-      if resultadoRegraFiscal = nil then
-      begin
-        FOwnerNF.erros.New('Regra fiscal do IBS e CBS não encontrada | Item %s - %s', [num_fab_prod, descricao_item]);
-        Exit;
-      end;
-
-      if resultadoRegraFiscal.Status <> rrDeterminado then
-      begin
-        FOwnerNF.erros.New('%s', [resultadoRegraFiscal.Mensagem]);
-        Exit;
-      end;
-
-      regraFiscal := resultadoRegraFiscal.RegraFiscal;
-      regraFiscalDoResultado := True;
-    end;
-
-    if regraFiscal = nil then
-    begin
-      FOwnerNF.erros.New('Regra fiscal do IBS e CBS não encontrada | Item %s - %s', [num_fab_prod, descricao_item]);
-      Exit;
-    end;
+  // O participante e lido de cliente (mesma linha de CLIENTES usada por dest_nf,
+  // conforme TDQ-01); ausente/invalido resulta em Nenhum (bivalente).
+  fatoTipoOrgaoPublico := tgvNenhum;
+  if Assigned(FOwnerNF.cliente) then
+    fatoTipoOrgaoPublico := OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(
+      FOwnerNF.cliente.tipo_ente_gov);
 
   // Ente governamental, quando implementar basta ajustar
   {
@@ -6655,148 +6617,131 @@ begin
     TpOperGov := togNenhum;
     TpEnteGov := tgvNenhum;
   end;
-  
-  // 2: Criando inputs e Calculando Base de calculo ImpostoSeletivo, CBS e IBS
-  rocResult := nil;
-  try
-    // Falta implentar como configura o Imposto Seletivo, é pra 2027 ainda
-    if True then 
-    begin
-      impSelInput := ImpostoSeletivoInput.NullInstance();
-      bcImpSeletivo := 0;
-    end
-    else
-    begin
-      bcImpSeletivo := Container.GetInstance().FiscalCalculosFactory.CreateCalcularBCImpostoSeletivoUseCase()
-        .Executar(
-            BaseCalculoISMercadoriasModel.Create(
-              {AnoFatoGerador} FOwnerNF.GetAnoFatoGerador(),
-              {ValorBem} valor_total,
-              {AjusteAcrescimos} ( rateio_seguro + rateio_outdesp ),
-              {Juros} 0,
-              {Multas} 0,
-              {Encargos} 0,
-              {FreteCobrado} IfThen(FOwnerNF.frete_f_nfe <> 'S', rateio_frete),
-              {OutrosTributos} 0,
-              {DemaisImportancias} 0,
-              {ICMS}   valor_icm,    // ICMS ST ainda nao definido como fica
-              {ISS}    valor_iss,
-              {IPI}    valor_ipi,
-              {DescontoIncondicional} rateio_desconto,
-              {Bonificacao} 0,
-              {DevolucaoVendas} 0
-          ));
 
-      impSelInput := ImpostoSeletivoInput.Create( 
-        {Cst} '', 
-        {CClassTrib} '', 
-        {BaseCalculo} bcImpSeletivo, 
-        {Quantidade} 0, 
-        {Unidade} '' ,
-        {ImpostoInformado} 0  // É necessario verificar se esse valor Digitado ou é calculado ou ret
-      );
-    end;
+  compraGov := CriadorCompraGovernamentalUtils.CriarCompraGovernamentalInput(
+    TpEnteGov, TpOperGov);
 
-    rfTribRegular := nil;
-    if not regraFiscal.RegraFiscalTribRegularId.IsNull then
-      with Container.GetInstance().ErpFeaturesFactory.CreateObterRegraFiscalIbsCbsPorIdUseCase() do
-      try
-        rfTribRegular := Executar( regraFiscal.RegraFiscalTribRegularId.Value );
-      finally
-        FreeSafe();
-      end;
-
-    if rfTribRegular = nil then
-      tribRegInput := TributacaoRegularInput.NullInstance()
-    else
-    begin
-      try
-        tribRegInput := TributacaoRegularInput.Create(
-          Copy(rfTribRegular.CClassTrib, 1, 3),
-          rfTribRegular.CClassTrib
-        );
-      finally
-        rfTribRegular.Free();
-      end;
-    end;
-
-    bcCbsIbs := Container.GetInstance().FiscalCalculosFactory.CreateCalcularBCIbsCbsUseCase()
-      .Executar(
-          BaseCalculoIbsCbsModel.Create(
-            {AnoFatoGerador} FOwnerNF.GetAnoFatoGerador(),
-            {ValorBem} valor_total,
-            {AjusteAcrescimos} ( rateio_seguro + rateio_outdesp ),
-            {Juros} 0,
-            {Multas} 0,
-            {Encargos} 0,
-            {FreteCobrado} IfThen(FOwnerNF.frete_f_nfe <> 'S', rateio_frete),
-            {OutrosTributos} 0,
-            {ImpostoSeletivo} 0,
-            {DemaisImportancias} 0,
-            {ICMS}   valor_icm,    // ICMS ST ainda nao definido como fica
-            {ISS}    valor_iss,
-            {PIS}    valor_pis,    // PIS ST?
-            {COFINS} valor_cofins,  // COFINS ST?
-            {IPI} valor_ipi,
-            {DescontoIncondicional} rateio_desconto
-        ));
-
-    calcInput := ItemCalculoInput.Create(
-      nitem,
-      IfThen(tipo_item = 'S', nbs, ncm),
-      regraFiscal.CClassTrib,
-      Copy(regraFiscal.CClassTrib, 1, 3),
-      impSelInput,
-      tribRegInput,
-      bcCbsIbs,
-      quantidade,
-      referencia
-    );
-    SetLength(itensInput, 1);
-    itensInput[0] := calcInput;                           
-
-    // 3: Chamada do calculo dos tributos     
-    with Container.GetInstance().FiscalCalculosFactory.CreateCalculaTributoUseCase() do
-    try
-      rocResult := Executar(
-        CalcularTributoInput.Create(
-          FOwnerNF.data_contabil,
-          FOwnerNF.cmunfgibs,
-          EstadosService.MunicipioIbgeToUF(FOwnerNF.cmunfgibs),
-          itensInput,
-          CriadorCompraGovernamentalUtils.CriarCompraGovernamentalInput(TpEnteGov, TpOperGov)
-        )
-      );
-    finally
-      FreeSafe();
-    end;
-
-    if not rocResult.Validacoes.IsValid() then
-    begin
-      for I := Low(rocResult.Validacoes.Validacoes) to High(rocResult.Validacoes.Validacoes) do
-        FOwnerNF.erros.New( rocResult.Validacoes.Validacoes[I].Detalhe ); // a mensagem passou a ser traduzida no caso de uso do calculo e no servico diretamente
-    end
-    else
-    begin
-      if Trim(dfe_trib_id) = '' then
-        dfe_trib_id := NewGuid();
-
-      indDoacao := (FtributosRTC <> nil) and (FtributosRTC.IbsCbs <> nil) and FtributosRTC.IbsCbs.Inddoacao;
-
-      FreeAndNil( FtributosRTC );
-      FtributosRTC := TributosDFeSerivce.Create(
-        TributoDFeContextInput.Create( dfe_trib_id, StringNullable.Create(regraFiscal.Id), tipoRegra, indDoacao, tdfoNotaFiscal),
-        rocResult.Objetos[0]
-      );
-    end;
-
-  finally
-    rocResult.Free();
+  case StrToIntDef(FOwnerNF.tipo_emissao, 1) of
+    2: tipoEmissao := terComplemento;
+    3: tipoEmissao := terAjuste;
+    4: tipoEmissao := terDevolucao;
+  else
+    tipoEmissao := terNormal;
   end;
+
+  baseCalculo := BaseCalculoIbsCbsModel.Create(
+    {AnoFatoGerador} FOwnerNF.GetAnoFatoGerador(),
+    {ValorBem} valor_total,
+    {AjusteAcrescimos} ( rateio_seguro + rateio_outdesp ),
+    {Juros} 0,
+    {Multas} 0,
+    {Encargos} 0,
+    {FreteCobrado} IfThen(FOwnerNF.frete_f_nfe <> 'S', rateio_frete),
+    {OutrosTributos} 0,
+    {ImpostoSeletivo} 0,
+    {DemaisImportancias} 0,
+    {ICMS}   valor_icm,    // ICMS ST ainda nao definido como fica
+    {ISS}    valor_iss,
+    {PIS}    valor_pis,    // PIS ST?
+    {COFINS} valor_cofins,  // COFINS ST?
+    {IPI} valor_ipi,
+    {DescontoIncondicional} rateio_desconto);
+
+  if VarIsNull(FOwnerNF.tpregimeibscbs) or
+    VarIsEmpty(FOwnerNF.tpregimeibscbs) then
+    tpRegimeDocumento := trisNaoInformado
+  else
+    tpRegimeDocumento := TipoRegimeIbsCbsSimplesDeCodigo(
+      FOwnerNF.tpregimeibscbs);
+
+  documento := ResolverTributosRtcDocumentoInput.Create(
+    StrToIntDef(FOwnerNF.modelo_nf, 55),
+    tdfoNotaFiscal,
+    vDadosIni.cod_empresa,
+    StrToIntDef(FOwnerNF.crt, 0),
+    tpRegimeDocumento,
+    FOwnerNF.data_contabil,
+    AmbienteExecucao.DeProducao(FOwnerNF.nfe_tpamb = '1'),
+    tipoEmissao,
+    fatoTipoEmissao,
+    fatoNaturezaEmissao,
+    fatoTipoOrgaoPublico,
+    FOwnerNF.cmunfgibs,
+    EstadosService.MunicipioIbgeToUF(FOwnerNF.cmunfgibs),
+    compraGov);
+
+  item := ResolverTributosRtcItemDadosInput.Create(
+    nitem,
+    IfThen(tipo_item = 'S', nbs, ncm),
+    grupoFiscalId,
+    baseCalculo,
+    CurrencyNullable.Create(quantidade),
+    referencia,
+    tipoRegra,
+    StringNullable.CreateOrNull(regraFiscalId),
+    cAtivSN,
+    (FtributosRTC <> nil) and (FtributosRTC.IbsCbs <> nil) and
+      FtributosRTC.IbsCbs.Inddoacao,
+    dfe_trib_id,
+    tributoPreservado);
+
+  input := ResolverTributosRtcItemInput.Create(documento,
+    StrDefault(op_interna_id, FOwnerNF.op_interna_id), item);
+
+  resultado := ResolverTributosRtcItemResult.Create(rtrSemRtc,
+    ValidacaoOutput.Create, nil, ssdSemRtc);
+  with Container.GetInstance().ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase() do
+  try
+    resultado := Executar(input);
   finally
-    if not regraFiscalDoResultado then
-      regraFiscal.Free();
-    resultadoRegraFiscal.Free();
+    FreeSafe();
+  end;
+
+  try
+    case resultado.Situacao of
+      rtrTributos:
+        begin
+          if resultado.Tributos = nil then
+          begin
+            FOwnerNF.FTributos.Delete(dfe_trib_id);
+            FreeAndNil(FtributosRTC);
+            if Trim(dfe_trib_id) = '' then
+              dfe_trib_id := NewGuid();
+          end
+          else
+          begin
+            if Trim(dfe_trib_id) = '' then
+              dfe_trib_id := NewGuid();
+
+            if resultado.Tributos.Id = '' then
+              resultado.Tributos.Id := dfe_trib_id;
+
+            FreeAndNil(FtributosRTC);
+            FtributosRTC := resultado.Tributos;
+            resultado.Tributos := nil;
+          end;
+        end;
+
+      rtrValidacoes:
+        begin
+          for I := Low(resultado.Validacoes.Validacoes) to
+            High(resultado.Validacoes.Validacoes) do
+            FOwnerNF.erros.New(resultado.Validacoes.Validacoes[I].Detalhe);
+              // a mensagem passou a ser traduzida no caso de uso do calculo e no servico diretamente
+          FOwnerNF.FTributos.Delete(dfe_trib_id);
+          FreeAndNil(FtributosRTC);
+          dfe_trib_id := '';
+        end;
+
+      rtrSemRtc:
+        begin
+          FOwnerNF.FTributos.Delete(dfe_trib_id);
+          FreeAndNil(FtributosRTC);
+          dfe_trib_id := '';
+        end;
+    end;
+  finally
+    resultado.Tributos.Free;
   end;
 end;
 

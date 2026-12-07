@@ -2261,7 +2261,7 @@ inherited frmCadNF: TfrmCadNF
                                 end
                                 object Label684: TLabel
                                   Left = 33
-                                  Top = 139
+                                  Top = 163
                                   Width = 725
                                   Height = 13
                                   Alignment = taCenter
@@ -2287,7 +2287,7 @@ inherited frmCadNF: TfrmCadNF
                                 end
                                 object Label682: TLabel
                                   Left = 31
-                                  Top = 161
+                                  Top = 185
                                   Width = 52
                                   Height = 13
                                   Alignment = taRightJustify
@@ -2295,7 +2295,7 @@ inherited frmCadNF: TfrmCadNF
                                 end
                                 object Label683: TLabel
                                   Left = 277
-                                  Top = 161
+                                  Top = 185
                                   Width = 32
                                   Height = 13
                                   Alignment = taRightJustify
@@ -2303,7 +2303,7 @@ inherited frmCadNF: TfrmCadNF
                                 end
                                 object bt_nfe_verificar_dados_contingencia: TSpeedButton
                                   Left = 720
-                                  Top = 158
+                                  Top = 182
                                   Width = 23
                                   Height = 22
                                   Hint = 'Preencher automaticamente'
@@ -2379,12 +2379,36 @@ inherited frmCadNF: TfrmCadNF
                                   Caption = 'Formato DANFe'
                                 end
                                 object Label815: TLabel
-                                  Left = 318
+                                  Left = 491
                                   Top = 99
                                   Width = 188
                                   Height = 13
                                   Alignment = taRightJustify
                                   Caption = 'C'#243'digo Indicador do Local da Opera'#231#227'o'
+                                end
+                                object Label847: TLabel
+                                  Left = 7
+                                  Top = 99
+                                  Width = 76
+                                  Height = 13
+                                  Alignment = taRightJustify
+                                  Caption = 'Regime IBS CBS'
+                                end
+                                object Label848: TLabel
+                                  Left = 63
+                                  Top = 126
+                                  Width = 20
+                                  Height = 13
+                                  Alignment = taRightJustify
+                                  Caption = 'CRT'
+                                end
+                                object Label849: TLabel
+                                  Left = 392
+                                  Top = 126
+                                  Width = 114
+                                  Height = 13
+                                  Alignment = taRightJustify
+                                  Caption = 'Regime Simples IBS CBS'
                                 end
                                 object lkAmbiente: TDBLookupComboBox
                                   Left = 650
@@ -2470,21 +2494,21 @@ inherited frmCadNF: TfrmCadNF
                                 end
                                 object ednfe_dhcont: TDBEdit
                                   Left = 89
-                                  Top = 158
+                                  Top = 182
                                   Width = 118
                                   Height = 21
                                   DataField = 'NFE_DHCONT'
                                   DataSource = dtmNF.dsNf
-                                  TabOrder = 10
+                                  TabOrder = 12
                                 end
                                 object ednfe_xjust: TDBEdit
                                   Left = 315
-                                  Top = 158
+                                  Top = 182
                                   Width = 399
                                   Height = 21
                                   DataField = 'NFE_XJUST'
                                   DataSource = dtmNF.dsNf
-                                  TabOrder = 11
+                                  TabOrder = 13
                                 end
                                 object DBEdit80: TDBEdit
                                   Left = 685
@@ -2540,15 +2564,45 @@ inherited frmCadNF: TfrmCadNF
                                   OnExit = lkFormatoDANFeExit
                                 end
                                 object DBEdit50: TDBEdit
-                                  Left = 512
+                                  Left = 685
                                   Top = 96
                                   Width = 81
                                   Height = 21
                                   DataField = 'CINDOP'
                                   DataSource = dtmNF.dsNf
-                                  TabOrder = 9
+                                  TabOrder = 10
                                   OnEnter = DBEdit45Enter
                                   OnExit = DBEdit45Exit
+                                end
+                                object ed_tpregimeibscbs: TDBLookupComboBox
+                                  Left = 89
+                                  Top = 96
+                                  Width = 276
+                                  Height = 21
+                                  DataField = 'TPREGIMEIBSCBS'
+                                  DataSource = dtmNF.dsNf
+                                  DropDownWidth = 400
+                                  TabOrder = 9
+                                end
+                                object ed_crt: TDBLookupComboBox
+                                  Left = 89
+                                  Top = 123
+                                  Width = 276
+                                  Height = 21
+                                  DataField = 'CRT'
+                                  DataSource = dtmNF.dsNf
+                                  TabOrder = 11
+                                end
+                                object ed_regapibscbs: TDBLookupComboBox
+                                  Left = 512
+                                  Top = 123
+                                  Width = 254
+                                  Height = 21
+                                  DataField = 'REGAPIBSCBSSN'
+                                  DataSource = dtmNF.dsNf
+                                  DropDownWidth = 400
+                                  Enabled = False
+                                  TabOrder = 14
                                 end
                               end
                             end

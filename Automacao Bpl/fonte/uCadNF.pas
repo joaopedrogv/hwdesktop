@@ -3586,6 +3586,12 @@ type
     edMemoAlertasSefaz: TMemo;
     Label815: TLabel;
     DBEdit50: TDBEdit;
+    Label847: TLabel;
+    ed_tpregimeibscbs: TDBLookupComboBox;
+    Label848: TLabel;
+    ed_crt: TDBLookupComboBox;
+    ed_regapibscbs: TDBLookupComboBox;
+    Label849: TLabel;
     procedure DBGrid1EditButtonClick(Sender: TObject);
     procedure lkFormatoDANFeExit(Sender: TObject);
     procedure sp_ibscbsent_verdadosClick(Sender: TObject);
@@ -4575,6 +4581,7 @@ type
     lkConfSuframa: TDadosLookUp_OOP;
     lkRetFed: TDadosLookUp_OOP;
     lkTipoGuiaTransito: TDadosLookUp_OOP;
+    lkTpRegibeIBSCBS, lkCRT, lkRegApIbsCbs: TDadosLookUp_OOP;
   public
     habilitaCamposCadastroNotaFiscalOnShow: Boolean;
     //Funcoes de Controle do Formulario
@@ -13554,6 +13561,12 @@ begin
     FreeAndNil(lkTipoGuiaTransito);
   if Assigned(FlkFormatoDANFe) then
     FreeAndNil(FlkFormatoDANFe);
+  if Assigned(lkTpRegibeIBSCBS) then
+    FreeAndNil(lkTpRegibeIBSCBS);
+  if Assigned(lkCRT) then
+    FreeAndNil(lkCRT);
+  if Assigned(lkRegApIbsCbs) then
+    FreeAndNil(lkRegApIbsCbs);
   CadNf.changesF.disableAll;
   CadNf.Free;
   CadNf := nil;
@@ -15783,6 +15796,35 @@ begin
      '6 - GTV - Guia de Trânsito Vegetal',
      '7 - Guia Florestal (DOF, SisFlora - PA e MT ou SIAM - MG)'], ed_agro_tpguia);
 
+  if not Assigned(lkTpRegibeIBSCBS) then
+    lkTpRegibeIBSCBS := TDadosLookUp_OOP.create;
+  lkTpRegibeIBSCBS.setDadosDataSetV(ftInteger,
+  	[ Null, 1, 2, 3, 4],
+    ['',
+     '1 - Simples - Regular IBS CBS',
+     '2 - Normal - Pendente "CRT=1" sem Regime Regular do IBS CBS',
+     '3 - Normal - Pendente "CRT=2" sem Regime Regular do IBS CBS',
+     '4 - Normal - Pendente "CRT=1 ou 2" com Regime RRegular do IBS CBS.'], ed_tpregimeibscbs);
+
+  if not Assigned(lkCRT) then
+    lkCRT := TDadosLookUp_OOP.create;
+  lkCRT.setDadosDataSetV(ftInteger,
+  	[Null, 1, 2, 3, 4],
+    ['',
+     '1 - Simples Nacional',
+     '2 - Simples Nacional - Excesso de Sublimite',
+     '3 - Normal',
+     '4 - Simples Nacional - MEI'], ed_crt);
+     
+  if not Assigned(lkRegApIbsCbs) then
+    lkRegApIbsCbs := TDadosLookUp_OOP.create;
+  lkRegApIbsCbs.setDadosDataSetV(ftInteger,
+  	[Null, 1, 2, 3],
+    ['',
+     '1 - IBS e CBS apurados pelo SN',
+     '2 - CBS apurada pelo SN e IBS apurado pelo regime regular',
+     '3 - IBS e CBS apurados pelo regime regular'], ed_regapibscbs);
+
   if not Assigned(FlkColCidade) then
   begin
     FlkColCidade := TDadosLookUp_OOP.create;
@@ -16499,6 +16541,9 @@ begin
   Set_hab_campo(ednfe_xjust      , (CadNf.campo_emissao_propria = 'S') and (CadNf.campo_modelo_nf = '55'));
 
   lkIdDestMais.Enabled := lkIdDest.Enabled;
+                                                                     
+  ed_crt.Enabled            := CadNf.fequals('emissao_propria', 'N');
+  ed_tpregimeibscbs.Enabled := ed_crt.Enabled;
 
   if CadNf.fequals('nfe_iddest', '3') and CadNf.fequals('emissao_propria', 'S')  then
     edtvalor_total2.PopupMenu := PopupMenu5

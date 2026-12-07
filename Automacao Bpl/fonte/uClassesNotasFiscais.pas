@@ -992,9 +992,46 @@ uses
   CallerNFSeFeaturesUnit, LegacyDFeDLLAdapterUnit, ContainerUnit, IRegistrarAjusteRedBenefPcUseCaseUnit,
   TipoRegraTributoDFeEnumUnit, TributoDFeImpostoSeletivoEtdUnit, TributoDFeOrigemEnumUnit, SituacaoNFeEnumUnit,
   uNfInteg, DFeEnums, FormatoImpressaoDANFeEnumUnit, DFeNTManageUnit, AlertasDFeUtils, DFeHwLibUnit,
-  uEnviarMensagem, StringServiceUnit;
+  uEnviarMensagem, StringServiceUnit, ErpFeaturesFactoryUnit,
+  ResolverRegimeDocumentoUseCaseUnit, SituacaoSimplesDocumentoTypesUnit,
+  MarcoFiscalTypesUnit, RegimeSimplesTypesUnit, IntegerNullableUnit;
 
 function  Compactar(Caminho,Caption: PChar): PChar; stdcall; external 'Compacta.dll';
+
+procedure AplicarRegimeSimplesDocumento(ADataSet: TDataSet; AEmpresaId: Integer;
+  const ACrt: string; AData: TDate; const ATpAmb, ANatureza: string);
+var
+  resultado: ResultadoRegimeDocumento;
+  aplicavel: Boolean;
+begin
+  aplicavel := (ANatureza = 'S') and
+    (ADataSet.FieldByName('emissao_propria').AsString = 'S');
+
+  // Emissao de terceiros/entrada: o cabecalho pertence ao emitente da nota.
+  if not aplicavel then
+    Exit;
+
+  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
+  try
+    resultado := Executar(AEmpresaId, StrToIntDef(ACrt, 0), AData,
+      AmbienteExecucao.DeProducao(ATpAmb = '1'), aplicavel,
+      trisNaoInformado, False);
+  finally
+    FreeSafe();
+  end;
+
+  if resultado.TpRegimeIbsCbs = trisNaoInformado then
+    ADataSet.FieldByName('TPREGIMEIBSCBS').Clear
+  else
+    ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger :=
+      TipoRegimeIbsCbsSimplesCodigo(resultado.TpRegimeIbsCbs);
+
+  if resultado.RegApIbsCbsSN.IsNull then
+    ADataSet.FieldByName('REGAPIBSCBSSN').Clear
+  else
+    ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger :=
+      resultado.RegApIbsCbsSN.Value;
+end;
 
 function hw_ibpt_produtos_get( Banco, Usuario, Senha: WideString; CodEmpresa: Integer;
   cnpj, ncm, uf: WideString; ex: Integer): Integer; stdcall; external 'hw.utils.dx.dll';
@@ -23421,6 +23458,10 @@ begin
       vItem.CalcIcmsSTEntNF_Cst60 := False;
 
       dataSet.FieldByName('dfe_trib_ignorar').AsInteger := IfThen( not Config.Conf_RTC.EmVigencia(fint('crt')), 1);
+      AplicarRegimeSimplesDocumento(dataSet, StrToIntDef(vDadosIni.codEmpresa, 0),
+        dataSet.FieldByName('crt').AsString,
+        dataSet.FieldByName('data_contabil').AsDateTime,
+        dataSet.FieldByName('NFE_TPAMB').AsString, 'S');
     end
     else // if dataSet.FieldByName('natureza_nf').AsString = 'E' then
     begin
@@ -23432,6 +23473,10 @@ begin
       vItem.CalcIcmsSTEntNF_Cst60 := vDadosIni.getConfSisBool('nf_e_hab_cst_60_calculo_st_icms', buscas);
 
       dataSet.FieldByName('dfe_trib_ignorar').AsInteger := IfThen( not Config.Conf_RTC.EmVigencia(vDadosIni.vEmp.vRegime), 1);
+      AplicarRegimeSimplesDocumento(dataSet, StrToIntDef(vDadosIni.codEmpresa, 0),
+        dataSet.FieldByName('crt').AsString,
+        dataSet.FieldByName('data_contabil').AsDateTime,
+        dataSet.FieldByName('NFE_TPAMB').AsString, 'E');
     end;
     dataSet.FieldByName('FRETECONTA_TR').AsInteger := 9; // tem de ficar depois que seta o modelo, tem um evento onchange vinculado
 

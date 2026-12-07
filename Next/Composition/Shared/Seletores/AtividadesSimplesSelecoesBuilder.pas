@@ -21,13 +21,14 @@ uses
   StringNullableUnit,
   AtividadeSimplesDomainUnit,
   RegraFiscalIbsCbsEtdUnit,
-  CatalogoAtividadeSimplesInvalidoUnit;
+  CatalogoAtividadeSimplesInvalidoUnit,
+  SituacaoSimplesDocumentoTypesUnit;
 
 function DataReferenciaSn(const ADataReferencia: TDate): TDate;
 begin
   Result := Trunc(ADataReferencia);
-  if Result < EncodeDate(2027, 1, 1) then
-    Result := EncodeDate(2027, 1, 1);
+  if Result < InicioTributacaoSnRtc then
+    Result := InicioTributacaoSnRtc;
 end;
 
 function CClassTribDaRegra(

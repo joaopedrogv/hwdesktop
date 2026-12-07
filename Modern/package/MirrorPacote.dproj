@@ -1,4 +1,4 @@
-﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
         <ProjectGuid>{D8DDA7B6-3603-4D19-BA14-AA3A4C8B7AD7}</ProjectGuid>
         <ProjectVersion>18.8</ProjectVersion>
@@ -439,7 +439,12 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\Fiscal\RegimeSimplesServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\Fiscal\RegimeSimplesValidacaoFactoryUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeSimplesUseCaseUnit.pas"/>
-        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\ListarRegimesSimplesUseCaseUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Types\Fiscal\AliquotasSimplesTypesUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Entities\AliquotasEfetivasSimplesEtdUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\LinhaAliquotasSimplesModelUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Ports\IAliquotasEfetivasSimplesRepositoryUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Adapters\Secondary\Repositories\AliquotasEfetivasSimplesRepositoryUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\ObterLinhaAliquotasSimplesUseCaseUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\RegraFiscalIbsCbsEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TipoServicoEtdUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Entities\TipoVendaEtdUnit.pas"/>
@@ -554,6 +559,14 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\RegrasFiscais\ResolverRegraFiscalIbsCbsServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TiposServicos\TipoServicoFactoryUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeSerivceUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Types\Fiscal\SituacaoSimplesDocumentoTypesUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\SituacaoSimplesDocumentoServiceUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeDocumentoUseCaseUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeServiceTypes.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Types\ConfiguracaoTipoEnumUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Types\TipoRegraTributoDFeEnumUnit.pas"/>

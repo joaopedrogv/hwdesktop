@@ -24,6 +24,9 @@ uses
   ResolverRegraFiscalIbsCbsUseCaseUnit,
   ResolverRegimeSimplesUseCaseUnit,
   ListarRegimesSimplesUseCaseUnit,
+  ObterLinhaAliquotasSimplesUseCaseUnit,
+  ResolverRegimeDocumentoUseCaseUnit,
+  ResolverTributosRtcItemUseCaseUnit,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
@@ -96,6 +99,8 @@ type
   IRemoverRegraFiscalIbsCbsUseCase = RemoverRegraFiscalIbsCbsUseCase;
   IListarAtualeTodosRegrasFiscaisUseCase = ListarRegrasFiscaisUseCase;
   IListarRegimesSimplesUseCase = ListarRegimesSimplesUseCase;
+  IResolverRegimeDocumentoUseCase = ResolverRegimeDocumentoUseCase;
+  IResolverTributosRtcItemUseCase = ResolverTributosRtcItemUseCase;
   IObterOperacaoFiscalIbsCbsPorIdUseCase = ObterOperacaoFiscalIbsCbsPorIdUseCase;
   ISalvarOperacaoFiscalIbsCbsUseCase = SalvarOperacaoFiscalIbsCbsUseCase;
   IRemoverOperacaoFiscalIbsCbsUseCase = RemoverOperacaoFiscalIbsCbsUseCase;
@@ -158,6 +163,9 @@ type
     //Regimes do Simples Nacional
     function CreateListarRegimesSimplesUseCase(): IListarRegimesSimplesUseCase;
     function CreateResolverRegimeSimplesUseCase(): IResolverRegimeSimplesUseCase;
+    function CreateObterLinhaAliquotasSimplesUseCase(): IObterLinhaAliquotasSimplesUseCase;
+    function CreateResolverRegimeDocumentoUseCase(): IResolverRegimeDocumentoUseCase;
+    function CreateResolverTributosRtcItemUseCase(): ResolverTributosRtcItemUseCase;
 
     //Operacoes Fiscais
     function CreateObterOperacaoFiscalIbsCbsPorIdUseCase(): IObterOperacaoFiscalIbsCbsPorIdUseCase;
@@ -297,6 +305,7 @@ uses
   AplicadorRedBenefPcServiceUnit, IAplicadorRedBenefPcServiceUnit, RegistrarAjusteRedBenefPcUseCaseUnit,
   ITokenDecryptorUnit, DFeDLLAdapterUnit, ITokenEncryptorUnit, IMarcoFiscalVigenciaResolverUnit,
   MarcoFiscalVigenciaResolverUnit, SetupUnit, IErrorLoggerUnit,
+  CalcularBCIbsCbsUseCaseUnit, CalculaTributoUseCaseUnit, FiscalCalculosFactoryUnit,
   IParametrizacaoSimplesNacionalRepositoryUnit,
   ParametrizacaoSimplesNacionalRepositoryUnit, FiscalCalculosSNFactoryUnit;
 
@@ -1246,6 +1255,58 @@ begin
     ErpFeaturesRepoContainer.GetInstance().RegimesSimplesRepo,
     ErpFeaturesRepoContainer.GetInstance().EmpresasRepo
   );
+end;
+
+function ErpFeaturesFactory.CreateObterLinhaAliquotasSimplesUseCase: IObterLinhaAliquotasSimplesUseCase;
+begin
+  Result := ObterLinhaAliquotasSimplesUseCase.Create(
+    ErpFeaturesRepoContainer.GetInstance().AliquotasEfetivasSimplesRepo,
+    CreateResolverRegimeSimplesUseCase
+  );
+end;
+
+function ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase: IResolverRegimeDocumentoUseCase;
+begin
+  Result := ResolverRegimeDocumentoUseCase.Create(
+    CreateResolverRegimeSimplesUseCase,
+    MarcoFiscalVigenciaResolver.Create(
+      ErpFeaturesRepoContainer.GetInstance().MarcoFiscalRepo,
+      AppSetup().ErrorLogger)
+  );
+end;
+
+function ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase: ResolverTributosRtcItemUseCase;
+var
+  Parametrizacao: IParametrizacaoSimplesNacionalRepository;
+  FabricaSN: FiscalCalculosSNFactory;
+  Calculos: FiscalCalculosFactory;
+  CalculaTributo: ICalculaTributoUseCase;
+  CalcularBC: ICalcularBCIbsCbsUseCase;
+begin
+  Parametrizacao := ErpFeaturesRepoContainer.GetInstance().ParametrizacaoSimplesNacionalRepo;
+  FabricaSN := FiscalCalculosSNFactory.Create(FDatabaseConnection, Parametrizacao);
+  try
+    Calculos := FiscalCalculosFactory.Create(FDatabaseConnection, FSharedFactory);
+    try
+      CalculaTributo := Calculos.CreateCalculaTributoUseCase;
+      CalcularBC := Calculos.CreateCalcularBCIbsCbsUseCase;
+
+      Result := ResolverTributosRtcItemUseCase.Create(
+        CreateResolverRegimeDocumentoUseCase,
+        CreateResolverRegraFiscalIbsCbsUseCase,
+        CreateObterRegraFiscalIbsCbsPorIdUseCase,
+        CalcularBC,
+        CalculaTributo,
+        CreateObterLinhaAliquotasSimplesUseCase,
+        FabricaSN.CriarSimplesNacionalNaoAssistidoService,
+        FabricaSN.CriarAtividadeSimplesService
+      );
+    finally
+      Calculos.Free;
+    end;
+  finally
+    FabricaSN.Free;
+  end;
 end;
 
 end.

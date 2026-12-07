@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <BorlandProject>
 	<PersonalityInfo>
 		<Option>
@@ -478,6 +478,12 @@
     ..\ERP.Features\Core\Domain\Services\Fiscal\RegimeSimplesValidacaoFactoryUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeSimplesUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\SimplesNacional\ListarRegimesSimplesUseCaseUnit.pas;
+    ..\ERP.Features\Core\Domain\Types\Fiscal\AliquotasSimplesTypesUnit.pas;
+    ..\ERP.Features\Core\Domain\Entities\AliquotasEfetivasSimplesEtdUnit.pas;
+    ..\ERP.Features\Core\Application\UseCases\SimplesNacional\LinhaAliquotasSimplesModelUnit.pas;
+    ..\ERP.Features\Core\Domain\Ports\IAliquotasEfetivasSimplesRepositoryUnit.pas;
+    ..\ERP.Features\Adapters\Secondary\Repositories\AliquotasEfetivasSimplesRepositoryUnit.pas;
+    ..\ERP.Features\Core\Application\UseCases\SimplesNacional\ObterLinhaAliquotasSimplesUseCaseUnit.pas;
     ..\ERP.Features\Core\Domain\Entities\RegraFiscalIbsCbsEtdUnit.pas;
     ..\ERP.Features\Core\Domain\Ports\IRegrasFiscaisIbsCbsRepositoryUnit.pas;
     ..\ERP.Features\Adapters\Secondary\Repositories\RegrasFiscaisIbsCbsRepositoryUnit.pas;
@@ -565,6 +571,14 @@
     ..\ERP.Features\Core\Domain\Types\TipoRegraTributoDFeEnumUnit.pas;
     ..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeServiceTypes.pas;
     ..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeSerivceUnit.pas;
+    ..\ERP.Features\Core\Domain\Types\Fiscal\SituacaoSimplesDocumentoTypesUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\TributosDFe\SituacaoSimplesDocumentoServiceUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas;
+    ..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeDocumentoUseCaseUnit.pas;
+    ..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas;
+    ..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas;
+    ..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas;
     ..\Core\Infrastructure\Services\GuidServiceUnit.pas;
     ..\Adapters\Secondary\Database\Firebird\IBXTransactionBaseUnit.pas;
     ..\Adapters\Secondary\Database\Firebird\IBXTransactionLegacyUnit.pas;

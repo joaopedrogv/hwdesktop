@@ -41,6 +41,7 @@ uses
   Sysutils, EntityValidatorFactoryUnit, IEntityValidatorUnit, ITransactionUnit,
   LimitesBasicosUnit, TipoComunsUnit, IntegerNullableUnit, StringNullableUnit,
   DateTimeServiceUnit, AtividadeSimplesDomainUnit,
+  SituacaoSimplesDocumentoTypesUnit,
   OperacaoFiscalCondicaoEtdUnit, OperacaoFiscalIbsCbsMetadataUnit;
 
 { SalvarOperacaoFiscalIbsCbsUseCase }
@@ -57,8 +58,8 @@ end;
 function DataReferenciaAtividade(AInicioVigencia: TDate): TDate;
 begin
   Result := Trunc(AInicioVigencia);
-  if Result < EncodeDate(2027, 1, 1) then
-    Result := EncodeDate(2027, 1, 1);
+  if Result < InicioTributacaoSnRtc then
+    Result := InicioTributacaoSnRtc;
 end;
 
 function SalvarOperacaoFiscalIbsCbsUseCase.Executar(Input: OperacaoFiscalIbsCbsEtd): CreateEntityUseCaseOutPut;
