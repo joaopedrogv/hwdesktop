@@ -264,7 +264,6 @@ type
     Fvicmsmonoret            : Variant;
     Fret_fed                 : Variant;
     Fcod_cli_ped             : Variant;
-    Fdfe_trib_ignorar        : Variant;
   protected
     procedure InitializeObjects; override;
   public
@@ -517,7 +516,6 @@ type
     property vicmsmonoret            : Variant  read Fvicmsmonoret             write Fvicmsmonoret;
     property ret_fed                 : Variant  read Fret_fed                  write Fret_fed;
     property cod_cli_ped             : Variant  read Fcod_cli_ped              write Fcod_cli_ped;
-    property dfe_trib_ignorar        : Variant  read Fdfe_trib_ignorar         write Fdfe_trib_ignorar;
   end;
 
   TNFs_class = class(TBaseFbs_class)
@@ -792,7 +790,6 @@ begin
     AddField('VICMSMONORET'            , fkFloat   , 0  , True , False, False, True);
     AddField('RET_FED'                 , fkInteger                                 );
     AddField('COD_CLI_PED'             , fkInteger , 0  , True , False, True       );
-    AddField('DFE_TRIB_IGNORAR'        , fkInteger                                 );
   end;
   Fobs                     := TStringList.Create;
   Fdados_interesse_fisco   := TStringList.Create;

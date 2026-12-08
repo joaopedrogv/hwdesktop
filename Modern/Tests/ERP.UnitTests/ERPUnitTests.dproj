@@ -225,6 +225,7 @@
         <DCCReference Include="Application\UseCases\TributosDFe\Test_ResolverTributosRtcItemUseCase.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_SituacaoSimplesDocumentoService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_TributacaoSimplesMapper.pas"/>
+        <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarTotaisTributacaoSimplesService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ExcecaoHomologacaoSimples.pas"/>
         <DCCReference Include="Application\UseCases\Test_ListarRegimesSimplesUseCase.pas"/>
         <DCCReference Include="Support\Fakes\StubAliquotasEfetivasSimplesRepositoryUnit.pas"/>

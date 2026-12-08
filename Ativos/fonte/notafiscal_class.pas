@@ -268,7 +268,6 @@ type
     Fret_fed                 : Integer;
     Fcod_cli_ped             : Integer;
     Fop_interna_id           : string;
-    Fdfe_trib_ignorar        : Integer;
     Fcmunfg                  : Integer;
     Fcmunfgibs               : Integer;
     Fdpreventrega            : TDateTime;
@@ -560,7 +559,6 @@ type
     property ret_fed                 : Integer   read Fret_fed                  write Fret_fed;
     property cod_cli_ped             : Integer   read Fcod_cli_ped              write Fcod_cli_ped;
     property op_interna_id           : string    read Fop_interna_id            write Fop_interna_id;
-    property dfe_trib_ignorar        : Integer   read Fdfe_trib_ignorar         write Fdfe_trib_ignorar;
     property cmunfg                  : Integer   read Fcmunfg                   write Fcmunfg;
     property cmunfgibs               : Integer   read Fcmunfgibs                write Fcmunfgibs;
     property dpreventrega            : TDateTime read Fdpreventrega             write Fdpreventrega;
@@ -688,7 +686,7 @@ begin
             ' @indintermed, @infintermed_cnpj, @infintermed_idcadinttran, @conf_bc, @vpisdeson, @vcofinsdeson, @conf_isuf,' +
             ' @compra_xnemp, @compra_xped, @compra_xcont, @tipo_desppf, @vretpis, @vretcofins, @vretcsll, @vbcretprev,' +
             ' @vretprev, @qbcmono, @vicmsmono, @qbcmonoreten, @vicmsmonoreten, @qbcmonoret, @vicmsmonoret, @ret_fed,' +
-            ' @cod_cli_ped, @op_interna_id, @dfe_trib_ignorar, @cmunfg, @cmunfgibs, @dpreventrega, @vnftot, @vbcibscbs,' +
+            ' @cod_cli_ped, @op_interna_id, @cmunfg, @cmunfgibs, @dpreventrega, @vnftot, @vbcibscbs,' +
             ' @ibsuf_vdif, @ibsuf_vdevtrib, @vibsuf, @ibsmun_vdif, @ibsmun_vdevtrib, @vibsmun, @vibs, @ibs_vcredpres,' +
             ' @ibs_vcredprescondsus, @cbs_vdif, @cbs_vdevtrib, @vcbs, @cbs_vcredpres, @cbs_vcredprescondsus, @vibsmono,' +
             ' @vcbsmono, @vibsmonoreten, @vcbsmonoreten, @vibsmonoret, @vcbsmonoret, @vibsestcred, @vcbsestcred, @vis,' +
@@ -950,7 +948,6 @@ begin
     Fret_fed                      := ADataSet.FieldByName('RET_FED').AsInteger;
     Fcod_cli_ped                  := ADataSet.FieldByName('COD_CLI_PED').AsInteger;
     Fop_interna_id                := Trim(ADataSet.FieldByName('OP_INTERNA_ID').AsString);
-    Fdfe_trib_ignorar             := ADataSet.FieldByName('DFE_TRIB_IGNORAR').AsInteger;
     Fcmunfg                       := ADataSet.FieldByName('CMUNFG').AsInteger;
     Fcmunfgibs                    := ADataSet.FieldByName('CMUNFGIBS').AsInteger;
     Fdpreventrega                 := ADataSet.FieldByName('DPREVENTREGA').AsDateTime;
@@ -1251,7 +1248,6 @@ begin
     if Assigned(ADataSet.FindField('RET_FED'                 )) then Fret_fed                      := ADataSet.FieldByName('RET_FED').AsInteger;
     if Assigned(ADataSet.FindField('COD_CLI_PED'             )) then Fcod_cli_ped                  := ADataSet.FieldByName('COD_CLI_PED').AsInteger;
     if Assigned(ADataSet.FindField('OP_INTERNA_ID'           )) then Fop_interna_id                := Trim(ADataSet.FieldByName('OP_INTERNA_ID').AsString);
-    if Assigned(ADataSet.FindField('DFE_TRIB_IGNORAR'        )) then Fdfe_trib_ignorar             := ADataSet.FieldByName('DFE_TRIB_IGNORAR').AsInteger;
     if Assigned(ADataSet.FindField('CMUNFG'                  )) then Fcmunfg                       := ADataSet.FieldByName('CMUNFG').AsInteger;
     if Assigned(ADataSet.FindField('CMUNFGIBS'               )) then Fcmunfgibs                    := ADataSet.FieldByName('CMUNFGIBS').AsInteger;
     if Assigned(ADataSet.FindField('DPREVENTREGA'            )) then Fdpreventrega                 := ADataSet.FieldByName('DPREVENTREGA').AsDateTime;
@@ -1570,7 +1566,6 @@ begin
     ADataSet.ParamByName('RET_FED').AsInteger                 := Fret_fed;
     ADataSet.ParamByName('COD_CLI_PED').AsInteger             := Fcod_cli_ped;
     ADataSet.ParamByName('OP_INTERNA_ID').AsString            := Copy(Fop_interna_id           , 1, 36);
-    ADataSet.ParamByName('DFE_TRIB_IGNORAR').AsInteger        := Fdfe_trib_ignorar;
     ADataSet.ParamByName('CMUNFG').AsInteger                  := Fcmunfg;
     ADataSet.ParamByName('CMUNFGIBS').AsInteger               := Fcmunfgibs;
     ADataSet.ParamByName('DPREVENTREGA').AsDateTime           := Fdpreventrega;
@@ -1871,7 +1866,6 @@ begin
     if Assigned(ADataSet.Params.FindParam('RET_FED'                 )) then   ADataSet.ParamByName('RET_FED').AsInteger                 := Fret_fed;
     if Assigned(ADataSet.Params.FindParam('COD_CLI_PED'             )) then   ADataSet.ParamByName('COD_CLI_PED').AsInteger             := Fcod_cli_ped;
     if Assigned(ADataSet.Params.FindParam('OP_INTERNA_ID'           )) then   ADataSet.ParamByName('OP_INTERNA_ID').AsString            := Copy(Fop_interna_id           , 1, 36);
-    if Assigned(ADataSet.Params.FindParam('DFE_TRIB_IGNORAR'        )) then   ADataSet.ParamByName('DFE_TRIB_IGNORAR').AsInteger        := Fdfe_trib_ignorar;
     if Assigned(ADataSet.Params.FindParam('CMUNFG'                  )) then   ADataSet.ParamByName('CMUNFG').AsInteger                  := Fcmunfg;
     if Assigned(ADataSet.Params.FindParam('CMUNFGIBS'               )) then   ADataSet.ParamByName('CMUNFGIBS').AsInteger               := Fcmunfgibs;
     if Assigned(ADataSet.Params.FindParam('DPREVENTREGA'            )) then   ADataSet.ParamByName('DPREVENTREGA').AsDateTime           := Fdpreventrega;

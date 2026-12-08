@@ -1563,6 +1563,8 @@ inherited frmCadNF: TfrmCadNF
                               DataField = 'DATA_CONTABIL'
                               DataSource = dtmNF.dsNf
                               TabOrder = 8
+                              OnEnter = DBEdit46Enter
+                              OnExit = DBEdit46Exit
                             end
                             object DBEdit45: TDBEdit
                               Left = 502
@@ -4636,22 +4638,6 @@ inherited frmCadNF: TfrmCadNF
                               DataSource = dtmNF.dsNf
                               TabOrder = 54
                               OnEnter = campoEnterPerform
-                            end
-                            object ckIgnorarTributosRTC: TDBCheckBox
-                              Left = 509
-                              Top = 300
-                              Width = 122
-                              Height = 17
-                              Hint = 
-                                'Indica se o sistema deve ignorar os Tributos novos da Reforma Tr' +
-                                'ibut'#225'ria, o sistema vai desabilitar os campos e qualquer gera'#231#227'o' +
-                                ' de dados relacionada a RTC'
-                              Caption = 'Ignorar Tributos RTC'
-                              DataField = 'DFE_TRIB_IGNORAR'
-                              DataSource = dtmNF.dsNf
-                              TabOrder = 72
-                              ValueChecked = '1'
-                              ValueUnchecked = '0'
                             end
                           end
                         end

@@ -266,7 +266,7 @@ var
   TribRegInput: TributacaoRegularInput;
   BaseCalculo: Currency;
   DataReferenciaSN: TDate;
-  RegimeSimplesAplicavel, EmissaoPropria, Entrada: Boolean;
+  RegimeSimplesAplicavel, EmissaoPropria: Boolean;
   Linha: LinhaAliquotasSimplesModel;
   Operacao: OperacaoSimplesNaoAssistidaInput;
   ItensSimples: ItemSimplesUnificadoInputArray;
@@ -289,9 +289,10 @@ begin
 
   EmissaoPropria := AInput.Documento.TipoEmissaoOcorrencia.IsConhecido and
     (AInput.Documento.TipoEmissaoOcorrencia.Valor = tecPropria);
-  Entrada := AInput.Documento.NaturezaEmissao.IsConhecido and
-    (AInput.Documento.NaturezaEmissao.Valor = necEntrada);
-  RegimeSimplesAplicavel := EmissaoPropria and not Entrada;
+  // Emissao propria segue o fluxo normal dos motores tambem na entrada; o
+  // tipo de regra fiscal do item (DFE_TRIB_IBSCBS.TIPO_REGRA_FISCAL) e que
+  // determina se o calculo executa.
+  RegimeSimplesAplicavel := EmissaoPropria;
 
   RegimeDoc := FResolverRegimeDocumento.Executar(
     AInput.Documento.EmpresaId, AInput.Documento.Crt,

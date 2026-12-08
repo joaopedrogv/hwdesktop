@@ -216,6 +216,8 @@ type
     procedure DeveCalcularRtcRegularFacultativoDeTerceiroSemRegimeDaEmpresa;
     [Test]
     procedure DeveRetornarSemRtcParaCrt4DeTerceiro;
+    [Test]
+    procedure DeveCalcularEntradaPropriaComRegimeDaEmpresa;
   end;
 
 implementation
@@ -1088,6 +1090,26 @@ begin
     Assert.IsTrue(R.Validacoes.IsValid);
     Assert.AreEqual(1, FCalcula.Chamadas);
     Assert.AreEqual(0, FSN.Chamadas);
+  finally
+    R.Tributos.Free;
+  end;
+end;
+
+procedure TTestResolverTributosRtcItemUseCase.DeveCalcularEntradaPropriaComRegimeDaEmpresa;
+var
+  R: ResolverTributosRtcItemResult;
+begin
+  SemearRegime(rasCbsNoDASIbsRegular, trisPendenteCrt2);
+  SemearAliquotas;
+
+  R := FUseCase.Executar(ResolverTributosRtcItemInput.Create(
+    Documento(3, trisPendenteCrt2, EncodeDate(2027, 2, 15), False,
+      terNormal, tgvNenhum, True, True), 'OPINT-1', Item));
+  try
+    Assert.AreEqual(Ord(rtrTributos), Ord(R.Situacao));
+    Assert.AreEqual(1, FCalcula.Chamadas);
+    Assert.AreEqual(1, FSN.Chamadas);
+    Assert.AreEqual(3, FSN.UltimaOperacao.Crt.Value);
   finally
     R.Tributos.Free;
   end;

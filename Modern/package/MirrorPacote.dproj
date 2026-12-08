@@ -563,6 +563,7 @@
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\SituacaoSimplesDocumentoServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarTotaisTributacaoSimplesServiceUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeDocumentoUseCaseUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas"/>

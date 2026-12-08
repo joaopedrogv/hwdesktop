@@ -473,6 +473,7 @@ uses
   SituacaoSimplesDocumentoServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\SituacaoSimplesDocumentoServiceUnit.pas',
   ExcecaoHomologacaoSimplesUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas',
   TributacaoSimplesMapperUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas',
+  ValidarTotaisTributacaoSimplesServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarTotaisTributacaoSimplesServiceUnit.pas',
   ResolverRegimeDocumentoUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeDocumentoUseCaseUnit.pas',
   ResolverTributosRtcItemInputUnit in '..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas',
   ResolverTributosRtcItemResultUnit in '..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas',

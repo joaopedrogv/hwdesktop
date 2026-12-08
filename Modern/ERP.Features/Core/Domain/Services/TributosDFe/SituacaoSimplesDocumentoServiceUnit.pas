@@ -99,7 +99,7 @@ begin
 
   if not ARegimeSimplesAplicavel then
   begin
-    // Emissao de terceiros/entrada: o cabecalho pertence ao emitente da nota.
+    // Emissao de terceiros: o cabecalho pertence ao emitente da nota.
     if (ADataDocumento < InicioRtcRegimeNormal) or (ACrt = 4) then
       Result := ResultadoSemRtc
     else

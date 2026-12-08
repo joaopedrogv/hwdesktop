@@ -56,7 +56,6 @@ uses
   hw_strings,
   uClasseConexao,
   uDadosIni,
-  ConfigGlobalNF_RTC,
   SituacaoNFeEnumUnit,
   TributosDFeInMemoryHandler,
   TributoDFeContextEtdUnit,
@@ -456,7 +455,7 @@ type
 
     function pedvenda_montar(var Apedvenda: THw_pedvenda_class): Boolean;
     function pedvenda_atualizar(var Apedvenda: THw_pedvenda_class): Boolean;
-    function notafiscal_calcular_item_individual(var Aitem: THw_notafiscal_item_class): THw_notafiscal_class;
+    function notafiscal_calcular_item_individual(var Aitem: THw_notafiscal_item_class; APularRtc: Boolean = False): THw_notafiscal_class;
     function notafiscal_calcular_completa_obterdados(id_tmp: string; prodsTmp: THw_produtos_tmp_classList; cfops: array of Integer; forceGetData: Boolean): THw_notafiscal_class;
     function ajuste_estoque_montar(Aid_tmp, Acst_icms: string; Aitens: TEstoque_ajuste_itens_classList): THw_notafiscal_class;
     function complemento_restituicao_montar(Aid_tmp: string): THw_notafiscal_class;
@@ -2404,7 +2403,6 @@ begin
   serie      := IntToStr(vDadosIni.vEmp.vSubSerieNotaFiscal);
   codigo_nop := vDadosIni.vEmp.vCfopPadraoProd;
   lote_fat   := FOwnerFat.loteprcs;
-  dfe_trib_ignorar := IfThen( not Fconf_nf.Conf_RTC.EmVigencia(vDadosIni.vEmp.vRegime), 1);
   AtualizarOperacaoInternaIdPorTipoVenda( Apedvenda.tipo,
       IfThen(Apedvenda.tipo = 'OS' , Apedvenda.tipo_os, Apedvenda.tipv)
   );
@@ -2633,7 +2631,6 @@ begin
     codigo_nop := vDadosIni.vEmp.vCfopPadraoProd;
     lote_fat   := FOwnerFat.loteprcs;
     tipo_desconto := 'I';
-    dfe_trib_ignorar := IfThen( not Fconf_nf.Conf_RTC.EmVigencia(vDadosIni.vEmp.vRegime), 1);
     AtualizarOperacaoInternaIdPorTipoVenda( Apedvenda.tipo,
       IfThen(Apedvenda.tipo = 'OS' , Apedvenda.tipo_os, Apedvenda.tipv)
     );
@@ -4884,7 +4881,7 @@ begin
 end;
 
 function THw_notafiscal_class.notafiscal_calcular_item_individual(
-  var Aitem: THw_notafiscal_item_class): THw_notafiscal_class;
+  var Aitem: THw_notafiscal_item_class; APularRtc: Boolean = False): THw_notafiscal_class;
 var
   id_tmp, section: string;
   prodTmp: TProdutos_tmp_class;
@@ -5111,7 +5108,8 @@ begin
       Aitem.calculo_iss_executar;
       Aitem.calculo_tributos_executar;
       Aitem.calculo_retencoes_executar;
-      Aitem.calculo_tributos_rtc_executar;
+      if not APularRtc then
+        Aitem.calculo_tributos_rtc_executar;
 
       Aitem.validar_dados;
       Aitem.validar_dados_saida;
@@ -5160,6 +5158,8 @@ function THw_notafiscal_class.totais_somar: THw_notafiscal_class;
 var
   I: Integer;
   Ait: THw_notafiscal_item_class;
+  hasTribSN: Boolean;
+  somaVIbsSN, somaVCbsSN: Double;
 begin
   Result := Self;
   valor_total := 0;
@@ -5191,6 +5191,11 @@ begin
   vibsestcred := 0.00;
   vcbsestcred := 0.00;
   vis := 0.00;
+  vibssn := Null;
+  vcbssn := Null;
+  hasTribSN := False;
+  somaVIbsSN := 0.00;
+  somaVCbsSN := 0.00;
 
   {$ENDREGION}
 
@@ -5240,6 +5245,18 @@ begin
     end;
 
     {$REGION 'Novos Campos RTC'}
+
+    // O grupo TribSN soma em todos os itens que o carregam, inclusive os
+    // que nao participam do total (indtot = 0); a validacao usa a mesma
+    // populacao. O filtro de indtot continua valendo para os demais grupos.
+    if (Ait.tributosRTC <> nil) and (Ait.tributosRTC.IbsCbs <> nil)
+      and (Ait.tributosRTC.IbsCbs.TribSN <> nil) then
+    begin
+      hasTribSN := True;
+      if not Ait.tributosRTC.IbsCbs.TribSN.VIbsSN.IsNull then
+        somaVIbsSN := somaVIbsSN + Ait.tributosRTC.IbsCbs.TribSN.VIbsSN.Value;
+      somaVCbsSN := somaVCbsSN + Ait.tributosRTC.IbsCbs.TribSN.VCbsSN;
+    end;
 
     if (Ait.indtot = 1) and (Ait.tributosRTC <> nil) then
     begin
@@ -5302,6 +5319,12 @@ begin
       vnftot := vnftot + Ait.vitem;
 
     {$ENDREGION}           
+  end;
+
+  if hasTribSN then
+  begin
+    vibssn := RoundTo(somaVIbsSN, -2);
+    vcbssn := RoundTo(somaVCbsSN, -2);
   end;
 
   valor_total := valor_prod +
@@ -8284,7 +8307,6 @@ end;
 procedure THw_notafiscal_item_class.Totalizar;
 begin
   if (indtot <> 1)
-    or (YesNoEnum(FOwnerNF.dfe_trib_ignorar) = ynYes)
     or (tributosRTC = nil) or (tributosRTC.IbsCbs = nil) // Nao gerado o rtc, registro antigo ou manual pelo usuario
   then
     vitem := 0.00
@@ -8801,11 +8823,6 @@ begin
       Self.Conf_Geral.nf_e_compra_conferencia := Aconf.Clone
     else if Aconf.chave = 'nfs_devolucao_referencia_por_item' then
       Self.Conf_Geral.nfs_devolucao_referencia_por_item := Aconf.AsBoolean
-    else if Aconf.chave = 'rtc_config' then
-      Self.Conf_RTC := TConfigGlobalNF_RTC.Create(
-        StrToDateDef(Aconf.ReadString('Config', 'ExigirNovosCamposAPartirDe'), Now + 30),
-        UpperCase(Copy(Trim(Aconf.ReadString('Config', 'SimplesNacionalOptanteRegimeRegular')), 1, 1)) = 'S'
-      )
     else if Aconf.chave = 'hw_cloud_ia_conf' then
       Self.Conf_Geral.UsarMensageriaAI := UpperCase(Trim(
         Copy(Aconf.ReadString('Configuracao', 'UsarServicoMensageria', 'N'), 1, 1)

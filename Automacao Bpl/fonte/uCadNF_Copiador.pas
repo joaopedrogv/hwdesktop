@@ -1039,7 +1039,6 @@ var
   prod: TNFProd;
   rescueCons, cons: RConsulta;
   newCopy: IClipBoardItem;
-  ignorarOriginal: YesNoEnum;  
 begin
   inherited;
 
@@ -1173,17 +1172,8 @@ begin
     raise Exception.Create('Opção para continuar inválida');
 
   try
-    ignorarOriginal := YesNoEnum(Nota.fint('dfe_trib_ignorar'));
-
     Result := Nota.ColarItensNaNF(newCopy, ShowMsgCaption);
 
-    if Result and Nota.fequals('tipo_emissao', '4')
-      and (YesNoEnum(Nota.fint('dfe_trib_ignorar')) = ynNo) and (ignorarOriginal = ynYes) then
-      ShowAtencao(
-        'Os dados dos tributos da RTC foram encontrados e copiados para devolução' + sLineBreak +
-        'Caso não seja o caso de devolver esses tributos, marque a opção para Ignorar os tributos da RTC'
-      );
-    
   finally
     newCopy.Prods.Clear;
   end;

@@ -107,7 +107,6 @@ type
     Fguid_nfce_original      : string;
     Fcod_nfce_complementada  : Integer;
     Fcmunfgibs               : Integer;
-    Fdfe_trib_ignorar        : Integer;
     Fvnftot                  : Double;
     Fvbcibscbs               : Double;
     Fibsuf_vdif              : Double;
@@ -229,7 +228,6 @@ type
     property guid_nfce_original      : string    read Fguid_nfce_original       write Fguid_nfce_original;
     property cod_nfce_complementada  : Integer   read Fcod_nfce_complementada   write Fcod_nfce_complementada;
     property cmunfgibs               : Integer   read Fcmunfgibs                write Fcmunfgibs;
-    property dfe_trib_ignorar        : Integer   read Fdfe_trib_ignorar         write Fdfe_trib_ignorar;
     property vnftot                  : Double    read Fvnftot                   write Fvnftot;
     property vbcibscbs               : Double    read Fvbcibscbs                write Fvbcibscbs;
     property ibsuf_vdif              : Double    read Fibsuf_vdif               write Fibsuf_vdif;
@@ -320,7 +318,7 @@ begin
             ' @ped_destino_num, @ped_destino_tip, @cod_vendedor, @cod_cond_pag, @frete_na_base, @vfcp, @vfcpst,' +
             ' @vfcpstret, @vtroco, @nfe_versao, @cod_emissor, @hashnfc, @norc, @mov_id, @operador, @mov_seq, @indintermed,' +
             ' @infintermed_cnpj, @infintermed_idcadinttran, @guidt, @guid_nfce_conting, @guid_nfce_original,' +
-            ' @cod_nfce_complementada, @cmunfgibs, @dfe_trib_ignorar, @vnftot, @vbcibscbs, @ibsuf_vdif, @ibsuf_vdevtrib,' +
+            ' @cod_nfce_complementada, @cmunfgibs, @vnftot, @vbcibscbs, @ibsuf_vdif, @ibsuf_vdevtrib,' +
             ' @vibsuf, @ibsmun_vdif, @ibsmun_vdevtrib, @vibsmun, @vibs, @cbs_vdif, @cbs_vdevtrib, @vcbs, @vibsmono,' +
             ' @vcbsmono, @vibsmonoreten, @vcbsmonoreten, @vibsmonoret, @vcbsmonoret, @vis, @crt, @tpregimeibscbs,' +
             ' @regapibscbssn, @vibssn, @vcbssn';
@@ -422,7 +420,6 @@ begin
     Fguid_nfce_original       := Trim(ADataSet.FieldByName('GUID_NFCE_ORIGINAL').AsString);
     Fcod_nfce_complementada   := ADataSet.FieldByName('COD_NFCE_COMPLEMENTADA').AsInteger;
     Fcmunfgibs                := ADataSet.FieldByName('CMUNFGIBS').AsInteger;
-    Fdfe_trib_ignorar         := ADataSet.FieldByName('DFE_TRIB_IGNORAR').AsInteger;
     Fvnftot                   := ADataSet.FieldByName('VNFTOT').AsFloat;
     Fvbcibscbs                := ADataSet.FieldByName('VBCIBSCBS').AsFloat;
     Fibsuf_vdif               := ADataSet.FieldByName('IBSUF_VDIF').AsFloat;
@@ -559,7 +556,6 @@ begin
     if Assigned(ADataSet.FindField('GUID_NFCE_ORIGINAL'      )) then Fguid_nfce_original       := Trim(ADataSet.FieldByName('GUID_NFCE_ORIGINAL').AsString);
     if Assigned(ADataSet.FindField('COD_NFCE_COMPLEMENTADA'  )) then Fcod_nfce_complementada   := ADataSet.FieldByName('COD_NFCE_COMPLEMENTADA').AsInteger;
     if Assigned(ADataSet.FindField('CMUNFGIBS'               )) then Fcmunfgibs                := ADataSet.FieldByName('CMUNFGIBS').AsInteger;
-    if Assigned(ADataSet.FindField('DFE_TRIB_IGNORAR'        )) then Fdfe_trib_ignorar         := ADataSet.FieldByName('DFE_TRIB_IGNORAR').AsInteger;
     if Assigned(ADataSet.FindField('VNFTOT'                  )) then Fvnftot                   := ADataSet.FieldByName('VNFTOT').AsFloat;
     if Assigned(ADataSet.FindField('VBCIBSCBS'               )) then Fvbcibscbs                := ADataSet.FieldByName('VBCIBSCBS').AsFloat;
     if Assigned(ADataSet.FindField('IBSUF_VDIF'              )) then Fibsuf_vdif               := ADataSet.FieldByName('IBSUF_VDIF').AsFloat;

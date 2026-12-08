@@ -26,6 +26,7 @@ uses
   ListarRegimesSimplesUseCaseUnit,
   ObterLinhaAliquotasSimplesUseCaseUnit,
   ResolverRegimeDocumentoUseCaseUnit,
+  ValidarTotaisTributacaoSimplesServiceUnit,
   ResolverTributosRtcItemUseCaseUnit,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
@@ -165,6 +166,7 @@ type
     function CreateResolverRegimeSimplesUseCase(): IResolverRegimeSimplesUseCase;
     function CreateObterLinhaAliquotasSimplesUseCase(): IObterLinhaAliquotasSimplesUseCase;
     function CreateResolverRegimeDocumentoUseCase(): IResolverRegimeDocumentoUseCase;
+    function CreateValidarTotaisTributacaoSimplesService(): IValidarTotaisTributacaoSimplesService;
     function CreateResolverTributosRtcItemUseCase(): ResolverTributosRtcItemUseCase;
 
     //Operacoes Fiscais
@@ -1273,6 +1275,11 @@ begin
       ErpFeaturesRepoContainer.GetInstance().MarcoFiscalRepo,
       AppSetup().ErrorLogger)
   );
+end;
+
+function ErpFeaturesFactory.CreateValidarTotaisTributacaoSimplesService: IValidarTotaisTributacaoSimplesService;
+begin
+  Result := ValidarTotaisTributacaoSimplesService.Create;
 end;
 
 function ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase: ResolverTributosRtcItemUseCase;
