@@ -100,6 +100,41 @@ correction review. When the tool reports effective effort, compare it with the
 recorded value, record any discrepancy, and correct the routing before another
 dispatch.
 
+#### Specialist continuity
+
+A correction or recheck may be issued to the Specialist session that produced the
+previous result, instead of a new one. Continuity changes who receives an
+assignment, never its contract.
+
+Continue the same session when all of these hold:
+
+- same increment, same role and same area of the change;
+- the previous assignment settled with an accepted result;
+- the routing resolved for the new assignment matches the harness, model and
+  effort that session is running.
+
+Typical cases: an implementer correcting review findings of its own increment; a
+reviewer rechecking the corrections of its own findings.
+
+Start a new session when any of these hold:
+
+- a new increment, or the final integrated review;
+- the review would be performed by a session that implemented any of the scope;
+- the previous attempt failed, used the wrong mechanism or has uncertain liveness;
+- the same finding survived two corrections by that session;
+- the session shows context exhaustion or repeats a rejected approach;
+- a manual intervention or material change made its prior context unreliable;
+- the developer asks for it.
+
+A continued assignment still requires its own identifier and written assignment,
+a new Mandatory routing resolution, and its own scope, decisions and validation
+authority; nothing is inherited from the earlier one. State only what changed and
+require the Specialist to re-read the files it will touch or judge. Record on the
+assignment in `state.json`: `continuity` with `mode` (`new` or `continued`),
+`from` (previous assignment) and `reason`.
+
+When in doubt, start a new session.
+
 #### Orca delegation
 
 Use the Orca installation available to the coordinating session. Read its current
@@ -133,6 +168,10 @@ and the Orchestrator validates its evidence. If Orca resumes the coordinator on
 a later turn, keep issued assignments pending in `state.json` until then. Specialist
 workers return through Orca and follow the same read/write and role boundaries.
 Follow Orca recovery for failed or uncertain dispatches.
+
+To continue a Specialist, send the new assignment as a follow-up to its previous
+dispatch (`orca orchestration send --to dispatch:<id>`), as the Orca guide
+describes, and record the identifiers returned.
 
 ### Supervised manual mode
 
