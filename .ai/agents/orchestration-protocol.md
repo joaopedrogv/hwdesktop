@@ -100,6 +100,30 @@ correction review. When the tool reports effective effort, compare it with the
 recorded value, record any discrepancy, and correct the routing before another
 dispatch.
 
+##### Model gate
+
+A request or receipt naming the model is not evidence of what executed. When the
+routing resolves a specific model, apply both checks.
+
+In the assignment, as its first step, state the required harness, provider and
+model, and require the Specialist to compare them with its own identity before
+reading the repository, writing or running anything. If they differ, or it cannot
+determine its model, it stops and returns `failed`, naming what it is running as.
+A matching effort cannot be assumed from this check.
+
+After dispatch, as soon as the tool shows it, the Orchestrator verifies the model
+and effort actually running, from a source other than its own request, and records
+the observation on the assignment. When the tool offers no such source, record
+that and rely on the gate and the result.
+
+On a model or provider mismatch, stop the worker and apply the fail-closed
+contract: the result is not accepted. Preserve any file changes as untrusted
+partial work; a replacement assignment must verify them line by line before
+taking ownership. Tell the developer, including which model processed the
+project content. A lower effort than resolved is treated as a mismatch; a higher
+one is recorded and reported, and the routing is corrected before another
+dispatch.
+
 #### Specialist continuity
 
 A correction or recheck may be issued to the Specialist session that produced the
@@ -172,6 +196,10 @@ Follow Orca recovery for failed or uncertain dispatches.
 To continue a Specialist, send the new assignment as a follow-up to its previous
 dispatch (`orca orchestration send --to dispatch:<id>`), as the Orca guide
 describes, and record the identifiers returned.
+
+Orca may report the requested model as the effective one. Verify the model on the
+worker's own screen or output (`orca orchestration worker-read --dispatch <id>`),
+shortly after the start and again before accepting the result.
 
 ### Supervised manual mode
 
