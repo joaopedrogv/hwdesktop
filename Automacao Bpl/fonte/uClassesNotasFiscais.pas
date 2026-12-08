@@ -1025,14 +1025,11 @@ begin
   if not (ADataSet.State in [dsEdit, dsInsert]) then
     Exit;
 
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
-  try
-    resultado := Executar(AEmpresaId, StrToIntDef(ACrt, 0), AData,
-      AmbienteExecucao.DeProducao(ATpAmb = '1'), True,
-      trisNaoInformado, False);
-  finally
-    FreeSafe();
-  end;
+  resultado := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverRegimeDocumentoUseCase().Executar(AEmpresaId,
+      StrToIntDef(ACrt, 0), AData,
+      AmbienteExecucao.DeProducao(ATpAmb = '1'), True, trisNaoInformado,
+      False);
 
   if not resultado.Validacoes.IsValid then
   begin
@@ -1073,14 +1070,11 @@ begin
     tipoRegimeGravado := TipoRegimeIbsCbsSimplesDeCodigo(
       ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger);
 
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
-  try
-    resultado := Executar(AEmpresaId, StrToIntDef(ACrt, 0), AData,
-      AmbienteExecucao.DeProducao(ATpAmb = '1'), True,
-      tipoRegimeGravado, True);
-  finally
-    FreeSafe();
-  end;
+  resultado := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverRegimeDocumentoUseCase().Executar(AEmpresaId,
+      StrToIntDef(ACrt, 0), AData,
+      AmbienteExecucao.DeProducao(ATpAmb = '1'), True, tipoRegimeGravado,
+      True);
 
   if not resultado.Validacoes.IsValid then
   begin
@@ -33642,15 +33636,11 @@ begin
 
       crtDocumento := StrToIntDef(fstr('crt'), 0);
 
-      with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
-      try
-        resultadoRegime := Executar(fint('cod_empresa'), StrToIntDef(fstr('crt'), 0),
-          fdate('data_contabil'),
+      resultadoRegime := Container.GetInstance().ErpFeaturesFactory
+        .CreateResolverRegimeDocumentoUseCase().Executar(fint('cod_empresa'),
+          StrToIntDef(fstr('crt'), 0), fdate('data_contabil'),
           AmbienteExecucao.DeProducao(fequals('nfe_tpamb', 1)),
           True, tipoRegimeGravado, True);
-      finally
-        FreeSafe();
-      end;
 
       for I := Low(resultadoRegime.Validacoes.Validacoes) to
         High(resultadoRegime.Validacoes.Validacoes) do

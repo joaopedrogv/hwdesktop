@@ -3970,14 +3970,11 @@ begin
   if crt = '1' then
     aliq_icm_simples := vDadosIni.vEmp.vAliqSimplesICM;
 
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
-  try
-    resultadoRegime := Executar(cod_empresa, StrToIntDef(crt, 0),
-      data_contabil, AmbienteExecucao.DeProducao(nfe_tpamb = '1'), True,
-      trisNaoInformado, False);
-  finally
-    FreeSafe();
-  end;
+  resultadoRegime := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverRegimeDocumentoUseCase().Executar(cod_empresa,
+      StrToIntDef(crt, 0), data_contabil,
+      AmbienteExecucao.DeProducao(nfe_tpamb = '1'), True, trisNaoInformado,
+      False);
 
   if resultadoRegime.TpRegimeIbsCbs = trisNaoInformado then
     tpregimeibscbs := Null
@@ -6711,14 +6708,8 @@ begin
   input := ResolverTributosRtcItemInput.Create(documento,
     StrDefault(op_interna_id, FOwnerNF.op_interna_id), item);
 
-  resultado := ResolverTributosRtcItemResult.Create(rtrSemRtc,
-    ValidacaoOutput.Create, nil, ssdSemRtc);
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase() do
-  try
-    resultado := Executar(input);
-  finally
-    FreeSafe();
-  end;
+  resultado := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverTributosRtcItemUseCase().Executar(input);
 
   try
     case resultado.Situacao of

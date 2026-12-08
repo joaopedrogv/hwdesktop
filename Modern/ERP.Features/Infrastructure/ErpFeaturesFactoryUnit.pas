@@ -101,9 +101,6 @@ type
   ISalvarRegraFiscalIbsCbsUseCase = SalvarRegraFiscalIbsCbsUseCase;
   IRemoverRegraFiscalIbsCbsUseCase = RemoverRegraFiscalIbsCbsUseCase;
   IListarAtualeTodosRegrasFiscaisUseCase = ListarRegrasFiscaisUseCase;
-  IListarRegimesSimplesUseCase = ListarRegimesSimplesUseCase;
-  IResolverRegimeDocumentoUseCase = ResolverRegimeDocumentoUseCase;
-  IResolverTributosRtcItemUseCase = ResolverTributosRtcItemUseCase;
   IObterOperacaoFiscalIbsCbsPorIdUseCase = ObterOperacaoFiscalIbsCbsPorIdUseCase;
   ISalvarOperacaoFiscalIbsCbsUseCase = SalvarOperacaoFiscalIbsCbsUseCase;
   IRemoverOperacaoFiscalIbsCbsUseCase = RemoverOperacaoFiscalIbsCbsUseCase;
@@ -171,7 +168,7 @@ type
     function CreateValidarTotaisTributacaoSimplesService(): IValidarTotaisTributacaoSimplesService;
     function CreateValidarIbsSimplesRegimeEmissaoService(): IValidarIbsSimplesRegimeEmissaoService;
     function CreateValidarIcmsItensEmissaoNFCeService(): IValidarIcmsItensEmissaoNFCeService;
-    function CreateResolverTributosRtcItemUseCase(): ResolverTributosRtcItemUseCase;
+    function CreateResolverTributosRtcItemUseCase(): IResolverTributosRtcItemUseCase;
 
     //Operacoes Fiscais
     function CreateObterOperacaoFiscalIbsCbsPorIdUseCase(): IObterOperacaoFiscalIbsCbsPorIdUseCase;
@@ -1296,7 +1293,7 @@ begin
   Result := ValidarIcmsItensEmissaoNFCeService.Create;
 end;
 
-function ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase: ResolverTributosRtcItemUseCase;
+function ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase: IResolverTributosRtcItemUseCase;
 var
   Parametrizacao: IParametrizacaoSimplesNacionalRepository;
   FabricaSN: FiscalCalculosSNFactory;

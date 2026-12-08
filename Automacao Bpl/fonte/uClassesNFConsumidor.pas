@@ -1667,15 +1667,9 @@ begin
     Input.TributoDFeId,
     nil);
 
-  resultado := ResolverTributosRtcItemResult.Create(rtrSemRtc,
-    ValidacaoOutput.Create, nil, ssdSemRtc);
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase() do
-  try
-    resultado := Executar(ResolverTributosRtcItemInput.Create(documento,
-      Input.OpInternaId, item));
-  finally
-    FreeSafe();
-  end;
+  resultado := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverTributosRtcItemUseCase().Executar(
+      ResolverTributosRtcItemInput.Create(documento, Input.OpInternaId, item));
 
   try
     case resultado.Situacao of
@@ -7350,16 +7344,12 @@ var
 begin
   // NFC-e complementar tambem carimba os dados do emitente; o calculo
   // continua SEM_RTC pelo TipoEmissao informado ao UC-01.
-  with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
-  try
-    resultado := Executar(StrToIntDef(vDadosIni.codEmpresa, 0), CrtDaEmpresaNFCe,
-      fdate('dhemi'),
+  resultado := Container.GetInstance().ErpFeaturesFactory
+    .CreateResolverRegimeDocumentoUseCase().Executar(
+      StrToIntDef(vDadosIni.codEmpresa, 0), CrtDaEmpresaNFCe, fdate('dhemi'),
       AmbienteExecucao.DeProducao(
         vDadosIni.vEmp.vNfe.webServiceAmbiente = 'Produção'),
       True, ATpRegimeDocumento, AValidarTpGravado);
-  finally
-    FreeSafe();
-  end;
 
   Result := resultado;
 end;

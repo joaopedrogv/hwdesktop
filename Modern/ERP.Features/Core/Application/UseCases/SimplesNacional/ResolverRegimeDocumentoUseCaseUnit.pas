@@ -4,7 +4,6 @@ interface
 
 uses
   SysUtils,
-  BaseUseCaseUnit,
   TipoComunsUnit,
   ResolverRegimeSimplesUseCaseUnit,
   IMarcoFiscalVigenciaResolverUnit,
@@ -38,7 +37,6 @@ type
     property Mensagem: string read FMensagem;
   end;
 
-  {$IFDEF INTF_ON}
   IResolverRegimeDocumentoUseCase = interface
     ['{D9B1C4A7-3E52-4F60-8B1D-5A7C9E2F4B83}']
     function Executar(AEmpresaId: Integer; ACrt: Integer; ADataDocumento: TDate;
@@ -46,14 +44,9 @@ type
       ATpRegimeDocumento: TipoRegimeIbsCbsSimples;
       AValidarTpGravado: Boolean): ResultadoRegimeDocumento;
   end;
-  {$ENDIF}
 
-  {$IFDEF INTF_ON}
-  ResolverRegimeDocumentoUseCase = class(BaseUseCase,
+  ResolverRegimeDocumentoUseCase = class(TInterfacedObject,
     IResolverRegimeDocumentoUseCase)
-  {$ELSE}
-  ResolverRegimeDocumentoUseCase = class(BaseUseCase)
-  {$ENDIF}
   private
     FResolverRegimeSimples: IResolverRegimeSimplesUseCase;
     FMarcoFiscal: IMarcoFiscalVigenciaResolver;
@@ -66,10 +59,6 @@ type
       ATpRegimeDocumento: TipoRegimeIbsCbsSimples;
       AValidarTpGravado: Boolean): ResultadoRegimeDocumento;
   end;
-
-  {$IFNDEF INTF_ON}
-  IResolverRegimeDocumentoUseCase = ResolverRegimeDocumentoUseCase;
-  {$ENDIF}
 
 implementation
 

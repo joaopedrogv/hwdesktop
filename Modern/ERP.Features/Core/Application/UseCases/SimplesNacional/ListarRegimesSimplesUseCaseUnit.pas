@@ -3,23 +3,16 @@ unit ListarRegimesSimplesUseCaseUnit;
 interface
 
 uses
-  BaseUseCaseUnit,
   IRegimesSimplesRepositoryUnit,
   RegimeSimplesEtdUnit;
 
 type
-  {$IFDEF INTF_ON}
   IListarRegimesSimplesUseCase = interface
     ['{A7E1C4D2-5B3F-4D8A-9E21-6C0F7B9D4A13}']
     function Executar(AEmpresaId: Integer): RegimeSimplesEtdList;
   end;
-  {$ENDIF}
 
-  {$IFDEF INTF_ON}
-  ListarRegimesSimplesUseCase = class(BaseUseCase, IListarRegimesSimplesUseCase)
-  {$ELSE}
-  ListarRegimesSimplesUseCase = class(BaseUseCase)
-  {$ENDIF}
+  ListarRegimesSimplesUseCase = class(TInterfacedObject, IListarRegimesSimplesUseCase)
   private
     FRegimesRepo: IRegimesSimplesRepository;
   public

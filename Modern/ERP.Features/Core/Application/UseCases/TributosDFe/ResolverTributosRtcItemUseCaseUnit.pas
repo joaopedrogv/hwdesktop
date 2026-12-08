@@ -3,7 +3,6 @@ unit ResolverTributosRtcItemUseCaseUnit;
 interface
 
 uses
-  BaseUseCaseUnit,
   ResolverTributosRtcItemInputUnit,
   ResolverTributosRtcItemResultUnit,
   ResolverRegimeDocumentoUseCaseUnit,
@@ -16,20 +15,14 @@ uses
   AtividadeSimplesServiceUnit;
 
 type
-  {$IFDEF INTF_ON}
   IResolverTributosRtcItemUseCase = interface
     ['{B4E6D0A2-6C31-4F87-9D52-3A8E1C5F7B20}']
     function Executar(
       const AInput: ResolverTributosRtcItemInput): ResolverTributosRtcItemResult;
   end;
-  {$ENDIF}
 
-  {$IFDEF INTF_ON}
-  ResolverTributosRtcItemUseCase = class(BaseUseCase,
+  ResolverTributosRtcItemUseCase = class(TInterfacedObject,
     IResolverTributosRtcItemUseCase)
-  {$ELSE}
-  ResolverTributosRtcItemUseCase = class(BaseUseCase)
-  {$ENDIF}
   private
     FResolverRegimeDocumento: IResolverRegimeDocumentoUseCase;
     FResolverRegraFiscal: IResolverRegraFiscalIbsCbsUseCase;
@@ -233,12 +226,9 @@ end;
 
 destructor ResolverTributosRtcItemUseCase.Destroy;
 begin
-  {$IFNDEF INTF_ON}
-  FResolverRegimeDocumento.Free;
+  FResolverRegimeDocumento := nil;
   FResolverRegraFiscal.Free;
   FObterRegraFiscal.Free;
-  {$ENDIF}
-  FResolverRegimeDocumento := nil;
   FResolverRegraFiscal := nil;
   FObterRegraFiscal := nil;
   FCalculaTributo.Free;
