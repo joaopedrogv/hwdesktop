@@ -576,6 +576,8 @@
     ..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas;
     ..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas;
     ..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarTotaisTributacaoSimplesServiceUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarIbsSimplesRegimeEmissaoServiceUnit.pas;
+    ..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarIcmsItensEmissaoNFCeServiceUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\SimplesNacional\ResolverRegimeDocumentoUseCaseUnit.pas;
     ..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas;
     ..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas;

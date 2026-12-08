@@ -618,6 +618,7 @@ uses
   System.StrUtils,
   System.IniFiles,
   System.DateUtils,
+  System.Variants,
   Winapi.Windows,
   Winapi.SHFolder,
   pcnAuxiliar,
@@ -629,6 +630,7 @@ uses
   ACBrDFeException,
   ACBrDFeDANFeReport,
   ACBrDFe.Conversao,
+  ACBrNFe.Conversao,
   ACBrNFe.Classes, ACBrDFe.RTC.Classes,
   ACBrDFeUtil,
   nf_xml_versao,
@@ -2559,6 +2561,8 @@ begin
         IM        := emp.im_emp;
         CNAE      := emp.cnae_fiscal;
         CRT       := StrToCRT(AOk, Anf.crt);
+        if not VarIsNull(Anf.tpregimeibscbs) then
+          tpRegimeIBSCBS := StrTotpRegimeIBSCBS(Anf.tpregimeibscbs.ToString);
       end;
       {$ENDREGION}
 
@@ -2761,6 +2765,10 @@ begin
             vDesc         := Adet.rateio_desconto + Adet.vpisdeson + Adet.vcofinsdeson;
             vOutro        := Adet.rateio_outdesp;
             IndTot        := StrToindTot(Aok, Adet.indtot.ToString);
+
+            if Assigned(Adet.TributoRtc) and Assigned(Adet.TributoRtc.IbsCbs) and
+              (not Adet.TributoRtc.IbsCbs.CAtivSN.IsNull) then
+              cAtivSN := StrTocAtivSN(Adet.TributoRtc.IbsCbs.CAtivSN.Value);
 
             {$REGION 'DI'}
             if Assigned(Adet.di) then
@@ -3271,6 +3279,18 @@ begin
           end;
 
           {$ENDREGION}
+
+          {$REGION 'gTribSN'}
+
+          with gTribSN do
+          begin
+            if not VarIsNull(Anf.vibssn) then
+              vIBSSN := Anf.vibssn;
+            if not VarIsNull(Anf.vcbssn) then
+              vCBSSN := Anf.vcbssn;
+          end;
+
+          {$ENDREGION}
         end;
 
         {$ENDREGION}
@@ -3509,6 +3529,7 @@ begin
 
   Fnfe.Configuracoes.Geral.ModeloDF                  := moNFe;
   Fnfe.Configuracoes.Geral.VersaoDF                  := ve400;
+  Fnfe.Configuracoes.Geral.GerargIBSCBSEgTribSN      := fggPelasRegrasNT;
   Fnfe.Configuracoes.Geral.VersaoQRCode              := veqr300;
   Fnfe.Configuracoes.Geral.AtualizarXMLCancelado     := True;
   //nfe.Configuracoes.Geral.IdCSC

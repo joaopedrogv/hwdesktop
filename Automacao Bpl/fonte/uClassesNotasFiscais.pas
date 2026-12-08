@@ -994,7 +994,8 @@ uses
   uEnviarMensagem, StringServiceUnit, ErpFeaturesFactoryUnit,
   ResolverRegimeDocumentoUseCaseUnit, SituacaoSimplesDocumentoTypesUnit,
   MarcoFiscalTypesUnit, RegimeSimplesTypesUnit, IntegerNullableUnit,
-  ValidacaoOutputUnit, ValidarTotaisTributacaoSimplesServiceUnit;
+  ValidacaoOutputUnit, ValidarTotaisTributacaoSimplesServiceUnit,
+  ValidarIbsSimplesRegimeEmissaoServiceUnit;
 
 function  Compactar(Caminho,Caption: PChar): PChar; stdcall; external 'Compacta.dll';
 
@@ -33611,6 +33612,9 @@ var
   totaisItens: TotaisTributacaoSimplesItens;
   totaisVIbsSN, totaisVCbsSN: DoubleNullable;
   validacoesTotais: ValidacaoOutput;
+  itensIbsSimples: IbsSimplesDocumentoItens;
+  validacoesIbsSimples: ValidacaoOutput;
+  crtDocumento: Integer;
   contexto: TributoDFeContextEtd;
   I: Integer;
 begin
@@ -33635,6 +33639,8 @@ begin
         tipoRegimeGravado := trisNaoInformado
       else
         tipoRegimeGravado := TipoRegimeIbsCbsSimplesDeCodigo(fint('tpregimeibscbs'));
+
+      crtDocumento := StrToIntDef(fstr('crt'), 0);
 
       with Container.GetInstance().ErpFeaturesFactory.CreateResolverRegimeDocumentoUseCase() do
       try
@@ -33781,6 +33787,13 @@ begin
                       contexto.IbsCbs.TribSN.VIbsSN,
                       contexto.IbsCbs.TribSN.PCbsSN,
                       contexto.IbsCbs.TribSN.VCbsSN);
+
+                    SetLength(itensIbsSimples, Length(itensIbsSimples) + 1);
+                    itensIbsSimples[High(itensIbsSimples)] := IbsSimplesDocumentoItem.Create(
+                      vItem.fint('nitem'),
+                      vItem.fstr('descricao_item'),
+                      contexto.IbsCbs.TribSN.PIbsSN,
+                      contexto.IbsCbs.TribSN.VIbsSN);
                   end;
                 end;
               finally
@@ -33822,6 +33835,15 @@ begin
 
       for I := Low(validacoesTotais.Validacoes) to High(validacoesTotais.Validacoes) do
         erros.Add(validacoesTotais.Validacoes[I].Detalhe);
+
+      validacoesIbsSimples := Container.GetInstance().ErpFeaturesFactory
+        .CreateValidarIbsSimplesRegimeEmissaoService.Executar(
+          ValidarIbsSimplesRegimeEmissaoInput.Create(crtDocumento,
+            tipoRegimeGravado, itensIbsSimples, totaisVIbsSN));
+
+      for I := Low(validacoesIbsSimples.Validacoes) to
+        High(validacoesIbsSimples.Validacoes) do
+        erros.Add(validacoesIbsSimples.Validacoes[I].Detalhe);
     end;
 
     if danfeSimpTipo2 and isNT2026_002 then

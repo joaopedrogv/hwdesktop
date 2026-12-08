@@ -69,6 +69,8 @@ uses
   Test_SituacaoSimplesDocumentoService in 'Domain\Services\TributosDFe\Test_SituacaoSimplesDocumentoService.pas',
   Test_TributacaoSimplesMapper in 'Domain\Services\TributosDFe\Test_TributacaoSimplesMapper.pas',
   Test_ValidarTotaisTributacaoSimplesService in 'Domain\Services\TributosDFe\Test_ValidarTotaisTributacaoSimplesService.pas',
+  Test_ValidarIbsSimplesRegimeEmissaoService in 'Domain\Services\TributosDFe\Test_ValidarIbsSimplesRegimeEmissaoService.pas',
+  Test_ValidarIcmsItensEmissaoNFCeService in 'Domain\Services\TributosDFe\Test_ValidarIcmsItensEmissaoNFCeService.pas',
   Test_ExcecaoHomologacaoSimples in 'Domain\Services\TributosDFe\Test_ExcecaoHomologacaoSimples.pas',
   Test_ListarRegimesSimplesUseCase in 'Application\UseCases\Test_ListarRegimesSimplesUseCase.pas',
   StubAliquotasEfetivasSimplesRepositoryUnit in 'Support\Fakes\StubAliquotasEfetivasSimplesRepositoryUnit.pas',

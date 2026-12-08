@@ -27,6 +27,8 @@ uses
   ObterLinhaAliquotasSimplesUseCaseUnit,
   ResolverRegimeDocumentoUseCaseUnit,
   ValidarTotaisTributacaoSimplesServiceUnit,
+  ValidarIbsSimplesRegimeEmissaoServiceUnit,
+  ValidarIcmsItensEmissaoNFCeServiceUnit,
   ResolverTributosRtcItemUseCaseUnit,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
@@ -167,6 +169,8 @@ type
     function CreateObterLinhaAliquotasSimplesUseCase(): IObterLinhaAliquotasSimplesUseCase;
     function CreateResolverRegimeDocumentoUseCase(): IResolverRegimeDocumentoUseCase;
     function CreateValidarTotaisTributacaoSimplesService(): IValidarTotaisTributacaoSimplesService;
+    function CreateValidarIbsSimplesRegimeEmissaoService(): IValidarIbsSimplesRegimeEmissaoService;
+    function CreateValidarIcmsItensEmissaoNFCeService(): IValidarIcmsItensEmissaoNFCeService;
     function CreateResolverTributosRtcItemUseCase(): ResolverTributosRtcItemUseCase;
 
     //Operacoes Fiscais
@@ -1280,6 +1284,16 @@ end;
 function ErpFeaturesFactory.CreateValidarTotaisTributacaoSimplesService: IValidarTotaisTributacaoSimplesService;
 begin
   Result := ValidarTotaisTributacaoSimplesService.Create;
+end;
+
+function ErpFeaturesFactory.CreateValidarIbsSimplesRegimeEmissaoService: IValidarIbsSimplesRegimeEmissaoService;
+begin
+  Result := ValidarIbsSimplesRegimeEmissaoService.Create;
+end;
+
+function ErpFeaturesFactory.CreateValidarIcmsItensEmissaoNFCeService: IValidarIcmsItensEmissaoNFCeService;
+begin
+  Result := ValidarIcmsItensEmissaoNFCeService.Create;
 end;
 
 function ErpFeaturesFactory.CreateResolverTributosRtcItemUseCase: ResolverTributosRtcItemUseCase;
