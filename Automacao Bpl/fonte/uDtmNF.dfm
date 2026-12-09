@@ -3135,10 +3135,6 @@ object dtmNF: TdtmNF
       DisplayLabel = 'Tipo de regime IBS/CBS'
       FieldName = 'TPREGIMEIBSCBS'
     end
-    object cdsNfREGAPIBSCBSSN: TSmallintField
-      DisplayLabel = 'Regime de apuracao IBS/CBS SN'
-      FieldName = 'REGAPIBSCBSSN'
-    end
     object cdsNfVIBSSN: TBCDField
       DisplayLabel = 'Valor IBS Simples Nacional'
       FieldName = 'VIBSSN'

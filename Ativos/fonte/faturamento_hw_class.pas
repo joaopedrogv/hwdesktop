@@ -3981,11 +3981,6 @@ begin
   else
     tpregimeibscbs := TipoRegimeIbsCbsSimplesCodigo(
       resultadoRegime.TpRegimeIbsCbs);
-
-  if resultadoRegime.RegApIbsCbsSN.IsNull then
-    regapibscbssn := Null
-  else
-    regapibscbssn := resultadoRegime.RegApIbsCbsSN.Value;
 end;
 
 function THw_notafiscal_class.complemento_restituicao_montar(Aid_tmp: string): THw_notafiscal_class;

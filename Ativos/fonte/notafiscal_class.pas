@@ -298,7 +298,6 @@ type
     Fvis                     : Double;
     Fcindop                  : string;
     Ftpregimeibscbs          : Variant;
-    Fregapibscbssn           : Variant;
     Fvibssn                  : Variant;
     Fvcbssn                  : Variant;
   public
@@ -589,7 +588,6 @@ type
     property vis                     : Double    read Fvis                      write Fvis;
     property cindop                  : string    read Fcindop                   write Fcindop;
     property tpregimeibscbs          : Variant   read Ftpregimeibscbs           write Ftpregimeibscbs;
-    property regapibscbssn           : Variant   read Fregapibscbssn            write Fregapibscbssn;
     property vibssn                  : Variant   read Fvibssn                   write Fvibssn;
     property vcbssn                  : Variant   read Fvcbssn                   write Fvcbssn;
   end;
@@ -627,7 +625,6 @@ begin
   Fxml_nfe                 := TStringList.Create;
   Fconf_bc                 := TStringList.Create;
   Ftpregimeibscbs          := Null;
-  Fregapibscbssn           := Null;
   Fvibssn                  := Null;
   Fvcbssn                  := Null;
 end;
@@ -690,7 +687,7 @@ begin
             ' @ibsuf_vdif, @ibsuf_vdevtrib, @vibsuf, @ibsmun_vdif, @ibsmun_vdevtrib, @vibsmun, @vibs, @ibs_vcredpres,' +
             ' @ibs_vcredprescondsus, @cbs_vdif, @cbs_vdevtrib, @vcbs, @cbs_vcredpres, @cbs_vcredprescondsus, @vibsmono,' +
             ' @vcbsmono, @vibsmonoreten, @vcbsmonoreten, @vibsmonoret, @vcbsmonoret, @vibsestcred, @vcbsestcred, @vis,' +
-            ' @tpimp, @cindop, @tpregimeibscbs, @regapibscbssn, @vibssn, @vcbssn';
+            ' @tpimp, @cindop, @tpregimeibscbs, @vibssn, @vcbssn';
   if (Trim(Aalias) <> '') and (Trim(Aalias) <> ':') then
     Aalias := Trim(Aalias) + '.';
   Result := StringReplace(Result, '@', Aalias, [rfReplaceAll]);
@@ -982,11 +979,6 @@ begin
       Ftpregimeibscbs := Null
     else
       Ftpregimeibscbs := ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger;
-
-    if ADataSet.FieldByName('REGAPIBSCBSSN').IsNull then
-      Fregapibscbssn := Null
-    else
-      Fregapibscbssn := ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger;
 
     if ADataSet.FieldByName('VIBSSN').IsNull then
       Fvibssn := Null
@@ -1284,14 +1276,6 @@ begin
         Ftpregimeibscbs := Null
       else
         Ftpregimeibscbs := ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger;
-    end;
-
-    if Assigned(ADataSet.FindField('REGAPIBSCBSSN')) then
-    begin
-      if ADataSet.FieldByName('REGAPIBSCBSSN').IsNull then
-        Fregapibscbssn := Null
-      else
-        Fregapibscbssn := ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger;
     end;
 
     if Assigned(ADataSet.FindField('VIBSSN')) then
@@ -1601,11 +1585,6 @@ begin
     else
       ADataSet.ParamByName('TPREGIMEIBSCBS').AsInteger := Ftpregimeibscbs;
 
-    if VarIsNull(Fregapibscbssn) then
-      ADataSet.ParamByName('REGAPIBSCBSSN').Value := Null
-    else
-      ADataSet.ParamByName('REGAPIBSCBSSN').AsInteger := Fregapibscbssn;
-
     if VarIsNull(Fvibssn) then
       ADataSet.ParamByName('VIBSSN').Value := Null
     else
@@ -1902,14 +1881,6 @@ begin
         ADataSet.ParamByName('TPREGIMEIBSCBS').Value := Null
       else
         ADataSet.ParamByName('TPREGIMEIBSCBS').AsInteger := Ftpregimeibscbs;
-    end;
-
-    if Assigned(ADataSet.Params.FindParam('REGAPIBSCBSSN')) then
-    begin
-      if VarIsNull(Fregapibscbssn) then
-        ADataSet.ParamByName('REGAPIBSCBSSN').Value := Null
-      else
-        ADataSet.ParamByName('REGAPIBSCBSSN').AsInteger := Fregapibscbssn;
     end;
 
     if Assigned(ADataSet.Params.FindParam('VIBSSN')) then

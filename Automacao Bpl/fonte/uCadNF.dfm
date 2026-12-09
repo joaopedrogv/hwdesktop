@@ -2404,14 +2404,6 @@ inherited frmCadNF: TfrmCadNF
                                   Alignment = taRightJustify
                                   Caption = 'CRT'
                                 end
-                                object Label849: TLabel
-                                  Left = 392
-                                  Top = 126
-                                  Width = 114
-                                  Height = 13
-                                  Alignment = taRightJustify
-                                  Caption = 'Regime Simples IBS CBS'
-                                end
                                 object lkAmbiente: TDBLookupComboBox
                                   Left = 650
                                   Top = 15
@@ -2594,17 +2586,6 @@ inherited frmCadNF: TfrmCadNF
                                   DataField = 'CRT'
                                   DataSource = dtmNF.dsNf
                                   TabOrder = 11
-                                end
-                                object ed_regapibscbs: TDBLookupComboBox
-                                  Left = 512
-                                  Top = 123
-                                  Width = 254
-                                  Height = 21
-                                  DataField = 'REGAPIBSCBSSN'
-                                  DataSource = dtmNF.dsNf
-                                  DropDownWidth = 400
-                                  Enabled = False
-                                  TabOrder = 14
                                 end
                               end
                             end

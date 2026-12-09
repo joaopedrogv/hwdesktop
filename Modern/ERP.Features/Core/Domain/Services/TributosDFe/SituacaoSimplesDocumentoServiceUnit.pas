@@ -5,7 +5,6 @@ interface
 uses
   SysUtils,
   TipoComunsUnit,
-  IntegerNullableUnit,
   RegimeSimplesTypesUnit,
   ValidacaoOutputUnit,
   SituacaoSimplesDocumentoTypesUnit;
@@ -58,27 +57,21 @@ end;
 function ResultadoSemRtc: ResultadoSituacaoSimplesDocumento;
 begin
   Result := ResultadoSituacaoSimplesDocumento.Create(ssdSemRtc,
-    IntegerNullable.NullInstance, trisNaoInformado);
+    trisNaoInformado);
 end;
 
-function ResultadoComRtc(ASituacao: SituacaoSimplesDocumento;
-  ARegAp: Integer): ResultadoSituacaoSimplesDocumento;
+function ResultadoComRtc(ASituacao: SituacaoSimplesDocumento): ResultadoSituacaoSimplesDocumento;
 begin
-  Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao,
-    IntegerNullable.Create(ARegAp), trisNaoInformado);
+  Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao, trisNaoInformado);
   case ASituacao of
     ssdSnRegimeRegular:
-      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao,
-        IntegerNullable.Create(ARegAp), trisSnRegimeRegular);
+      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao, trisSnRegimeRegular);
     ssdPendenteCrt1:
-      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao,
-        IntegerNullable.Create(ARegAp), trisPendenteCrt1);
+      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao, trisPendenteCrt1);
     ssdPendenteCrt2:
-      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao,
-        IntegerNullable.Create(ARegAp), trisPendenteCrt2);
+      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao, trisPendenteCrt2);
     ssdPendenteRegimeRegular:
-      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao,
-        IntegerNullable.Create(ARegAp), trisPendenteRegimeRegular);
+      Result := ResultadoSituacaoSimplesDocumento.Create(ASituacao, trisPendenteRegimeRegular);
   end;
 end;
 
@@ -104,7 +97,7 @@ begin
       Result := ResultadoSemRtc
     else
       Result := ResultadoSituacaoSimplesDocumento.Create(ssdRegimeNormal,
-        IntegerNullable.NullInstance, trisNaoInformado);
+        trisNaoInformado);
     Exit;
   end;
 
@@ -136,9 +129,9 @@ begin
           if AMarcoAtivo then
           begin
             if ACrt = 1 then
-              Result := ResultadoComRtc(ssdSnPleno, 1)
+              Result := ResultadoComRtc(ssdSnPleno)
             else
-              Result := ResultadoComRtc(ssdSnSublimite, 2);
+              Result := ResultadoComRtc(ssdSnSublimite);
           end
           else
             Result := ResultadoSemRtc;
@@ -200,11 +193,11 @@ begin
 
         case AApuracao of
           rasAmbosRegulares:
-            Result := ResultadoComRtc(ssdSnRegimeRegular, 3);
+            Result := ResultadoComRtc(ssdSnRegimeRegular);
           rasIbsCbsNoDAS:
-            Result := ResultadoComRtc(ssdSnPleno, 1);
+            Result := ResultadoComRtc(ssdSnPleno);
           rasCbsNoDASIbsRegular:
-            Result := ResultadoComRtc(ssdSnSublimite, 2);
+            Result := ResultadoComRtc(ssdSnSublimite);
         else
           AdicionarErro(AValidacoes, Format(
             'A apuração do regime do Simples Nacional vigente em %s não foi ' +
@@ -224,7 +217,7 @@ begin
         if (not AExisteRegistro) or (DataReferencia < InicioTributacaoSnRtc) then
         begin
           Result := ResultadoSituacaoSimplesDocumento.Create(ssdRegimeNormal,
-            IntegerNullable.Create(3), trisNaoInformado);
+            trisNaoInformado);
           Exit;
         end;
 
@@ -256,11 +249,11 @@ begin
 
         case ATpRegistro of
           trisPendenteCrt1:
-            Result := ResultadoComRtc(ssdPendenteCrt1, 1);
+            Result := ResultadoComRtc(ssdPendenteCrt1);
           trisPendenteCrt2:
-            Result := ResultadoComRtc(ssdPendenteCrt2, 2);
+            Result := ResultadoComRtc(ssdPendenteCrt2);
           trisPendenteRegimeRegular:
-            Result := ResultadoComRtc(ssdPendenteRegimeRegular, 3);
+            Result := ResultadoComRtc(ssdPendenteRegimeRegular);
         end;
       end;
   end;

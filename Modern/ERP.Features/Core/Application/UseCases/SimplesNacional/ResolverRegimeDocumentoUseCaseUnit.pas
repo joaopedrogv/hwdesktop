@@ -9,7 +9,6 @@ uses
   IMarcoFiscalVigenciaResolverUnit,
   MarcoFiscalTypesUnit,
   RegimeSimplesTypesUnit,
-  IntegerNullableUnit,
   ValidacaoOutputUnit,
   SituacaoSimplesDocumentoTypesUnit;
 
@@ -18,13 +17,11 @@ type
   private
     FSituacao: SituacaoSimplesDocumento;
     FTpRegimeIbsCbs: TipoRegimeIbsCbsSimples;
-    FRegApIbsCbsSN: IntegerNullable;
     FValidacoes: ValidacaoOutput;
     FMensagem: string;
   public
     class function Create(ASituacao: SituacaoSimplesDocumento;
       ATpRegimeIbsCbs: TipoRegimeIbsCbsSimples;
-      const ARegApIbsCbsSN: IntegerNullable;
       const AValidacoes: ValidacaoOutput): ResultadoRegimeDocumento; static;
     function LevaRtc: Boolean;
     function ExigeAtividadeSimples: Boolean;
@@ -32,7 +29,6 @@ type
     function InformaIbsNoGrupoSimples: Boolean;
     property Situacao: SituacaoSimplesDocumento read FSituacao;
     property TpRegimeIbsCbs: TipoRegimeIbsCbsSimples read FTpRegimeIbsCbs;
-    property RegApIbsCbsSN: IntegerNullable read FRegApIbsCbsSN;
     property Validacoes: ValidacaoOutput read FValidacoes;
     property Mensagem: string read FMensagem;
   end;
@@ -100,12 +96,10 @@ end;
 
 class function ResultadoRegimeDocumento.Create(ASituacao: SituacaoSimplesDocumento;
   ATpRegimeIbsCbs: TipoRegimeIbsCbsSimples;
-  const ARegApIbsCbsSN: IntegerNullable;
   const AValidacoes: ValidacaoOutput): ResultadoRegimeDocumento;
 begin
   Result.FSituacao := ASituacao;
   Result.FTpRegimeIbsCbs := ATpRegimeIbsCbs;
-  Result.FRegApIbsCbsSN := ARegApIbsCbsSN;
   Result.FValidacoes := AValidacoes;
   Result.FMensagem := MensagemValidacoes(AValidacoes);
 end;
@@ -175,7 +169,7 @@ begin
     begin
       Validacoes.Add(Regime.Mensagem);
       Result := ResultadoRegimeDocumento.Create(ssdSemRtc, trisNaoInformado,
-        IntegerNullable.NullInstance, Validacoes);
+        Validacoes);
       Exit;
     end;
 
@@ -201,7 +195,7 @@ begin
        DescricaoCurtaTipoRegime(Situacao.TpRegimeIbsCbsEsperado)]));
 
   Result := ResultadoRegimeDocumento.Create(Situacao.Situacao,
-    Situacao.TpRegimeIbsCbsEsperado, Situacao.RegApIbsCbsSN, Validacoes);
+    Situacao.TpRegimeIbsCbsEsperado, Validacoes);
 end;
 
 end.

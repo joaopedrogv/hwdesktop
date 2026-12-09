@@ -390,7 +390,6 @@ type
     cdsNFCeDFE_TRIB_IGNORAR: TSmallintField;
     cdsNFCeCRT: TStringField;
     cdsNFCeTPREGIMEIBSCBS: TSmallintField;
-    cdsNFCeREGAPIBSCBSSN: TSmallintField;
     cdsNFCeVIBSSN: TBCDField;
     cdsNFCeVCBSSN: TBCDField;
     cdsNFCeVNFTOT: TBCDField;

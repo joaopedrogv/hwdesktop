@@ -88,7 +88,6 @@ begin
     trisNaoInformado, EncodeDate(2026, 6, 1), False, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSemRtc), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS2ParaCrt1SemRegistroDepoisDoMarcoEmHomologacao;
@@ -100,7 +99,6 @@ begin
     trisNaoInformado, EncodeDate(2026, 12, 15), True, True, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
-  Assert.AreEqual(1, R.RegApIbsCbsSN.Value);
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbsEsperado));
 end;
 
@@ -113,7 +111,6 @@ begin
     trisNaoInformado, EncodeDate(2026, 12, 15), True, True, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSnSublimite), Ord(R.Situacao));
-  Assert.AreEqual(2, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS1ParaCrt1ComRegimeRegular;
@@ -125,7 +122,6 @@ begin
     trisSnRegimeRegular, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSnRegimeRegular), Ord(R.Situacao));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
   Assert.AreEqual(Ord(trisSnRegimeRegular), Ord(R.TpRegimeIbsCbsEsperado));
 end;
 
@@ -149,7 +145,6 @@ begin
     trisNaoInformado, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
-  Assert.AreEqual(1, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS3ParaCrt2ComApuracaoCbsNoDas;
@@ -161,7 +156,6 @@ begin
     trisNaoInformado, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSnSublimite), Ord(R.Situacao));
-  Assert.AreEqual(2, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS8ParaCrt4;
@@ -184,7 +178,6 @@ begin
     trisNaoInformado, EncodeDate(2026, 6, 1), False, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS4ParaCrt3PendenteCrt1;
@@ -196,7 +189,6 @@ begin
     trisPendenteCrt1, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdPendenteCrt1), Ord(R.Situacao));
-  Assert.AreEqual(1, R.RegApIbsCbsSN.Value);
   Assert.AreEqual(Ord(trisPendenteCrt1), Ord(R.TpRegimeIbsCbsEsperado));
 end;
 
@@ -209,7 +201,6 @@ begin
     trisPendenteCrt2, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdPendenteCrt2), Ord(R.Situacao));
-  Assert.AreEqual(2, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS6ParaCrt3PendenteComRegimeRegular;
@@ -221,7 +212,6 @@ begin
     trisPendenteRegimeRegular, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdPendenteRegimeRegular), Ord(R.Situacao));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS0ParaCrt1ComRegistroAntesDe2027EmProducao;
@@ -244,7 +234,6 @@ begin
     trisPendenteCrt1, EncodeDate(2026, 6, 1), False, False, True, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS0ParaCrt3AntesDe2026;
@@ -278,7 +267,6 @@ begin
     trisSnRegimeRegular, EncodeDate(2026, 6, 1), False, False, False, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarSemRtcParaCrt4QuandoRegimeNaoAplicavel;
@@ -290,7 +278,6 @@ begin
     trisNaoInformado, EncodeDate(2027, 2, 15), True, False, False, V);
   Assert.IsTrue(V.IsValid);
   Assert.AreEqual(Ord(ssdSemRtc), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS0ParaRegimeSimplesNaoAplicavelEm2025;

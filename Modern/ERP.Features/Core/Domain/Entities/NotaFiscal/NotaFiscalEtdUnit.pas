@@ -299,7 +299,6 @@ type
     FRedbenefpcCalc: IntegerNullable;
     FTpimp: IntegerNullable;
     FTpRegimeIbsCbs: IntegerNullable;
-    FRegApIbsCbsSN: IntegerNullable;
     FVIbsSN: CurrencyNullable;
     FVCbsSN: CurrencyNullable;
   public
@@ -587,7 +586,6 @@ type
       const ARedbenefpcCalc: IntegerNullable;
       const ATpimp: IntegerNullable;
       const ATpRegimeIbsCbs: IntegerNullable;
-      const ARegApIbsCbsSN: IntegerNullable;
       const AVIbsSN: CurrencyNullable;
       const AVCbsSN: CurrencyNullable
     ); overload;
@@ -876,7 +874,6 @@ type
     property RedbenefpcCalc: IntegerNullable read FRedbenefpcCalc;
     property Tpimp: IntegerNullable read FTpimp;
     property TpRegimeIbsCbs: IntegerNullable read FTpRegimeIbsCbs;
-    property RegApIbsCbsSN: IntegerNullable read FRegApIbsCbsSN;
     property VIbsSN: CurrencyNullable read FVIbsSN;
     property VCbsSN: CurrencyNullable read FVCbsSN;
   end;
@@ -1181,7 +1178,6 @@ constructor NotaFiscalEtd.Create(
       const ARedbenefpcCalc: IntegerNullable;
       const ATpimp: IntegerNullable;
       const ATpRegimeIbsCbs: IntegerNullable;
-      const ARegApIbsCbsSN: IntegerNullable;
       const AVIbsSN: CurrencyNullable;
       const AVCbsSN: CurrencyNullable
 );
@@ -1469,7 +1465,6 @@ begin
   FRedbenefpcCalc := ARedbenefpcCalc;
   FTpimp := ATpimp;
   FTpRegimeIbsCbs := ATpRegimeIbsCbs;
-  FRegApIbsCbsSN := ARegApIbsCbsSN;
   FVIbsSN := AVIbsSN;
   FVCbsSN := AVCbsSN;
 end;
@@ -1762,7 +1757,6 @@ begin
       FRedbenefpcCalc,
       FTpimp,
       FTpRegimeIbsCbs,
-      FRegApIbsCbsSN,
       FVIbsSN,
       FVCbsSN
     );

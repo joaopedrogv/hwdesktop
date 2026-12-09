@@ -35,7 +35,7 @@ object dtmNFConsumidor: TdtmNFConsumidor
         'fce.vibsmono, nfce.vcbsmono, nfce.vibsmonoreten, nfce.vcbsmonore' +
         'ten,'
       '       nfce.vibsmonoret, nfce.vcbsmonoret, nfce.vis, nfce.crt,' +
-      '       nfce.tpregimeibscbs, nfce.regapibscbssn, nfce.vibssn, nfce.vcbssn'
+      '       nfce.tpregimeibscbs, nfce.vibssn, nfce.vcbssn'
       'from nfce'
       'where nfce.cod_nfce = 0 and nfce.cod_empresa = 0')
     Left = 29
@@ -438,10 +438,6 @@ object dtmNFConsumidor: TdtmNFConsumidor
     object cdsNFCeTPREGIMEIBSCBS: TSmallintField
       DisplayLabel = 'Tipo de regime IBS/CBS'
       FieldName = 'TPREGIMEIBSCBS'
-    end
-    object cdsNFCeREGAPIBSCBSSN: TSmallintField
-      DisplayLabel = 'Regime de apuracao IBS/CBS do Simples'
-      FieldName = 'REGAPIBSCBSSN'
     end
     object cdsNFCeVIBSSN: TBCDField
       DisplayLabel = 'Valor IBS Simples Nacional'

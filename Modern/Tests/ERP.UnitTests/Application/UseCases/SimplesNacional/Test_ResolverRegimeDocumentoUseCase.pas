@@ -32,9 +32,9 @@ type
     procedure TearDown;
 
     [Test]
-    procedure DevePreencherTpNuloERegAp1ParaCrt1SemRegimeRegular;
+    procedure DevePreencherTpNuloParaCrt1SemRegimeRegular;
     [Test]
-    procedure DevePreencherTp1ERegAp3ParaCrt1ComRegimeRegular;
+    procedure DevePreencherTp1ParaCrt1ComRegimeRegular;
     [Test]
     procedure DeveValidarTpGravadoDivergenteNaConfirmacao;
     [Test]
@@ -91,7 +91,7 @@ begin
   end;
 end;
 
-procedure TTestResolverRegimeDocumentoUseCase.DevePreencherTpNuloERegAp1ParaCrt1SemRegimeRegular;
+procedure TTestResolverRegimeDocumentoUseCase.DevePreencherTpNuloParaCrt1SemRegimeRegular;
 var
   R: ResultadoRegimeDocumento;
 begin
@@ -104,10 +104,9 @@ begin
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
-  Assert.AreEqual(1, R.RegApIbsCbsSN.Value);
 end;
 
-procedure TTestResolverRegimeDocumentoUseCase.DevePreencherTp1ERegAp3ParaCrt1ComRegimeRegular;
+procedure TTestResolverRegimeDocumentoUseCase.DevePreencherTp1ParaCrt1ComRegimeRegular;
 var
   R: ResultadoRegimeDocumento;
 begin
@@ -120,7 +119,6 @@ begin
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSnRegimeRegular), Ord(R.Situacao));
   Assert.AreEqual(Ord(trisSnRegimeRegular), Ord(R.TpRegimeIbsCbs));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
 end;
 
 procedure TTestResolverRegimeDocumentoUseCase.DeveValidarTpGravadoDivergenteNaConfirmacao;
@@ -162,7 +160,6 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSemRtc), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
 end;
 
@@ -177,7 +174,6 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
-  Assert.AreEqual(3, R.RegApIbsCbsSN.Value);
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
 end;
 
@@ -194,7 +190,6 @@ begin
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestResolverRegimeDocumentoUseCase.DeveIgnorarCadastroDeRegimeQuandoRegimeNaoAplicavel;
@@ -210,7 +205,6 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestResolverRegimeDocumentoUseCase.DeveRetornarSemRtcParaCrt4QuandoRegimeNaoAplicavel;
@@ -224,7 +218,6 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSemRtc), Ord(R.Situacao));
-  Assert.IsTrue(R.RegApIbsCbsSN.IsNull);
 end;
 
 procedure TTestResolverRegimeDocumentoUseCase.DeveRetornarS0SemRegistroAntesDoMarco;
@@ -251,7 +244,6 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
-  Assert.AreEqual(1, R.RegApIbsCbsSN.Value);
 end;
 
 initialization

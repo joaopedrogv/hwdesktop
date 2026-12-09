@@ -3589,8 +3589,6 @@ type
     ed_tpregimeibscbs: TDBLookupComboBox;
     Label848: TLabel;
     ed_crt: TDBLookupComboBox;
-    ed_regapibscbs: TDBLookupComboBox;
-    Label849: TLabel;
     procedure DBGrid1EditButtonClick(Sender: TObject);
     procedure lkFormatoDANFeExit(Sender: TObject);
     procedure sp_ibscbsent_verdadosClick(Sender: TObject);
@@ -4584,7 +4582,7 @@ type
     lkConfSuframa: TDadosLookUp_OOP;
     lkRetFed: TDadosLookUp_OOP;
     lkTipoGuiaTransito: TDadosLookUp_OOP;
-    lkTpRegibeIBSCBS, lkCRT, lkRegApIbsCbs: TDadosLookUp_OOP;
+    lkTpRegibeIBSCBS, lkCRT: TDadosLookUp_OOP;
   public
     habilitaCamposCadastroNotaFiscalOnShow: Boolean;
     //Funcoes de Controle do Formulario
@@ -13565,8 +13563,6 @@ begin
     FreeAndNil(lkTpRegibeIBSCBS);
   if Assigned(lkCRT) then
     FreeAndNil(lkCRT);
-  if Assigned(lkRegApIbsCbs) then
-    FreeAndNil(lkRegApIbsCbs);
   CadNf.changesF.disableAll;
   CadNf.Free;
   CadNf := nil;
@@ -15808,15 +15804,6 @@ begin
      '3 - Normal',
      '4 - Simples Nacional - MEI'], ed_crt);
      
-  if not Assigned(lkRegApIbsCbs) then
-    lkRegApIbsCbs := TDadosLookUp_OOP.create;
-  lkRegApIbsCbs.setDadosDataSetV(ftInteger,
-  	[Null, 1, 2, 3],
-    ['',
-     '1 - IBS e CBS apurados pelo SN',
-     '2 - CBS apurada pelo SN e IBS apurado pelo regime regular',
-     '3 - IBS e CBS apurados pelo regime regular'], ed_regapibscbs);
-
   if not Assigned(FlkColCidade) then
   begin
     FlkColCidade := TDadosLookUp_OOP.create;
@@ -16500,7 +16487,6 @@ begin
     not CadNf.NotaFiscalTemXmlImportado;
   ed_crt.Enabled := PermiteEditar;
   ed_tpregimeibscbs.Enabled := PermiteEditar;
-  ed_regapibscbs.Enabled := False;
 end;
 
 procedure TfrmCadNF.nota_event_change_emissao_propria;

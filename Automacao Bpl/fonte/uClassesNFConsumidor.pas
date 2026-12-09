@@ -3272,7 +3272,7 @@ begin
     ' nfce.vbcibscbs, nfce.ibsuf_vdif, nfce.ibsuf_vdevtrib, nfce.vibsuf, nfce.ibsmun_vdif, nfce.ibsmun_vdevtrib, ' +
     ' nfce.vibsmun, nfce.vibs, nfce.cbs_vdif, nfce.cbs_vdevtrib, nfce.vcbs, nfce.vibsmono, nfce.vcbsmono, nfce.vibsmonoreten,' +
     ' nfce.vcbsmonoreten, nfce.vibsmonoret, nfce.vcbsmonoret, nfce.vis, nfce.op_interna_id, ' +
-    ' nfce.crt, nfce.tpregimeibscbs, nfce.regapibscbssn, nfce.vibssn, nfce.vcbssn ';
+    ' nfce.crt, nfce.tpregimeibscbs, nfce.vibssn, nfce.vcbssn ';
   FCodNFCeMemorizada := 0;
   FTipoEnteGovConsumidorAlterado := False;
   InicializarTipoEnteGovConsumidorAplicado;
@@ -7381,13 +7381,6 @@ begin
       (dataSet.FieldByName('TPREGIMEIBSCBS').AsInteger <>
         TipoRegimeIbsCbsSimplesCodigo(AResultado.TpRegimeIbsCbs));
 
-  if AResultado.RegApIbsCbsSN.IsNull then
-    Result := Result or not dataSet.FieldByName('REGAPIBSCBSSN').IsNull
-  else
-    Result := Result or dataSet.FieldByName('REGAPIBSCBSSN').IsNull or
-      (dataSet.FieldByName('REGAPIBSCBSSN').AsInteger <>
-        AResultado.RegApIbsCbsSN.Value);
-
   if not Result then
     Exit;
 
@@ -7401,12 +7394,6 @@ begin
   else
     dataSet.FieldByName('TPREGIMEIBSCBS').AsInteger :=
       TipoRegimeIbsCbsSimplesCodigo(AResultado.TpRegimeIbsCbs);
-
-  if AResultado.RegApIbsCbsSN.IsNull then
-    dataSet.FieldByName('REGAPIBSCBSSN').Clear
-  else
-    dataSet.FieldByName('REGAPIBSCBSSN').AsInteger :=
-      AResultado.RegApIbsCbsSN.Value;
 end;
 
 function TNFCe.CrtDocumentoNFCe: Integer;
@@ -7505,7 +7492,7 @@ function TNFCe.ValidarRegimeSimplesEmissao: Boolean;
 var
   resultado: ResultadoRegimeDocumento;
   tipoRegimeGravado: TipoRegimeIbsCbsSimples;
-  crtGravado, tpGravado, regApGravado, regApAtual: string;
+  crtGravado, tpGravado: string;
   tpGravadoCodigo: Integer;
   regimeConsistente: Boolean;
   reenvioEmLote: Boolean;
@@ -7545,29 +7532,10 @@ begin
     tpGravadoCodigo := dataSet.FieldByName('TPREGIMEIBSCBS').AsInteger;
   end;
 
-  if dataSet.FieldByName('REGAPIBSCBSSN').IsNull then
-    regApGravado := 'nulo'
-  else
-    regApGravado := Trim(dataSet.FieldByName('REGAPIBSCBSSN').AsString);
-
-  if resultado.RegApIbsCbsSN.IsNull then
-    regApAtual := 'nulo'
-  else
-    regApAtual := IntToStr(resultado.RegApIbsCbsSN.Value);
-
   regimeConsistente :=
     (not dataSet.FieldByName('CRT').IsNull) and
     (dataSet.FieldByName('CRT').AsInteger = CrtDaEmpresaNFCe) and
     (tpGravadoCodigo = TipoRegimeIbsCbsSimplesCodigo(resultado.TpRegimeIbsCbs));
-
-  if resultado.RegApIbsCbsSN.IsNull then
-    regimeConsistente := regimeConsistente and
-      dataSet.FieldByName('REGAPIBSCBSSN').IsNull
-  else
-    regimeConsistente := regimeConsistente and
-      (not dataSet.FieldByName('REGAPIBSCBSSN').IsNull) and
-      (dataSet.FieldByName('REGAPIBSCBSSN').AsInteger =
-        resultado.RegApIbsCbsSN.Value);
 
   if not regimeConsistente then
   begin
@@ -7584,8 +7552,6 @@ begin
       Format('CRT gravado: %s; CRT vigente: %d', [crtGravado, CrtDaEmpresaNFCe]) + sLineBreak +
       Format('Tipo de regime IBS/CBS gravado: %s; tipo vigente: %d',
         [tpGravado, TipoRegimeIbsCbsSimplesCodigo(resultado.TpRegimeIbsCbs)]) + sLineBreak +
-      Format('Regime de apuração gravado: %s; regime vigente: %s',
-        [regApGravado, regApAtual]) + sLineBreak +
       IfThen(reenvioEmLote,
         'Utilize o botão "Enviar NFCes" da barra de ferramentas para atualizar o regime e reenviar as notas rejeitadas em lote.',
         'Reabra a NFC-e para atualizar o regime antes de emitir.'));

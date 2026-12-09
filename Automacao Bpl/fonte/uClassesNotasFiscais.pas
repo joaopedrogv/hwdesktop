@@ -1039,7 +1039,7 @@ begin
     Exit;
   end;
 
-  // Os tres atributos sao atualizados juntos; em erro de cadastro os valores
+  // Os dois atributos sao atualizados juntos; em erro de cadastro os valores
   // anteriores ficam preservados (o retorno False impede a persistencia).
   ADataSet.FieldByName('CRT').AsString := ACrt;
 
@@ -1048,12 +1048,6 @@ begin
   else
     ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger :=
       TipoRegimeIbsCbsSimplesCodigo(resultado.TpRegimeIbsCbs);
-
-  if resultado.RegApIbsCbsSN.IsNull then
-    ADataSet.FieldByName('REGAPIBSCBSSN').Clear
-  else
-    ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger :=
-      resultado.RegApIbsCbsSN.Value;
 end;
 
 function ValidarRegimeSimplesNovaData(ADataSet: TDataSet; AEmpresaId: Integer;
@@ -1061,7 +1055,7 @@ function ValidarRegimeSimplesNovaData(ADataSet: TDataSet; AEmpresaId: Integer;
 var
   resultado: ResultadoRegimeDocumento;
   tipoRegimeGravado: TipoRegimeIbsCbsSimples;
-  tpEsperado, regApEsperado: Integer;
+  tpEsperado: Integer;
 begin
   Result := False;
   if ADataSet.FieldByName('TPREGIMEIBSCBS').IsNull then
@@ -1088,18 +1082,10 @@ begin
   else
     tpEsperado := TipoRegimeIbsCbsSimplesCodigo(resultado.TpRegimeIbsCbs);
 
-  if resultado.RegApIbsCbsSN.IsNull then
-    regApEsperado := 0
-  else
-    regApEsperado := resultado.RegApIbsCbsSN.Value;
-
   if (StrToIntDef(ACrt, 0) <> StrToIntDef(CrtDoRegimeEmpresa, 0)) or
     (ADataSet.FieldByName('TPREGIMEIBSCBS').IsNull <> (tpEsperado = 0)) or
     ((tpEsperado <> 0) and
-      (ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger <> tpEsperado)) or
-    (ADataSet.FieldByName('REGAPIBSCBSSN').IsNull <> (regApEsperado = 0)) or
-    ((regApEsperado <> 0) and
-      (ADataSet.FieldByName('REGAPIBSCBSSN').AsInteger <> regApEsperado)) then
+      (ADataSet.FieldByName('TPREGIMEIBSCBS').AsInteger <> tpEsperado)) then
   begin
     ShowAtencao('O regime IBS/CBS da nota fica inconsistente na data informada.' + sLineBreak +
       'Abra a NF-e no editor para atualizar o regime e os tributos antes de alterar a data.');

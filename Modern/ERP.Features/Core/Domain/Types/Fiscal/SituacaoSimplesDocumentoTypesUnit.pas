@@ -5,7 +5,6 @@ interface
 uses
   SysUtils,
   TipoComunsUnit,
-  IntegerNullableUnit,
   RegimeSimplesTypesUnit;
 
 type
@@ -23,11 +22,9 @@ type
   ResultadoSituacaoSimplesDocumento = record
   private
     FSituacao: SituacaoSimplesDocumento;
-    FRegApIbsCbsSN: IntegerNullable;
     FTpRegimeIbsCbsEsperado: TipoRegimeIbsCbsSimples;
   public
     class function Create(ASituacao: SituacaoSimplesDocumento;
-      const ARegApIbsCbsSN: IntegerNullable;
       ATpRegimeIbsCbsEsperado: TipoRegimeIbsCbsSimples): ResultadoSituacaoSimplesDocumento; static;
     function LevaRtc: Boolean;
     function ExigeAtividadeSimples: Boolean;
@@ -36,7 +33,6 @@ type
     function ZeraCbsRegular: Boolean;
     function InformaIbsNoGrupoSimples: Boolean;
     property Situacao: SituacaoSimplesDocumento read FSituacao;
-    property RegApIbsCbsSN: IntegerNullable read FRegApIbsCbsSN;
     property TpRegimeIbsCbsEsperado: TipoRegimeIbsCbsSimples read FTpRegimeIbsCbsEsperado;
   end;
 
@@ -83,11 +79,9 @@ end;
 
 class function ResultadoSituacaoSimplesDocumento.Create(
   ASituacao: SituacaoSimplesDocumento;
-  const ARegApIbsCbsSN: IntegerNullable;
   ATpRegimeIbsCbsEsperado: TipoRegimeIbsCbsSimples): ResultadoSituacaoSimplesDocumento;
 begin
   Result.FSituacao := ASituacao;
-  Result.FRegApIbsCbsSN := ARegApIbsCbsSN;
   Result.FTpRegimeIbsCbsEsperado := ATpRegimeIbsCbsEsperado;
 end;
 

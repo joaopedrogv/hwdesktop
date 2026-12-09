@@ -302,7 +302,6 @@ begin
   Result.RegisterField('RedbenefpcCalc'          , 'REDBENEFPC_CALC'          , 'Cálculo Redução Benefício PC');
   Result.RegisterField('Tpimp'                   , 'TPIMP'                    , 'Tipo de Impressão');
   Result.RegisterField('TpRegimeIbsCbs'           , 'TPREGIMEIBSCBS'           , 'Tipo de regime do IBS/CBS');
-  Result.RegisterField('RegApIbsCbsSN'            , 'REGAPIBSCBSSN'            , 'Regime de apuração do IBS/CBS do Simples Nacional');
   Result.RegisterField('VIbsSN'                   , 'VIBSSN'                   , 'Valor do IBS do Simples Nacional');
   Result.RegisterField('VCbsSN'                   , 'VCBSSN'                   , 'Valor da CBS do Simples Nacional');
 end;
