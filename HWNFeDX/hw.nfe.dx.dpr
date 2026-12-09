@@ -201,6 +201,7 @@ uses
   ContainerDFeUnit in '..\Modern\Core\Infrastructure\DI\ContainerDFeUnit.pas',
   ErpFeaturesFactoryDFeUnit in '..\Modern\ERP.Features\Infrastructure\ErpFeaturesFactoryDFeUnit.pas',
   TributosDFeFactoryUnit in 'Modern\Services\TributosDFeFactoryUnit.pas',
+  PresencaGruposXmlNFeServiceUnit in '..\Modern\ERP.Features\Core\Domain\Services\TributosDFe\PresencaGruposXmlNFeServiceUnit.pas',
   SalvarTributoDFeUseCaseUnit in '..\Modern\ERP.Features\Core\Application\UseCases\TributosDFe\SalvarTributoDFeUseCaseUnit.pas',
   CreateEntityUseCaseOutputUnit in '..\Modern\ERP.Features\Core\Application\OutputPorts\CreateEntityUseCaseOutputUnit.pas',
   TributosDFePersistentHandler in '..\Ativos\fonte\Fiscal\TributosDFe\TributosDFePersistentHandler.pas',

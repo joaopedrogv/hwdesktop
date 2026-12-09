@@ -1015,7 +1015,8 @@ uses
   {$ENDIF}
   HelperDFe,
   ACBrNFe.RetEnvEvento, ACBrNFe.Conversao, StringNullableUnit, TributosDFePersistentHandler, ContainerDFeUnit, TributoDFeContextEtdUnit,
-  TributosDFeFactoryUnit, TributoDFeOrigemEnumUnit, SetupDFeUnit;
+  TributosDFeFactoryUnit, TributoDFeOrigemEnumUnit, SetupDFeUnit,
+  PresencaGruposXmlNFeServiceUnit;
 
 const
   TipoManifestacaoStr: array[TipoManifestacao] of string = (
@@ -4673,6 +4674,8 @@ var
   cnpjsNF, cnpjsCadProd: TStrings;
   tributoHandler: ITributosPersistentHandler;
   tribDFe: TributoDFeContextEtd;
+  presencaConclusiva: Boolean;
+  presencas: PresencaGruposDetArray;
 begin
   AList := TStringList.Create;
   AList.Delimiter := ',';
@@ -4740,6 +4743,9 @@ begin
       //ANFe.NotasFiscais.LoadFromFile(AFileName);
       if ANFe.NotasFiscais.Count = 0 then
         Exit('Erro|Não existem notas fiscais no arquivo XML informado: ' + AFileName);
+
+      presencaConclusiva := PresencaGruposXmlNFeService.PresencaPorDet(AxmlNfe,
+        ANFe.NotasFiscais.Items[0].NFe.Det.Count, presencas);
 
       with ANFe.NotasFiscais.Items[0].NFe do
       begin
@@ -5514,6 +5520,9 @@ begin
               if (tribDFe.IbsCbs <> nil) and (Prod.cAtivSN <> caNenhum) then
                 tribDFe.IbsCbs.CAtivSN := StringNullable.Create(cAtivSNToStr(Prod.cAtivSN));
 
+              if presencaConclusiva then
+                PresencaGruposXmlNFeService.AplicarPresenca(tribDFe.IbsCbs, presencas[I]);
+
               AExecSql.ParamByName('dfe_trib_id').AsString := tribDFe.Id;
 
               tributoHandler.SetItem( tribDFe, tdfoNotaFiscal );
@@ -5667,6 +5676,7 @@ var
   iCondPag: Integer;
   tributoHandler: ITributosPersistentHandler;
   tribDFe: TributoDFeContextEtd;
+  temGIbsCbs: Boolean;
 begin
   AList := TStringList.Create;
   AList.Delimiter := ',';
@@ -5730,6 +5740,8 @@ begin
       //ANFe.NotasFiscais.LoadFromFile(AFileName);
       if ANFe.NotasFiscais.Count = 0 then
         Exit('Erro|Não existem notas fiscais no arquivo XML informado: ' + AFileName);
+
+      temGIbsCbs := PresencaGruposXmlNFeService.TemTagExata(AxmlNfe, '<gIBSCBS>');
 
       with ANFe.NotasFiscais.Items[0].NFe do
       begin
@@ -6525,6 +6537,12 @@ begin
             begin
               if (tribDFe.IbsCbs <> nil) and (Prod.cAtivSN <> caNenhum) then
                 tribDFe.IbsCbs.CAtivSN := StringNullable.Create(cAtivSNToStr(Prod.cAtivSN));
+
+              if (not temGIbsCbs) and (tribDFe.IbsCbs <> nil) then
+              begin
+                tribDFe.IbsCbs.GIbsCbs.Free();
+                tribDFe.IbsCbs.GIbsCbs := nil;
+              end;
 
               AExecSql.ParamByName('dfe_trib_id').AsString := tribDFe.Id;
 

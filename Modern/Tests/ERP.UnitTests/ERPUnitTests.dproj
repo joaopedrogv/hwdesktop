@@ -228,6 +228,10 @@
         <DCCReference Include="Domain\Services\TributosDFe\Test_TipoRegraInclusaoService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_TributacaoSimplesMapper.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarTotaisTributacaoSimplesService.pas"/>
+        <DCCReference Include="..\..\ERP.Features\Core\Domain\Services\TributosDFe\PresencaGruposXmlNFeServiceUnit.pas"/>
+        <DCCReference Include="..\..\..\HWNFeDX\Modern\Services\TributosDFeFactoryUnit.pas"/>
+        <DCCReference Include="Domain\Services\TributosDFe\Test_PresencaGruposXmlNFeService.pas"/>
+        <DCCReference Include="Domain\Services\TributosDFe\Test_ConversaoXmlNFeComPresenca.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarIbsSimplesRegimeEmissaoService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarIcmsItensEmissaoNFCeService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ExcecaoHomologacaoSimples.pas"/>
