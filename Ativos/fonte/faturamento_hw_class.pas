@@ -6595,7 +6595,8 @@ begin
       StrToIntDef(FOwnerNF.tipo_emissao, 1) = 4,
       EmInclusao,
       Trim(StrDefault(op_interna_id, FOwnerNF.op_interna_id)) <> '',
-      tipo_item = 'V');
+      tipo_item = 'V',
+      tipo_item = 'D');
     regraFiscalId := '';
     cAtivSN := StringNullable.NullInstance;
   end;

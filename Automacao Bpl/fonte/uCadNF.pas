@@ -4572,6 +4572,7 @@ type
     procedure VisualConfigurarOperacaoInterna(SetVisivel: Boolean);
 
     function ValidarSetarIbsCbsCalculoItemDtSetCallBack(Sender: TObject): Boolean;
+    procedure SetupDocumentoFrameIbsCbs(AFrame: TFrameIbsCbs; AEmInclusao: Boolean);
   protected
     FlkformaEmiss: TDadosLookUp_OOP;
     Flkambiente  : TDadosLookUp_OOP;
@@ -5986,6 +5987,8 @@ begin
 
     tributosRTC := CadNf.vItem.GetStateTributoRTC();
     try
+      SetupDocumentoFrameIbsCbs(FrameIbsCbsDesp1, CadNf.vItem.dataSet.State = dsInsert);
+
       if (tributosRTC = nil)
         or ( (tributosRTC.IbsCbs = nil) and (tributosRTC.ImpostoSeletivo = nil) )
       then
@@ -14206,6 +14209,8 @@ begin
   try
     Result := CadNf.calc_fat.calculo_faturamento_individual_executar(False, True);
 
+    SetupDocumentoFrameIbsCbs(frameIbsCbsDtSet, emInclusao);
+
     if (CadNf.vItem.vrDadosItem.tributosRTC = nil)
       or ( (CadNf.vItem.vrDadosItem.tributosRTC.IbsCbs = nil) and (CadNf.vItem.vrDadosItem.tributosRTC.ImpostoSeletivo = nil) )
     then
@@ -14217,6 +14222,43 @@ begin
   finally
     CadNf.vItem.cancelar;
   end;
+end;
+
+procedure TfrmCadNF.SetupDocumentoFrameIbsCbs(AFrame: TFrameIbsCbs; AEmInclusao: Boolean);
+var
+  campoOperacao: TField;
+  operacaoItem: string;
+  veiculo: Boolean;
+  despesa: Boolean;
+begin
+  // No editor de produto o calculo le o vrDadosItem; nos de veiculo e despesa ele so e carregado do dataset depois.
+  if AFrame = FrameIbsCbs1 then
+  begin
+    operacaoItem := CadNf.vItem.vrDadosItem.op_interna_id;
+    veiculo := CadNf.vItem.vrDadosItem.tipo_item = 'V';
+    despesa := CadNf.vItem.vrDadosItem.tipo_item = 'D';
+  end
+  else
+  begin
+    campoOperacao := CadNf.vItem.dataSet.FindField('op_interna_id');
+    if campoOperacao = nil then
+      operacaoItem := ''
+    else
+      operacaoItem := campoOperacao.AsString;
+    veiculo := AFrame = FrameIbsCbsVeic1;
+    despesa := AFrame = FrameIbsCbsDesp1;
+  end;
+
+  AFrame.SetupDocumento(
+    CadNf.fequals('emissao_propria', 'S'),
+    CadNf.fequals('tipo_emissao', '4'),
+    AEmInclusao,
+    (Trim(operacaoItem) <> '') or (Trim(CadNf.fstr('op_interna_id')) <> ''),
+    veiculo,
+    despesa,
+    // Na entrada o salvar de veiculo e despesa descarta o gTribSN e o cAtivSN digitados.
+    (AFrame <> FrameIbsCbs1) and CadNf.fequals('natureza_nf', 'E')
+  );
 end;
 
 procedure TfrmCadNF.getCalculoImposto ;
@@ -14515,6 +14557,8 @@ begin
     else
       lb_vicmsmono_un.Caption := '';
     {$ENDREGION}
+
+    SetupDocumentoFrameIbsCbs(FrameIbsCbs1, CadNf.vItem.vrDadosItem.stado = dsInsert);
 
     if (tributosRTC = nil) or ( (tributosRTC.IbsCbs = nil) and (tributosRTC.ImpostoSeletivo = nil) ) then
       FrameIbsCbs1.Setup( nil )
@@ -15442,6 +15486,8 @@ begin
       //Como a nota de saida de veiculo fica sempre ativa entao precisa disso para deixar disponivel a aba
       tributosRTC := CadNf.vItem.GetStateTributoRTC();
       try
+        SetupDocumentoFrameIbsCbs(FrameIbsCbsVeic1, CadNf.vItem.dataSet.State = dsInsert);
+
         if (tributosRTC = nil)
           or ( (tributosRTC.IbsCbs = nil) and (tributosRTC.ImpostoSeletivo = nil) )
         then
@@ -18955,7 +19001,6 @@ begin
   ibsCbsEntrada := CadNf.vItem.GetTributoIbsCbsEntrada();
   try
     FrameIbsCbsEntrada1.Setup( ibsCbsEntrada );
-    FrameIbsCbsEntrada1.Enabled := False;
   finally
     ibsCbsEntrada.Free();
   end;
@@ -20820,6 +20865,8 @@ begin
 
   tributosRTC := CadNf.vItem.GetStateTributoRTC();
   try
+    SetupDocumentoFrameIbsCbs(FrameIbsCbsVeic1, CadNf.vItem.dataSet.State = dsInsert);
+
     if (tributosRTC = nil)
       or ( (tributosRTC.IbsCbs = nil) and (tributosRTC.ImpostoSeletivo = nil) )
     then

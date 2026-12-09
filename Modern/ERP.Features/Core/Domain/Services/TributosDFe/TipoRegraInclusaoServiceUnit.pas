@@ -10,7 +10,7 @@ type
   public
     // Tipo de calculo do item que ainda nao tem registro de IBS/CBS.
     class function Padrao(AEmissaoPropria, ADevolucao, AEmInclusao,
-      ATemOperacaoInterna, AVeiculo: Boolean): TipoRegraTributoDFeEnum; static;
+      ATemOperacaoInterna, AVeiculo, ADespesa: Boolean): TipoRegraTributoDFeEnum; static;
   end;
 
 implementation
@@ -18,15 +18,15 @@ implementation
 { TipoRegraInclusaoService }
 
 class function TipoRegraInclusaoService.Padrao(AEmissaoPropria, ADevolucao,
-  AEmInclusao, ATemOperacaoInterna, AVeiculo: Boolean): TipoRegraTributoDFeEnum;
+  AEmInclusao, ATemOperacaoInterna, AVeiculo, ADespesa: Boolean): TipoRegraTributoDFeEnum;
 var
   Automatica: Boolean;
 begin
   if AEmissaoPropria then
     Automatica := (not ADevolucao) or AEmInclusao
   else
-    // O veiculo de terceiro depende do recalculo em Automatica para gravar o IBS/CBS.
-    Automatica := AVeiculo or (AEmInclusao and ATemOperacaoInterna);
+    // Veiculo e despesa de terceiro dependem do recalculo em Automatica para gravar o IBS/CBS.
+    Automatica := AVeiculo or ADespesa or (AEmInclusao and ATemOperacaoInterna);
 
   if Automatica then
     Result := tctAutomatica

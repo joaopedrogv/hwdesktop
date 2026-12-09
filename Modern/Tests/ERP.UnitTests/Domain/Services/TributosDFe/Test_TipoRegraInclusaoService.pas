@@ -27,16 +27,21 @@ type
     procedure DeveSerAutomaticaNoVeiculoDeTerceiro;
     [Test]
     procedure NaoDeveMudarVeiculoDeEmissaoPropria;
+    [Test]
+    procedure DeveSerAutomaticaNaDespesaDeTerceiro;
+    [Test]
+    procedure NaoDeveMudarDespesaDeEmissaoPropria;
   end;
 
 implementation
 
 procedure Conferir(AEmissaoPropria, ADevolucao, AEmInclusao,
   ATemOperacaoInterna: Boolean; AEsperado: TipoRegraTributoDFeEnum;
-  AVeiculo: Boolean = False);
+  AVeiculo: Boolean = False; ADespesa: Boolean = False);
 begin
   Assert.AreEqual(Ord(AEsperado), Ord(TipoRegraInclusaoService.Padrao(
-    AEmissaoPropria, ADevolucao, AEmInclusao, ATemOperacaoInterna, AVeiculo)));
+    AEmissaoPropria, ADevolucao, AEmInclusao, ATemOperacaoInterna, AVeiculo,
+    ADespesa)));
 end;
 
 procedure TTestTipoRegraInclusaoService.DeveSerAutomaticaNaEmissaoPropria;
@@ -85,6 +90,20 @@ procedure TTestTipoRegraInclusaoService.NaoDeveMudarVeiculoDeEmissaoPropria;
 begin
   Conferir(True, False, False, True, tctAutomatica, True);
   Conferir(True, True, False, True, tctNenhuma, True);
+end;
+
+procedure TTestTipoRegraInclusaoService.DeveSerAutomaticaNaDespesaDeTerceiro;
+begin
+  Conferir(False, False, False, True, tctAutomatica, False, True);
+  Conferir(False, False, False, False, tctAutomatica, False, True);
+  Conferir(False, False, True, False, tctAutomatica, False, True);
+  Conferir(False, True, False, True, tctAutomatica, False, True);
+end;
+
+procedure TTestTipoRegraInclusaoService.NaoDeveMudarDespesaDeEmissaoPropria;
+begin
+  Conferir(True, False, False, True, tctAutomatica, False, True);
+  Conferir(True, True, False, True, tctNenhuma, False, True);
 end;
 
 initialization
