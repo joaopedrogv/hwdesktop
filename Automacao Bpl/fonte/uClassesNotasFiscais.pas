@@ -38430,6 +38430,10 @@ begin
 
   Fnf.valor_prod := Fnf.valor_prod + FOwner.vItem.vrDadosItem.valor_total - IfThen(FOwner.vItem.vrDadosItem.stado = dsEdit, FOwner.vItem.ffloat('valor_total'));
 
+  // So liga: o editor de veiculo e despesa informa a inclusao antes de chamar o calculo.
+  if FOwner.vItem.vrDadosItem.stado = dsInsert then
+    FOwner.vItem.vrDadosItem.EmInclusao := True;
+
   Result := Fnf.notafiscal_calcular_item_individual(THw_notafiscal_item_class(FOwner.vItem.vrDadosItem), pularRtc).erros.Count = 0;
 
   if (not Result) then

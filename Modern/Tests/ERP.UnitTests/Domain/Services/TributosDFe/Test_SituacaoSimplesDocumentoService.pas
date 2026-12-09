@@ -47,7 +47,7 @@ type
     [Test]
     procedure DeveRetornarS0ParaCrt1Em2025ComRegistro;
     [Test]
-    procedure DeveRetornarS7ParaRegimeSimplesNaoAplicavelEm2026;
+    procedure DeveRetornarS1ParaTerceiroComRegimeRegularEm2026;
     [Test]
     procedure DeveRetornarS0ParaRegimeSimplesNaoAplicavelEm2025;
     [Test]
@@ -70,9 +70,30 @@ type
     procedure DeveValidarTipo2ComApuracao2;
     [Test]
     procedure DeveValidarCrtInvalido;
+    [Test]
+    procedure DeveFormatarTerceiroDoSimplesPeloCabecalho;
+    [Test]
+    procedure DeveFormatarTerceiroDoRegimeNormalPeloCabecalho;
+    [Test]
+    procedure DeveFormatarTerceiroComCrtForaDaTabelaSemValidar;
   end;
 
 implementation
+
+// Linha de terceiro (regime Simples nao aplicavel): nunca bloqueia.
+procedure ConferirTerceiro(ACrt: Integer; ATp: TipoRegimeIbsCbsSimples;
+  AData: TDate; AEsperada: SituacaoSimplesDocumento);
+var
+  R: ResultadoSituacaoSimplesDocumento;
+  V: ValidacaoOutput;
+  Caso: string;
+begin
+  Caso := Format('CRT %d, tp %d, %s', [ACrt, Ord(ATp), DateToStr(AData)]);
+  R := SituacaoSimplesDocumentoService.Determinar(ACrt, False, rasNaoDefinido,
+    ATp, AData, False, False, False, V);
+  Assert.IsTrue(V.IsValid, Caso);
+  Assert.AreEqual(Ord(AEsperada), Ord(R.Situacao), Caso);
+end;
 
 const
   DATA_2026 = 46023; // 2026-01-15
@@ -258,7 +279,7 @@ begin
   Assert.AreEqual(Ord(ssdSemRtc), Ord(R.Situacao));
 end;
 
-procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS7ParaRegimeSimplesNaoAplicavelEm2026;
+procedure TTestSituacaoSimplesDocumentoService.DeveRetornarS1ParaTerceiroComRegimeRegularEm2026;
 var
   R: ResultadoSituacaoSimplesDocumento;
   V: ValidacaoOutput;
@@ -266,7 +287,7 @@ begin
   R := SituacaoSimplesDocumentoService.Determinar(1, True, rasAmbosRegulares,
     trisSnRegimeRegular, EncodeDate(2026, 6, 1), False, False, False, V);
   Assert.IsTrue(V.IsValid);
-  Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
+  Assert.AreEqual(Ord(ssdSnRegimeRegular), Ord(R.Situacao));
 end;
 
 procedure TTestSituacaoSimplesDocumentoService.DeveRetornarSemRtcParaCrt4QuandoRegimeNaoAplicavel;
@@ -389,6 +410,47 @@ begin
     trisNaoInformado, EncodeDate(2027, 2, 15), True, False, True, V);
   Assert.IsFalse(V.IsValid);
   Assert.IsTrue(Pos('CRT', V.Validacoes[0].Detalhe) > 0);
+end;
+
+procedure TTestSituacaoSimplesDocumentoService.DeveFormatarTerceiroDoSimplesPeloCabecalho;
+var
+  Ano: Integer;
+  Data: TDate;
+begin
+  for Ano := 2026 to 2027 do
+  begin
+    Data := EncodeDate(Ano, 6, 1);
+    ConferirTerceiro(1, trisNaoInformado, Data, ssdSnPleno);
+    ConferirTerceiro(1, trisSnRegimeRegular, Data, ssdSnRegimeRegular);
+    ConferirTerceiro(1, trisPendenteCrt1, Data, ssdSnPleno);
+    ConferirTerceiro(2, trisNaoInformado, Data, ssdSnSublimite);
+    ConferirTerceiro(2, trisSnRegimeRegular, Data, ssdSnRegimeRegular);
+    ConferirTerceiro(2, trisPendenteCrt1, Data, ssdSnSublimite);
+  end;
+end;
+
+procedure TTestSituacaoSimplesDocumentoService.DeveFormatarTerceiroDoRegimeNormalPeloCabecalho;
+var
+  Tp: TipoRegimeIbsCbsSimples;
+  Antes, Depois: TDate;
+begin
+  Antes := EncodeDate(2025, 12, 31);
+  Depois := EncodeDate(2027, 6, 1);
+  for Tp := Low(TipoRegimeIbsCbsSimples) to High(TipoRegimeIbsCbsSimples) do
+    ConferirTerceiro(3, Tp, Antes, ssdSemRtc);
+
+  ConferirTerceiro(3, trisNaoInformado, Depois, ssdRegimeNormal);
+  ConferirTerceiro(3, trisSnRegimeRegular, Depois, ssdRegimeNormal);
+  ConferirTerceiro(3, trisPendenteCrt1, Depois, ssdPendenteCrt1);
+  ConferirTerceiro(3, trisPendenteCrt2, Depois, ssdPendenteCrt2);
+  ConferirTerceiro(3, trisPendenteRegimeRegular, Depois,
+    ssdPendenteRegimeRegular);
+end;
+
+procedure TTestSituacaoSimplesDocumentoService.DeveFormatarTerceiroComCrtForaDaTabelaSemValidar;
+begin
+  ConferirTerceiro(4, trisNaoInformado, EncodeDate(2027, 6, 1), ssdSemRtc);
+  ConferirTerceiro(0, trisNaoInformado, EncodeDate(2027, 6, 1), ssdRegimeNormal);
 end;
 
 initialization

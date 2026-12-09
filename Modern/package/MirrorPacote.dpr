@@ -471,6 +471,8 @@ uses
   TributosDFeSerivceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeSerivceUnit.pas',
   SituacaoSimplesDocumentoTypesUnit in '..\ERP.Features\Core\Domain\Types\Fiscal\SituacaoSimplesDocumentoTypesUnit.pas',
   SituacaoSimplesDocumentoServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\SituacaoSimplesDocumentoServiceUnit.pas',
+  ExigenciaGruposRtcServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\ExigenciaGruposRtcServiceUnit.pas',
+  TipoRegraInclusaoServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\TipoRegraInclusaoServiceUnit.pas',
   ExcecaoHomologacaoSimplesUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\ExcecaoHomologacaoSimplesUnit.pas',
   TributacaoSimplesMapperUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\TributacaoSimplesMapperUnit.pas',
   ValidarTotaisTributacaoSimplesServiceUnit in '..\ERP.Features\Core\Domain\Services\TributosDFe\ValidarTotaisTributacaoSimplesServiceUnit.pas',

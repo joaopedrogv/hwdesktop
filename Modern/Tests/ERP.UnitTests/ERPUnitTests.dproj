@@ -224,6 +224,8 @@
         <DCCReference Include="Application\UseCases\SimplesNacional\Test_ResolverRegimeDocumentoUseCase.pas"/>
         <DCCReference Include="Application\UseCases\TributosDFe\Test_ResolverTributosRtcItemUseCase.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_SituacaoSimplesDocumentoService.pas"/>
+        <DCCReference Include="Domain\Services\TributosDFe\Test_ExigenciaGruposRtcService.pas"/>
+        <DCCReference Include="Domain\Services\TributosDFe\Test_TipoRegraInclusaoService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_TributacaoSimplesMapper.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarTotaisTributacaoSimplesService.pas"/>
         <DCCReference Include="Domain\Services\TributosDFe\Test_ValidarIbsSimplesRegimeEmissaoService.pas"/>

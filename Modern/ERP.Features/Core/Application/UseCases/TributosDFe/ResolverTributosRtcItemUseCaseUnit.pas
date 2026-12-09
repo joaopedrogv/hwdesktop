@@ -11,8 +11,12 @@ uses
   CalcularBCIbsCbsUseCaseUnit,
   CalculaTributoUseCaseUnit,
   ObterLinhaAliquotasSimplesUseCaseUnit,
+  ValidacaoOutputUnit,
+  TributoDFeIbsCbsEtdUnit,
+  SituacaoSimplesDocumentoTypesUnit,
   SimplesNacionalNaoAssistidoServiceUnit,
-  AtividadeSimplesServiceUnit;
+  AtividadeSimplesServiceUnit,
+  ISituacaoTributariaRepositoryUnit;
 
 type
   IResolverTributosRtcItemUseCase = interface
@@ -32,6 +36,10 @@ type
     FObterLinhaAliquotas: IObterLinhaAliquotasSimplesUseCase;
     FSimplesNacional: ISimplesNacionalNaoAssistidoService;
     FAtividadeSimples: IAtividadeSimplesService;
+    FSituacaoTributariaRepo: ISituacaoTributariaRepository;
+    procedure ValidarGruposExigidos(const AInput: ResolverTributosRtcItemInput;
+      ASituacao: SituacaoSimplesDocumento; AIbsCbs: TributoDFeIbsCbsEtd;
+      var AValidacoes: ValidacaoOutput);
   public
     constructor Create(
       AResolverRegimeDocumento: IResolverRegimeDocumentoUseCase;
@@ -41,7 +49,8 @@ type
       ACalculaTributo: ICalculaTributoUseCase;
       AObterLinhaAliquotas: IObterLinhaAliquotasSimplesUseCase;
       ASimplesNacional: ISimplesNacionalNaoAssistidoService;
-      AAtividadeSimples: IAtividadeSimplesService);
+      AAtividadeSimples: IAtividadeSimplesService;
+      ASituacaoTributariaRepo: ISituacaoTributariaRepository);
     destructor Destroy; override;
     function Executar(
       const AInput: ResolverTributosRtcItemInput): ResolverTributosRtcItemResult;
@@ -57,7 +66,6 @@ uses
   CurrencyNullableUnit,
   BooleanNullableUnit,
   DateAndTimeNullableUnit,
-  ValidacaoOutputUnit,
   ValidacaoItemOutputUnit,
   CalcularBaseCalculoModelUnit,
   CompraGovernamentalInputUnit,
@@ -69,13 +77,11 @@ uses
   TributosDFeSerivceUnit,
   TributosDFeServiceTypes,
   TributoDFeContextEtdUnit,
-  TributoDFeIbsCbsEtdUnit,
   TributoDFeGrupoIbsCbsEtdUnit,
   TributoDFeOrigemEnumUnit,
   TipoRegraTributoDFeEnumUnit,
   RegraFiscalIbsCbsEtdUnit,
   ResolverRegraFiscalIbsCbsTypesUnit,
-  SituacaoSimplesDocumentoTypesUnit,
   LinhaAliquotasSimplesModelUnit,
   TributacaoSimplesMapperUnit,
   ExcecaoHomologacaoSimplesUnit,
@@ -94,7 +100,10 @@ uses
   DFeTypesUnit,
   RegimeSimplesTypesUnit,
   TipoEnteGovernamentalEnumUnit,
-  AliquotasSimplesTypesUnit;
+  AliquotasSimplesTypesUnit,
+  SituacaoTributariaEtdUnit,
+  TipoTributoEnumUnit,
+  ExigenciaGruposRtcServiceUnit;
 
 function DescricaoErroMotor(const AErro: ErroDetalhe): string;
 begin
@@ -202,6 +211,48 @@ begin
   end;
 end;
 
+function TemRegistroPreservado(ATributo: TributoDFeContextEtd): Boolean;
+begin
+  Result := (ATributo <> nil) and
+    ((ATributo.IbsCbs <> nil) or (ATributo.ImpostoSeletivo <> nil));
+end;
+
+procedure DescartarGrupoRegular(AIbsCbs: TributoDFeIbsCbsEtd);
+var
+  Grupo: TributoDFeGrupoIbsCbsEtd;
+begin
+  Grupo := AIbsCbs.GIbsCbs;
+  AIbsCbs.GIbsCbs := nil;
+  Grupo.Free;
+end;
+
+// No item de terceiro a linha do cabecalho so define o formato; gTribSN e cAtivSN sao os informados.
+procedure AplicarFormatoTerceiro(AIbsCbs: TributoDFeIbsCbsEtd;
+  ASituacao: SituacaoSimplesDocumento;
+  const AItem: ResolverTributosRtcItemDadosInput);
+var
+  Preservado: TributoDFeIbsCbsEtd;
+  CAtivSN: StringNullable;
+begin
+  if ASituacao = ssdSnPleno then
+    DescartarGrupoRegular(AIbsCbs)
+  else if ASituacao = ssdSnSublimite then
+    TributacaoSimplesMapper.ZerarCbsRegular(AIbsCbs.GIbsCbs);
+
+  Preservado := nil;
+  if AItem.TributoPreservado <> nil then
+    Preservado := AItem.TributoPreservado.IbsCbs;
+
+  CAtivSN := AItem.CAtivSN;
+  if Preservado <> nil then
+  begin
+    AIbsCbs.TribSN := Preservado.TribSN.Clone;
+    if not Preservado.CAtivSN.IsNullOrWhiteSpace then
+      CAtivSN := Preservado.CAtivSN;
+  end;
+  AIbsCbs.CAtivSN := CAtivSN;
+end;
+
 { ResolverTributosRtcItemUseCase }
 
 constructor ResolverTributosRtcItemUseCase.Create(
@@ -212,7 +263,8 @@ constructor ResolverTributosRtcItemUseCase.Create(
   ACalculaTributo: ICalculaTributoUseCase;
   AObterLinhaAliquotas: IObterLinhaAliquotasSimplesUseCase;
   ASimplesNacional: ISimplesNacionalNaoAssistidoService;
-  AAtividadeSimples: IAtividadeSimplesService);
+  AAtividadeSimples: IAtividadeSimplesService;
+  ASituacaoTributariaRepo: ISituacaoTributariaRepository);
 begin
   FResolverRegimeDocumento := AResolverRegimeDocumento;
   FResolverRegraFiscal := AResolverRegraFiscal;
@@ -222,6 +274,7 @@ begin
   FObterLinhaAliquotas := AObterLinhaAliquotas;
   FSimplesNacional := ASimplesNacional;
   FAtividadeSimples := AAtividadeSimples;
+  FSituacaoTributariaRepo := ASituacaoTributariaRepo;
 end;
 
 destructor ResolverTributosRtcItemUseCase.Destroy;
@@ -236,7 +289,33 @@ begin
   FObterLinhaAliquotas := nil;
   FSimplesNacional := nil;
   FAtividadeSimples := nil;
+  FSituacaoTributariaRepo := nil;
   inherited;
+end;
+
+procedure ResolverTributosRtcItemUseCase.ValidarGruposExigidos(
+  const AInput: ResolverTributosRtcItemInput;
+  ASituacao: SituacaoSimplesDocumento; AIbsCbs: TributoDFeIbsCbsEtd;
+  var AValidacoes: ValidacaoOutput);
+var
+  Cst: SituacaoTributariaEtd;
+begin
+  Cst := FSituacaoTributariaRepo.ConsultarSituacaoTributariaPorCodigo(
+    AIbsCbs.Cst, tbtCBS, AInput.Documento.DataDocumento);
+  if Cst.IsNull then
+  begin
+    AValidacoes.Add(Format(
+      'Item %d: CST %s do IBS/CBS não encontrado na tabela vigente em %s.',
+      [AInput.Item.Numero, AIbsCbs.Cst,
+      DateService.ParseLocal(AInput.Documento.DataDocumento)]));
+    Exit;
+  end;
+
+  // A entrada do calculo nao traz a descricao do item; a mensagem usa o numero.
+  AValidacoes.Add(ExigenciaGruposRtcService.Validar(ASituacao,
+    ExigenciaGruposRtcService.ItemDoContexto(AIbsCbs, True, Cst.InGrupoIbsCbs,
+      Cst.InGrupoIbsCbsMono),
+    AInput.Item.Numero, ''));
 end;
 
 function ResolverTributosRtcItemUseCase.Executar(
@@ -256,7 +335,7 @@ var
   TribRegInput: TributacaoRegularInput;
   BaseCalculo: Currency;
   DataReferenciaSN: TDate;
-  RegimeSimplesAplicavel, EmissaoPropria: Boolean;
+  RegimeSimplesAplicavel, EmissaoPropria, NFe, TemRegistro: Boolean;
   Linha: LinhaAliquotasSimplesModel;
   Operacao: OperacaoSimplesNaoAssistidaInput;
   ItensSimples: ItemSimplesUnificadoInputArray;
@@ -265,7 +344,6 @@ var
   Atividade: AtividadeSimplesDomain;
   EncontrouAtividade: Boolean;
   Validacoes: ValidacaoOutput;
-  GrupoIbsCbs: TributoDFeGrupoIbsCbsEtd;
   ExecutaMotorSimples: Boolean;
   OperacaoDescricao: string;
   OperacaoInicioVigencia: TDate;
@@ -273,12 +351,31 @@ begin
   Result := ResolverTributosRtcItemResult.Create(rtrSemRtc,
     ValidacaoOutput.Create, nil, ssdSemRtc);
 
+  EmissaoPropria := AInput.Documento.TipoEmissaoOcorrencia.IsConhecido and
+    (AInput.Documento.TipoEmissaoOcorrencia.Valor = tecPropria);
+  NFe := AInput.Documento.Modelo = 55;
+  TemRegistro := TemRegistroPreservado(AInput.Item.TributoPreservado);
+
+  // O registro em Nenhuma de terceiro e o copiado na devolucao propria valem em
+  // qualquer finalidade, CRT e data. Na NF-e e no terceiro, Nenhuma sem registro nao leva RTC.
+  if AInput.Item.TipoRegra = tctNenhuma then
+  begin
+    if TemRegistro and ((not EmissaoPropria) or (NFe and
+      (AInput.Documento.TipoEmissaoDocumento = terDevolucao))) then
+    begin
+      Result := ResolverTributosRtcItemResult.Create(rtrTributos,
+        ValidacaoOutput.Create, AInput.Item.TributoPreservado.Clone, ssdSemRtc);
+      Exit;
+    end;
+
+    if (NFe or (not EmissaoPropria)) and (not TemRegistro) then
+      Exit;
+  end;
+
   if AInput.Documento.TipoEmissaoDocumento in [terComplemento, terAjuste,
     terNfceComplementar] then
     Exit;
 
-  EmissaoPropria := AInput.Documento.TipoEmissaoOcorrencia.IsConhecido and
-    (AInput.Documento.TipoEmissaoOcorrencia.Valor = tecPropria);
   // Emissao propria segue o fluxo normal dos motores tambem na entrada; o
   // tipo de regra fiscal do item (DFE_TRIB_IBSCBS.TIPO_REGRA_FISCAL) e que
   // determina se o calculo executa.
@@ -303,14 +400,6 @@ begin
     Exit;
   end;
 
-  if (not RegimeSimplesAplicavel) and
-    (Trim(AInput.OperacaoInternaId) = '') then
-  begin
-    Result := ResolverTributosRtcItemResult.Create(rtrSemRtc,
-      ValidacaoOutput.Create, nil, RegimeDoc.Situacao);
-    Exit;
-  end;
-
   if AInput.Item.TipoRegra = tctNenhuma then
   begin
     Result := ResolverTributosRtcItemResult.Create(rtrTributos,
@@ -320,6 +409,16 @@ begin
   end;
 
   Validacoes := ValidacaoOutput.Create;
+
+  if (not EmissaoPropria) and (AInput.Item.TipoRegra = tctAutomatica) and
+    (Trim(AInput.OperacaoInternaId) = '') then
+  begin
+    Validacoes.Add('Regra fiscal do IBS e CBS não encontrada.');
+    Result := ResolverTributosRtcItemResult.Create(rtrValidacoes,
+      Validacoes, nil, RegimeDoc.Situacao);
+    Exit;
+  end;
+
   ResultadoRegra := nil;
   Regra := nil;
   RegraDoResultado := False;
@@ -385,7 +484,8 @@ begin
       end;
 
       CAtivSN := AInput.Item.CAtivSN;
-      if CAtivSN.IsNullOrWhiteSpace then
+      // So a NFC-e ainda busca a atividade pela operacao interna na regra manual.
+      if EmissaoPropria and (not NFe) and CAtivSN.IsNullOrWhiteSpace then
       begin
         ResultadoRegra := FResolverRegraFiscal.Executar(
           ResolverRegraFiscalIbsCbsInput.Create(
@@ -496,11 +596,24 @@ begin
     DataReferenciaSN := DataReferenciaParametrizacaoSN(
       AInput.Documento.DataDocumento, AInput.Documento.Ambiente);
 
+    if not EmissaoPropria then
+    begin
+      if Contexto.IbsCbs <> nil then
+        AplicarFormatoTerceiro(Contexto.IbsCbs, RegimeDoc.Situacao, AInput.Item);
+      Result := ResolverTributosRtcItemResult.Create(rtrTributos, Validacoes,
+        Contexto, RegimeDoc.Situacao);
+      Contexto := nil;
+      Exit;
+    end;
+
     if RegimeDoc.ExigeAtividadeSimples then
     begin
       if CAtivSN.IsNullOrWhiteSpace then
       begin
-        if OperacaoDescricao <> '' then
+        if NFe and (AInput.Item.TipoRegra = tctManual) then
+          Validacoes.Add('Informe a atividade do Simples Nacional (cAtivSN) ' +
+            'do item.')
+        else if OperacaoDescricao <> '' then
           Validacoes.Add(Format(
             'Atividade do Simples Nacional (cAtivSN) não informada na operação ' +
             'fiscal %s (vigência %s).',
@@ -652,17 +765,26 @@ begin
           TributacaoSimplesMapper.ZerarCbsRegular(Contexto.IbsCbs.GIbsCbs);
 
         if RegimeDoc.Situacao = ssdSnPleno then
-        begin
-          GrupoIbsCbs := Contexto.IbsCbs.GIbsCbs;
-          Contexto.IbsCbs.GIbsCbs := nil;
-          GrupoIbsCbs.Free;
-        end;
+          DescartarGrupoRegular(Contexto.IbsCbs);
 
         Contexto.IbsCbs.TribSN := TributacaoSimplesMapper.ParaTribSN(
           Observabilidade.Objetos[0].TribCalc,
           RegimeDoc.InformaIbsNoGrupoSimples);
       finally
         FreeAndNil(Linha);
+      end;
+    end;
+
+    if NFe and (AInput.Documento.TipoEmissaoDocumento <> terDevolucao) and
+      (Contexto.IbsCbs <> nil) then
+    begin
+      ValidarGruposExigidos(AInput, RegimeDoc.Situacao, Contexto.IbsCbs,
+        Validacoes);
+      if not Validacoes.IsValid then
+      begin
+        Result := ResolverTributosRtcItemResult.Create(rtrValidacoes,
+          Validacoes, nil, RegimeDoc.Situacao);
+        Exit;
       end;
     end;
 

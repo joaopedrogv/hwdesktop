@@ -75,6 +75,31 @@ begin
   end;
 end;
 
+// Linha informada pelo cabecalho do emitente terceiro; par fora da tabela da NT nao bloqueia.
+function SituacaoDoEmitente(ACrt: Integer;
+  ATp: TipoRegimeIbsCbsSimples): SituacaoSimplesDocumento;
+begin
+  Result := ssdRegimeNormal;
+  case ACrt of
+    1, 2:
+      if ATp = trisSnRegimeRegular then
+        Result := ssdSnRegimeRegular
+      else if ACrt = 1 then
+        Result := ssdSnPleno
+      else
+        Result := ssdSnSublimite;
+    3:
+      case ATp of
+        trisPendenteCrt1:
+          Result := ssdPendenteCrt1;
+        trisPendenteCrt2:
+          Result := ssdPendenteCrt2;
+        trisPendenteRegimeRegular:
+          Result := ssdPendenteRegimeRegular;
+      end;
+  end;
+end;
+
 { SituacaoSimplesDocumentoService }
 
 class function SituacaoSimplesDocumentoService.Determinar(ACrt: Integer;
@@ -96,8 +121,7 @@ begin
     if (ADataDocumento < InicioRtcRegimeNormal) or (ACrt = 4) then
       Result := ResultadoSemRtc
     else
-      Result := ResultadoSituacaoSimplesDocumento.Create(ssdRegimeNormal,
-        trisNaoInformado);
+      Result := ResultadoComRtc(SituacaoDoEmitente(ACrt, ATpRegistro));
     Exit;
   end;
 

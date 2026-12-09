@@ -307,6 +307,7 @@ type
     FmanterRateio: Boolean;
     FcalcRetTribActive: Boolean;
     FtributosRTC: TributoDFeContextEtd;
+    FEmInclusao: Boolean;
 
     procedure SetTributosRTC(const Value: TributoDFeContextEtd);
     function frete_strto_operacao_frete: NF_operacaoFrete;
@@ -353,6 +354,8 @@ type
     function validar_dados_entrada: Boolean;
     procedure Totalizar();
 
+    // Item que o usuario esta incluindo; nao e persistido e volta a False quando o item e recriado.
+    property EmInclusao          : Boolean                         read FEmInclusao           write FEmInclusao;
     property operacao_frete      : NF_operacaoFrete                read frete_strto_operacao_frete;
     property preco_compra_veiculo: Double                          read Fpreco_compra_veiculo write Fpreco_compra_veiculo;
     property tipo_venda_veiculo  : string                          read Ftipo_venda_veiculo   write Ftipo_venda_veiculo;
@@ -670,7 +673,8 @@ uses
   IntegerNullableUnit,
   ResolverTributosRtcItemInputUnit,
   ResolverTributosRtcItemResultUnit,
-  ResolverTributosRtcItemUseCaseUnit;
+  ResolverTributosRtcItemUseCaseUnit,
+  TipoRegraInclusaoServiceUnit;
 
 function hw_ibpt_produtos_get( Banco, Usuario, Senha: WideString; CodEmpresa: Integer;
   cnpj, ncm, uf: WideString; ex: Integer): Integer; stdcall; external 'hw.utils.dx.dll';
@@ -6586,7 +6590,12 @@ begin
   end
   else
   begin
-    tipoRegra := tctAutomatica; //**Pend** Entrada deveria ser tctNenhum
+    tipoRegra := TipoRegraInclusaoService.Padrao(
+      FOwnerNF.emissao_propria = 'S',
+      StrToIntDef(FOwnerNF.tipo_emissao, 1) = 4,
+      EmInclusao,
+      Trim(StrDefault(op_interna_id, FOwnerNF.op_interna_id)) <> '',
+      tipo_item = 'V');
     regraFiscalId := '';
     cAtivSN := StringNullable.NullInstance;
   end;

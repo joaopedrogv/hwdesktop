@@ -14176,6 +14176,7 @@ var
   IbsCbs: TributoDFeIbsCbsEtd;
   ImpSel: TributoDFeImpostoSeletivoEtd;
   frameIbsCbsDtSet: TFrameIbsCbs;
+  emInclusao: Boolean;
 begin
 
   if Sender = FrameIbsCbsVeic1 then
@@ -14188,7 +14189,10 @@ begin
   IbsCbs := frameIbsCbsDtSet.GetIbsCbs();
   ImpSel := nil; //FrameImpostoSeletivo1.GetImpostoSeletivo();
 
+  // Capturado antes do PrepareDadosItem, que recria o item com stado = dsBrowse.
+  emInclusao := CadNf.vItem.dataSet.State = dsInsert;
   CadNf.vItem.PrepareDadosItem();
+  CadNf.vItem.vrDadosItem.EmInclusao := emInclusao;
 
   if (IbsCbs = nil) and (ImpSel = nil) then
     CadNf.vItem.vrDadosItem.tributosRTC := nil

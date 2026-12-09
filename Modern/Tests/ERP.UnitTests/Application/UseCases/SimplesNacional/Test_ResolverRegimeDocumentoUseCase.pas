@@ -44,7 +44,7 @@ type
     [Test]
     procedure DeveRetornarS7ParaCrt3SemRegistro;
     [Test]
-    procedure DeveRetornarS7ParaRegimeSimplesNaoAplicavel;
+    procedure DeveUsarCabecalhoDoDocumentoQuandoRegimeNaoAplicavel;
     [Test]
     procedure DeveIgnorarCadastroDeRegimeQuandoRegimeNaoAplicavel;
     [Test]
@@ -53,6 +53,8 @@ type
     procedure DeveRetornarS0SemRegistroAntesDoMarco;
     [Test]
     procedure DeveRetornarS2SemRegistroDepoisDoMarco;
+    [Test]
+    procedure DeveManterTpDoDocumentoDeTerceiro;
   end;
 
 implementation
@@ -177,7 +179,7 @@ begin
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
 end;
 
-procedure TTestResolverRegimeDocumentoUseCase.DeveRetornarS7ParaRegimeSimplesNaoAplicavel;
+procedure TTestResolverRegimeDocumentoUseCase.DeveUsarCabecalhoDoDocumentoQuandoRegimeNaoAplicavel;
 var
   R: ResultadoRegimeDocumento;
 begin
@@ -188,7 +190,7 @@ begin
     AmbienteExecucao.Producao, False, trisNaoInformado, False);
 
   Assert.IsTrue(R.Validacoes.IsValid);
-  Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
+  Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
   Assert.AreEqual(Ord(trisNaoInformado), Ord(R.TpRegimeIbsCbs));
 end;
 
@@ -204,7 +206,7 @@ begin
     AmbienteExecucao.Producao, False, trisNaoInformado, False);
 
   Assert.IsTrue(R.Validacoes.IsValid);
-  Assert.AreEqual(Ord(ssdRegimeNormal), Ord(R.Situacao));
+  Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
 end;
 
 procedure TTestResolverRegimeDocumentoUseCase.DeveRetornarSemRtcParaCrt4QuandoRegimeNaoAplicavel;
@@ -244,6 +246,21 @@ begin
 
   Assert.IsTrue(R.Validacoes.IsValid);
   Assert.AreEqual(Ord(ssdSnPleno), Ord(R.Situacao));
+end;
+
+procedure TTestResolverRegimeDocumentoUseCase.DeveManterTpDoDocumentoDeTerceiro;
+var
+  R: ResultadoRegimeDocumento;
+begin
+  Semear('R1', EncodeDate(2027, 1, 1), rasIbsCbsNoDAS, trisNaoInformado);
+  FMarco.ConfigurarAtivacao(True);
+
+  R := FUseCase.Executar(1, 3, EncodeDate(2027, 2, 15),
+    AmbienteExecucao.Producao, False, trisPendenteCrt2, False);
+
+  Assert.IsTrue(R.Validacoes.IsValid);
+  Assert.AreEqual(Ord(ssdPendenteCrt2), Ord(R.Situacao));
+  Assert.AreEqual(Ord(trisPendenteCrt2), Ord(R.TpRegimeIbsCbs));
 end;
 
 initialization

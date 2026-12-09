@@ -176,7 +176,9 @@ begin
     ExisteRegistro := Regime.Situacao = srsHabilitado;
     Apuracao := Regime.Regime;
     TpRegimeVigente := Regime.TpRegimeIbsCbs;
-  end;
+  end
+  else
+    TpRegimeVigente := ATpRegimeDocumento;
 
   MarcoAtivo := ARegimeSimplesAplicavel and FMarcoFiscal.EstaAtiva(
     ChaveMarcoFiscal.Create(CHAVE_NFE_NT2026005_SN), AAmbiente, ADataDocumento);

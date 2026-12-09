@@ -1317,7 +1317,8 @@ begin
         CalculaTributo,
         CreateObterLinhaAliquotasSimplesUseCase,
         FabricaSN.CriarSimplesNacionalNaoAssistidoService,
-        FabricaSN.CriarAtividadeSimplesService
+        FabricaSN.CriarAtividadeSimplesService,
+        FiscalRepoContainer.GetInstance().SituacaoTributariaRepo
       );
     finally
       Calculos.Free;
