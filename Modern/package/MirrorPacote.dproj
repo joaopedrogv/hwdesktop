@@ -572,6 +572,7 @@
         <DCCReference Include="..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas"/>
+        <DCCReference Include="..\ERP.Features\Core\Application\UseCases\TributosDFe\ObterAtividadeSimplesEmitenteUseCaseUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeServiceTypes.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Types\ConfiguracaoTipoEnumUnit.pas"/>
         <DCCReference Include="..\ERP.Features\Core\Domain\Types\TipoRegraTributoDFeEnumUnit.pas"/>

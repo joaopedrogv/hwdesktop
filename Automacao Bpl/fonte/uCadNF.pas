@@ -4530,6 +4530,7 @@ type
     procedure AtualizarHabilitacaoRegimeSimples;
     procedure nota_event_change_verificar_mud_cfop;
     procedure nota_event_clear;
+    procedure CancelarNotaEmEdicao(ACodNf: Integer = 0; ACodEmpresa: Integer = 0);
 
     procedure nota_coleta_entrega_tab_change;
 
@@ -4638,7 +4639,7 @@ uses
   hw_pedido_cliente, TributoDFeContextEtdUnit, TributoDFeIbsCbsEtdUnit, UNotasFiscaisPendentesSEFAZ,
   TributoDFeImpostoSeletivoEtdUnit, TipoComunsUnit, TributoDFeOrigemEnumUnit, LegacyDFeDLLAdapterUnit,
   hw_audit_utils, opfiscal_confs, DFeEnums, FormatoImpressaoDANFeEnumUnit, AlertasDFeUtils, UIUtilsUnit,
-  uEnviarMensagem, StringServiceUnit;
+  uEnviarMensagem, StringServiceUnit, hw_icopia_nf;
 
 {$R *.dfm}
 
@@ -4807,11 +4808,22 @@ begin
 end;
 
 procedure TfrmCadNF.NfAreaDeTransferenciaMenuVisualizar1Click(Sender: TObject);
+var
+  codNf, codEmpresa: Integer;
+  resultado: TModalResult;
 begin
   inherited;
 
   if not CadNf.Auditor.Visualizar.Processo('NF0244').Permitido then
     Exit;
+
+  codNf := 0;
+  codEmpresa := 0;
+  if CadNf.dataSet.Active then
+  begin
+    codNf := CadNf.fint('cod_nf');
+    codEmpresa := CadNf.fint('cod_empresa');
+  end;
 
   Application.CreateForm(TfrmCadNFCopiador, frmCadNFCopiador);
   frmCadNFCopiador.Nota := CadNf;
@@ -4821,8 +4833,11 @@ begin
     frmCadNFCopiador.HandleConsultaMultiEmpresa
   else
     frmCadNFCopiador.OnlyShowClipBoard;
-  if frmCadNFCopiador.ShowModal = mrOk then
+  resultado := frmCadNFCopiador.ShowModal;
+  if resultado = mrOk then
     habilitaCamposCadastroNotaFiscal
+  else if resultado = mrAbort then
+    CancelarNotaEmEdicao(codNf, codEmpresa);
 end;
 
 procedure TfrmCadNF.Alterardatadeemisso1Click(Sender: TObject);
@@ -9240,18 +9255,26 @@ begin
   CadNf.somaTotaisNF;
 end;
 
-procedure TfrmCadNF.BitBtn5Click(Sender: TObject);
+procedure TfrmCadNF.CancelarNotaEmEdicao(ACodNf, ACodEmpresa: Integer);
 begin
   CadNf.CancelUpdates;
   try
     try CadNf.dataSet.IndexName := CadNf.UltimoIndice; except end;
-    if ARecNo > 0 then
+    if ACodNf > 0 then
+      CadNf.dataSet.Locate('COD_NF;COD_EMPRESA',
+        VarArrayOf([ACodNf, ACodEmpresa]), [])
+    else if ARecNo > 0 then
       CadNf.dataSet.RecNo := ARecNo;
     except
     end;
   Self.Caption := 'Notas Fiscais';
   nota_event_clear;
-  inherited;
+  inherited BitBtn5Click(nil);
+end;
+
+procedure TfrmCadNF.BitBtn5Click(Sender: TObject);
+begin
+  CancelarNotaEmEdicao;
 end;
 
 procedure TfrmCadNF.BitBtn60Click(Sender: TObject);
@@ -10377,6 +10400,9 @@ end;
 procedure TfrmCadNF.ItensAreaDeTransferenciaMenuColaritens1Click(Sender: TObject);
 var
   props: TNewCopyProps;
+  payload: IClipBoardItem;
+  resultado: TResultadoColagemNF;
+  codNf, codEmpresa: Integer;
 begin
   inherited;
   if not CadNf.Auditor.Visualizar
@@ -10386,6 +10412,8 @@ begin
     .Permitido then
     Exit;
 
+  codNf := CadNf.fint('cod_nf');
+  codEmpresa := CadNf.fint('cod_empresa');
   CadNf.vItem.prepare_loop();
   props := TNewCopyProps.Create;
   try
@@ -10394,8 +10422,21 @@ begin
     props.ClienteId := CadNf.fint('cod_cliente');
     props.IsSN := vDadosIni.vEmp.vRegime = 'SIMPLES';
 
-    CadNf.ColarItensNaNF(CadNf.CopiadorNF.NewCopy(props), nil);
+    payload := CadNf.CopiadorNF.NewCopy(props);
+    try
+      resultado := CadNf.ColarItensNaNF(payload, nil);
+    except
+      on E: Exception do
+      begin
+        CancelarNotaEmEdicao(codNf, codEmpresa);
+        raise;
+      end;
+    end;
 
+    if resultado = rcnFalha then
+      CancelarNotaEmEdicao(codNf, codEmpresa)
+    else if resultado = rcnPendencias then
+      ShowAtencao(MensagemColagemComPendencias);
 
   finally
     props.Free;
@@ -10609,23 +10650,38 @@ begin
 end;
 
 procedure TfrmCadNF.NfAreaDeTransferenciaMenuEscolherCopiar1Click(Sender: TObject);
+var
+  codNf, codEmpresa: Integer;
+  resultado: TModalResult;
 begin
   inherited;
 //  LogApp.Log('teste', ' A 1');
   //
+  codNf := 0;
+  codEmpresa := 0;
+  if CadNf.dataSet.Active then
+  begin
+    codNf := CadNf.fint('cod_nf');
+    codEmpresa := CadNf.fint('cod_empresa');
+  end;
   Application.CreateForm(TfrmCadNFCopiador, frmCadNFCopiador);
 //  LogApp.Log('teste', ' A 2');
   frmCadNFCopiador.Nota := CadNf;
 //  LogApp.Log('teste', ' A 3');
   frmCadNFCopiador.HandleSelecaoNotas;
 //  LogApp.Log('teste', ' A 4');
-  if frmCadNFCopiador.ShowModal = mrOk then
-    habilitaCamposCadastroNotaFiscal;
+  resultado := frmCadNFCopiador.ShowModal;
+  if resultado = mrOk then
+    habilitaCamposCadastroNotaFiscal
+  else if resultado = mrAbort then
+    CancelarNotaEmEdicao(codNf, codEmpresa);
 end;
 
 procedure TfrmCadNF.NfAreaDeTransferenciaMenuColaritens1Click(Sender: TObject);
 var
   props: TNewCopyProps;
+  codNf, codEmpresa: Integer;
+  descartar: Boolean;
 begin
   inherited;
   if not vDadosIni.validarAcessoCadastrosEmpresas('NOTAFISCAL', 'A', CadNf.buscas) then
@@ -10668,8 +10724,11 @@ begin
     .Permitido then
     Exit;
 
+  codNf := CadNf.fint('cod_nf');
+  codEmpresa := CadNf.fint('cod_empresa');
   if CadNf.Edit then
   begin
+    descartar := False;
     try
 
       props := TNewCopyProps.Create;
@@ -10679,20 +10738,30 @@ begin
         props.ClienteId := CadNf.fint('cod_cliente');
         props.IsSN := vDadosIni.vEmp.vRegime = 'SIMPLES';
 
-        if CadNf.ColarItensNaNF(CadNf.CopiadorNF.NewCopy(props), nil) then
-        begin
-          habilitaCamposCadastroNotaFiscal;
-        end
-        else
-          CadNf.CancelUpdates;
+        case CadNf.ColarItensNaNF(CadNf.CopiadorNF.NewCopy(props), nil) of
+          rcnSucesso:
+            habilitaCamposCadastroNotaFiscal;
+          rcnPendencias:
+            begin
+              habilitaCamposCadastroNotaFiscal;
+              ShowAtencao(MensagemColagemComPendencias);
+            end;
+          rcnRecusada:
+            CadNf.CancelUpdates;
+          rcnFalha:
+            descartar := True;
+        end;
       finally
         props.Free;
         ProgressUtil.TimeOut(2);
       end;
 
     except on E: Exception do
-      CadNf.CancelUpdates
+      descartar := True
     end;
+
+    if descartar then
+      CancelarNotaEmEdicao(codNf, codEmpresa);
   end;
 end;
 

@@ -30,6 +30,7 @@ uses
   ValidarIbsSimplesRegimeEmissaoServiceUnit,
   ValidarIcmsItensEmissaoNFCeServiceUnit,
   ResolverTributosRtcItemUseCaseUnit,
+  ObterAtividadeSimplesEmitenteUseCaseUnit,
   ObterOperacaoFiscalIbsCbsPorIdUseCaseUnit,
   SalvarOperacaoFiscalIbsCbsUseCaseUnit,
   RemoverOperacaoFiscalIbsCbsUseCaseUnit,
@@ -169,6 +170,7 @@ type
     function CreateValidarIbsSimplesRegimeEmissaoService(): IValidarIbsSimplesRegimeEmissaoService;
     function CreateValidarIcmsItensEmissaoNFCeService(): IValidarIcmsItensEmissaoNFCeService;
     function CreateResolverTributosRtcItemUseCase(): IResolverTributosRtcItemUseCase;
+    function CreateObterAtividadeSimplesEmitenteUseCase(): IObterAtividadeSimplesEmitenteUseCase;
 
     //Operacoes Fiscais
     function CreateObterOperacaoFiscalIbsCbsPorIdUseCase(): IObterOperacaoFiscalIbsCbsPorIdUseCase;
@@ -1326,6 +1328,13 @@ begin
   finally
     FabricaSN.Free;
   end;
+end;
+
+function ErpFeaturesFactory.CreateObterAtividadeSimplesEmitenteUseCase: IObterAtividadeSimplesEmitenteUseCase;
+begin
+  Result := ObterAtividadeSimplesEmitenteUseCase.Create(
+    CreateResolverRegimeDocumentoUseCase,
+    CreateResolverRegraFiscalIbsCbsUseCase);
 end;
 
 end.

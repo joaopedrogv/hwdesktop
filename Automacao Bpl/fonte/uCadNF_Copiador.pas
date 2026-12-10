@@ -1085,6 +1085,10 @@ begin
           Nota.CancelUpdates;
           Exit;
         end;
+
+        if Nota.fequals('natureza_nf', 'E') then
+          Nota.CopiarRegimeDoFornecedor(Nota.CopiadorNF.ClipBoardNF.Nota.chave_nfe,
+            Nota.CopiadorNF.ClipBoardNF.Nota.crt, Nota.CopiadorNF.ClipBoardNF.Nota.tpregimeibscbs);
       end;
 
     except on E: Exception do
@@ -1172,8 +1176,41 @@ begin
     raise Exception.Create('Opção para continuar inválida');
 
   try
-    Result := Nota.ColarItensNaNF(newCopy, ShowMsgCaption);
-
+    try
+      case Nota.ColarItensNaNF(newCopy, ShowMsgCaption) of
+        rcnSucesso:
+          Result := True;
+        rcnPendencias:
+          begin
+            Result := True;
+            ShowAtencao(MensagemColagemComPendencias);
+          end;
+        rcnRecusada:
+          Result := False;
+      else
+        if props.ContinueAs = tnfColarNaAtual then
+        begin
+          fechar := True;
+          ModalResult := mrAbort;
+        end
+        else
+          Nota.CancelUpdates;
+        Result := False;
+      end;
+    except
+      on E: Exception do
+      begin
+        ShowMsgCaption('Erro no processo. ' + E.Message);
+        if props.ContinueAs = tnfColarNaAtual then
+        begin
+          fechar := True;
+          ModalResult := mrAbort;
+        end
+        else
+          Nota.CancelUpdates;
+        raise;
+      end;
+    end;
   finally
     newCopy.Prods.Clear;
   end;

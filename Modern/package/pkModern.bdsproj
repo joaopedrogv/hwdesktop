@@ -584,6 +584,7 @@
     ..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas;
     ..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas;
     ..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas;
+    ..\ERP.Features\Core\Application\UseCases\TributosDFe\ObterAtividadeSimplesEmitenteUseCaseUnit.pas;
     ..\Core\Infrastructure\Services\GuidServiceUnit.pas;
     ..\Adapters\Secondary\Database\Firebird\IBXTransactionBaseUnit.pas;
     ..\Adapters\Secondary\Database\Firebird\IBXTransactionLegacyUnit.pas;

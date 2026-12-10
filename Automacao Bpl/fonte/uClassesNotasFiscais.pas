@@ -22,6 +22,8 @@ const
     'edOnCST', 'edOnCSOSN', 'edOnAliqICMSub', 'edOnMVA', 'edOnAliqICM', 'edOnDescricaoOutras',
       'edOnCFOP', 'edOnNCM',
     'edoCodANP', 'edoCIDE_Aliq', 'edoCIDE_base', 'edoCIDE_valor', 'edoDescANP');
+  MensagemColagemComPendencias =
+    'Itens colados com pendências de cálculo. Corrija no item; não cole de novo.';
 
 type
   TEtiquetasQuickReport = procedure(tabela, CaptionTabela: PChar; EnderecoDB: PChar; CodEmp: integer; Consulta: string; CodEtiqueta: Integer; QtdImprimir: Integer); stdcall;
@@ -413,6 +415,14 @@ type
   end;
 
 
+  TResultadoColagemNF = (rcnRecusada, rcnFalha, rcnPendencias, rcnSucesso);
+
+  TRegimeCopiadoFornecedor = record
+    ChaveOrigem: string; // vazia: sem cópia a conferir
+    CrtAnterior: Variant;
+    TpRegimeAnterior: Variant;
+  end;
+
   TNFCab = class(TDataSet_OOP)
   strict private
     procedure handleUpdataVersionData;
@@ -429,6 +439,9 @@ type
 
     FFatura: RFaturas;
     FDescontos: RDescontos;
+    FNItensEmInclusao: ArrayInts;
+    FUltimaSomaComExcecao: Boolean;
+    FRegimeCopiado: TRegimeCopiadoFornecedor;
 
     FCst: array of RCstCsosn;
     FCsosn: array of RCstCsosn;
@@ -637,6 +650,8 @@ type
     procedure cadAbrirNfIntegracao(nCodigo: Integer);
     procedure cadAbrirNfIntegracaoCanc(nCodigo: Integer);
     procedure setNpedVendaTipoPedVenda(nPedVenda: integer; tipoPedVenda: string);
+    procedure AplicarCAtivSNEmitente(AIbsCbs: TributoDFeIbsCbsEtd);
+    function MesmoDocumentoFornecedor(const AChaveOrigem: string): Boolean;
     procedure setNComando(nComando: integer);
     function verificaNotaFiscalIntegracao: boolean;
     function criarNotaFiscalDoPedvenda(numVenda: Integer = 0; tipovenda: string = ''): boolean;
@@ -773,7 +788,9 @@ type
     function referenciarDevolucao: Boolean;
     function permiteAlterarNotaFechadaParaSPED: Boolean;
     function alterarNotaFechadaParaSPED: Boolean;
-    function ColarItensNaNF(payload: IClipBoardItem; AlogEvent: TLogEvent): Boolean;
+    function ColarItensNaNF(payload: IClipBoardItem; AlogEvent: TLogEvent): TResultadoColagemNF;
+    procedure CopiarRegimeDoFornecedor(const AChaveOrigem, ACrt: string;
+      const ATpRegimeIbsCbs: Variant);
 
     //Abertura de Formularios
     //Busca dados da boleta, local pagamento, obs, etc.
@@ -995,7 +1012,8 @@ uses
   ResolverRegimeDocumentoUseCaseUnit, SituacaoSimplesDocumentoTypesUnit,
   MarcoFiscalTypesUnit, RegimeSimplesTypesUnit, IntegerNullableUnit,
   ValidacaoOutputUnit, ValidarTotaisTributacaoSimplesServiceUnit,
-  ValidarIbsSimplesRegimeEmissaoServiceUnit;
+  ValidarIbsSimplesRegimeEmissaoServiceUnit, ResolverRegraFiscalIbsCbsTypesUnit,
+  OperacaoFiscalCondicaoEtdUnit, ObterAtividadeSimplesEmitenteUseCaseUnit;
 
 function  Compactar(Caminho,Caption: PChar): PChar; stdcall; external 'Compacta.dll';
 
@@ -15496,6 +15514,7 @@ begin
   vSped.vC195_C197.CancelUpdates;
   inherited CancelUpdates;
   RollBackTransacao;
+  FRegimeCopiado.ChaveOrigem := '';
   montaSelect(vsqlTemp);
 end;
 
@@ -15657,7 +15676,8 @@ begin
     end;
 end;
 
-function TNFCab.ColarItensNaNF(payload: IClipBoardItem; AlogEvent: TLogEvent): Boolean;
+function TNFCab.ColarItensNaNF(payload: IClipBoardItem;
+  AlogEvent: TLogEvent): TResultadoColagemNF;
   procedure DoLog(const Value: string; error: Boolean = False);
   begin
     if Assigned(AlogEvent) then
@@ -15675,8 +15695,9 @@ var
   prod: TNFProd;
   tribCopyHandler: ITributosHandler;
   tribCopyCtx: TributoDFeContextEtd;
+  itensColados: ArrayInts;
 begin
-  Result := False;
+  Result := rcnRecusada;
   if payload.Prods.Count = 0 then
   begin
     DoLog('Sem itens na área de transferência', True);
@@ -15696,6 +15717,7 @@ begin
     Exit;
   end;
 
+  Result := rcnFalha;
   DoLog('Colando itens');
   try
     tribCopyHandler := TributosHandler.Create( transacao, tdfoNotaFiscal );
@@ -15737,6 +15759,8 @@ begin
               begin
                 tribCopyCtx.IbsCbs.RegraFiscalId := StringNullable.NullInstance();
                 tribCopyCtx.IbsCbs.TipoRegra := tctNenhuma;
+                if fequals('emissao_propria', 'S') then
+                  AplicarCAtivSNEmitente(tribCopyCtx.IbsCbs);
               end;
               
               vItem.dataSet.FieldByName('dfe_trib_id').AsString := tribCopyCtx.Id;
@@ -15751,7 +15775,14 @@ begin
           vItem.dataSet.FieldByName('dfe_trib_id').Clear();
         vItem.dataSet.FieldByName('dfe_trib_id_xml').Clear();
 
-        vItem.Post;
+        if not vItem.Post then
+          Exit;
+
+        if fdif('emissao_propria', 'S') then
+        begin
+          SetLength(itensColados, Length(itensColados) + 1);
+          itensColados[High(itensColados)] := vItem.fint('nitem');
+        end;
 
         dataSet.FieldByName('valor_desc').AsFloat := ffloat('valor_desc') + VarToFloat(prod.rateio_desconto);
         dataSet.FieldByName('valor_frete').AsFloat := ffloat('valor_frete') + VarToFloat(prod.rateio_frete);
@@ -15762,13 +15793,91 @@ begin
       end;
     end;
 
-    somaTotaisNF(False);
+    FNItensEmInclusao := itensColados;
+    try
+      if somaTotaisNF(False) then
+        Result := rcnSucesso
+      else if not FUltimaSomaComExcecao then
+        Result := rcnPendencias;
+    finally
+      FNItensEmInclusao := nil;
+    end;
 
   finally
     tribCopyHandler.FreeSafe();
     DoLog('Pronto');
   end;
-  Result := True;
+end;
+
+procedure TNFCab.AplicarCAtivSNEmitente(AIbsCbs: TributoDFeIbsCbsEtd);
+var
+  grupoFiscalId: string;
+  codigoEnteGov: Integer;
+  campoOperacao: TField;
+  operacaoItem: string;
+begin
+  operacaoItem := '';
+  campoOperacao := vItem.dataSet.FindField('op_interna_id');
+  if campoOperacao <> nil then
+    operacaoItem := Trim(campoOperacao.AsString);
+  if operacaoItem = '' then
+    operacaoItem := fstr('op_interna_id');
+
+  grupoFiscalId := '';
+  if vItem.fstr('tipo_item') = 'P' then
+    grupoFiscalId := Trim(SqlScalar(
+      'select grupo_fiscal_ibscbs from produtos' +
+      ' where grupo_prod = %d and cod_prod = %s and cod_empresa = %d',
+      [vItem.fint('grupo_prod'), QuotedStr(vItem.fstr('cod_prod')),
+       vDadosIni.cod_empresa]).AsString);
+
+  codigoEnteGov := 0;
+  if fint('cod_cliente') > 0 then
+    codigoEnteGov := SqlScalar(
+      'select tipo_ente_gov from clientes' +
+      ' where cod_cliente = %d and cod_empresa = %d',
+      [fint('cod_cliente'), vDadosIni.cod_empresa]).AsInteger;
+
+  AIbsCbs.CAtivSN := Container.GetInstance().ErpFeaturesFactory
+    .CreateObterAtividadeSimplesEmitenteUseCase().Executar(
+      StrToIntDef(fstr('crt'), 0),
+      AmbienteExecucao.DeProducao(fstr('nfe_tpamb') = '1'),
+      ResolverRegraFiscalIbsCbsInput.Create(
+        operacaoItem,
+        grupoFiscalId, vDadosIni.cod_empresa, fdate('data_contabil'),
+        OperacaoFiscalCondicoes.TipoEmissaoDePropria(True),
+        OperacaoFiscalCondicoes.NaturezaDeSaida(fstr('natureza_nf') = 'S'),
+        OperacaoFiscalCondicoes.CodigoParaTipoEnteGov(codigoEnteGov)));
+end;
+
+function TNFCab.MesmoDocumentoFornecedor(const AChaveOrigem: string): Boolean;
+var
+  chave: string;
+begin
+  chave := OnlyNumber(AChaveOrigem);
+  // Posições da chave de acesso: CNPJ/CPF 7-20, modelo 21-22, série 23-25, número 26-34.
+  Result := (Length(chave) = 44) and
+    (StrToInt64Def(OnlyNumber(fstr('cpfcgc')), -1) = StrToInt64(Copy(chave, 7, 14))) and
+    (StrToIntDef(Trim(fstr('modelo_nf')), -1) = StrToInt(Copy(chave, 21, 2))) and
+    (StrToIntDef(Trim(fstr('serie')), -1) = StrToInt(Copy(chave, 23, 3))) and
+    (fint('num_nf') = StrToInt(Copy(chave, 26, 9)));
+end;
+
+procedure TNFCab.CopiarRegimeDoFornecedor(const AChaveOrigem, ACrt: string;
+  const ATpRegimeIbsCbs: Variant);
+begin
+  if not MesmoDocumentoFornecedor(AChaveOrigem) then
+    Exit;
+
+  FRegimeCopiado.ChaveOrigem := AChaveOrigem;
+  FRegimeCopiado.CrtAnterior := dataSet.FieldByName('CRT').Value;
+  FRegimeCopiado.TpRegimeAnterior := dataSet.FieldByName('TPREGIMEIBSCBS').Value;
+
+  dataSet.FieldByName('CRT').AsString := ACrt;
+  if VarIsNull(ATpRegimeIbsCbs) or VarIsEmpty(ATpRegimeIbsCbs) then
+    dataSet.FieldByName('TPREGIMEIBSCBS').Clear
+  else
+    dataSet.FieldByName('TPREGIMEIBSCBS').Value := ATpRegimeIbsCbs;
 end;
 
 function TNFCab.conferenciaCegaFechada: boolean;
@@ -18593,6 +18702,8 @@ begin
                 begin
                   tribDevCtx.IbsCbs.RegraFiscalId := StringNullable.NullInstance();
                   tribDevCtx.IbsCbs.TipoRegra := tctNenhuma;
+                  if fequals('emissao_propria', 'S') then
+                    AplicarCAtivSNEmitente(tribDevCtx.IbsCbs);
                 end;
 
                 vItem.dataSet.FieldByName('dfe_trib_id').AsString := tribDevCtx.Id;
@@ -23449,6 +23560,7 @@ begin
 //  FConfigFrete := vDadosIni.getConfSisBlob('nf_s_config_frete', buscas);
   if inherited insert then
   begin
+    FRegimeCopiado.ChaveOrigem := '';
     FConfig.ExecutarLeitura(entradaSaida);
     FConfig.versao_calc := IfThen(ATipoNota <> tnfProdutos, 1, FConfig.versao_calc);
 
@@ -26637,6 +26749,15 @@ begin
           vItem.setDivergenciasNcmCest;
         end;
 
+    // Fornecedor, modelo, série ou número podem ter mudado depois da cópia.
+    if (FRegimeCopiado.ChaveOrigem <> '') and
+      not MesmoDocumentoFornecedor(FRegimeCopiado.ChaveOrigem) then
+    begin
+      dataSet.FieldByName('CRT').Value := FRegimeCopiado.CrtAnterior;
+      dataSet.FieldByName('TPREGIMEIBSCBS').Value := FRegimeCopiado.TpRegimeAnterior;
+      FRegimeCopiado.ChaveOrigem := '';
+    end;
+
     if fequals('modelo_nf', '55') then
     begin
       if not AtualizarRegimeSimplesDocumento(True) then
@@ -26838,6 +26959,7 @@ begin
         GravarHistEstMoto;
 
       CommitaTransacao;
+      FRegimeCopiado.ChaveOrigem := '';
       //      vSped.vC110.vC111.Apply;
       //      vSped.vC110.vC112.Apply;
       //      vSped.vC110.vC113.Apply;
@@ -31195,9 +31317,24 @@ var
   itemCalculado: Boolean;
   hasTribSN: Boolean;
   somaVIbsSN, somaVCbsSN: Double;
+
+  function ItemEmInclusao(ANItem: Integer): Boolean;
+  var
+    I: Integer;
+  begin
+    Result := False;
+    for I := Low(FNItensEmInclusao) to High(FNItensEmInclusao) do
+      if FNItensEmInclusao[I] = ANItem then
+      begin
+        Result := True;
+        Exit;
+      end;
+  end;
+
 begin
   // Nota fechada/em transmissao nao recalcula; nao e falha do lote.
   Result := True;
+  FUltimaSomaComExcecao := False;
   //Zerando Variaveis
   if notaFechada then
     exit;
@@ -31546,6 +31683,7 @@ begin
     while not vItem.DataSet.Eof do
     begin
       vItem.alterar;
+      vItem.vrDadosItem.EmInclusao := ItemEmInclusao(vItem.fint('nitem'));
       //if //(FConfig.versao_calc = 2) and
         //(vItem.f_str('tipo_item') = 'P') then
       itemCalculado := False;
@@ -31960,6 +32098,7 @@ begin
     begin
       FreeAndNil(falhasCalculo);
       Result := false;
+      FUltimaSomaComExcecao := True;
       Application.messagebox(pchar('Erro ao efetuar calculo da nota fiscal.' + sLineBreak +
         'Verifique os valores digitados. Pode existir valores zerados' + sLineBreak +
         'Erro: ' + e.Message), 'Atenção', 0 + 64);

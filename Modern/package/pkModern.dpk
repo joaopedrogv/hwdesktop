@@ -437,6 +437,7 @@ contains
   ResolverTributosRtcItemInputUnit in '..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas',
   ResolverTributosRtcItemResultUnit in '..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas',
   ResolverTributosRtcItemUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas',
+  ObterAtividadeSimplesEmitenteUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\TributosDFe\ObterAtividadeSimplesEmitenteUseCaseUnit.pas',
   GuidServiceUnit in '..\Core\Infrastructure\Services\GuidServiceUnit.pas',
   IBXTransactionBaseUnit in '..\Adapters\Secondary\Database\Firebird\IBXTransactionBaseUnit.pas',
   IBXTransactionLegacyUnit in '..\Adapters\Secondary\Database\Firebird\IBXTransactionLegacyUnit.pas',

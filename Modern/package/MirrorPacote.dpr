@@ -482,6 +482,7 @@ uses
   ResolverTributosRtcItemInputUnit in '..\ERP.Features\Core\Application\InputPorts\ResolverTributosRtcItemInputUnit.pas',
   ResolverTributosRtcItemResultUnit in '..\ERP.Features\Core\Application\OutputPorts\ResolverTributosRtcItemResultUnit.pas',
   ResolverTributosRtcItemUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\TributosDFe\ResolverTributosRtcItemUseCaseUnit.pas',
+  ObterAtividadeSimplesEmitenteUseCaseUnit in '..\ERP.Features\Core\Application\UseCases\TributosDFe\ObterAtividadeSimplesEmitenteUseCaseUnit.pas',
   TributosDFeServiceTypes in '..\ERP.Features\Core\Domain\Services\TributosDFe\TributosDFeServiceTypes.pas',
   ConfiguracaoTipoEnumUnit in '..\ERP.Features\Core\Domain\Types\ConfiguracaoTipoEnumUnit.pas',
   TipoRegraTributoDFeEnumUnit in '..\ERP.Features\Core\Domain\Types\TipoRegraTributoDFeEnumUnit.pas',
