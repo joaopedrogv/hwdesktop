@@ -32,12 +32,17 @@ type
     FItens: TotaisTributacaoSimplesItens;
     FVIbsSN: DoubleNullable;
     FVCbsSN: DoubleNullable;
+    FPorPresenca: Boolean;
   public
     class function Create(const AItens: TotaisTributacaoSimplesItens;
+      const AVIbsSN, AVCbsSN: DoubleNullable): TotaisTributacaoSimplesInput; static;
+    // Item e total contam pela presença do grupo, mesmo zerado; AItens traz só itens com gTribSN.
+    class function CreatePorPresenca(const AItens: TotaisTributacaoSimplesItens;
       const AVIbsSN, AVCbsSN: DoubleNullable): TotaisTributacaoSimplesInput; static;
     property Itens: TotaisTributacaoSimplesItens read FItens;
     property VIbsSN: DoubleNullable read FVIbsSN;
     property VCbsSN: DoubleNullable read FVCbsSN;
+    property PorPresenca: Boolean read FPorPresenca;
   end;
 
   IValidarTotaisTributacaoSimplesService = interface
@@ -51,6 +56,8 @@ type
     function TotalEmitido(const AVIbsSN, AVCbsSN: DoubleNullable): Boolean;
     function SomarIbs(const AItens: TotaisTributacaoSimplesItens): Double;
     function SomarCbs(const AItens: TotaisTributacaoSimplesItens): Double;
+    function DifereDaSoma(const ATotal: DoubleNullable; ASoma: Double;
+      APorPresenca: Boolean): Boolean;
   public
     function Executar(const AInput: TotaisTributacaoSimplesInput): ValidacaoOutput;
   end;
@@ -84,6 +91,15 @@ begin
   Result.FItens := AItens;
   Result.FVIbsSN := AVIbsSN;
   Result.FVCbsSN := AVCbsSN;
+  Result.FPorPresenca := False;
+end;
+
+class function TotaisTributacaoSimplesInput.CreatePorPresenca(
+  const AItens: TotaisTributacaoSimplesItens;
+  const AVIbsSN, AVCbsSN: DoubleNullable): TotaisTributacaoSimplesInput;
+begin
+  Result := Create(AItens, AVIbsSN, AVCbsSN);
+  Result.FPorPresenca := True;
 end;
 
 { ValidarTotaisTributacaoSimplesService }
@@ -116,24 +132,51 @@ begin
     Result := Result + AItens[I].VCbsSN;
 end;
 
+function ValidarTotaisTributacaoSimplesService.DifereDaSoma(
+  const ATotal: DoubleNullable; ASoma: Double; APorPresenca: Boolean): Boolean;
+var
+  Total: Double;
+begin
+  if ATotal.IsNull then
+  begin
+    if not APorPresenca then
+    begin
+      Result := True;
+      Exit;
+    end;
+    Total := 0;
+  end
+  else
+    Total := ATotal.Value;
+
+  Result := RoundTo(ASoma, -2) <> RoundTo(Total, -2);
+end;
+
 function ValidarTotaisTributacaoSimplesService.Executar(
   const AInput: TotaisTributacaoSimplesInput): ValidacaoOutput;
 var
   I: Integer;
   TemItemEmitido, TemTotalEmitido: Boolean;
-  SomaIbs, SomaCbs: Double;
 begin
   Result := ValidacaoOutput.Create;
 
-  TemItemEmitido := False;
-  for I := Low(AInput.Itens) to High(AInput.Itens) do
-    if AInput.Itens[I].GrupoEmitido then
-    begin
-      TemItemEmitido := True;
-      Break;
-    end;
+  if AInput.PorPresenca then
+  begin
+    TemItemEmitido := Length(AInput.Itens) > 0;
+    TemTotalEmitido := (not AInput.VIbsSN.IsNull) or (not AInput.VCbsSN.IsNull);
+  end
+  else
+  begin
+    TemItemEmitido := False;
+    for I := Low(AInput.Itens) to High(AInput.Itens) do
+      if AInput.Itens[I].GrupoEmitido then
+      begin
+        TemItemEmitido := True;
+        Break;
+      end;
 
-  TemTotalEmitido := TotalEmitido(AInput.VIbsSN, AInput.VCbsSN);
+    TemTotalEmitido := TotalEmitido(AInput.VIbsSN, AInput.VCbsSN);
+  end;
 
   if TemItemEmitido and not TemTotalEmitido then
   begin
@@ -152,15 +195,11 @@ begin
   if not TemTotalEmitido then
     Exit;
 
-  SomaIbs := SomarIbs(AInput.Itens);
-  if AInput.VIbsSN.IsNull or
-    (RoundTo(SomaIbs, -2) <> RoundTo(AInput.VIbsSN.Value, -2)) then
+  if DifereDaSoma(AInput.VIbsSN, SomarIbs(AInput.Itens), AInput.PorPresenca) then
     Result.Add('Rejeição 1277: valor total do IBS para o Simples Nacional ' +
       'difere da soma dos itens.');
 
-  SomaCbs := SomarCbs(AInput.Itens);
-  if AInput.VCbsSN.IsNull or
-    (RoundTo(SomaCbs, -2) <> RoundTo(AInput.VCbsSN.Value, -2)) then
+  if DifereDaSoma(AInput.VCbsSN, SomarCbs(AInput.Itens), AInput.PorPresenca) then
     Result.Add('Rejeição 1284: valor total da CBS para o Simples Nacional ' +
       'difere da soma dos itens.');
 end;

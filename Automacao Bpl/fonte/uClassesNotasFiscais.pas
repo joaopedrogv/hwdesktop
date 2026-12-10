@@ -33589,6 +33589,7 @@ var
   resultadoRegime: ResultadoRegimeDocumento;
   tipoRegimeGravado: TipoRegimeIbsCbsSimples;
   exigeContextoItens: Boolean;
+  devolucao: Boolean;
   totaisItens: TotaisTributacaoSimplesItens;
   totaisVIbsSN, totaisVCbsSN: DoubleNullable;
   validacoesTotais: ValidacaoOutput;
@@ -33613,6 +33614,8 @@ begin
   erros := NewStringList();
   Result := False;
   try
+    devolucao := fequals('tipo_emissao', '4');
+
     if AValidarRtc then
     begin
       if dataSet.FieldByName('TPREGIMEIBSCBS').IsNull then
@@ -33632,8 +33635,9 @@ begin
         High(resultadoRegime.Validacoes.Validacoes) do
         erros.Add(resultadoRegime.Validacoes.Validacoes[I].Detalhe);
 
+      // Devolução espelha a nota de origem, que pode não ter IBS/CBS no item.
       exigeContextoItens := resultadoRegime.LevaRtc and
-        not fstrin('tipo_emissao', ['2', '3']);
+        not fstrin('tipo_emissao', ['2', '3']) and not devolucao;
     end
     else
       exigeContextoItens := False;
@@ -33747,7 +33751,7 @@ begin
                 end
                 else
                 begin
-                  if exigeContextoItens and
+                  if (exigeContextoItens or devolucao) and
                     resultadoRegime.ExigeAtividadeSimples and
                     (contexto.IbsCbs.CAtivSN.IsNull or
                      (Trim(contexto.IbsCbs.CAtivSN.Value) = '')) then
@@ -33807,19 +33811,24 @@ begin
 
       validacoesTotais := Container.GetInstance().ErpFeaturesFactory
         .CreateValidarTotaisTributacaoSimplesService.Executar(
-          TotaisTributacaoSimplesInput.Create(totaisItens, totaisVIbsSN, totaisVCbsSN));
+          TotaisTributacaoSimplesInput.CreatePorPresenca(totaisItens,
+            totaisVIbsSN, totaisVCbsSN));
 
       for I := Low(validacoesTotais.Validacoes) to High(validacoesTotais.Validacoes) do
         erros.Add(validacoesTotais.Validacoes[I].Detalhe);
 
-      validacoesIbsSimples := Container.GetInstance().ErpFeaturesFactory
-        .CreateValidarIbsSimplesRegimeEmissaoService.Executar(
-          ValidarIbsSimplesRegimeEmissaoInput.Create(crtDocumento,
-            tipoRegimeGravado, itensIbsSimples, totaisVIbsSN));
+      // O espelho leva o IBS destacado pelo fornecedor, mesmo em regime só de CBS.
+      if not devolucao then
+      begin
+        validacoesIbsSimples := Container.GetInstance().ErpFeaturesFactory
+          .CreateValidarIbsSimplesRegimeEmissaoService.Executar(
+            ValidarIbsSimplesRegimeEmissaoInput.Create(crtDocumento,
+              tipoRegimeGravado, itensIbsSimples, totaisVIbsSN));
 
-      for I := Low(validacoesIbsSimples.Validacoes) to
-        High(validacoesIbsSimples.Validacoes) do
-        erros.Add(validacoesIbsSimples.Validacoes[I].Detalhe);
+        for I := Low(validacoesIbsSimples.Validacoes) to
+          High(validacoesIbsSimples.Validacoes) do
+          erros.Add(validacoesIbsSimples.Validacoes[I].Detalhe);
+      end;
     end;
 
     if danfeSimpTipo2 and isNT2026_002 then
