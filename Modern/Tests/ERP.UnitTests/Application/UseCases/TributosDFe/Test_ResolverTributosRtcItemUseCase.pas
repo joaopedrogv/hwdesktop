@@ -56,6 +56,7 @@ uses
   TributoDFeContextEtdUnit,
   TributoDFeOrigemEnumUnit,
   TributoDFeIbsCbsEtdUnit,
+  TributoDFeGrupoIbsCbsEtdUnit,
   TipoRegraTributoDFeEnumUnit,
   CalcularBCIbsCbsUseCaseUnit,
   CalculaTributoUseCaseUnit,
@@ -183,6 +184,7 @@ type
     function DocumentoNfce(ACrt: Integer; AData: TDate;
       ATipoEmissao: TipoEmissaoRtc = terNormal): ResolverTributosRtcDocumentoInput;
     function Contexto(ATipoRegra: TipoRegraTributoDFeEnum): TributoDFeContextEtd;
+    function ContextoNenhumaComCbs(APCbs: Double): TributoDFeContextEtd;
     function ItemComRegistro(ATipoRegra: TipoRegraTributoDFeEnum;
       APreservado: TributoDFeContextEtd): ResolverTributosRtcItemDadosInput;
     function ItemManual(const ACAtivSN: string): ResolverTributosRtcItemDadosInput;
@@ -213,6 +215,16 @@ type
     procedure DeveUsarDataDeReferencia2027EmHomologacao;
     [Test]
     procedure DevePreservarContextoNaRegraNenhuma;
+    [Test]
+    procedure DeveBloquearNenhumaComCbsRegularNaPropria;
+    [Test]
+    procedure NaoDeveValidarNenhumaEmDevolucao;
+    [Test]
+    procedure NaoDeveValidarNenhumaDeTerceiro;
+    [Test]
+    procedure NfceNaoDeveValidarNenhuma;
+    [Test]
+    procedure NaoDeveValidarNenhumaSemRegistroNaPropria;
     [Test]
     procedure NfceDeveBuscarCAtivSNPelaOperacaoEmManual;
     [Test]
@@ -617,6 +629,26 @@ begin
       DoubleNullable.NullInstance, nil, nil, nil, nil, nil, nil));
 end;
 
+function TTestResolverTributosRtcItemUseCase.ContextoNenhumaComCbs(
+  APCbs: Double): TributoDFeContextEtd;
+var
+  Grupo: TributoDFeGrupoIbsCbsEtd;
+  IbsCbs: TributoDFeIbsCbsEtd;
+begin
+  Grupo := TributoDFeGrupoIbsCbsEtd.Create;
+  Grupo.VBc := 1000;
+  Grupo.PCbs := APCbs;
+
+  IbsCbs := TributoDFeIbsCbsEtd.Create('IBS-ANT', StringNullable.NullInstance,
+    tctNenhuma, '000', '000001', False, DoubleNullable.NullInstance,
+    DoubleNullable.NullInstance, Grupo, nil, nil, nil, nil, nil);
+  IbsCbs.CAtivSN := StringNullable.Create('01');
+  IbsCbs.TribSN := TributoDFeTribSNIbsCbsEtd.Create('SN-ANT',
+    DoubleNullable.Create(1.2), DoubleNullable.Create(12), 2.5, 25);
+
+  Result := TributoDFeContextEtd.Create('CTX-ANT', tdfoNotaFiscal, nil, IbsCbs);
+end;
+
 function TTestResolverTributosRtcItemUseCase.ItemComRegistro(
   ATipoRegra: TipoRegraTributoDFeEnum;
   APreservado: TributoDFeContextEtd): ResolverTributosRtcItemDadosInput;
@@ -845,26 +877,20 @@ procedure TTestResolverTributosRtcItemUseCase.DevePreservarContextoNaRegraNenhum
 var
   R: ResolverTributosRtcItemResult;
   Preservado: TributoDFeContextEtd;
-  Input: ResolverTributosRtcItemInput;
 begin
-  SemearRegime(rasIbsCbsNoDAS, trisNaoInformado);
-  Preservado := Contexto(tctNenhuma);
+  SemearRegime(rasCbsNoDASIbsRegular, trisNaoInformado);
+  Preservado := ContextoNenhumaComCbs(0);
   try
-    Input := ResolverTributosRtcItemInput.Create(
-      Documento(1, trisNaoInformado, EncodeDate(2027, 2, 15), False, terNormal),
-      'OPINT-1',
-      ResolverTributosRtcItemDadosInput.Create(1, '00000001', '',
-        BaseCalculoIbsCbsModel.Create(2027, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-          0, 0, 0, 0, 0),
-        CurrencyNullable.Create(1), 'UN', tctNenhuma,
-        StringNullable.NullInstance, StringNullable.NullInstance, False,
-        'CTX-1', Preservado));
-    R := FUseCase.Executar(Input);
+    R := ExecutarItem(Documento(2, trisNaoInformado, EncodeDate(2027, 2, 15)),
+      'OPINT-1', ItemComRegistro(tctNenhuma, Preservado));
     try
       Assert.AreEqual(Ord(rtrTributos), Ord(R.Situacao));
+      Assert.IsTrue(R.Validacoes.IsValid);
       Assert.IsNotNull(R.Tributos);
       Assert.AreEqual('CTX-ANT', R.Tributos.Id);
       Assert.IsTrue(R.Tributos.IsEqualTo(Preservado));
+      Assert.AreEqual(0, FCalcula.Chamadas);
+      Assert.AreEqual(0, FSN.Chamadas);
     finally
       R.Tributos.Free;
     end;
@@ -1891,6 +1917,121 @@ begin
     Assert.IsNotNull(R.Tributos.IbsCbs.TribSN);
     Assert.AreEqual('01', R.Tributos.IbsCbs.CAtivSN.Value);
     Assert.AreEqual(0, FCstRepo.CallCount);
+  finally
+    R.Tributos.Free;
+  end;
+end;
+
+// Validador da emissao propria em Nenhuma
+
+procedure TTestResolverTributosRtcItemUseCase.DeveBloquearNenhumaComCbsRegularNaPropria;
+var
+  R: ResolverTributosRtcItemResult;
+  Anterior: TributoDFeContextEtd;
+begin
+  SemearRegime(rasCbsNoDASIbsRegular, trisNaoInformado);
+  Anterior := ContextoNenhumaComCbs(9.25);
+  try
+    R := ExecutarItem(Documento(2, trisNaoInformado, EncodeDate(2027, 2, 15)),
+      'OPINT-1', ItemComRegistro(tctNenhuma, Anterior));
+    try
+      Assert.AreEqual(Ord(rtrValidacoes), Ord(R.Situacao));
+      Assert.IsNull(R.Tributos);
+      Assert.AreEqual('Item 1: a CBS regular deve ter alíquota zerada.',
+        R.Validacoes.Validacoes[0].Detalhe);
+      Assert.AreEqual(Double(9.25), Anterior.IbsCbs.GIbsCbs.PCbs);
+      Assert.AreEqual('01', Anterior.IbsCbs.CAtivSN.Value);
+      Assert.AreEqual('CTX-ANT', Anterior.Id);
+      Assert.AreEqual(1, FCstRepo.CallCount);
+      Assert.AreEqual(0, FCalcula.Chamadas);
+      Assert.AreEqual(0, FSN.Chamadas);
+    finally
+      R.Tributos.Free;
+    end;
+  finally
+    Anterior.Free;
+  end;
+end;
+
+procedure TTestResolverTributosRtcItemUseCase.NaoDeveValidarNenhumaEmDevolucao;
+var
+  R: ResolverTributosRtcItemResult;
+  Anterior: TributoDFeContextEtd;
+begin
+  Anterior := ContextoNenhumaComCbs(9.25);
+  try
+    R := ExecutarItem(Documento(2, trisNaoInformado, EncodeDate(2027, 2, 15),
+      False, terDevolucao), 'OPINT-1',
+      ItemComRegistro(tctNenhuma, Anterior));
+    try
+      Assert.AreEqual(Ord(rtrTributos), Ord(R.Situacao));
+      Assert.IsTrue(R.Tributos.IsEqualTo(Anterior));
+      Assert.AreEqual(0, FCstRepo.CallCount);
+      Assert.AreEqual(0, FCalcula.Chamadas);
+    finally
+      R.Tributos.Free;
+    end;
+  finally
+    Anterior.Free;
+  end;
+end;
+
+procedure TTestResolverTributosRtcItemUseCase.NaoDeveValidarNenhumaDeTerceiro;
+var
+  R: ResolverTributosRtcItemResult;
+  Anterior: TributoDFeContextEtd;
+begin
+  Anterior := ContextoNenhumaComCbs(9.25);
+  try
+    R := ExecutarItem(DocumentoTerceiro(2, trisNaoInformado,
+      EncodeDate(2027, 2, 15)), 'OPINT-1',
+      ItemComRegistro(tctNenhuma, Anterior));
+    try
+      Assert.AreEqual(Ord(rtrTributos), Ord(R.Situacao));
+      Assert.IsTrue(R.Tributos.IsEqualTo(Anterior));
+      Assert.AreEqual(0, FCstRepo.CallCount);
+      Assert.AreEqual(0, FCalcula.Chamadas);
+    finally
+      R.Tributos.Free;
+    end;
+  finally
+    Anterior.Free;
+  end;
+end;
+
+procedure TTestResolverTributosRtcItemUseCase.NfceNaoDeveValidarNenhuma;
+var
+  R: ResolverTributosRtcItemResult;
+  Anterior: TributoDFeContextEtd;
+begin
+  Anterior := ContextoNenhumaComCbs(9.25);
+  try
+    R := ExecutarItem(DocumentoNfce(1, EncodeDate(2027, 2, 15)), 'OPINT-1',
+      ItemComRegistro(tctNenhuma, Anterior));
+    try
+      Assert.AreEqual(Ord(rtrTributos), Ord(R.Situacao));
+      Assert.IsTrue(R.Tributos.IsEqualTo(Anterior));
+      Assert.AreEqual(0, FCstRepo.CallCount);
+      Assert.AreEqual(0, FCalcula.Chamadas);
+    finally
+      R.Tributos.Free;
+    end;
+  finally
+    Anterior.Free;
+  end;
+end;
+
+procedure TTestResolverTributosRtcItemUseCase.NaoDeveValidarNenhumaSemRegistroNaPropria;
+var
+  R: ResolverTributosRtcItemResult;
+begin
+  R := ExecutarItem(Documento(2, trisNaoInformado, EncodeDate(2027, 2, 15)),
+    'OPINT-1', Item(tctNenhuma));
+  try
+    Assert.AreEqual(Ord(rtrSemRtc), Ord(R.Situacao));
+    Assert.IsNull(R.Tributos);
+    Assert.AreEqual(0, FCstRepo.CallCount);
+    Assert.AreEqual(0, FCalcula.Chamadas);
   finally
     R.Tributos.Free;
   end;

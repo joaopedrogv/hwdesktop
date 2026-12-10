@@ -6747,9 +6747,12 @@ begin
             High(resultado.Validacoes.Validacoes) do
             FOwnerNF.erros.New(resultado.Validacoes.Validacoes[I].Detalhe);
               // a mensagem passou a ser traduzida no caso de uso do calculo e no servico diretamente
-          FOwnerNF.FTributos.Delete(dfe_trib_id);
-          FreeAndNil(FtributosRTC);
-          dfe_trib_id := '';
+          if tipoRegra <> tctNenhuma then
+          begin
+            FOwnerNF.FTributos.Delete(dfe_trib_id);
+            FreeAndNil(FtributosRTC);
+            dfe_trib_id := '';
+          end;
         end;
 
       rtrSemRtc:

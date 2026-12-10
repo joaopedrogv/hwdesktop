@@ -402,6 +402,23 @@ begin
 
   if AInput.Item.TipoRegra = tctNenhuma then
   begin
+    // Na NF-e própria o conteúdo digitado em Nenhuma também passa pelo validador.
+    if NFe and EmissaoPropria and
+      (AInput.Documento.TipoEmissaoDocumento <> terDevolucao) and
+      (AInput.Item.TributoPreservado <> nil) and
+      (AInput.Item.TributoPreservado.IbsCbs <> nil) then
+    begin
+      Validacoes := ValidacaoOutput.Create;
+      ValidarGruposExigidos(AInput, RegimeDoc.Situacao,
+        AInput.Item.TributoPreservado.IbsCbs, Validacoes);
+      if not Validacoes.IsValid then
+      begin
+        Result := ResolverTributosRtcItemResult.Create(rtrValidacoes,
+          Validacoes, nil, RegimeDoc.Situacao);
+        Exit;
+      end;
+    end;
+
     Result := ResolverTributosRtcItemResult.Create(rtrTributos,
       ValidacaoOutput.Create, AInput.Item.TributoPreservado.Clone,
       RegimeDoc.Situacao);
